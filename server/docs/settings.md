@@ -112,7 +112,7 @@
 | Name | Type | Description | Default | Env |
 |------|------|-------------|---------|-----|
 | allow-localhost | bool | Whenever or not as an origin, localhost are allowed | true | SERVER_CORS_ALLOW_LOCALHOST |
-| allowed-origins |  | The origins that are allowed to be used by requesters, if empty will skip this header. Allowed strings are matched via prefix check | [*] | SERVER_CORS_ALLOWED_ORIGINS |
+| allowed-origins |  | The origins that are allowed to be used by requesters, if empty will skip this header. An origin has to match one exactly (scheme, host and port, without a trailing slash), * allows every origin | [*] | SERVER_CORS_ALLOWED_ORIGINS |
 
 ### Static
 
