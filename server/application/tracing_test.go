@@ -84,6 +84,30 @@ var _ = Describe("Tracing", func() {
 		Expect(spanNamed("scenes.Activate").Status.Code).ToNot(Equal(codes.Error))
 	})
 
+	It("fails the span of a screen that can't be told about a live change, not the one of the change", func(ctx SpecContext) {
+		room := devices.NewRoom("room", "Living room")
+		room.AddDevice(&devices.Device{ID: "tv", Kind: devices.KindScreen, Integration: devices.IntegrationScreen})
+		Expect(room.Bind("table", "tv")).To(Succeed())
+		configs := configStore{"cave": {
+			ID: "cave",
+			Instructions: scenes.Instructions{
+				Screens: map[string]scenes.ScreenInstruction{"table": {View: scenes.ViewBattleMap, Asset: "cave-map"}},
+			},
+		}}
+		svc = application.NewSceneService(configs, states, staticRoom{room}, &recordingDriver{integration: devices.IntegrationScreen})
+		svc.AddBattleMapDriver(&recordingBattleMaps{err: errors.New("tv is gone")})
+		_, err := svc.Activate(ctx, "cave", "")
+		Expect(err).ToNot(HaveOccurred())
+
+		Expect(svc.SetCamera(ctx, "tv", scenes.Camera{Zoom: 1})).To(MatchError(application.ErrDeviceUpdate))
+
+		update, change := spanNamed("devices.Update"), spanNamed("scenes.SetCamera")
+		Expect(update.Parent.SpanID()).To(Equal(change.SpanContext.SpanID()))
+		Expect(update.Attributes).To(ContainElement(attribute.String("device.id", "tv")))
+		Expect(update.Status.Code).To(Equal(codes.Error))
+		Expect(change.Status.Code).ToNot(Equal(codes.Error))
+	})
+
 	It("fails the span of a change whose state can't be saved", func(ctx SpecContext) {
 		states.err = errors.New("database is gone")
 

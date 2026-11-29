@@ -331,7 +331,7 @@ func (s *SceneService) MoveEntity(ctx context.Context, entityID string, position
 	}
 	scene := s.active.Ref()
 
-	return s.updateBattleMaps(ctx, targets, func(driver BattleMapDriver, device *devices.Device) error {
+	return s.updateBattleMaps(ctx, targets, func(ctx context.Context, driver BattleMapDriver, device *devices.Device) error {
 		return driver.MoveEntity(ctx, scene, device, entityID, position)
 	})
 }
@@ -362,7 +362,7 @@ func (s *SceneService) SetCamera(ctx context.Context, deviceID string, camera sc
 	}
 	scene := s.active.Ref()
 
-	return s.updateBattleMaps(ctx, targets, func(driver BattleMapDriver, device *devices.Device) error {
+	return s.updateBattleMaps(ctx, targets, func(ctx context.Context, driver BattleMapDriver, device *devices.Device) error {
 		return driver.SetCamera(ctx, scene, device, camera)
 	})
 }
@@ -445,7 +445,7 @@ func (s *SceneService) battleMapTargetsOf(ctx context.Context, deviceID string) 
 }
 
 // updateBattleMaps hands a live change to the battle map driver of every screen device bound to the targets.
-func (s *SceneService) updateBattleMaps(ctx context.Context, targets []string, update func(BattleMapDriver, *devices.Device) error) error {
+func (s *SceneService) updateBattleMaps(ctx context.Context, targets []string, update battleMapUpdate) error {
 	room, err := s.currentRoom(ctx)
 	if err != nil {
 		return fmt.Errorf("%w: %w", ErrDeviceUpdate, err)
@@ -464,17 +464,31 @@ func (s *SceneService) updateBattleMaps(ctx context.Context, targets []string, u
 			if !ok {
 				continue
 			}
-			if err := update(driver, device); err != nil {
+			if err := updateDevice(ctx, driver, device, update); err != nil {
 				errs = append(errs, fmt.Errorf("device %q: %w", device.ID, err))
 			}
 		}
 	}
 
-	failed := errors.Join(errs...)
-	// Live changes have no span per device, so the span of the change is where this shows up
-	xtrace.Fail(trace.SpanFromContext(ctx), failed)
+	return deviceUpdateError(true, errors.Join(errs...))
+}
 
-	return deviceUpdateError(true, failed)
+// battleMapUpdate is a live change as it is handed to one device.
+type battleMapUpdate func(ctx context.Context, driver BattleMapDriver, device *devices.Device) error
+
+// updateDevice hands a live change to one device, in a span of its own: like an instruction, a device that can't
+// be told fails its own span, not the one of the change.
+func updateDevice(ctx context.Context, driver BattleMapDriver, device *devices.Device, update battleMapUpdate) error {
+	ctx, span := startSpan(ctx, "devices.Update",
+		attrDeviceID.String(device.ID),
+		attrDeviceIntegration.String(device.Integration),
+	)
+	defer span.End()
+
+	err := update(ctx, driver, device)
+	xtrace.Fail(span, err)
+
+	return err
 }
 
 // deviceUpdateError marks err as a device error when the change itself happened.

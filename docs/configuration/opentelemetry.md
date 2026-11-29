@@ -136,6 +136,7 @@ Spans worth searching for:
 | `scenes.MoveEntity`, `scenes.SpawnEntity`, `scenes.RemoveEntity`, `scenes.SetEntityHidden`, `scenes.SetCamera` | Play on the battle map |
 | `scenes.Dispatch` | Instructing the devices of a change |
 | `devices.Apply` | One instruction to one device: `device.id`, `device.integration`, `scene.id`, `scene.target` |
+| `devices.Update` | A moved token or camera sent to one device: `device.id`, `device.integration` |
 | `screen.InitialSetup`, `screen.MoveEntity`, `screen.SetCamera` | A message of a screen, a trace of its own linked to the connection. A refused action has `screen.action.refused` |
 | `websocket.CheckSession` | The periodic check of a screen connection's token |
 | `mqtt.Connected`, `mqtt.PublishSceneEvent` | (Re)connecting to the broker, announcing a scene change |
