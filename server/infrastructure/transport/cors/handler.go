@@ -3,7 +3,6 @@ package cors
 import (
 	"net/http"
 	"slices"
-	"strings"
 
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xurl"
 	"github.com/charmbracelet/log"
@@ -49,17 +48,11 @@ func (hand *CORSHandler) AllowOrigin(w http.ResponseWriter, r *http.Request) boo
 
 		return origin == hand.AllowedOrigins[0] || hand.AllowedOrigins[0] == "*"
 	default:
-		for _, o := range hand.AllowedOrigins {
-			if o == "*" {
-				header.Set("Access-Control-Allow-Origin", origin)
+		// The whole origin has to match: a prefix would also accept other sites, such as <origin>.example.com
+		if slices.Contains(hand.AllowedOrigins, "*") || slices.Contains(hand.AllowedOrigins, origin) {
+			header.Set("Access-Control-Allow-Origin", origin)
 
-				return true
-			}
-			if strings.HasPrefix(origin, o) {
-				header.Set("Access-Control-Allow-Origin", origin)
-
-				return true
-			}
+			return true
 		}
 	}
 

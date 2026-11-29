@@ -12,9 +12,10 @@
 - [ ] 2.2 Let GMs create invites, optionally carrying a campaign; verify the new account joins the campaign with a Playwright test
 - [ ] 2.3 Let GMs manage the campaigns they run; verify with tests
 - [ ] 2.4 Restrict screen access per the chosen ownership model; verify `403` cases with tests
-- [ ] 2.5 Update docs/architecture/authentication.md
-- [ ] 2.6 Run `just server lint` and `just server test` and fix every reported issue
-- [ ] 2.7 Run `just client lint` and `npm run check` in client/ and fix every reported issue
+- [ ] 2.5 Require GM or admin for the asset service and the upload endpoint; verify `PermissionDenied` / `403` for plain users with tests
+- [ ] 2.6 Update docs/architecture/authentication.md
+- [ ] 2.7 Run `just server lint` and `just server test` and fix every reported issue
+- [ ] 2.8 Run `just client lint` and `npm run check` in client/ and fix every reported issue
 
 ## Workflow follow-up
 

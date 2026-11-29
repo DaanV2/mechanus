@@ -24,6 +24,7 @@ Opening a PR notifies reviewers and kicks off CI across multiple workflows (`che
 3. **Bring OpenSpec up to date before pushing.** Specs in `docs/openspec/` describe current behaviour, so a PR that changes behaviour must change them too (see "Update OpenSpec before every PR" in `CLAUDE.md`):
    - If the branch implements an OpenSpec change (`just spec list`), tick every task it completed in that change's `tasks.md`. When all tasks are done, archive the change with the `openspec-archive-change` skill (it syncs the delta specs into `docs/openspec/specs/`) and remove it from the Milestones section of `docs/openspec/README.md`. If tasks remain, leave the change open and say in the PR body which ones.
    - If the branch changes behaviour that no change covers, update the affected spec in `docs/openspec/specs/` directly.
+   - Sweep for work left for later: unticked tasks, TODOs and "not yet" lines the branch adds (`git diff main...HEAD`), anything this session skipped or found but didn't fix, and every "follow-up" or "should" you were about to put in the PR body. Record each in an open change as "Deferred work" in `CLAUDE.md` describes. Before archiving, move what is unfinished to another open change.
    - Run `just spec validate` and commit the spec updates on the branch.
    In the PR body, link the change (`docs/openspec/changes/<name>/`, or its archive folder) the PR implements.
 
@@ -37,7 +38,11 @@ Opening a PR notifies reviewers and kicks off CI across multiple workflows (`che
 
      ## Test plan
      - [ ] <specific, checkable steps a reviewer or CI would run>
+
+     ## Follow-ups
+     - <what is left>: tracked in `docs/openspec/changes/<change>/`
      ```
+   - "Follow-ups" says `None` when nothing is left. Every item names the change whose files record it; don't mention later work elsewhere in the body.
    - If this session's context includes a PR attribution footer (Claude Code's own instructions specify this — check for a line like `🤖 Generated with [Claude Code](https://claude.com/claude-code)`), end the body with it. Don't invent a footer if none was specified.
 
 5. **Push and create, in that order, only after confirming with the user if either is a new action:**
@@ -50,6 +55,9 @@ Opening a PR notifies reviewers and kicks off CI across multiple workflows (`che
 
      ## Test plan
      - [ ] ...
+
+     ## Follow-ups
+     None
 
      🤖 Generated with [Claude Code](https://claude.com/claude-code)
      EOF

@@ -27,6 +27,8 @@ The OpenSpec skills are committed in `.claude/skills/openspec-*` (and `.agents/s
 
 Lifecycle: propose (or pick an existing change) → apply (work through `tasks.md`) → archive (deltas merge into `specs/`, and the change comes off the milestone list below).
 
+Work left for later goes into an open change before the PR is opened, and unfinished items move to one before archiving: see [Deferred work](../../CLAUDE.md#deferred-work).
+
 CI: [`openspec-checks.yaml`](../../.github/workflows/openspec-checks.yaml) runs `openspec validate --all --strict` on PRs that touch `docs/openspec/`, with the CLI version pinned there.
 
 Requires the OpenSpec CLI (`npm install -g @fission-ai/openspec`, or the standalone installer from openspec.dev). Telemetry is turned off in the just recipes (`OPENSPEC_TELEMETRY=0`).
@@ -50,7 +52,6 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 **Goal**: the building blocks every later milestone relies on: server, auth, transport, the scene model. Done, except:
 
 - [`move-security-checks-into-handlers`](./changes/move-security-checks-into-handlers/): decide whether the screen WebSocket's policy moves into its handler (the rest is done)
-- [`add-screen-wake-lock`](./changes/add-screen-wake-lock/): keep screens awake, with a fallback over plain HTTP
 
 ### M1 — First scene on the table
 
@@ -104,10 +105,13 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 ### Cross-cutting
 
-- [`add-gm-role`](./changes/add-gm-role/): the GM role that several "until a GM role exists" decisions wait on (scene control, invites into a campaign, campaign management, per-screen access)
+- [`add-gm-role`](./changes/add-gm-role/): the GM role that several "until a GM role exists" decisions wait on (scene control, asset management, invites into a campaign, campaign management, per-screen access)
 
 ### Parking lot
 
 Changes that don't belong to a milestone yet.
 
-None right now.
+- [`fix-known-small-issues`](./changes/fix-known-small-issues/): development compose uploads, eslint on generated code, nav bar login button
+- [`speed-up-ci`](./changes/speed-up-ci/): Playwright and arm64 image build times
+- [`push-device-statuses`](./changes/push-device-statuses/): push device status changes to the GM view instead of polling
+- [`add-custom-overlay`](./changes/add-custom-overlay/): draw `custom` overlays on screens
