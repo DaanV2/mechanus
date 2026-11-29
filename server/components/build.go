@@ -18,6 +18,7 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/telemetry"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/cors"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/http"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/websocket"
 	"github.com/DaanV2/mechanus/server/infrastructure/webclient"
 )
@@ -84,6 +85,10 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	if err != nil {
 		return nil, err
 	}
+	assetManager, err := assets.NewAppManager(assetStore, sceneConfigs, assets.MaxUploadSize())
+	if err != nil {
+		return nil, err
+	}
 	screenDriver := screen.NewDriver(screenManager, assetStore)
 	sceneService, deviceMonitor, err := createSceneService(lfManager, sceneConfigs, sceneStates, deviceService.Room(sceneConfigs),
 		screenDriver,
@@ -98,6 +103,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	// Servers
 	websocketHandler := websocket.NewWebsocketHandler(screenManager, jwtService, websocketCfg)
 
+	identities := authentication.NewIdentityResolver(jwtService)
 	routerConfig := RouterConfig{
 		CORS:    corsCfg,
 		Server:  serverCfg,
@@ -105,8 +111,9 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	}
 	routerSetup := &RouterSetup{
 		WebsocketHandler: websocketHandler,
-		DevicePolicies:   grpc.NewPolicyInterceptor(authentication.NewIdentityResolver(jwtService), grpc.DeviceServicePolicies()),
+		DevicePolicies:   grpc.NewPolicyInterceptor(identities, grpc.DeviceServicePolicies()),
 		Assets:           assetStore,
+		AssetUpload:      http.NewAssetUploadHandler(identities, assetManager),
 		WebClient:        installWebClient(setupCtx, serverCfg.StaticFolder),
 		HealthChecker:    lfManager,
 		ReadyChecker:     lfManager,
@@ -117,6 +124,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		},
 	}
 	routerRpcs := &RouterRPCS{
+		Asset:    grpc.NewAssetServiceHandler(assetManager),
 		Campaign: grpc.NewCampaignServiceHandler(campaignService, userService),
 		Login:    grpc.NewLoginServiceHandler(userService, jwtService, jtiService),
 		Scene:    grpc.NewSceneServiceHandler(sceneService, deviceMonitor, sceneConfigs),

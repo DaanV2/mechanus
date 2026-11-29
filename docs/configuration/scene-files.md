@@ -15,6 +15,17 @@ Scenes and the room are authored configuration: files you write (or, later, the 
 
 `mechanus config paths` prints the app config dir on your machine, see [config-file.md](./config-file.md).
 
+## Assets
+
+Copy images and videos into those folders, or manage them in the app: **Manage assets** on the game master page. Pick a scene or the shared assets, and a folder such as `maps` or `tokens`. The reference shown next to each file is what a scene or battle map file uses.
+
+- Images (`avif`, `gif`, `jpg`, `jpeg`, `png`, `svg`, `webp`) and videos (`mp4`, `webm`) can be uploaded. Other files in the folders, such as battle map files, aren't listed or changed.
+- Files up to 512 MiB can be uploaded, see `assets.max-upload-size-mb` in the [settings](../../server/docs/settings.md).
+- Uploading and renaming never replace a file. Delete the old one first.
+- Renaming or deleting a file doesn't update the scene and map files that refer to it.
+- Names can't start with a dot, start or end with a space, end with a dot, or contain ` : * ? " < > |`. Files with such names are not listed.
+- The server needs write access to the app config dir.
+
 ## Formats
 
 A file is YAML (`.yaml` or `.yml`) or JSON (`.json`), picked by its extension. Both use the same field names, so any example below can be written either way. Files are read from the top of the `scenes` and `rooms` folders only; sub folders hold assets and files starting with `.` are ignored.

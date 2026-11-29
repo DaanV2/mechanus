@@ -117,6 +117,15 @@ var _ = Describe("Store", func() {
 			Expect(rec.Header().Get("Cache-Control")).To(Equal("no-cache"))
 		})
 
+		It("serves assets so that they can't run scripts", func() {
+			files["shared/scripted.svg"] = &fstest.MapFile{Data: []byte(`<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>`)}
+
+			rec := get("/assets/shared/scripted.svg")
+			Expect(rec.Header().Get("Content-Type")).To(Equal("image/svg+xml"))
+			Expect(rec.Header().Get("Content-Security-Policy")).To(Equal("sandbox"))
+			Expect(rec.Header().Get("X-Content-Type-Options")).To(Equal("nosniff"))
+		})
+
 		DescribeTable("does not serve anything outside the asset folders",
 			func(target string) {
 				Expect(get(target).Code).To(Equal(http.StatusNotFound))

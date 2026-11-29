@@ -1,3 +1,4 @@
+import * as assets from '$lib/api/assets_v1';
 import * as campaigns from '$lib/api/campaigns_v1';
 import * as devices from '$lib/api/devices_v1';
 import * as scenes from '$lib/api/scenes_v1';
@@ -12,6 +13,7 @@ export function grpcTransport(): Transport {
   return trans;
 }
 
+export const createAssetClient = () => assets.createAssetClient(grpcTransport());
 export const createUserClient = () => users.createUserClient(grpcTransport());
 export const createLoginClient = () => users.createLoginClient(grpcTransport());
 export const createInviteClient = () => users.createInviteClient(grpcTransport());

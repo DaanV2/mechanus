@@ -160,7 +160,10 @@
 
 <NavBar />
 
-<Heading tag="h2" class="px-5 py-3">Scenes</Heading>
+<div class="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
+  <Heading tag="h2" class="w-auto">Scenes</Heading>
+  <Button size="sm" color="alternative" href="/views/game-master/assets">Manage assets</Button>
+</div>
 <Hr />
 
 <div class="flex flex-col items-center">

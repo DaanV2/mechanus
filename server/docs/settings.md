@@ -3,6 +3,7 @@
 
 | Name | Type | Description | Default | Env |
 |------|------|-------------|---------|-----|
+| assets | object | see: [assets](#assets) |  |  |
 | auth | object | see: [auth](#auth) |  |  |
 | database | object | see: [database](#database) |  |  |
 | initialize | object | see: [initialize](#initialize) |  |  |
@@ -11,6 +12,12 @@
 | mdns | object | see: [mdns](#mdns) |  |  |
 | otel | object | see: [otel](#otel) |  |  |
 | server | object | see: [server](#server) |  |  |
+
+## Assets
+
+| Name | Type | Description | Default | Env |
+|------|------|-------------|---------|-----|
+| max-upload-size-mb | int | The largest asset file that can be uploaded, in MiB | 512 | ASSETS_MAX_UPLOAD_SIZE_MB |
 
 ## Auth
 

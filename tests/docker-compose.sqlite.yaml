@@ -19,12 +19,11 @@ services:
       INITIALIZE_ADMIN_PASSWORD: admin
       # Tests sign up their own users
       AUTH_SIGNUP_ENABLED: "true"
-    command: ./mechanus server --log.level debug --log.format text --log.report-caller
+    # The tests upload assets, so the example files are copied to where the server can write
+    command: sh -c "mkdir -p .config && cp -r /examples/. .config/ && exec ./mechanus server --log.level debug --log.format text --log.report-caller"
     volumes:
       # The example battle map scene, see docs/configuration/battle-maps.md
-      - ../docs/examples/battlemap/scenes:/app/.config/scenes:ro
-      - ../docs/examples/battlemap/rooms:/app/.config/rooms:ro
-      - ../docs/examples/battlemap/shared:/app/.config/shared:ro
+      - ../docs/examples/battlemap:/examples:ro
       - sqlite-data:/data
     ports:
       - "8080:8080"

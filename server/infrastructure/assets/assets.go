@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
-	"mime"
 	"net/http"
 	"net/url"
 	"os"
@@ -182,6 +181,14 @@ func (s *Store) hash(p string) (string, error) {
 	return sum, nil
 }
 
+// forget drops the cached content hash of a file that was changed or removed.
+func (s *Store) forget(p string) {
+	s.lock.Lock()
+	defer s.lock.Unlock()
+
+	delete(s.hashes, p)
+}
+
 // ServeHTTP serves asset files below [RoutePrefix]. Requests carrying a version hash are cacheable
 // forever, as a changed file gets a new hash.
 func (s *Store) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -200,6 +207,14 @@ func (s *Store) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Assets are uploaded files on the origin of the web client: opened on their own, they must not run scripts
+	// (an SVG can hold them) or be taken for another type
+	w.Header().Set("Content-Security-Policy", "sandbox")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	if t := mediaType(p); t != "" {
+		w.Header().Set("Content-Type", t)
+	}
+
 	if r.URL.Query().Get(VersionQuery) != "" {
 		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
 	} else {
@@ -207,12 +222,4 @@ func (s *Store) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	http.ServeFileFS(w, r, s.root, p) //nolint:gosec // G703 p is checked by servable: a valid fs path inside the asset folders
-}
-
-func mediaType(p string) string {
-	if u, err := url.Parse(p); err == nil {
-		p = u.Path
-	}
-
-	return mime.TypeByExtension(path.Ext(p))
 }

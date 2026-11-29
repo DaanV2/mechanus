@@ -1,0 +1,61 @@
+syntax = "proto3";
+package assets.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/DaanV2/mechanus/server/proto/assets/v1;assetsv1";
+
+// A service for the GM to manage the image and video assets of scenes and the shared assets.
+// Files are uploaded with a plain HTTP request, as they can be large:
+// POST /api/assets/upload?scene_id=<scene id, empty for shared>&path=<path> with the file as body and the access
+// token in the Authorization header. The response body is an UploadAssetResponse as proto JSON.
+service AssetService {
+  // List the assets of a scene, or the shared assets
+  rpc List(ListAssetsRequest) returns (ListAssetsResponse) {}
+  // Rename an asset, or move it to another folder of the same scene or of the shared assets
+  rpc Rename(RenameAssetRequest) returns (RenameAssetResponse) {}
+  // Delete an asset, it is no longer listed or served
+  rpc Delete(DeleteAssetRequest) returns (DeleteAssetResponse) {}
+}
+
+// An image or video file a scene can use
+message Asset {
+  string scene_id = 1; // The scene the asset belongs to, empty for a shared asset
+  string path = 2; // Path within the scene's folder or the shared folder, e.g. maps/cave.webp
+  string reference = 3; // How scene config refers to it, e.g. maps/cave.webp or shared:/props/barrel.png
+  string url = 4; // Where to load it from, relative to the server, carries a hash of the content
+  string media_type = 5; // MIME type, e.g. image/webp
+  int64 size = 6; // Size in bytes
+  google.protobuf.Timestamp modified_at = 7;
+}
+
+message ListAssetsRequest {
+  string scene_id = 1; // The scene to list the assets of, empty for the shared assets
+}
+
+message ListAssetsResponse {
+  repeated Asset assets = 1; // Sorted by path
+  int64 max_upload_size = 2; // The largest file that can be uploaded, in bytes
+}
+
+message RenameAssetRequest {
+  string scene_id = 1; // The scene the asset belongs to, empty for a shared asset
+  string path = 2; // The asset to rename
+  string new_path = 3; // Its new path, which must not be in use
+}
+
+message RenameAssetResponse {
+  Asset asset = 1;
+}
+
+message DeleteAssetRequest {
+  string scene_id = 1; // The scene the asset belongs to, empty for a shared asset
+  string path = 2; // The asset to delete
+}
+
+message DeleteAssetResponse {}
+
+// The body of the response to an upload
+message UploadAssetResponse {
+  Asset asset = 1;
+}
