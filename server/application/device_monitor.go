@@ -10,6 +10,7 @@ import (
 
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 )
 
 // DeviceChecker is optionally implemented by an [OutputDriver] that can tell whether a device is
@@ -158,12 +159,26 @@ type trackedDriver struct {
 }
 
 // Apply implements [OutputDriver].
-func (t *trackedDriver) Apply(ctx context.Context, scene scenes.Ref, target string, device *devices.Device, instruction scenes.Instruction) error {
-	ctx, cancel := t.monitor.withTimeout(ctx)
+func (t *trackedDriver) Apply(ctx context.Context, scene scenes.Ref, target string, device *devices.Device, instruction scenes.Instruction) (err error) {
+	ctx, span := startSpan(ctx, "devices.Apply",
+		attrDeviceID.String(device.ID),
+		attrDeviceKind.String(string(instruction.Kind())),
+		attrDeviceIntegration.String(device.Integration),
+		attrSceneID.String(scene.SceneID),
+		attrVariantID.String(scene.VariantID),
+		attrSceneTarget.String(target),
+	)
+	defer func() { xtrace.End(span, err) }()
+
+	applyCtx, cancel := t.monitor.withTimeout(ctx)
 	defer cancel()
 
-	err := t.OutputDriver.Apply(ctx, scene, target, device, instruction)
+	err = t.OutputDriver.Apply(applyCtx, scene, target, device, instruction)
 	t.monitor.record(device.ID, err)
+	if err != nil {
+		DeviceLogger.From(ctx, "deviceId", device.ID, "integration", device.Integration, "sceneId", scene.SceneID, "target", target).
+			Warn("could not instruct device", "error", err)
+	}
 
 	return err
 }

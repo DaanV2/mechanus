@@ -6,8 +6,11 @@ import (
 	"fmt"
 
 	"github.com/DaanV2/mechanus/server/engine/screens/state"
+	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/trace"
 )
 
 // SceneController carries out the play actions screens send, such as moving a token or the camera.
@@ -74,10 +77,13 @@ func (s *ScreenHandler) actionResult(ctx context.Context, action string, err err
 		return nil
 	}
 
+	span := trace.SpanFromContext(ctx)
 	var refused *RefusedError
 	if errors.As(err, &refused) {
+		span.SetAttributes(attribute.String("screen.action.refused", refused.Code.String()))
 		s.logger.From(ctx).Debug("action refused", "action", action, "error", err)
 	} else {
+		xtrace.Fail(span, err)
 		s.logger.From(ctx).Error("action failed", "action", action, "error", err)
 	}
 

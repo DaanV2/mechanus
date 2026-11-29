@@ -36,7 +36,7 @@ func NewScreenHandler(id string) *ScreenHandler {
 	return &ScreenHandler{
 		id:        id,
 		listeners: xsync.NewMap[string, *ScreenConn](),
-		logger:    ScreenLogger.With("screen_id", id),
+		logger:    ScreenLogger.With("screenId", id),
 		state:     state.NewScreenState(),
 	}
 }
@@ -122,7 +122,7 @@ func (s *ScreenHandler) HandleMessages(ctx context.Context, listener *ScreenConn
 }
 
 // HandleMessage processes a single client message of a listener and queues the responses for it.
-func (s *ScreenHandler) HandleMessage(ctx context.Context, listener *ScreenConn, msg *screensv1.ClientMessage) error {
+func (s *ScreenHandler) HandleMessage(ctx context.Context, listener *ScreenConn, msg *screensv1.ClientMessage) (err error) {
 	// Non block read to see if we need to stop
 	select {
 	case <-ctx.Done():
@@ -131,12 +131,14 @@ func (s *ScreenHandler) HandleMessage(ctx context.Context, listener *ScreenConn,
 	}
 
 	var response []*screensv1.ServerMessage
-	var err error
 
 	act := msg.GetAction()
 	if act == nil {
 		return nil
 	}
+
+	ctx, endSpan := s.traceMessage(ctx, listener, msg)
+	defer func() { endSpan(err) }()
 
 	switch v := act.(type) {
 	case *screensv1.ClientMessage_Ping:

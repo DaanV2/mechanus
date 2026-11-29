@@ -75,6 +75,8 @@ func (c *CampaignServiceHandler) create(ctx context.Context, user *models.User, 
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 
+	CampaignLogger.From(ctx, "campaignId", campaign.ID, "userId", user.ID).Info("campaign created")
+
 	return connect.NewResponse(&campaignsv1.CreateCampaignResponse{Campaign: toCampaign(campaign, true)}), nil
 }
 

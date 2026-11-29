@@ -1,11 +1,13 @@
 package websocket
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"time"
 
 	cwebsocket "github.com/coder/websocket"
+	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/trace"
 
@@ -15,7 +17,10 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	mhttp "github.com/DaanV2/mechanus/server/infrastructure/transport/http"
+	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 )
+
+var tracer = otel.Tracer("github.com/DaanV2/mechanus/server/infrastructure/transport/websocket")
 
 var (
 	// ErrWebsocketNotFound is returned when a websocket connection could not be found.
@@ -89,7 +94,7 @@ func (handler *WebsocketHandler) ServeHTTP(w http.ResponseWriter, r *http.Reques
 		attribute.String("screen.id", screenid),
 	)
 	logger, connCtx := WebsocketLogger.
-		With("id", id, "screen", screenid, "device_id", deviceID, "device_type", hardware).
+		With("connectionId", id, "screenId", screenid, "deviceId", deviceID, "deviceType", hardware).
 		FromUpdate(r.Context())
 	r = r.WithContext(connCtx)
 
@@ -97,7 +102,7 @@ func (handler *WebsocketHandler) ServeHTTP(w http.ResponseWriter, r *http.Reques
 	auth.DeviceID, auth.Hardware = deviceID, hardware
 
 	if !auth.CanAccess(screenid) {
-		logger.Warn("screen access denied", "connection_type", auth.Type)
+		logger.Warn("screen access denied", "connectionType", auth.Type)
 		http.Error(w, "Not allowed to access this screen", http.StatusForbidden)
 
 		return
@@ -105,10 +110,11 @@ func (handler *WebsocketHandler) ServeHTTP(w http.ResponseWriter, r *http.Reques
 
 	conn, err := cwebsocket.Accept(w, r, handler.acceptOptions())
 	if err != nil {
-		logger.Error("Could not open websocket", "error", err)
+		logger.Warn("Could not open websocket", "error", err)
 
 		return
 	}
+	logger.Info("screen connected", "connectionType", auth.Type)
 
 	// One screen per screen device: the screen ID is the device ID. Only created once the connection is
 	// accepted, so failed or unauthenticated requests don't leave screens behind.
@@ -151,14 +157,26 @@ func (handler *WebsocketHandler) watchSession(h *screens.ScreenConn, auth *scree
 
 			return
 		case <-check:
-			if _, err := handler.jwt_authenticator.Validate(ctx, auth.Token); err != nil {
-				WebsocketLogger.From(ctx).Info("closing websocket, session no longer valid", "error", err)
+			if err := handler.checkSession(ctx, auth.Token); err != nil {
 				h.CloseWith(cwebsocket.StatusPolicyViolation, "session no longer valid")
 
 				return
 			}
 		}
 	}
+}
+
+// checkSession validates the token of a connection again. A trace of its own, linked to the connection: the
+// connection's trace would otherwise grow for as long as it lasts.
+func (handler *WebsocketHandler) checkSession(ctx context.Context, token string) (err error) {
+	ctx, span := tracer.Start(ctx, "websocket.CheckSession", trace.WithNewRoot(), trace.WithLinks(trace.LinkFromContext(ctx)))
+	defer func() { xtrace.End(span, err) }()
+
+	if _, err = handler.jwt_authenticator.Validate(ctx, token); err != nil {
+		WebsocketLogger.From(ctx).Info("closing websocket, session no longer valid", "error", err)
+	}
+
+	return err
 }
 
 // connectionInfo describes the connection of the identity.

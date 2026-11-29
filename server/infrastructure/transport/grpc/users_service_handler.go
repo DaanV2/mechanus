@@ -87,6 +87,8 @@ func (u *UserServiceHandler) create(ctx context.Context, username, password stri
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 
+	UserLogger.From(ctx).Info("account created", "userId", user.ID)
+
 	return connect.NewResponse(&usersv1.CreateAccountResponse{User: &usersv1.User{Id: user.ID}}), nil
 }
 

@@ -170,6 +170,8 @@ func (h *DeviceServiceHandler) bind(ctx context.Context, id, target string) (*co
 		return nil, h.toError(ctx, err)
 	}
 
+	DeviceLogger.From(ctx).Info("device bound", "deviceId", id, "target", target)
+
 	return connect.NewResponse(&devicesv1.BindDeviceResponse{Device: toDevice(device)}), nil
 }
 

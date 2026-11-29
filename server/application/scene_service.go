@@ -8,8 +8,13 @@ import (
 
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/logging"
+	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 )
+
+// SceneLogger logs what happens to the scenes during play.
+const SceneLogger logging.Prefixed = "scenes"
 
 var (
 	// ErrNoDriver is returned when a device uses an integration that has no registered driver.
@@ -137,7 +142,11 @@ func (s *SceneService) Active() scenes.Ref {
 // first; if that fails the switch is aborted. The loaded scene resumes from its saved state, or
 // starts fresh from its configuration. A non-empty variantID switches variant after loading.
 // Activating the already active scene only switches variant (or does nothing for an empty variantID).
-func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) (*scenes.Transition, error) {
+func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) (_ *scenes.Transition, err error) {
+	// Started before taking the lock, so waiting on another change shows up as well
+	ctx, span := startSpan(ctx, "scenes.Activate", attrSceneID.String(sceneID), attrVariantID.String(variantID))
+	defer func() { xtrace.End(span, err) }()
+
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
@@ -176,7 +185,10 @@ func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) 
 }
 
 // SetVariant switches the variant of the active scene (empty for the default).
-func (s *SceneService) SetVariant(ctx context.Context, variantID string) (*scenes.Transition, error) {
+func (s *SceneService) SetVariant(ctx context.Context, variantID string) (_ *scenes.Transition, err error) {
+	ctx, span := startSpan(ctx, "scenes.SetVariant", attrVariantID.String(variantID))
+	defer func() { xtrace.End(span, err) }()
+
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
@@ -184,7 +196,10 @@ func (s *SceneService) SetVariant(ctx context.Context, variantID string) (*scene
 }
 
 // Adjust applies live instruction overrides to the active scene, e.g. the GM changing the volume.
-func (s *SceneService) Adjust(ctx context.Context, overrides scenes.Instructions) (*scenes.Transition, error) {
+func (s *SceneService) Adjust(ctx context.Context, overrides scenes.Instructions) (_ *scenes.Transition, err error) {
+	ctx, span := startSpan(ctx, "scenes.Adjust")
+	defer func() { xtrace.End(span, err) }()
+
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
@@ -202,7 +217,10 @@ func (s *SceneService) Adjust(ctx context.Context, overrides scenes.Instructions
 // The active scene is reset in place and every device of the room is re-instructed, like a fresh
 // activation. Another scene only has its saved state replaced, which its next activation picks up;
 // the returned transition is then nil. Nothing changes when the fresh state can't be saved.
-func (s *SceneService) Reset(ctx context.Context, sceneID string) (*scenes.Transition, error) {
+func (s *SceneService) Reset(ctx context.Context, sceneID string) (_ *scenes.Transition, err error) {
+	ctx, span := startSpan(ctx, "scenes.Reset", attrSceneID.String(sceneID))
+	defer func() { xtrace.End(span, err) }()
+
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
@@ -227,7 +245,10 @@ func (s *SceneService) Reset(ctx context.Context, sceneID string) (*scenes.Trans
 }
 
 // SetEntityHidden hides an entity of the active scene from the screens, or reveals it.
-func (s *SceneService) SetEntityHidden(ctx context.Context, entityID string, hidden bool) (*scenes.Transition, error) {
+func (s *SceneService) SetEntityHidden(ctx context.Context, entityID string, hidden bool) (_ *scenes.Transition, err error) {
+	ctx, span := startSpan(ctx, "scenes.SetEntityHidden", attrEntityID.String(entityID))
+	defer func() { xtrace.End(span, err) }()
+
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
@@ -236,7 +257,10 @@ func (s *SceneService) SetEntityHidden(ctx context.Context, entityID string, hid
 
 // SpawnEntity adds an entity to the active scene during play, at position when given. Without a
 // position, and not placed by the battle map, it isn't drawn on battle maps until it is moved.
-func (s *SceneService) SpawnEntity(ctx context.Context, entity scenes.Entity, position *vectors.Vector2D) (*scenes.Transition, error) {
+func (s *SceneService) SpawnEntity(ctx context.Context, entity scenes.Entity, position *vectors.Vector2D) (_ *scenes.Transition, err error) {
+	ctx, span := startSpan(ctx, "scenes.SpawnEntity", attrEntityID.String(entity.ID))
+	defer func() { xtrace.End(span, err) }()
+
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
@@ -260,7 +284,10 @@ func (s *SceneService) SpawnEntity(ctx context.Context, entity scenes.Entity, po
 }
 
 // RemoveEntity removes an entity from the active scene (defeated, fled, ...).
-func (s *SceneService) RemoveEntity(ctx context.Context, entityID string) (*scenes.Transition, error) {
+func (s *SceneService) RemoveEntity(ctx context.Context, entityID string) (_ *scenes.Transition, err error) {
+	ctx, span := startSpan(ctx, "scenes.RemoveEntity", attrEntityID.String(entityID))
+	defer func() { xtrace.End(span, err) }()
+
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
@@ -273,7 +300,10 @@ func (s *SceneService) RemoveEntity(ctx context.Context, entityID string) (*scen
 // A hidden entity is moved without telling any screen.
 //
 // An error wrapping [ErrDeviceUpdate] means the entity was moved but some devices could not be told.
-func (s *SceneService) MoveEntity(ctx context.Context, entityID string, position vectors.Vector2D) error {
+func (s *SceneService) MoveEntity(ctx context.Context, entityID string, position vectors.Vector2D) (err error) {
+	ctx, span := startSpan(ctx, "scenes.MoveEntity", attrEntityID.String(entityID))
+	defer func() { xtrace.End(span, err) }()
+
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
@@ -307,7 +337,10 @@ func (s *SceneService) MoveEntity(ctx context.Context, entityID string, position
 // device bound to the same targets follows. Returns [ErrNoBattleMap] when the device shows none.
 //
 // An error wrapping [ErrDeviceUpdate] means the camera was moved but some devices could not be told.
-func (s *SceneService) SetCamera(ctx context.Context, deviceID string, camera scenes.Camera) error {
+func (s *SceneService) SetCamera(ctx context.Context, deviceID string, camera scenes.Camera) (err error) {
+	ctx, span := startSpan(ctx, "scenes.SetCamera", attrDeviceID.String(deviceID))
+	defer func() { xtrace.End(span, err) }()
+
 	if err := camera.Validate(); err != nil {
 		return err
 	}
@@ -470,7 +503,10 @@ func (s *SceneService) BeforeShutdown(ctx context.Context) error {
 }
 
 // Exit saves the state of the active scene and deactivates it. Call before shutdown.
-func (s *SceneService) Exit(ctx context.Context) error {
+func (s *SceneService) Exit(ctx context.Context) (err error) {
+	ctx, span := startSpan(ctx, "scenes.Exit")
+	defer func() { xtrace.End(span, err) }()
+
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
@@ -501,6 +537,7 @@ func (s *SceneService) exit(ctx context.Context) error {
 	if err := s.states.SaveSceneState(ctx, s.active.State); err != nil {
 		return fmt.Errorf("saving state of scene %q: %w", s.active.ID(), err)
 	}
+	SceneLogger.From(ctx, "sceneId", s.active.ID()).Debug("saved the state of the exited scene")
 	s.active = nil
 
 	return nil
@@ -551,9 +588,13 @@ func (s *SceneService) transition(ctx context.Context, from scenes.Ref, prev sce
 
 // dispatch instructs every device concurrently, so a slow or unreachable device does not hold up the
 // others. A device gets its instructions in order, one at a time.
-func (s *SceneService) dispatch(ctx context.Context, room *devices.Room, scene scenes.Ref, ins scenes.Instructions) error {
+func (s *SceneService) dispatch(ctx context.Context, room *devices.Room, scene scenes.Ref, ins scenes.Instructions) (err error) {
 	queues := deviceQueues(room, ins)
 	errs := make([]error, len(queues))
+
+	ctx, span := startSpan(ctx, "scenes.Dispatch",
+		attrSceneID.String(scene.SceneID), attrVariantID.String(scene.VariantID), attrDeviceCount.Int(len(queues)))
+	defer func() { xtrace.End(span, err) }()
 
 	var wg sync.WaitGroup
 	for i, queue := range queues {
@@ -567,6 +608,10 @@ func (s *SceneService) dispatch(ctx context.Context, room *devices.Room, scene s
 func (s *SceneService) applyQueue(ctx context.Context, scene scenes.Ref, queue deviceQueue) error {
 	driver, ok := s.drivers[queue.device.Integration]
 	if !ok {
+		// Instructions of a driver are logged by the DeviceMonitor, without one nobody else does
+		SceneLogger.From(ctx, "deviceId", queue.device.ID, "integration", queue.device.Integration, "sceneId", scene.SceneID).
+			Warn("could not instruct device", "error", ErrNoDriver)
+
 		return fmt.Errorf("device %q (%s): %w", queue.device.ID, queue.device.Integration, ErrNoDriver)
 	}
 

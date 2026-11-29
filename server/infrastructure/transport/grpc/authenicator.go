@@ -7,6 +7,8 @@ import (
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/trace"
 )
 
 var _ connect.Interceptor = &Authenticator{}
@@ -82,6 +84,9 @@ func (j *Authenticator) validateAndInject(ctx context.Context, headers http.Head
 	logger := logging.From(ctx).With("user.valid", valid, "user.id", claims.User.ID, "user.name", claims.User.Name)
 	ctx = authentication.ContextWithJWT(ctx, claims, valid)
 	ctx = logging.Context(ctx, logger)
+	if valid {
+		trace.SpanFromContext(ctx).SetAttributes(attribute.String("user.id", claims.User.ID))
+	}
 
 	return ctx
 }

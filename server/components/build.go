@@ -118,8 +118,8 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		ReadyChecker:     lfManager,
 		Interceptors: []connect.Interceptor{
 			telemetry.TraceGRPCMiddleware(tracingCfg),
-			&grpc.LoggingInterceptor{},
 			grpc.NewAuthenticator(jwtService),
+			&grpc.LoggingInterceptor{}, // After the authenticator, so failed calls are logged with who made them
 		},
 	}
 	routerRpcs := &RouterRPCS{

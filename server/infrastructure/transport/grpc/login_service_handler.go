@@ -10,6 +10,7 @@ import (
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xcrypto"
 	usersv1 "github.com/DaanV2/mechanus/server/proto/users/v1"
@@ -70,11 +71,15 @@ func (l *LoginServiceHandler) Login(ctx context.Context, req *connect.Request[us
 	hash := dummyPasswordHash()
 	if err == nil {
 		hash = u.PasswordHash
+	} else if !persistence.IsNotExist(err) {
+		// The caller is told the same as for a wrong password, so this is the only trace of it
+		LoginLogger.From(ctx).Error("could not look up the user", "username", username, "error", err)
 	}
 
 	ok, cerr := xcrypto.ComparePassword(hash, []byte(password))
 	if err != nil || cerr != nil || !ok {
 		l.limiter.Failed(username)
+		LoginLogger.From(ctx).Warn("login failed", "username", username)
 
 		return nil, connect.NewError(connect.CodeUnauthenticated, ErrInvalidUserPassword)
 	}
@@ -89,6 +94,8 @@ func (l *LoginServiceHandler) login(ctx context.Context, u *models.User) (*conne
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("cannot create token: %w", err))
 	}
+
+	LoginLogger.From(ctx).Info("user logged in", "userId", u.ID)
 
 	resp := connect.NewResponse(&usersv1.LoginResponse{Token: tokens.Access, Type: "Bearer", RefreshToken: tokens.Refresh})
 
