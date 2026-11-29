@@ -10,6 +10,7 @@ import (
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xcrypto"
 	usersv1 "github.com/DaanV2/mechanus/server/proto/users/v1"
 	"github.com/DaanV2/mechanus/server/proto/users/v1/usersv1connect"
@@ -79,7 +80,11 @@ func (l *LoginServiceHandler) Login(ctx context.Context, req *connect.Request[us
 	}
 	l.limiter.Succeeded(username)
 
-	// Valid user, start a new session for them
+	return l.login(ctx, u)
+}
+
+// login starts a new session for the user, the caller has verified who they are.
+func (l *LoginServiceHandler) login(ctx context.Context, u *models.User) (*connect.Response[usersv1.LoginResponse], error) {
 	tokens, err := l.jwts.CreateSession(ctx, u, authentication.GrantPassword)
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("cannot create token: %w", err))
@@ -117,7 +122,12 @@ func (l *LoginServiceHandler) Refresh(ctx context.Context, req *connect.Request[
 		return nil, connect.NewError(connect.CodeUnauthenticated, errors.New("user no longer exists"))
 	}
 
-	tokens, err := l.jwts.RefreshSession(ctx, u, claims.ID)
+	return l.refresh(ctx, u, claims.ID)
+}
+
+// refresh signs new tokens for the session of the user, the caller has done the checks.
+func (l *LoginServiceHandler) refresh(ctx context.Context, u *models.User, session string) (*connect.Response[usersv1.RefreshTokenResponse], error) {
+	tokens, err := l.jwts.RefreshSession(ctx, u, session)
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
@@ -151,6 +161,11 @@ func (l *LoginServiceHandler) Logout(ctx context.Context, req *connect.Request[u
 		claims = jwt.Claims
 	}
 
+	return l.logout(ctx, claims)
+}
+
+// logout revokes the session of the claims, the caller has verified them.
+func (l *LoginServiceHandler) logout(ctx context.Context, claims *authentication.JWTClaims) (*connect.Response[usersv1.LogoutResponse], error) {
 	if _, err := l.jtis.Revoke(ctx, claims.ID); err != nil {
 		LoginLogger.From(ctx).Error("error revoking session", "error", err, "jti", claims.ID)
 

@@ -17,6 +17,11 @@ func (s *SceneServiceHandler) ListDeviceStatuses(ctx context.Context, _ *connect
 		return nil, err
 	}
 
+	return s.listDeviceStatuses(ctx)
+}
+
+// listDeviceStatuses returns the status of the devices in the room, the caller has done the checks.
+func (s *SceneServiceHandler) listDeviceStatuses(ctx context.Context) (*connect.Response[scenesv1.ListDeviceStatusesResponse], error) {
 	statuses, err := s.devices.Statuses(ctx)
 	if err != nil {
 		SceneLogger.From(ctx).Error("could not read the device statuses", "error", err)

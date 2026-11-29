@@ -9,6 +9,7 @@ import (
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
+	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xerrors"
@@ -54,18 +55,21 @@ func (c *CampaignServiceHandler) Create(ctx context.Context, req *connect.Reques
 		return nil, connect.NewError(connect.CodeInvalidArgument, ErrInvalidCampaignName)
 	}
 
-	logger := CampaignLogger.From(ctx, "userId", jwt.Claims.User.ID, "campaignName", name)
-
 	user, err := c.users.Get(ctx, jwt.Claims.User.ID)
 	if err != nil {
-		logger.Error("error during retrieve of user", "error", err)
+		CampaignLogger.From(ctx, "userId", jwt.Claims.User.ID, "campaignName", name).Error("error during retrieve of user", "error", err)
 
 		return nil, connect.NewError(connect.CodePermissionDenied, xerrors.ErrNotExist)
 	}
 
-	campaign := &models.Campaign{Name: name, Description: strings.TrimSpace(req.Msg.GetDescription())}
-	err = c.campaigns.CreateWithUser(ctx, campaign, user)
-	if err != nil {
+	return c.create(ctx, user, name, strings.TrimSpace(req.Msg.GetDescription()))
+}
+
+// create makes a campaign owned by the user, the caller has done the checks.
+func (c *CampaignServiceHandler) create(ctx context.Context, user *models.User, name, description string) (*connect.Response[campaignsv1.CreateCampaignResponse], error) {
+	campaign := &models.Campaign{Name: name, Description: description}
+	if err := c.campaigns.CreateWithUser(ctx, campaign, user); err != nil {
+		logger := CampaignLogger.From(ctx, "userId", user.ID, "campaignName", name)
 		logger.Error("error during creation of campaign", "error", err)
 
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -97,7 +101,15 @@ func (c *CampaignServiceHandler) List(ctx context.Context, _ *connect.Request[ca
 		return nil, err
 	}
 
-	var campaigns []*models.Campaign
+	return c.list(ctx, jwt)
+}
+
+// list returns the campaigns the caller can see, the caller has done the checks.
+func (c *CampaignServiceHandler) list(ctx context.Context, jwt authentication.JWTContext) (*connect.Response[campaignsv1.ListCampaignsResponse], error) {
+	var (
+		campaigns []*models.Campaign
+		err       error
+	)
 	if jwt.IsAuthenicatedWithRole(roles.Admin) {
 		campaigns, err = c.campaigns.List(ctx)
 	} else {

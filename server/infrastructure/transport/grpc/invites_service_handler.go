@@ -40,7 +40,13 @@ func (h *InviteServiceHandler) Create(ctx context.Context, req *connect.Request[
 	}
 
 	validFor := time.Duration(req.Msg.GetValidForSeconds()) * time.Second
-	invite, err := h.invites.Create(ctx, jwt.Claims.User.ID, validFor)
+
+	return h.create(ctx, jwt.Claims.User.ID, validFor)
+}
+
+// create makes an invite on behalf of the admin, the caller has done the checks.
+func (h *InviteServiceHandler) create(ctx context.Context, adminID string, validFor time.Duration) (*connect.Response[usersv1.CreateInviteResponse], error) {
+	invite, err := h.invites.Create(ctx, adminID, validFor)
 	if err != nil {
 		InviteLogger.From(ctx).Error("error creating invite", "error", err)
 
@@ -58,6 +64,11 @@ func (h *InviteServiceHandler) List(ctx context.Context, _ *connect.Request[user
 		return nil, err
 	}
 
+	return h.list(ctx)
+}
+
+// list returns the usable invites, the caller has done the checks.
+func (h *InviteServiceHandler) list(ctx context.Context) (*connect.Response[usersv1.ListInvitesResponse], error) {
 	invites, err := h.invites.ListUsable(ctx)
 	if err != nil {
 		InviteLogger.From(ctx).Error("error listing invites", "error", err)
@@ -79,7 +90,12 @@ func (h *InviteServiceHandler) Revoke(ctx context.Context, req *connect.Request[
 		return nil, err
 	}
 
-	if err := h.invites.Revoke(ctx, req.Msg.GetId()); err != nil {
+	return h.revoke(ctx, req.Msg.GetId())
+}
+
+// revoke ends the invite, the caller has done the checks.
+func (h *InviteServiceHandler) revoke(ctx context.Context, id string) (*connect.Response[usersv1.RevokeInviteResponse], error) {
+	if err := h.invites.Revoke(ctx, id); err != nil {
 		if errors.Is(err, application.ErrInviteInvalid) {
 			return nil, connect.NewError(connect.CodeNotFound, err)
 		}
@@ -116,7 +132,12 @@ func (h *InviteServiceHandler) Accept(ctx context.Context, req *connect.Request[
 		return nil, connect.NewError(connect.CodeInvalidArgument, ErrInvalidUserPassword)
 	}
 
-	user, err := h.invites.Accept(ctx, req.Msg.GetId(), username, []byte(password))
+	return h.accept(ctx, req.Msg.GetId(), username, password)
+}
+
+// accept creates an account with the invite, the caller has done the checks.
+func (h *InviteServiceHandler) accept(ctx context.Context, inviteID, username, password string) (*connect.Response[usersv1.AcceptInviteResponse], error) {
+	user, err := h.invites.Accept(ctx, inviteID, username, []byte(password))
 	if err != nil {
 		switch {
 		case errors.Is(err, application.ErrInviteInvalid):
