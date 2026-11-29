@@ -109,4 +109,4 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 Changes that don't belong to a milestone yet.
 
-None right now.
+- [`add-map-walls-and-lights`](./changes/add-map-walls-and-lights/): wall, door and light layers, kept when importing maps; waits on a feature that uses them
