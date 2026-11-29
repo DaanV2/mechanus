@@ -10,6 +10,7 @@ on:
     types:
       - synchronize
       - ready_for_review
+      - opened
   push:
     branches:
       - main
