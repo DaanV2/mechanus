@@ -4,13 +4,18 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// maps/rootCmd represents the maps/root command
-var rootCmd = &cobra.Command{
-	Use:   "maps",
-	Short: "manage maps",
+// newRootCmd creates the maps/root command
+func newRootCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "maps",
+		Short: "manage maps",
+	}
+	cmd.AddCommand(newImportCmd())
+
+	return cmd
 }
 
 // AddCommand adds the maps command to the parent command.
 func AddCommand(parent *cobra.Command) {
-	parent.AddCommand(rootCmd)
+	parent.AddCommand(newRootCmd())
 }

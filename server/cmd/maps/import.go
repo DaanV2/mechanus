@@ -1,34 +1,143 @@
 package cmd_maps
 
 import (
+	"errors"
+	"fmt"
+	"io"
+	"path/filepath"
+	"strings"
+
+	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/components"
+	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/spf13/cobra"
 )
 
-// config/importCmd represents the config/save command
-var importCmd = &cobra.Command{
-	Use:     "import [filepath]",
-	Short:   "Imports the given universal vtt map",
-	Example: "mechanus maps import ./dungeon.dd2vtt",
-	RunE:    importCmdWorkload,
-	Args:    cobra.ExactArgs(1),
-}
+const (
+	sceneFlag    = "scene"
+	nameFlag     = "name"
+	forceFlag    = "force"
+	cleanAllFlag = "clean-all"
+)
 
-func init() {
-	rootCmd.AddCommand(importCmd)
+var errEmptyFlag = errors.New("flag needs a value")
 
-	// Here you will define your flags and configuration settings.
+// newImportCmd creates the maps/import command.
+func newImportCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "import [filepath]",
+		Short: "Imports the given universal vtt map",
+		Long: `Converts a Universal VTT map (.dd2vtt) into a battle map file and its image, and
+writes them to the folder of a scene in the app config folder:
 
-	// Cobra supports Persistent Flags which will work for this command
-	// and all subcommands, e.g.:
-	// config/pathCmd.PersistentFlags().String("foo", "", "A help for foo")
+  scenes/<scene>/maps/<name>.map.json
+  scenes/<scene>/images/<name>.png (or .jpg, .webp)
 
-	// Cobra supports local flags which will only run when this command
-	// is called directly, e.g.:
-	// config/pathCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
+Walls, doors, windows and lights are not part of a battle map and are left out.
+Existing files are only overwritten with --force. --clean-all removes everything
+in the folder of the scene before writing.
+
+Dungeondraft maps (.dungeondraft_map) can't be imported yet.`,
+		Example: `mechanus maps import cave.dd2vtt
+mechanus maps import cave.dd2vtt --force
+mechanus maps import "./The Cave.dd2vtt" --scene dungeon --name cave`,
+		RunE: importCmdWorkload,
+		Args: cobra.ExactArgs(1),
+	}
+
+	flags := cmd.Flags()
+	flags.String(sceneFlag, "", "ID of the scene to add the map to (default: made from the file name)")
+	flags.String(nameFlag, "", "Name of the map and its files (default: the file name without extension)")
+	flags.Bool(forceFlag, false, "Overwrite the map file and image when they exist")
+	flags.Bool(cleanAllFlag, false, "Remove everything in the folder of the scene before writing, does not need --"+forceFlag)
+
+	return cmd
 }
 
 func importCmdWorkload(cmd *cobra.Command, args []string) error {
-	// TODO: Implement the import functionality
+	request, err := importRequest(cmd, args[0])
+	if err != nil {
+		return err
+	}
+	service, err := components.BuildMapImportService()
+	if err != nil {
+		return err
+	}
+
+	result, err := service.Import(cmd.Context(), request)
+	switch {
+	case errors.Is(err, scenes.ErrBattleMapExists):
+		return fmt.Errorf("%w\nUse --%s to overwrite, or --%s to empty the folder of the scene first",
+			err, forceFlag, cleanAllFlag)
+	case errors.Is(err, application.ErrImportSceneID):
+		return fmt.Errorf("set a scene id with --%s: %w", sceneFlag, err)
+	case err != nil:
+		return err
+	}
+
+	if _, err := io.WriteString(cmd.OutOrStdout(), report(result)); err != nil {
+		return fmt.Errorf("reporting the import: %w", err)
+	}
+	if result.SceneProblem != nil {
+		cmd.PrintErrf("Scene %q has no config that can be loaded yet: %v\n", result.SceneID, result.SceneProblem)
+	}
 
 	return nil
+}
+
+// importRequest reads what to import from the flags.
+func importRequest(cmd *cobra.Command, file string) (application.MapImport, error) {
+	request := application.MapImport{File: file, Mode: scenes.KeepExisting}
+	flags := cmd.Flags()
+
+	for flag, value := range map[string]*string{sceneFlag: &request.SceneID, nameFlag: &request.Name} {
+		v, err := flags.GetString(flag)
+		if err != nil {
+			return request, err
+		}
+		// Empty would silently mean the default
+		if flags.Changed(flag) && v == "" {
+			return request, fmt.Errorf("--%s: %w", flag, errEmptyFlag)
+		}
+		*value = v
+	}
+
+	force, forceErr := flags.GetBool(forceFlag)
+	cleanAll, cleanErr := flags.GetBool(cleanAllFlag)
+	switch {
+	case cleanAll:
+		request.Mode = scenes.EmptyFolder
+	case force:
+		request.Mode = scenes.ReplaceExisting
+	}
+
+	return request, errors.Join(forceErr, cleanErr)
+}
+
+// report tells what was written, what was lost, and how to use the map.
+func report(result *application.ImportedMap) string {
+	b := &strings.Builder{}
+	list := func(title string, items []string) {
+		if len(items) == 0 {
+			return
+		}
+		b.WriteString(title + ":\n")
+		for _, item := range items {
+			fmt.Fprintf(b, "  %s\n", item)
+		}
+	}
+
+	if result.AdaptedSceneID {
+		fmt.Fprintf(b, "The file name isn't a scene ID, using scene %q. Choose another with --%s.\n", result.SceneID, sceneFlag)
+	}
+	list("Removed from the folder first", result.Removed)
+	fmt.Fprintf(b, "Imported a %d x %d map into scene %q:\n", result.Columns, result.Rows, result.SceneID)
+	for _, p := range []string{result.MapPath, result.ImagePath} {
+		fmt.Fprintf(b, "  %s\n", filepath.Join(result.Folder, filepath.FromSlash(p)))
+	}
+	list("Overwritten", result.Replaced)
+	list("Left out, as a battle map can't hold it", result.Dropped)
+	fmt.Fprintf(b, "Show the map with this screen instruction in the scene config:\n  { view: battlemap, asset: %q }\n", result.MapPath)
+
+	return b.String()
 }

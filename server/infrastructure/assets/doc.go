@@ -11,5 +11,5 @@
 // does not change.
 //
 // [Store] reads and serves the files, [Manager] lets the GM list, upload, rename and delete the images and
-// videos among them.
+// videos among them, and adds imported battle maps.
 package assets

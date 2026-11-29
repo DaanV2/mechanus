@@ -55,7 +55,7 @@ All technical adapters. See dedicated sub-docs for detail:
 | `transport/mdns`      | mDNS LAN discovery                                             | [mdns.md](./mdns.md)                                                      |
 | `transport/routers`   | Assembles all HTTP routes                                      | [communication.md](./communication.md)                                    |
 | `transport/websocket` | WebSocket upgrade + screen state streaming                     | [communication.md](./communication.md)                                    |
-| `vttrpg`              | VTTRPG file format parsers _(planned)_                         | —                                                                         |
+| `vttrpg`              | Reads Universal VTT maps; Dungeondraft maps are a stub         | [../../configuration/battle-maps.md](../configuration/battle-maps.md)     |
 
 ### components — composition root
 

@@ -52,8 +52,9 @@ type Asset struct {
 	ModTime   time.Time
 }
 
-// Manager lists and changes the asset files of scenes and the shared folder. It only touches images and videos:
-// everything else in those folders, such as battle map files, is left alone. Safe for concurrent use.
+// Manager lists and changes the asset files of scenes and the shared folder. It manages images and videos:
+// everything else in those folders is left alone, apart from [Manager.WriteBattleMap] importing battle maps.
+// Safe for concurrent use.
 //
 // Every method takes the scene the asset belongs to, empty for the shared folder, and paths relative to that
 // folder. File access is confined to the folder, also through symbolic links.

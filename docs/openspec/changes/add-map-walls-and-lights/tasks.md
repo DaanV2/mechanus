@@ -1,0 +1,12 @@
+# Tasks
+
+## 1. Format and import
+
+- [ ] 1.1 Resolve the open questions in design.md and update the specs
+- [ ] 1.2 Add wall and light layers to the battle map model and document them; verify with tests
+- [ ] 1.3 Keep walls, doors, windows and lights in the Universal VTT import; verify with a fixture-based test
+- [ ] 1.4 Run `just server lint` and `just server test` and fix every reported issue
+
+## Workflow follow-up
+
+- Archive the change and update its entry in the milestone list in docs/openspec/README.md.

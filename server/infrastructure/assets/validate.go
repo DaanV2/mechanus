@@ -21,6 +21,18 @@ const (
 // than what keeps a path inside its folder: on Windows `\` separates folders too, `:` names a stream of a file and
 // trailing dots and spaces are dropped from names.
 func validatePath(p string) error {
+	if err := validateNames(p); err != nil {
+		return err
+	}
+	if _, ok := mediaTypes[strings.ToLower(path.Ext(p))]; !ok {
+		return fmt.Errorf("path %q: %w", p, ErrUnsupportedType)
+	}
+
+	return nil
+}
+
+// validateNames checks that a path stays inside its folder and that each part of it can be used as a name.
+func validateNames(p string) error {
 	if p == "." || len(p) > maxPathLength || !utf8.ValidString(p) || !fs.ValidPath(p) {
 		return fmt.Errorf("path %q: %w", p, ErrInvalidAsset)
 	}
@@ -28,9 +40,6 @@ func validatePath(p string) error {
 		if !validName(name) {
 			return fmt.Errorf("path %q: %w: %q can't be used as a name", p, ErrInvalidAsset, name)
 		}
-	}
-	if _, ok := mediaTypes[strings.ToLower(path.Ext(p))]; !ok {
-		return fmt.Errorf("path %q: %w", p, ErrUnsupportedType)
 	}
 
 	return nil
