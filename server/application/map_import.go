@@ -1,0 +1,191 @@
+package application
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"path"
+	"path/filepath"
+	"strings"
+
+	"github.com/DaanV2/mechanus/server/engine/scenes"
+)
+
+const (
+	// The folders of a scene an imported map is written to, as in docs/configuration/battle-maps.md
+	importedMapsFolder   = "maps"
+	importedImagesFolder = "images"
+)
+
+var (
+	// ErrImportSceneID is returned when a map can't be imported into a scene with the ID.
+	ErrImportSceneID = errors.New("can't use the scene id, ids consist of letters, digits, - and _")
+	// ErrImportName is returned for a map name that can't be used.
+	ErrImportName = errors.New("invalid map name")
+	// ErrImportInFolder is returned when emptying the scene's folder would remove the file that is imported.
+	ErrImportInFolder = errors.New("the imported file is in the folder that would be emptied, move it elsewhere first")
+)
+
+// SourceMap is a map read from the file of another map maker.
+type SourceMap interface {
+	// ImageData is the content of the map's image.
+	ImageData() []byte
+	// ImageExtension is the file extension of the image, including the dot.
+	ImageExtension() (string, error)
+	// BattleMap converts the map to a battle map showing the image at imageRef.
+	BattleMap(name, imageRef string) (*scenes.BattleMap, error)
+	// Dropped describes what of the map a battle map can't hold.
+	Dropped() []string
+}
+
+// MapReader reads a map file.
+type MapReader func(file string) (SourceMap, error)
+
+// MapReaders are the formats maps can be imported from.
+type MapReaders struct {
+	Default     MapReader            // Reads files with an extension that isn't listed
+	ByExtension map[string]MapReader // Keyed by lower case extension, including the dot
+}
+
+// MapSceneLookup finds the configuration of a scene.
+type MapSceneLookup interface {
+	GetSceneConfig(ctx context.Context, sceneID string) (*scenes.Config, error)
+}
+
+// MapSceneFolders are the folders of the scenes that maps are imported into.
+type MapSceneFolders interface {
+	WriteBattleMap(sceneID string, files scenes.BattleMapFiles) (*scenes.WrittenBattleMap, error)
+	InSceneFolder(sceneID, file string) (bool, error)
+	SceneFolder(sceneID string) string
+}
+
+// MapImport is a map file to import.
+type MapImport struct {
+	File    string
+	SceneID string // Scene to add the map to, empty to take it from the file name
+	Name    string // Name of the map and its files, empty to take the file name
+	Mode    scenes.WriteMode
+}
+
+// ImportedMap tells what an import did.
+type ImportedMap struct {
+	scenes.WrittenBattleMap
+
+	SceneID        string
+	AdaptedSceneID bool   // The file name isn't a scene ID, SceneID was made from it
+	Folder         string // The folder of the scene
+	MapPath        string // Relative to the folder, as are the other paths
+	ImagePath      string
+	Columns, Rows  int
+	Dropped        []string // What of the map was left out
+	SceneProblem   error    // Why the scene's configuration can't be loaded, nil when it can
+}
+
+// MapImportService imports maps made elsewhere into the folders of scenes.
+type MapImportService struct {
+	scenes  MapSceneLookup
+	folders MapSceneFolders
+	readers MapReaders
+}
+
+// NewMapImportService creates a new MapImportService.
+func NewMapImportService(sceneLookup MapSceneLookup, folders MapSceneFolders, readers MapReaders) *MapImportService {
+	return &MapImportService{scenes: sceneLookup, folders: folders, readers: readers}
+}
+
+// Import converts a map file into a battle map and writes it, with its image, into the folder of a scene.
+func (s *MapImportService) Import(ctx context.Context, in MapImport) (*ImportedMap, error) {
+	result, name, err := importTarget(in)
+	if err != nil {
+		return nil, err
+	}
+
+	// The scene is checked before the file is read, as that can take a while
+	_, result.SceneProblem = s.scenes.GetSceneConfig(ctx, result.SceneID)
+	if result.SceneProblem != nil && !errors.Is(result.SceneProblem, scenes.ErrSceneNotFound) {
+		return nil, fmt.Errorf("%w: %w", ErrImportSceneID, result.SceneProblem)
+	}
+
+	files, err := s.read(in.File, name, result)
+	if err != nil {
+		return nil, err
+	}
+	files.Mode = in.Mode
+
+	if in.Mode == scenes.EmptyFolder {
+		inside, err := s.folders.InSceneFolder(result.SceneID, in.File)
+		if err != nil {
+			return nil, err
+		}
+		if inside {
+			return nil, fmt.Errorf("%s: %w", in.File, ErrImportInFolder)
+		}
+	}
+
+	written, err := s.folders.WriteBattleMap(result.SceneID, *files)
+	if err != nil {
+		return nil, fmt.Errorf("adding map to scene %q: %w", result.SceneID, err)
+	}
+	result.WrittenBattleMap = *written
+	result.Folder = s.folders.SceneFolder(result.SceneID)
+
+	return result, nil
+}
+
+// read converts the map file, and notes in result what the conversion makes of it.
+func (s *MapImportService) read(file, name string, result *ImportedMap) (*scenes.BattleMapFiles, error) {
+	reader, ok := s.readers.ByExtension[strings.ToLower(filepath.Ext(file))]
+	if !ok {
+		reader = s.readers.Default
+	}
+
+	source, err := reader(file)
+	if err != nil {
+		return nil, fmt.Errorf("reading map: %w", err)
+	}
+	ext, err := source.ImageExtension()
+	if err != nil {
+		return nil, fmt.Errorf("reading map: %w", err)
+	}
+	result.ImagePath = path.Join(importedImagesFolder, name+ext)
+	result.MapPath = path.Join(importedMapsFolder, name+scenes.BattleMapExtension)
+
+	battleMap, err := source.BattleMap(name, result.ImagePath)
+	if err != nil {
+		return nil, fmt.Errorf("converting map: %w", err)
+	}
+	result.Columns, result.Rows = battleMap.Grid.Columns, battleMap.Grid.Rows
+	result.Dropped = source.Dropped()
+
+	return &scenes.BattleMapFiles{
+		MapPath:   result.MapPath,
+		Map:       battleMap,
+		ImagePath: result.ImagePath,
+		Image:     source.ImageData(),
+	}, nil
+}
+
+// importTarget determines the scene and the name of an imported map, from what is asked for and the file name.
+func importTarget(in MapImport) (*ImportedMap, string, error) {
+	stem := strings.TrimSuffix(filepath.Base(in.File), filepath.Ext(in.File))
+
+	name := in.Name
+	if name == "" {
+		name = stem
+	}
+	// A separator would put the files in another folder than documented
+	if strings.ContainsAny(name, `/\`) {
+		return nil, "", fmt.Errorf("%w: %q contains a path separator", ErrImportName, name)
+	}
+
+	result := &ImportedMap{SceneID: in.SceneID}
+	if result.SceneID == "" {
+		result.SceneID = scenes.IDFromName(stem)
+		result.AdaptedSceneID = result.SceneID != stem
+		if result.SceneID == "" {
+			return nil, "", fmt.Errorf("%w: none can be made from the file name %q", ErrImportSceneID, stem)
+		}
+	}
+
+	return result, name, nil
+}

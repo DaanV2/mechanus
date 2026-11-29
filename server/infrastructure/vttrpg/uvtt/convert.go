@@ -33,6 +33,11 @@ var imageExtensions = map[string]string{
 	"image/webp": ".webp",
 }
 
+// ImageData returns the content of the map's image.
+func (d *MapData) ImageData() []byte {
+	return d.Image
+}
+
 // ImageExtension returns the file extension for the image of the map, including the dot. The type is taken from
 // the content of the image, as the file doesn't name it.
 func (d *MapData) ImageExtension() (string, error) {

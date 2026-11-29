@@ -4,36 +4,23 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"os"
-	"path"
 	"path/filepath"
 	"strings"
 
+	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/components"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/infrastructure/assets"
-	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
-	"github.com/DaanV2/mechanus/server/infrastructure/vttrpg/uvtt"
-	"github.com/DaanV2/mechanus/server/pkg/paths"
 	"github.com/spf13/cobra"
 )
 
 const (
-	sceneFlag = "scene"
-	nameFlag  = "name"
-
-	// The folders of a scene an imported map is written to, as in docs/configuration/battle-maps.md
-	mapsFolder   = "maps"
-	imagesFolder = "images"
+	sceneFlag    = "scene"
+	nameFlag     = "name"
+	forceFlag    = "force"
+	cleanAllFlag = "clean-all"
 )
 
-var errInvalidName = errors.New("invalid map name")
-
-// importTarget is where an imported map goes.
-type importTarget struct {
-	dir     string // The app config dir
-	sceneID string
-	name    string // Name of the map and its files
-}
+var errEmptyFlag = errors.New("flag needs a value")
 
 // newImportCmd creates the maps/import command.
 func newImportCmd() *cobra.Command {
@@ -47,119 +34,110 @@ writes them to the folder of a scene in the app config folder:
   scenes/<scene>/images/<name>.png (or .jpg, .webp)
 
 Walls, doors, windows and lights are not part of a battle map and are left out.
-Existing files are not replaced.`,
+Existing files are only overwritten with --force. --clean-all removes everything
+in the folder of the scene before writing.
+
+Dungeondraft maps (.dungeondraft_map) can't be imported yet.`,
 		Example: `mechanus maps import cave.dd2vtt
+mechanus maps import cave.dd2vtt --force
 mechanus maps import "./The Cave.dd2vtt" --scene dungeon --name cave`,
 		RunE: importCmdWorkload,
 		Args: cobra.ExactArgs(1),
 	}
 
 	flags := cmd.Flags()
-	flags.String(sceneFlag, "", "ID of the scene to add the map to (default: the file name without extension)")
+	flags.String(sceneFlag, "", "ID of the scene to add the map to (default: made from the file name)")
 	flags.String(nameFlag, "", "Name of the map and its files (default: the file name without extension)")
+	flags.Bool(forceFlag, false, "Overwrite the map file and image when they exist")
+	flags.Bool(cleanAllFlag, false, "Remove everything in the folder of the scene before writing, does not need --"+forceFlag)
 
 	return cmd
 }
 
 func importCmdWorkload(cmd *cobra.Command, args []string) error {
-	file := args[0]
-	target, err := targetOf(cmd, file)
+	request, err := importRequest(cmd, args[0])
+	if err != nil {
+		return err
+	}
+	service, err := components.BuildMapImportService()
 	if err != nil {
 		return err
 	}
 
-	// The scene is checked before the file is read, as that can take a while
-	store := scenestore.NewConfigStore(target.dir, scenestore.RoomID)
-	_, sceneErr := store.GetSceneConfig(cmd.Context(), target.sceneID)
-	if sceneErr != nil && !errors.Is(sceneErr, scenes.ErrSceneNotFound) {
-		return fmt.Errorf("scene id (set one with --%s, using letters, digits, - and _): %w", sceneFlag, sceneErr)
+	result, err := service.Import(cmd.Context(), request)
+	switch {
+	case errors.Is(err, scenes.ErrBattleMapExists):
+		return fmt.Errorf("%w\nUse --%s to overwrite, or --%s to empty the folder of the scene first",
+			err, forceFlag, cleanAllFlag)
+	case errors.Is(err, application.ErrImportSceneID):
+		return fmt.Errorf("set a scene id with --%s: %w", sceneFlag, err)
+	case err != nil:
+		return err
 	}
 
-	data, err := uvtt.Open(file, uvtt.MaxFileSize)
-	if err != nil {
-		return fmt.Errorf("reading map: %w", err)
-	}
-	ext, err := data.ImageExtension()
-	if err != nil {
-		return fmt.Errorf("reading map: %w", err)
-	}
-	imagePath := path.Join(imagesFolder, target.name+ext)
-	battleMap, err := data.BattleMap(target.name, imagePath)
-	if err != nil {
-		return fmt.Errorf("converting map: %w", err)
-	}
-
-	add := assets.NewBattleMap{
-		MapPath:   path.Join(mapsFolder, target.name+scenes.BattleMapExtension),
-		Map:       battleMap,
-		ImagePath: imagePath,
-		Image:     data.Image,
-	}
-	manager := assets.NewManager(target.dir, assets.NewStore(os.DirFS(target.dir)), store, assets.MaxUploadSize())
-	if err := manager.AddBattleMap(target.sceneID, add); err != nil {
-		return fmt.Errorf("adding map to scene %q: %w", target.sceneID, err)
-	}
-
-	if _, err := io.WriteString(cmd.OutOrStdout(), report(target, &add, data.Dropped())); err != nil {
+	if _, err := io.WriteString(cmd.OutOrStdout(), report(result)); err != nil {
 		return fmt.Errorf("reporting the import: %w", err)
 	}
-	if sceneErr != nil {
-		cmd.PrintErrf("Scene %q has no config that can be loaded yet: %v\n", target.sceneID, sceneErr)
+	if result.SceneProblem != nil {
+		cmd.PrintErrf("Scene %q has no config that can be loaded yet: %v\n", result.SceneID, result.SceneProblem)
 	}
 
 	return nil
 }
 
-// targetOf determines where the map in file goes, from the flags and the file name.
-func targetOf(cmd *cobra.Command, file string) (*importTarget, error) {
-	stem := strings.TrimSuffix(filepath.Base(file), filepath.Ext(file))
+// importRequest reads what to import from the flags.
+func importRequest(cmd *cobra.Command, file string) (application.MapImport, error) {
+	request := application.MapImport{File: file, Mode: scenes.KeepExisting}
+	flags := cmd.Flags()
 
-	sceneID, err := flagOr(cmd, sceneFlag, stem)
-	if err != nil {
-		return nil, err
-	}
-	name, err := flagOr(cmd, nameFlag, stem)
-	if err != nil {
-		return nil, err
-	}
-	// A separator would put the files in another folder than documented
-	if strings.ContainsAny(name, `/\`) {
-		return nil, fmt.Errorf("%w: %q contains a path separator", errInvalidName, name)
-	}
-
-	dir, err := paths.GetAppConfigDir()
-	if err != nil {
-		return nil, fmt.Errorf("app config dir: %w", err)
+	for flag, value := range map[string]*string{sceneFlag: &request.SceneID, nameFlag: &request.Name} {
+		v, err := flags.GetString(flag)
+		if err != nil {
+			return request, err
+		}
+		// Empty would silently mean the default
+		if flags.Changed(flag) && v == "" {
+			return request, fmt.Errorf("--%s: %w", flag, errEmptyFlag)
+		}
+		*value = v
 	}
 
-	return &importTarget{dir: dir, sceneID: sceneID, name: name}, nil
+	force, forceErr := flags.GetBool(forceFlag)
+	cleanAll, cleanErr := flags.GetBool(cleanAllFlag)
+	switch {
+	case cleanAll:
+		request.Mode = scenes.EmptyFolder
+	case force:
+		request.Mode = scenes.ReplaceExisting
+	}
+
+	return request, errors.Join(forceErr, cleanErr)
 }
 
 // report tells what was written, what was lost, and how to use the map.
-func report(target *importTarget, added *assets.NewBattleMap, dropped []string) string {
-	folder := filepath.Join(target.dir, "scenes", target.sceneID)
-
+func report(result *application.ImportedMap) string {
 	b := &strings.Builder{}
-	fmt.Fprintf(b, "Imported a %d x %d map into scene %q:\n", added.Map.Grid.Columns, added.Map.Grid.Rows, target.sceneID)
-	for _, p := range []string{added.MapPath, added.ImagePath} {
-		fmt.Fprintf(b, "  %s\n", filepath.Join(folder, filepath.FromSlash(p)))
-	}
-	if len(dropped) > 0 {
-		b.WriteString("Left out, as a battle map can't hold it:\n")
-		for _, d := range dropped {
-			fmt.Fprintf(b, "  %s\n", d)
+	list := func(title string, items []string) {
+		if len(items) == 0 {
+			return
+		}
+		b.WriteString(title + ":\n")
+		for _, item := range items {
+			fmt.Fprintf(b, "  %s\n", item)
 		}
 	}
-	fmt.Fprintf(b, "Show the map with this screen instruction in the scene config:\n  { view: battlemap, asset: %q }\n", added.MapPath)
+
+	if result.AdaptedSceneID {
+		fmt.Fprintf(b, "The file name isn't a scene ID, using scene %q. Choose another with --%s.\n", result.SceneID, sceneFlag)
+	}
+	list("Removed from the folder first", result.Removed)
+	fmt.Fprintf(b, "Imported a %d x %d map into scene %q:\n", result.Columns, result.Rows, result.SceneID)
+	for _, p := range []string{result.MapPath, result.ImagePath} {
+		fmt.Fprintf(b, "  %s\n", filepath.Join(result.Folder, filepath.FromSlash(p)))
+	}
+	list("Overwritten", result.Replaced)
+	list("Left out, as a battle map can't hold it", result.Dropped)
+	fmt.Fprintf(b, "Show the map with this screen instruction in the scene config:\n  { view: battlemap, asset: %q }\n", result.MapPath)
 
 	return b.String()
-}
-
-// flagOr returns the value of a string flag, or fallback when the flag isn't given.
-func flagOr(cmd *cobra.Command, flag, fallback string) (string, error) {
-	if !cmd.Flags().Changed(flag) {
-		return fallback, nil
-	}
-
-	return cmd.Flags().GetString(flag)
 }

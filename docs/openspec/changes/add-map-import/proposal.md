@@ -7,7 +7,7 @@ Milestone M2 (Scene authoring). GMs already have maps made in other tools. `mech
 ## What Changes
 
 - Import Universal VTT (`.dd2vtt`) files into a battle map
-- Import Dungeondraft maps
+- Import Dungeondraft maps from Dungeondraft's own format
 - Implement the `mechanus maps import` command
 
 ## Capabilities
@@ -23,4 +23,5 @@ None.
 ## Impact
 
 - `server/cmd` maps command
-- battle map writer
+- map import use case in `server/application`, wired in `server/components`
+- map readers and battle map writer in `server/infrastructure`

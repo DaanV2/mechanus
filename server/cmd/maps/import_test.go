@@ -7,11 +7,13 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/DaanV2/mechanus/server/application"
 	cmd_maps "github.com/DaanV2/mechanus/server/cmd/maps"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/screen"
+	"github.com/DaanV2/mechanus/server/infrastructure/vttrpg/dungeondraft"
 	"github.com/DaanV2/mechanus/server/infrastructure/vttrpg/uvtt"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -114,20 +116,115 @@ var _ = Describe("maps import", func() {
 		Expect(out).ToNot(ContainSubstring("has no config"))
 	})
 
-	It("doesn't replace an imported map", func(ctx SpecContext) {
-		add("cave.dd2vtt", fixture)
-		_, err := run(ctx, "cave.dd2vtt")
-		Expect(err).ToNot(HaveOccurred())
+	Describe("importing again", func() {
+		const (
+			mapFile = "scenes/cave/maps/cave.map.json"
+			image   = "scenes/cave/images/cave.png"
+			goblin  = "scenes/cave/tokens/goblin.png"
+		)
 
-		_, err = run(ctx, "cave.dd2vtt")
-		Expect(err).To(MatchError(assets.ErrAssetExists))
+		put := func(rel, content string) {
+			GinkgoHelper()
+			p := filepath.Join(config, filepath.FromSlash(rel))
+			Expect(os.MkdirAll(filepath.Dir(p), 0o750)).To(Succeed())
+			Expect(os.WriteFile(p, []byte(content), 0o600)).To(Succeed())
+		}
+
+		read := func(rel string) string {
+			GinkgoHelper()
+			data, err := fs.ReadFile(os.DirFS(config), rel)
+			Expect(err).ToNot(HaveOccurred())
+
+			return string(data)
+		}
+
+		BeforeEach(func() {
+			add("cave.dd2vtt", fixture)
+			put(mapFile, "my map")
+			put(goblin, "goblin")
+		})
+
+		It("fails when a file is there, and says which flags allow it", func(ctx SpecContext) {
+			_, err := run(ctx, "cave.dd2vtt")
+			Expect(err).To(And(
+				MatchError(assets.ErrAssetExists),
+				MatchError(ContainSubstring("--force")),
+				MatchError(ContainSubstring("--clean-all")),
+			))
+			Expect(written()).To(ConsistOf(mapFile, goblin))
+			Expect(read(mapFile)).To(Equal("my map"))
+		})
+
+		It("overwrites with --force, and keeps other files", func(ctx SpecContext) {
+			out, err := run(ctx, "cave.dd2vtt", "--force")
+			Expect(err).ToNot(HaveOccurred())
+			Expect(out).To(ContainSubstring("Overwritten:\n  maps/cave.map.json"))
+			Expect(written()).To(ConsistOf(mapFile, image, goblin))
+			Expect(read(mapFile)).To(ContainSubstring(`"images/cave.png"`))
+		})
+
+		It("empties the folder of the scene with --clean-all, without --force", func(ctx SpecContext) {
+			put("scenes/cave.yaml", "version: 1\nname: Cave\n")
+
+			out, err := run(ctx, "cave.dd2vtt", "--clean-all")
+			Expect(err).ToNot(HaveOccurred())
+			Expect(out).To(And(ContainSubstring("Removed from the folder first:"), ContainSubstring("tokens/")))
+			Expect(written()).To(ConsistOf("scenes/cave.yaml", mapFile, image))
+		})
+
+		It("removes nothing with --clean-all when the file isn't a map", func(ctx SpecContext) {
+			add("cave.dd2vtt", []byte(`{"nodes": {}}`))
+
+			_, err := run(ctx, "cave.dd2vtt", "--clean-all")
+			Expect(err).To(MatchError(uvtt.ErrInvalidMap))
+			Expect(written()).To(ConsistOf(mapFile, goblin))
+		})
+
+		It("doesn't remove the file it is importing", func(ctx SpecContext) {
+			put("scenes/cave/cave.dd2vtt", string(fixture))
+
+			_, err := run(ctx, filepath.Join(config, "scenes", "cave", "cave.dd2vtt"), "--clean-all")
+			Expect(err).To(MatchError(application.ErrImportInFolder))
+			Expect(written()).To(ConsistOf("scenes/cave/cave.dd2vtt", mapFile, goblin))
+		})
 	})
 
-	It("asks for a scene when the file name can't be one", func(ctx SpecContext) {
-		add("The Cave.dd2vtt", fixture)
+	DescribeTable("makes a scene ID from a file name that isn't one", func(ctx SpecContext, stem, sceneID string) {
+		add(stem+".dd2vtt", fixture)
 
-		_, err := run(ctx, "The Cave.dd2vtt")
+		out, err := run(ctx, stem+".dd2vtt")
+		Expect(err).ToNot(HaveOccurred())
+		Expect(written()).To(ConsistOf(
+			"scenes/"+sceneID+"/maps/"+stem+".map.json",
+			"scenes/"+sceneID+"/images/"+stem+".png",
+		))
+		Expect(out).To(ContainSubstring(`using scene "` + sceneID + `"`))
+	},
+		Entry("spaces", "The Cave", "The-Cave"),
+		Entry("punctuation", "The Cave (v2)", "The-Cave-v2"),
+	)
+
+	It("asks for a scene when nothing of the file name can be one", func(ctx SpecContext) {
+		add("(!).dd2vtt", fixture)
+
+		_, err := run(ctx, "(!).dd2vtt")
 		Expect(err).To(MatchError(ContainSubstring("--scene")))
+		Expect(written()).To(BeEmpty())
+	})
+
+	It("doesn't change a scene ID that is given", func(ctx SpecContext) {
+		add("cave.dd2vtt", fixture)
+
+		_, err := run(ctx, "cave.dd2vtt", "--scene", "the cave")
+		Expect(err).To(MatchError(ContainSubstring("--scene")))
+		Expect(written()).To(BeEmpty())
+	})
+
+	It("says that Dungeondraft maps can't be imported yet", func(ctx SpecContext) {
+		add("cave.dungeondraft_map", []byte(`{"header": {}, "world": {}}`))
+
+		_, err := run(ctx, "cave.dungeondraft_map", "--clean-all")
+		Expect(err).To(MatchError(dungeondraft.ErrNotSupported))
 		Expect(written()).To(BeEmpty())
 	})
 
