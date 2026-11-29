@@ -20,17 +20,10 @@ export interface JWtUser {
 export function parseJwt(token: string): JWTClaims {
   const base64Url = token.replace(/^Bearer /, '').split('.')[1];
   const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-  const jsonPayload = decodeURIComponent(
-    window
-      .atob(base64)
-      .split('')
-      .map(function (c) {
-        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-      })
-      .join('')
-  );
+  // atob gives one character per byte, the payload itself is UTF-8
+  const bytes = Uint8Array.from(window.atob(base64), (c) => c.charCodeAt(0));
 
-  return JSON.parse(jsonPayload);
+  return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
 }
 
 /** Seconds until the token expires, negative once expired */

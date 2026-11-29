@@ -1,14 +1,13 @@
 package state
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 
+	"github.com/DaanV2/mechanus/server/pkg/extensions/xformat"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xio"
-	"github.com/DaanV2/mechanus/server/pkg/extensions/xos"
 	"github.com/DaanV2/mechanus/server/pkg/paths"
 )
 
@@ -66,16 +65,12 @@ func (s *ScreenStorage) GetScreenMetadata(screenID string) (*ScreenMetadata, err
 	if !xio.DirExists(f) {
 		return nil, ErrScreenNotFound
 	}
-	data, err := os.ReadFile(filePath) //nolint:gosec // G304 ignored cause we clean the path
+	metadata, err := xformat.ReadJSONFile[ScreenMetadata](filePath)
 	if err != nil {
-		return nil, fmt.Errorf("failed to read screen metadata file: %w", err)
-	}
-	var metadata ScreenMetadata
-	if err := json.Unmarshal(data, &metadata); err != nil {
-		return nil, fmt.Errorf("failed to unmarshal screen metadata: %w", err)
+		return nil, fmt.Errorf("failed to load screen metadata: %w", err)
 	}
 
-	return &metadata, nil
+	return metadata, nil
 }
 
 // SaveScreenMetadata saves the metadata for a screen.
@@ -84,12 +79,8 @@ func (s *ScreenStorage) SaveScreenMetadata(screenID string, metadata *ScreenMeta
 	filePath := filepath.Join(f, "metadata.json")
 	xio.MakeDirAll(f)
 
-	data, err := json.Marshal(metadata)
-	if err != nil {
-		return fmt.Errorf("failed to marshal screen metadata: %w", err)
-	}
-	if err := xos.WriteFile(filePath, data); err != nil {
-		return fmt.Errorf("failed to write screen metadata to file: %w", err)
+	if err := xformat.WriteJSONFile(filePath, metadata); err != nil {
+		return fmt.Errorf("failed to save screen metadata: %w", err)
 	}
 
 	return nil
@@ -103,16 +94,12 @@ func (s *ScreenStorage) GetScreenState(screenID string) (*ScreenState, error) {
 		return nil, ErrScreenNotFound
 	}
 
-	data, err := os.ReadFile(filePath) //nolint:gosec // G304 ignored cause we clean the path
+	state, err := xformat.ReadJSONFile[ScreenState](filePath)
 	if err != nil {
-		return nil, fmt.Errorf("failed to read screen state file: %w", err)
-	}
-	var state ScreenState
-	if err := json.Unmarshal(data, &state); err != nil {
-		return nil, fmt.Errorf("failed to unmarshal screen state: %w", err)
+		return nil, fmt.Errorf("failed to load screen state: %w", err)
 	}
 
-	return &state, nil
+	return state, nil
 }
 
 // SaveScreenState saves the state for a screen.
@@ -121,12 +108,8 @@ func (s *ScreenStorage) SaveScreenState(screenID string, state *ScreenState) err
 	filePath := filepath.Join(f, "state.json")
 	xio.MakeDirAll(f)
 
-	data, err := json.Marshal(state)
-	if err != nil {
-		return fmt.Errorf("failed to marshal screen state: %w", err)
-	}
-	if err := xos.WriteFile(filePath, data); err != nil {
-		return fmt.Errorf("failed to write screen state to file: %w", err)
+	if err := xformat.WriteJSONFile(filePath, state); err != nil {
+		return fmt.Errorf("failed to save screen state: %w", err)
 	}
 
 	return nil

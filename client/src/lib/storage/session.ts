@@ -1,3 +1,5 @@
+import { parseJson } from './json';
+
 type sessionStorageKeys = 'access-token' | 'refresh-token';
 
 export namespace SessionStorage {
@@ -11,16 +13,7 @@ export namespace SessionStorage {
     return sessionStorage.removeItem(key);
   }
   export function getItem<T>(key: sessionStorageKeys): T | null {
-    const item = get(key);
-    if (!item) return null;
-
-    try {
-      return JSON.parse(item) as T;
-    } catch (e) {
-      console.error("couldn't read local storage: " + key, e);
-    }
-
-    return null;
+    return parseJson<T>(get(key), `session storage: ${key}`);
   }
 
   export function setItem<T>(key: sessionStorageKeys, value: T) {

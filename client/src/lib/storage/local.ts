@@ -1,3 +1,5 @@
+import { parseJson } from './json';
+
 type localStorageKeys =
   'access-token' | 'refresh-token' | 'device-id' | 'device-token' | 'device-refresh-token';
 
@@ -12,16 +14,7 @@ export namespace LocalStorage {
     return localStorage.removeItem(key);
   }
   export function getItem<T>(key: localStorageKeys): T | null {
-    const item = get(key);
-    if (!item) return null;
-
-    try {
-      return JSON.parse(item) as T;
-    } catch (e) {
-      console.error("couldn't read local storage: " + key, e);
-    }
-
-    return null;
+    return parseJson<T>(get(key), `local storage: ${key}`);
   }
 
   export function setItem<T>(key: localStorageKeys, value: T) {

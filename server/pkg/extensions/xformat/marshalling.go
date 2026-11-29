@@ -1,8 +1,10 @@
+// Package xformat converts between bytes, readers, files and Go types.
 package xformat
 
 import (
 	"encoding"
 	"encoding/json"
+	"reflect"
 )
 
 // Unmarshal tries to check if result matches any of the following marshallers, and if that fails, unmarshals via json
@@ -17,6 +19,23 @@ func Unmarshal(data []byte, result any) error {
 	}
 
 	return json.Unmarshal(data, result)
+}
+
+// UnmarshalAs is [Unmarshal] into a new T. T may be a pointer type, in which case what it points to is
+// allocated.
+func UnmarshalAs[T any](data []byte) (T, error) {
+	var result, empty T
+	var target any = &result
+	if t := reflect.TypeFor[T](); t.Kind() == reflect.Pointer {
+		reflect.ValueOf(&result).Elem().Set(reflect.New(t.Elem()))
+		target = result
+	}
+
+	if err := Unmarshal(data, target); err != nil {
+		return empty, err
+	}
+
+	return result, nil
 }
 
 // Marshal tries to marshal the item using the following marshallers in order:

@@ -108,7 +108,7 @@ func (f *fileDirStorage[T]) Get(ctx context.Context, id string) (T, error) {
 		return generics.Empty[T](), err
 	}
 
-	return unmarshallGeneric[T](d)
+	return xformat.UnmarshalAs[T](d)
 }
 
 // Set implements Storage.
