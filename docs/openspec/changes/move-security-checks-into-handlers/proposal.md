@@ -9,7 +9,7 @@ Milestone M0 (Foundation). The project rule is that security policies are enforc
 - Move `DeviceService` authorization off `grpc.PolicyInterceptor` into its handlers
 - Split handlers that mix checks and work into a public entry function (`Create(ctx)`) that validates, and a private variant (`create(ctx)`) that does the work
 - Decide whether the screen WebSocket's `http.RequirePolicy` moves too
-- No observable behaviour change: same endpoints, same `Unauthenticated` / `PermissionDenied` answers
+- Same endpoints, same `Unauthenticated` / `PermissionDenied` answers. Only which error comes first can differ, see design.md
 
 ## Capabilities
 

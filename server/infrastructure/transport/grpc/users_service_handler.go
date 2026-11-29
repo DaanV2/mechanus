@@ -92,15 +92,14 @@ func (u *UserServiceHandler) create(ctx context.Context, username, password stri
 
 // Get implements usersv1connect.UserServiceClient.
 func (u *UserServiceHandler) Get(ctx context.Context, req *connect.Request[usersv1.GetUserRequest]) (*connect.Response[usersv1.GetUserResponse], error) {
-	if req.Msg.GetId() == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, xerrors.ErrNotExist)
-	}
-
-	id := req.Msg.GetId()
-
 	jwt, err := requireRole(ctx, roles.Viewer)
 	if err != nil {
 		return nil, err
+	}
+
+	id := req.Msg.GetId()
+	if id == "" {
+		return nil, connect.NewError(connect.CodeInvalidArgument, xerrors.ErrNotExist)
 	}
 
 	// Only admins and the user themselves get to see everything

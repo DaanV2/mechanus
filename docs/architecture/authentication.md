@@ -123,6 +123,8 @@ func (u *UserServiceHandler) Create(ctx context.Context, req *connect.Request[us
 func (u *UserServiceHandler) create(ctx context.Context, username, password string) (*connect.Response[usersv1.CreateAccountResponse], error) {
 ```
 
+Authentication comes first: check who is calling before looking at the message. Whichever error comes first is the answer, so a caller who isn't allowed normally learns that, and nothing about their message. An error from before the handler runs, such as a request ConnectRPC can't decode, still comes first.
+
 Code that has already done the checks calls the private variant. A handler that does nothing besides its checks and returning what they looked up (`CampaignService.Get`) needs none.
 
 Handlers check who is calling with:
