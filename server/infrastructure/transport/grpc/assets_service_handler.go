@@ -1,0 +1,102 @@
+package grpc
+
+import (
+	"context"
+	"errors"
+
+	"connectrpc.com/connect"
+	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
+	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/assets"
+	"github.com/DaanV2/mechanus/server/infrastructure/logging"
+	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
+	assetsv1 "github.com/DaanV2/mechanus/server/proto/assets/v1"
+	"github.com/DaanV2/mechanus/server/proto/assets/v1/assetsv1connect"
+)
+
+var _ assetsv1connect.AssetServiceHandler = &AssetServiceHandler{}
+
+const (
+	AssetLogger logging.Prefixed = "grpc-assets"
+)
+
+// errAssetFailure is what the caller is told about unexpected failures, which can name paths on the server.
+var errAssetFailure = errors.New("could not access the asset files")
+
+// AssetServiceHandler implements the assets gRPC service, the GM's management of scene and shared assets.
+// Uploads go over plain HTTP, see the transport/http package.
+type AssetServiceHandler struct {
+	assets *assets.Manager
+}
+
+// NewAssetServiceHandler creates a new AssetServiceHandler.
+func NewAssetServiceHandler(manager *assets.Manager) *AssetServiceHandler {
+	return &AssetServiceHandler{assets: manager}
+}
+
+// List implements assetsv1connect.AssetServiceHandler.
+func (a *AssetServiceHandler) List(ctx context.Context, req *connect.Request[assetsv1.ListAssetsRequest]) (*connect.Response[assetsv1.ListAssetsResponse], error) {
+	if _, err := requireRole(ctx, roles.User); err != nil {
+		return nil, err
+	}
+
+	list, err := a.assets.List(ctx, req.Msg.GetSceneId())
+	if err != nil {
+		return nil, assetError(ctx, err)
+	}
+
+	result := make([]*assetsv1.Asset, 0, len(list))
+	for _, asset := range list {
+		result = append(result, asset.Proto())
+	}
+
+	return connect.NewResponse(&assetsv1.ListAssetsResponse{Assets: result, MaxUploadSize: a.assets.MaxUploadSize()}), nil
+}
+
+// Rename implements assetsv1connect.AssetServiceHandler.
+func (a *AssetServiceHandler) Rename(ctx context.Context, req *connect.Request[assetsv1.RenameAssetRequest]) (*connect.Response[assetsv1.RenameAssetResponse], error) {
+	jwt, err := requireRole(ctx, roles.User)
+	if err != nil {
+		return nil, err
+	}
+
+	sceneID, from, to := req.Msg.GetSceneId(), req.Msg.GetPath(), req.Msg.GetNewPath()
+	asset, err := a.assets.Rename(ctx, sceneID, from, to)
+	if err != nil {
+		return nil, assetError(ctx, err)
+	}
+	AssetLogger.From(ctx).Info("renamed asset", "userId", jwt.Claims.User.ID, "sceneId", sceneID, "from", from, "to", to)
+
+	return connect.NewResponse(&assetsv1.RenameAssetResponse{Asset: asset.Proto()}), nil
+}
+
+// Delete implements assetsv1connect.AssetServiceHandler.
+func (a *AssetServiceHandler) Delete(ctx context.Context, req *connect.Request[assetsv1.DeleteAssetRequest]) (*connect.Response[assetsv1.DeleteAssetResponse], error) {
+	jwt, err := requireRole(ctx, roles.User)
+	if err != nil {
+		return nil, err
+	}
+
+	sceneID, p := req.Msg.GetSceneId(), req.Msg.GetPath()
+	if err := a.assets.Delete(ctx, sceneID, p); err != nil {
+		return nil, assetError(ctx, err)
+	}
+	AssetLogger.From(ctx).Info("deleted asset", "userId", jwt.Claims.User.ID, "sceneId", sceneID, "path", p)
+
+	return connect.NewResponse(&assetsv1.DeleteAssetResponse{}), nil
+}
+
+func assetError(ctx context.Context, err error) error {
+	switch {
+	case errors.Is(err, assets.ErrInvalidAsset), errors.Is(err, assets.ErrUnsupportedType), errors.Is(err, scenestore.ErrInvalidID):
+		return connect.NewError(connect.CodeInvalidArgument, err)
+	case errors.Is(err, assets.ErrAssetNotFound), errors.Is(err, scenes.ErrSceneNotFound):
+		return connect.NewError(connect.CodeNotFound, err)
+	case errors.Is(err, assets.ErrAssetExists):
+		return connect.NewError(connect.CodeAlreadyExists, err)
+	default:
+		AssetLogger.From(ctx).Error("asset operation failed", "error", err)
+
+		return connect.NewError(connect.CodeInternal, errAssetFailure)
+	}
+}

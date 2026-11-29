@@ -9,4 +9,7 @@
 //
 // Resolved URLs carry a content hash (?v=<hash>), so screens can cache them for as long as the file
 // does not change.
+//
+// [Store] reads and serves the files, [Manager] lets the GM list, upload, rename and delete the images and
+// videos among them.
 package assets

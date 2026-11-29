@@ -17,6 +17,7 @@ Current services:
 | `CampaignService` | `campaigns/v1` | Create, get, list, update and (soft) delete campaigns, and list / add / remove their players. Members and admins see a campaign; its owner (creator) and admins manage it; players can leave |
 | `SceneService`    | `scenes/v1`    | GM scene control: list scenes, activate a scene, switch variant, get the active scene with its entities, reveal / hide / spawn / remove / move entities, reset a scene to its config, the status of the room's devices (any logged-in user) |
 | `DeviceService`   | `devices/v1`   | Pair a device (server stream) and refresh its tokens without a login; confirm a pairing, list, revoke and bind devices as an admin |
+| `AssetService`    | `assets/v1`    | List, rename and delete scene and shared assets (any logged-in user). Uploads are plain HTTP, see [scene assets](#scene-assets) |
 
 ConnectRPC is called from the browser using either the Connect protocol or gRPC-web over HTTP/2. A gRPC reflection endpoint and gRPC health endpoint are available for tooling and infrastructure probes.
 
@@ -129,7 +130,9 @@ Every connection gets its messages in the order they were produced. `Broadcast` 
 
 ### Scene assets
 
-Scene assets (maps, images, video) are served by `infrastructure/assets.Store` under `/assets/`: scene assets from `<app config dir>/scenes/<scene id>/...` (referenced relative to the scene folder, `maps/cave.webp`), shared assets from `<app config dir>/shared/...` (referenced as `shared:/monsters/goblin.png`). The screen driver resolves references to URLs with a content hash (`?v=<hash>`); versioned requests are served `Cache-Control: immutable`. Only files inside a scene folder or the shared folder are served, never scene configs (`scenes/<id>.yaml`), battle map files (`*.map.json`, which the server reads itself) or other config files.
+Scene assets (maps, images, video) are served by `infrastructure/assets.Store` under `/assets/`: scene assets from `<app config dir>/scenes/<scene id>/...` (referenced relative to the scene folder, `maps/cave.webp`), shared assets from `<app config dir>/shared/...` (referenced as `shared:/monsters/goblin.png`). The screen driver resolves references to URLs with a content hash (`?v=<hash>`); versioned requests are served `Cache-Control: immutable`. Only files inside a scene folder or the shared folder are served, never scene configs (`scenes/<id>.yaml`), battle map files (`*.map.json`, which the server reads itself) or other config files. Responses carry the media type of the extension, `Content-Security-Policy: sandbox` and `X-Content-Type-Options: nosniff`, as uploaded files share the origin of the web client.
+
+`infrastructure/assets.Manager` changes the files: it lists, saves, renames and deletes the images and videos in one scene folder or the shared folder, confined to that folder. `AssetService` exposes listing, renaming and deleting. Uploading is `POST /api/assets/upload?scene_id=<id, empty for shared>&path=<path>` with the file as body (`transport/http.AssetUploadHandler`), so large videos are streamed to disk. It needs a user access token in the `Authorization` header, cookies are ignored. The answer is `201` with an `UploadAssetResponse` as proto JSON, or a plain text error: `400` invalid path or empty file, `401` / `403` not allowed, `404` unknown scene, `409` name in use, `413` over `assets.max-upload-size-mb`, `415` not an image or video.
 
 ## Static file serving
 

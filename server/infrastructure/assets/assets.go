@@ -7,11 +7,11 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
-	"mime"
 	"net/http"
 	"net/url"
 	"os"
 	"path"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -182,22 +182,63 @@ func (s *Store) hash(p string) (string, error) {
 	return sum, nil
 }
 
+// isBattleMap reports whether the file at p is a battle map file. A file system can know a file by more names
+// than its own: Windows ignores trailing dots and spaces, and has short names such as CAVEMA~1.JSO. So besides the
+// name that was asked for, the file is compared with the battle maps in its folder.
+func (s *Store) isBattleMap(p string, info fs.FileInfo) bool {
+	named := func(name string) bool { return strings.HasSuffix(strings.ToLower(name), scenes.BattleMapExtension) }
+	if named(p) {
+		return true
+	}
+
+	dir := path.Dir(p)
+	entries, err := fs.ReadDir(s.root, dir)
+	if err != nil {
+		return true // Can't tell, so it isn't served
+	}
+
+	return slices.ContainsFunc(entries, func(entry fs.DirEntry) bool {
+		if !named(entry.Name()) {
+			return false
+		}
+		battleMap, err := fs.Stat(s.root, path.Join(dir, entry.Name()))
+
+		return err == nil && os.SameFile(info, battleMap)
+	})
+}
+
+// forget drops the cached content hash of a file that was changed or removed.
+func (s *Store) forget(p string) {
+	s.lock.Lock()
+	defer s.lock.Unlock()
+
+	delete(s.hashes, p)
+}
+
 // ServeHTTP serves asset files below [RoutePrefix]. Requests carrying a version hash are cacheable
 // forever, as a changed file gets a new hash.
 func (s *Store) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	// Battle map files are read by the server, they name where hidden entities are
 	p, ok := strings.CutPrefix(r.URL.Path, RoutePrefix)
-	if !ok || !servable(p) || strings.HasSuffix(strings.ToLower(p), scenes.BattleMapExtension) {
+	if !ok || !servable(p) {
 		http.NotFound(w, r)
 
 		return
 	}
 
+	// Battle map files are read by the server, they name where hidden entities are
 	info, err := fs.Stat(s.root, p)
-	if err != nil || info.IsDir() {
+	if err != nil || info.IsDir() || s.isBattleMap(p, info) {
 		http.NotFound(w, r)
 
 		return
+	}
+
+	// Assets are uploaded files on the origin of the web client: opened on their own, they must not run scripts
+	// (an SVG can hold them) or be taken for another type
+	w.Header().Set("Content-Security-Policy", "sandbox")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	if t := mediaType(p); t != "" {
+		w.Header().Set("Content-Type", t)
 	}
 
 	if r.URL.Query().Get(VersionQuery) != "" {
@@ -207,12 +248,4 @@ func (s *Store) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	http.ServeFileFS(w, r, s.root, p) //nolint:gosec // G703 p is checked by servable: a valid fs path inside the asset folders
-}
-
-func mediaType(p string) string {
-	if u, err := url.Parse(p); err == nil {
-		p = u.Path
-	}
-
-	return mime.TypeByExtension(path.Ext(p))
 }

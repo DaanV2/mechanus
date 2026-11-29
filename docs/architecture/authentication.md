@@ -141,7 +141,7 @@ Authentication on the WebSocket (and on device-facing ConnectRPC routes) is **op
 
 A credential that is present but invalid (bad signature, expired, revoked, an unknown `Authorization` scheme) is **rejected** with `401`, never downgraded to anonymous, on every route including `anonymous` ones — otherwise the client cannot tell "log in / pair again" from "not allowed". The scope keeps the two kinds of token apart: a device token doesn't pass as a user, a user JWT doesn't pass as a device, and refresh tokens pass as neither.
 
-Each route registers a policy alongside its handler: `http.RequirePolicy` for plain HTTP routes such as the WebSocket (`websocket.NewWebsocketRouter`), `grpc.PolicyInterceptor` with a policy per procedure for a ConnectRPC service (`grpc.DeviceServicePolicies`, a procedure without a policy is denied; to be moved into the handlers, see "Where security checks go"). ConnectRPC answers `Unauthenticated` for `401` and `PermissionDenied` for `403`.
+Each route registers a policy alongside its handler: `http.RequirePolicy` for plain HTTP routes such as the WebSocket (`websocket.NewWebsocketRouter`) (the asset upload checks the `user` role in its own handler and ignores cookies), `grpc.PolicyInterceptor` with a policy per procedure for a ConnectRPC service (`grpc.DeviceServicePolicies`, a procedure without a policy is denied; to be moved into the handlers, see "Where security checks go"). ConnectRPC answers `Unauthenticated` for `401` and `PermissionDenied` for `403`.
 
 | Policy        | Accepts                                   | Example                                    |
 | ------------- | ----------------------------------------- | ------------------------------------------ |

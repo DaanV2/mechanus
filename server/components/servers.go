@@ -22,6 +22,7 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/routers"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/websocket"
 	"github.com/DaanV2/mechanus/server/mechanus"
+	"github.com/DaanV2/mechanus/server/proto/assets/v1/assetsv1connect"
 	"github.com/DaanV2/mechanus/server/proto/campaigns/v1/campaignsv1connect"
 	"github.com/DaanV2/mechanus/server/proto/devices/v1/devicesv1connect"
 	"github.com/DaanV2/mechanus/server/proto/scenes/v1/scenesv1connect"
@@ -50,11 +51,13 @@ type RouterSetup struct {
 	WebsocketHandler *websocket.WebsocketHandler
 	DevicePolicies   connect.Interceptor // Enforces the route policies of the device service
 	Assets           gohttp.Handler      // Serves scene and shared assets under assets.RoutePrefix
+	AssetUpload      gohttp.Handler      // Receives asset uploads on http.AssetUploadRoute
 	WebClient        gohttp.FileSystem   // The web client served under /, falls back to the static folder when nil
 }
 
 // RouterRPCS contains the gRPC service handlers for the router.
 type RouterRPCS struct {
+	Asset    assetsv1connect.AssetServiceHandler
 	Campaign campaignsv1connect.CampaignServiceHandler
 	Login    usersv1connect.LoginServiceHandler
 	Scene    scenesv1connect.SceneServiceHandler
@@ -82,6 +85,7 @@ func CreateRouter(setup *RouterSetup, rpcs *RouterRPCS, cfgs RouterConfig) (goht
 	deviceOpts := append(slices.Clone(grpcOpts), connect.WithInterceptors(setup.DevicePolicies))
 
 	reflecter := grpcreflect.NewStaticReflector(
+		assetsv1connect.AssetServiceName,
 		campaignsv1connect.CampaignServiceName,
 		usersv1connect.LoginServiceName,
 		scenesv1connect.SceneServiceName,
@@ -99,6 +103,7 @@ func CreateRouter(setup *RouterSetup, rpcs *RouterRPCS, cfgs RouterConfig) (goht
 	wrouter := websocket.NewWebsocketRouter(setup.WebsocketHandler)
 	router := routers.CreateRouter(
 		// gRPC
+		routers.WithGrpcRoute(assetsv1connect.NewAssetServiceHandler, rpcs.Asset, grpcOpts),
 		routers.WithGrpcRoute(campaignsv1connect.NewCampaignServiceHandler, rpcs.Campaign, grpcOpts),
 		routers.WithGrpcRoute(usersv1connect.NewLoginServiceHandler, rpcs.Login, grpcOpts),
 		routers.WithGrpcRoute(scenesv1connect.NewSceneServiceHandler, rpcs.Scene, grpcOpts),
@@ -113,6 +118,7 @@ func CreateRouter(setup *RouterSetup, rpcs *RouterRPCS, cfgs RouterConfig) (goht
 		// http
 		routers.WithHandle("/", gohttp.FileServer(webClient)),
 		routers.WithHandle(assets.RoutePrefix, setup.Assets),
+		routers.WithHandle(http.AssetUploadRoute, setup.AssetUpload),
 		// http utils
 		routers.WithHandle("/health", healthServ),
 		routers.WithHandle("/healthz", healthServ),

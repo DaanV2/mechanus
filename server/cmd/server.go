@@ -8,6 +8,7 @@ import (
 
 	"github.com/DaanV2/mechanus/server/application/checks"
 	"github.com/DaanV2/mechanus/server/components"
+	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/mqtt"
@@ -55,6 +56,7 @@ func init() {
 	authentication.AuthConfigSet.AddToSet(serverCmd.Flags())
 	outputs.IntegrationsConfigSet.AddToSet(serverCmd.Flags())
 	mqtt.MQTTConfigSet.AddToSet(serverCmd.Flags())
+	assets.ConfigSet.AddToSet(serverCmd.Flags())
 }
 
 // ServerWorkload starts and manages the server lifecycle.
