@@ -1,6 +1,6 @@
 # Battle maps
 
-A battle map is what a screen shows for the `battlemap` view: grid settings plus an ordered list of typed layers. It is a hand-written JSON file, `<name>.map.json`, in the scene's folder. See [scenes.md](../architecture/scenes.md#screens--views) for how this fits in the scene model.
+A battle map is what a screen shows for the `battlemap` view: grid settings plus an ordered list of typed layers. It is a JSON file, `<name>.map.json`, in the scene's folder, written by hand or [imported](#importing-maps) from another map maker. See [scenes.md](../architecture/scenes.md#screens--views) for how this fits in the scene model.
 
 A scene points to a map from a screen instruction:
 
@@ -28,6 +28,41 @@ Map files are configuration: the server reads them when it instructs a screen an
 ```
 
 Asset references are relative to the scene's folder (`images/floor.webp`) or point to the shared folder (`shared:/props/barrel.png`), including the references inside a map file.
+
+## Importing maps
+
+`mechanus maps import` converts a Universal VTT file (`.dd2vtt`, which Dungeondraft and other map makers can export) into a battle map and its image:
+
+```bash
+mechanus maps import cave.dd2vtt
+```
+
+This writes to the folder of a scene in the [app config folder](./config-file.md):
+
+```text
+scenes/cave/maps/cave.map.json    The battle map: the grid and one image layer
+scenes/cave/images/cave.png       The image of the map (.png, .jpg or .webp)
+```
+
+The scene and the map are named after the file. Choose other names with flags:
+
+| Flag      | Description                                                                                          |
+| --------- | ---------------------------------------------------------------------------------------------------- |
+| `--scene` | ID of the scene to add the map to. Letters, digits, `-` and `_`                                      |
+| `--name`  | Name of the map and its files, by the [rules for asset names](./scene-files.md#assets), without `/` |
+
+```bash
+mechanus maps import "The Cave.dd2vtt" --scene dungeon --name cave
+```
+
+- Run the command where you run the server, so both use the same app config folder: a `.config` folder in the working directory takes precedence. In Docker, put the file in your `config` folder and run `docker exec mechanus /app/mechanus maps import .config/cave.dd2vtt`.
+- The scene config isn't created or changed. Point to the map from a screen instruction in the [scene file](./scene-files.md#scene-file): `{ view: battlemap, asset: maps/cave.map.json }`.
+- Existing files are not replaced. To import a map again, delete its `.map.json` and image first, or pick another `--name`.
+- A battle map holds only what is listed under [Format](#format). **Walls, doors and windows, lights and ambient light are left out**, and the command lists what it dropped. Light that is baked into the image stays visible.
+- The image fills the map's size in squares. A map that ends in part of a square gets a whole grid cell there.
+- Files up to 512 MiB are read, and the image must fit the upload limit `assets.max-upload-size-mb` (see the [settings](../../server/docs/settings.md)). A square can be up to 4096 pixels, and a map up to 10000 squares wide or high.
+
+Dungeondraft's own project files (`.dungeondraft_map`) can't be imported: export the map as Universal VTT instead.
 
 ## Format
 
