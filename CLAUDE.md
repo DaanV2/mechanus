@@ -131,7 +131,7 @@ Logs and traces are all there is to debug a running game table. They are part of
 
 Before every commit that changes server Go code, check each new or changed code path:
 
-- [ ] **Logs go through the context**: `logging.From(ctx)` or a package `logging.Prefixed` logger. Package-level `log.*` only in `cmd/`, `scripts/` and setup code without a `ctx`.
+- [ ] **Logs go through the context**: `logging.From(ctx)` or a package `logging.Prefixed` logger. Package-level `log.*` only in `cmd/`, `scripts/` and setup code without a `ctx` (the linter enforces this one, nothing checks the others).
 - [ ] **Spans**: a multi-step use case, a call out of the process (device, broker, ...), background work and each message of a long-lived connection gets one, marked as failed when it fails. HTTP, RPC and database spans are automatic when `ctx` is passed on.
 - [ ] **Failures** are logged once, where handled, with the ids needed to find the cause. A client mistake isn't an `Error`.
 - [ ] **Changes someone made** (activated, created, deleted, paired, ...) are logged at `Info` with who and what.

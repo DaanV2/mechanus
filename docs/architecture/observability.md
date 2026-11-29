@@ -11,8 +11,10 @@ These need no code, as long as the context is passed along:
 
 | What | From | Needs |
 | --- | --- | --- |
-| A span and metrics per HTTP request | `telemetry.TraceHttpMiddleware` | nothing |
+| A span and metrics per HTTP request, health probes aside | `telemetry.TraceHttpMiddleware` | nothing |
 | A span and metrics per RPC | `telemetry.TraceGRPCMiddleware` | registering the service with the shared interceptors |
+| A log line per failed RPC | `grpc.LoggingInterceptor` | the right connect code on the error |
+| A span per device instruction, and a warning when it fails | `application.DeviceMonitor` | registering the driver through it |
 | A span per database query | GORM tracing plugin | `db.WithContext(ctx)` |
 | A span per lifecycle call (startup, shutdown) | `lifecycle.Manager` | adding the component to the manager |
 | Trace and span ids on log lines | `logging.From(ctx)` | the context of the active span |
@@ -32,7 +34,9 @@ logger.Info("activated scene")
 ```
 
 Package-level `log.Info(...)` from `charmbracelet/log` has no context: only use it in `cmd/`, `scripts/` and setup
-code that has no `ctx` to pass.
+code that has no `ctx` to pass. The linter (`forbidigo`) enforces this, see the exclusions in
+[`server/.golangci.yml`](../../server/.golangci.yml); elsewhere, setup code without a context needs a `//nolint`
+saying so.
 
 ### Levels
 
@@ -52,6 +56,8 @@ A client asking for something it may not have, or sending nonsense, is not an `E
 - Keys are camelCase: `sceneId`, `variantId`, `deviceId`, `userId`, `screenId`, `entityId`. The error is `error`.
 - Include the ids needed to find the thing again.
 - Log a failure once, where it is handled. Code that returns it wraps it with `fmt.Errorf("context: %w", err)`.
+  `grpc.LoggingInterceptor` already logs every failed RPC: a handler only adds a line of its own for ids or detail
+  that line lacks, at a level matching the code (`failureLevel`).
 
 ## Traces
 
@@ -70,13 +76,7 @@ var tracer = otel.Tracer("github.com/DaanV2/mechanus/server/application")
 
 func (s *Service) Activate(ctx context.Context, sceneID string) (err error) {
 	ctx, span := tracer.Start(ctx, "scenes.Activate", trace.WithAttributes(attribute.String("scene.id", sceneID)))
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, err.Error())
-		}
-		span.End()
-	}()
+	defer func() { xtrace.End(span, err) }() // pkg/extensions/xtrace: records err and marks the span failed
 	// Pass ctx on, so the work nests under this span
 }
 ```
@@ -84,7 +84,7 @@ func (s *Service) Activate(ctx context.Context, sceneID string) (err error) {
 - Span names are `<area>.<Operation>` and constant: ids are attributes, never part of the name.
 - Attribute keys are lower case with dots: `scene.id`, `scene.variant.id`, `device.id`, `device.integration`,
   `screen.id`, `user.id`.
-- Mark a span as failed (`RecordError` and `SetStatus`) when its operation failed.
+- Mark a span as failed when its operation failed: `xtrace.End`, or `xtrace.Fail` for a span that goes on.
 - Work that outlives its request keeps the trace with `context.WithoutCancel(ctx)`. Work on a long-lived connection
   starts a new trace (`trace.WithNewRoot()`) linked to the connection (`trace.WithLinks`), or the connection's trace
   grows without end and only shows up once it closes.
@@ -104,7 +104,8 @@ Logs and spans leave the process, and everyone who can open Grafana can read the
 - the values bound to SQL queries.
 
 Output that must show a secret (the generated admin password) goes through `logging.Console()`, which only prints to
-the console.
+the console. The database already keeps query values out: leave `ParamsFilter` on the GORM logger and
+`WithoutQueryVariables` on the tracing plugin as they are.
 
 ## Metrics
 
@@ -118,6 +119,7 @@ in [`docker/grafana/dashboards/`](../../docker/grafana/dashboards).
 
 ## Checking it
 
-- Test that matters: record spans with `tracetest.NewInMemoryExporter`, see
-  [`lifecycle/tracing_test.go`](../../server/infrastructure/lifecycle/tracing_test.go).
+- Test what matters: record spans with `tracetest.NewInMemoryExporter`, see
+  [`application/tracing_test.go`](../../server/application/tracing_test.go). A package-level tracer keeps the first
+  provider set, so set it once for the suite and reset the exporter per spec.
 - Look at it: `just dev` starts Grafana on http://localhost:3000, with traces in Tempo and logs in Loki.

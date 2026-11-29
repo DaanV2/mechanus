@@ -122,7 +122,7 @@ func (handler *WebsocketHandler) ServeHTTP(w http.ResponseWriter, r *http.Reques
 	h := screens.NewScreenConn(id, screenid, connCtx, conn, auth)
 	screenHandler.AddListener(connCtx, h)
 	if auth.Token != "" {
-		go handler.watchSession(h, auth)
+		go handler.watchSession(h, auth) //nolint:contextcheck // It watches the connection, and takes its context from h
 	}
 
 	// Wait until closed

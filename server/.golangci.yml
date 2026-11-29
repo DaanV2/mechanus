@@ -21,6 +21,12 @@ linters:
         # usetesting only covers functions with a *testing.T, not Ginkgo closures. Only applies to tests, see exclusions.
         - pattern: ^context\.(Background|TODO)$
           msg: "use the SpecContext Ginkgo passes to the node (func(ctx SpecContext)), so the context ends with the spec"
+        # A line logged without the context can't be tied to its request or trace. Only applies where there is
+        # usually a context, see exclusions.
+        - pattern: ^log\.(Debug|Info|Warn|Error|Print|Log)f?$
+          msg: "log through the context: logging.From(ctx) or a logging.Prefixed logger (docs/architecture/observability.md)"
+        - pattern: ^log\.(With|WithPrefix|FromContext|Default)$
+          msg: "get the logger from the context: logging.From(ctx) or a logging.Prefixed logger (docs/architecture/observability.md)"
     nolintlint:
       require-explanation: true
       require-specific: true
@@ -108,6 +114,12 @@ linters:
       - path-except: "_test\\.go"
         linters:
           - forbidigo
+        text: "SpecContext"
+      # The command line, scripts, shared helpers and the code that sets up logging and the server have no context
+      - path: "_test\\.go|^(cmd|scripts|pkg)/|^infrastructure/(config|logging|servers)/|^main\\.go"
+        linters:
+          - forbidigo
+        text: "logging\\.From"
   enable:
     - asciicheck
     - bidichk

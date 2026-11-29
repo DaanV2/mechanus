@@ -98,9 +98,10 @@ func (s *SceneServiceHandler) activate(ctx context.Context, userID, sceneID, var
 	t, err := s.scenes.Activate(ctx, sceneID, variantID)
 	deviceErrs, err := splitDeviceErrors(t, err)
 	if err != nil {
-		logger.Error("could not activate scene", "error", err)
+		failed := sceneError(err)
+		logger.Log(failureLevel(failed), "could not activate scene", "error", err)
 
-		return nil, sceneError(err)
+		return nil, failed
 	}
 	logger.Info("activated scene", "device_errors", len(deviceErrs))
 
@@ -124,9 +125,10 @@ func (s *SceneServiceHandler) setVariant(ctx context.Context, userID, variantID 
 	t, err := s.scenes.SetVariant(ctx, variantID)
 	deviceErrs, err := splitDeviceErrors(t, err)
 	if err != nil {
-		logger.Error("could not switch variant", "error", err)
+		failed := sceneError(err)
+		logger.Log(failureLevel(failed), "could not switch variant", "error", err)
 
-		return nil, sceneError(err)
+		return nil, failed
 	}
 	logger.Info("switched variant", "device_errors", len(deviceErrs))
 
@@ -345,9 +347,10 @@ func (s *SceneServiceHandler) reset(ctx context.Context, userID, sceneID string)
 	t, err := s.scenes.Reset(ctx, sceneID)
 	deviceErrs, err := splitDeviceErrors(t, err)
 	if err != nil {
-		logger.Error("could not reset scene", "error", err)
+		failed := sceneError(err)
+		logger.Log(failureLevel(failed), "could not reset scene", "error", err)
 
-		return nil, sceneError(err)
+		return nil, failed
 	}
 	logger.Info("reset scene", "active", t != nil, "device_errors", len(deviceErrs))
 

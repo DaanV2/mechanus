@@ -1,0 +1,84 @@
+package application_test
+
+import (
+	"errors"
+	"slices"
+
+	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/engine/devices"
+	"github.com/DaanV2/mechanus/server/engine/scenes"
+	. "github.com/onsi/ginkgo/v2"
+	. "github.com/onsi/gomega"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.opentelemetry.io/otel/sdk/trace/tracetest"
+)
+
+// Set once for the suite: the tracer of the package keeps the first provider it is given
+var exporter = tracetest.NewInMemoryExporter()
+
+var _ = BeforeSuite(func() {
+	otel.SetTracerProvider(sdktrace.NewTracerProvider(sdktrace.WithSyncer(exporter)))
+})
+
+func spanNamed(name string) tracetest.SpanStub {
+	GinkgoHelper()
+
+	spans := exporter.GetSpans()
+	i := slices.IndexFunc(spans, func(s tracetest.SpanStub) bool { return s.Name == name })
+	Expect(i).To(BeNumerically(">=", 0), "no span named %q", name)
+
+	return spans[i]
+}
+
+var _ = Describe("Tracing", func() {
+	var (
+		driver *flakyDriver
+		svc    *application.SceneService
+	)
+
+	BeforeEach(func() {
+		room := devices.NewRoom("room", "Living room")
+		room.AddDevice(&devices.Device{ID: "speaker", Kind: devices.KindMusic, Integration: devices.IntegrationSpotify})
+		Expect(room.Bind("music", "speaker")).To(Succeed())
+
+		configs := configStore{"tavern": {
+			ID: "tavern",
+			Instructions: scenes.Instructions{
+				Music: map[string]scenes.MusicInstruction{"music": {Action: scenes.MusicPlay, Source: "spotify:playlist:tavern"}},
+			},
+		}}
+		driver = &flakyDriver{recordingDriver: recordingDriver{integration: devices.IntegrationSpotify}, blocked: map[string]chan struct{}{}}
+		monitor := application.NewDeviceMonitor(staticRoom{room}, 0)
+		svc = application.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, staticRoom{room}, monitor.Track(driver))
+		exporter.Reset()
+	})
+
+	It("traces every device instruction under the change that caused it", func(ctx SpecContext) {
+		_, err := svc.Activate(ctx, "tavern", "")
+		Expect(err).ToNot(HaveOccurred())
+
+		activate, dispatch, apply := spanNamed("scenes.Activate"), spanNamed("scenes.Dispatch"), spanNamed("devices.Apply")
+		Expect(dispatch.Parent.SpanID()).To(Equal(activate.SpanContext.SpanID()))
+		Expect(apply.Parent.SpanID()).To(Equal(dispatch.SpanContext.SpanID()))
+		Expect(apply.Attributes).To(ContainElements(
+			attribute.String("device.id", "speaker"),
+			attribute.String("device.integration", devices.IntegrationSpotify),
+			attribute.String("scene.id", "tavern"),
+		))
+		Expect(apply.Status.Code).ToNot(Equal(codes.Error))
+	})
+
+	It("marks the spans of a failed instruction", func(ctx SpecContext) {
+		driver.setErr(errors.New("speaker is gone"))
+
+		_, err := svc.Activate(ctx, "tavern", "")
+		Expect(err).To(HaveOccurred())
+
+		for _, name := range []string{"scenes.Activate", "scenes.Dispatch", "devices.Apply"} {
+			Expect(spanNamed(name).Status.Code).To(Equal(codes.Error), name)
+		}
+	})
+})

@@ -16,7 +16,7 @@ var tracer = otel.Tracer("github.com/DaanV2/mechanus/server/engine/screens")
 // traceMessage starts the span of a client message and returns the function that ends it. A connection lasts
 // for hours, so every message is a trace of its own, linked to the trace of the connection. Pings and unknown
 // messages aren't traced.
-func (s *ScreenHandler) traceMessage(ctx context.Context, listener *ScreenConn, msg *screensv1.ClientMessage) (context.Context, func(error)) {
+func (s *ScreenHandler) traceMessage(ctx context.Context, listener *ScreenConn, msg *screensv1.ClientMessage) (_ context.Context, end func(error)) {
 	name := messageSpanName(msg)
 	if name == "" {
 		return ctx, func(error) {}

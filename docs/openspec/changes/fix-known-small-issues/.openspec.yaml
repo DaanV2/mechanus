@@ -3,4 +3,5 @@ created: 2026-11-29
 goal: Parking lot
 affected_areas:
   - client
+  - server
 skip_specs: true

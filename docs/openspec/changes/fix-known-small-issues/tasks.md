@@ -15,6 +15,11 @@
 - [ ] 3.1 Decide per item whether to remove it or keep it for a planned user: `state.ScreenStorage`, `storage.FileStorage`, the client storage `getItem` / `setItem`; fix `FileStorage.Delete` if it stays; verify with `just server checks`, `just client lint` and `npm run check`
 - [ ] 3.2 Make docs/configuration/database.md, docs/configuration/config-file.md and docs/getting-started/binaries.md match what is stored in the state folder; verify against the code
 
+## 4. Server
+
+- [ ] 4.1 Stop the server with a non-zero exit when listening fails; verify with a unit test that starts a second server on a taken port
+- [ ] 4.2 Run `just server lint`, `just server test`, `just server vet` and `just server vulncheck` and fix every reported issue
+
 ## Workflow follow-up
 
 - Record anything deferred in an open change, then archive this one and update the milestone list in docs/openspec/README.md.

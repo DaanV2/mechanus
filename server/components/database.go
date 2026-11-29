@@ -3,9 +3,9 @@ package components
 import (
 	"context"
 
+	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
-	"github.com/charmbracelet/log"
 )
 
 // GetDatabaseOptions builds a list of options from flags/envs variable via viper.
@@ -28,7 +28,7 @@ func SetupDatabase(setupCtx context.Context, dbOptions ...persistence.Option) (*
 }
 
 func setupDatabase(setupCtx context.Context, dbOptions ...persistence.Option) (*persistence.DB, error) {
-	log.FromContext(setupCtx).Debug("Setting up a database")
+	logging.From(setupCtx).Debug("Setting up a database")
 
 	db, err := persistence.NewDB(dbOptions...)
 	if err != nil {
