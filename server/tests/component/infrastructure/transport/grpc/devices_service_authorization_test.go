@@ -3,9 +3,11 @@ package grpc_test
 import (
 	"context"
 	"errors"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"slices"
 	"time"
 
 	"connectrpc.com/connect"
@@ -402,11 +404,7 @@ var _ = Describe("DeviceService authorization", func() {
 			names = append(names, string(methods.Get(i).Name()))
 		}
 
-		covered := make([]string, 0, len(procedures))
-		for name := range procedures {
-			covered = append(covered, name)
-		}
-		Expect(covered).To(ConsistOf(names))
+		Expect(slices.Collect(maps.Keys(procedures))).To(ConsistOf(names))
 	})
 
 	It("records which admin confirmed a pairing", func(ctx SpecContext) {
@@ -417,7 +415,9 @@ var _ = Describe("DeviceService authorization", func() {
 		Expect(paired.PairedBy).To(Equal(adminID))
 	}, SpecTimeout(15*time.Second))
 
-	for name, procedure := range procedures {
+	// Sorted, so every run builds the same spec tree
+	for _, name := range slices.Sorted(maps.Keys(procedures)) {
+		procedure := procedures[name]
 		Describe(name, func() {
 			It("answers Unauthenticated to a credential that isn't accepted", func(ctx SpecContext) {
 				for _, c := range invalid {
