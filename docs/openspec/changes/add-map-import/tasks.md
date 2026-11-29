@@ -6,7 +6,7 @@
 - [ ] 1.2 Implement Dungeondraft conversion; verify with a fixture-based test
 - [ ] 1.3 Wire both into `mechanus maps import` and document it; verify the documented command runs
   - Done for `.dd2vtt`. Remaining: wire in and document the Dungeondraft conversion of 1.2.
-- [ ] 1.4 Run `just server lint` and `just server test` and fix every reported issue
+- [x] 1.4 Run `just server lint` and `just server test` and fix every reported issue
   - Clean for the `.dd2vtt` import. Run again with 1.2 and the rest of 1.3.
 
 ## Workflow follow-up
