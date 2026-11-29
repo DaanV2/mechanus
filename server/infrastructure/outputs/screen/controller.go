@@ -53,7 +53,7 @@ func (c *Controller) MoveEntity(ctx context.Context, conn *screens.ConnectionInf
 	err := c.scenes.MoveEntity(ctx, entityID, position)
 	if err == nil || errors.Is(err, application.ErrDeviceUpdate) {
 		ControllerLogger.From(ctx, "userId", conn.ID, "entityId", entityID).
-			Debug("moved entity", "x", position.X, "y", position.Y, "device_errors", err)
+			Debug("moved entity", "x", position.X, "y", position.Y, "deviceErrors", err)
 
 		return nil
 	}

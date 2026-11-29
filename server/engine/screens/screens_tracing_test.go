@@ -2,6 +2,7 @@ package screens_test
 
 import (
 	"errors"
+	"slices"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -23,6 +24,9 @@ var _ = BeforeSuite(func() {
 })
 
 var _ = Describe("Message tracing", func() {
+	// Other specs send messages too, and theirs can end late: this screen is only used here
+	const screenID = "tv-traced"
+
 	var (
 		manager    *screens.ScreenManager
 		controller *fakeController
@@ -32,33 +36,26 @@ var _ = Describe("Message tracing", func() {
 		manager = screens.NewScreenManager()
 		controller = &fakeController{}
 		manager.SetController(controller)
-		exporter.Reset()
 	})
 
-	spans := func() []string {
-		stubs := exporter.GetSpans()
-		names := make([]string, 0, len(stubs))
-		for i := range stubs {
-			names = append(names, stubs[i].Name)
-		}
-
-		return names
+	spansOfScreen := func() tracetest.SpanStubs {
+		return slices.DeleteFunc(exporter.GetSpans(), func(s tracetest.SpanStub) bool {
+			return !slices.Contains(s.Attributes, attribute.String("screen.id", screenID))
+		})
 	}
 
 	It("traces every message on its own, marked as failed when the action failed", func(ctx SpecContext) {
 		controller.err = errors.New("boom")
-		client := connectScreen(ctx, manager, "tv-1", &screens.ConnectionInfo{Type: devices.DeviceTypeDevice, DeviceID: "tv-1"})
+		client := connectScreen(ctx, manager, screenID, &screens.ConnectionInfo{Type: devices.DeviceTypeDevice, DeviceID: screenID})
 
 		client.send(ctx, moveMessage("1", "goblin", 1, 2))
 		Expect(client.read(ctx).GetActionError()).ToNot(BeNil())
 
-		Eventually(spans).Should(ContainElement("screen.MoveEntity"))
-		span := exporter.GetSpans()[0]
+		Eventually(spansOfScreen).Should(HaveLen(1))
+		span := spansOfScreen()[0]
+		Expect(span.Name).To(Equal("screen.MoveEntity"))
 		Expect(span.Parent.IsValid()).To(BeFalse())
 		Expect(span.Status.Code).To(Equal(codes.Error))
-		Expect(span.Attributes).To(ContainElements(
-			attribute.String("screen.id", "tv-1"),
-			attribute.String("device.id", "tv-1"),
-		))
+		Expect(span.Attributes).To(ContainElement(attribute.String("device.id", screenID)))
 	})
 })

@@ -103,7 +103,7 @@ func (s *SceneServiceHandler) activate(ctx context.Context, userID, sceneID, var
 
 		return nil, failed
 	}
-	logger.Info("activated scene", "device_errors", len(deviceErrs))
+	logger.Info("activated scene", "deviceErrors", len(deviceErrs))
 
 	return connect.NewResponse(&scenesv1.ActivateSceneResponse{Active: s.active(), DeviceErrors: deviceErrs}), nil
 }
@@ -130,7 +130,7 @@ func (s *SceneServiceHandler) setVariant(ctx context.Context, userID, variantID 
 
 		return nil, failed
 	}
-	logger.Info("switched variant", "device_errors", len(deviceErrs))
+	logger.Info("switched variant", "deviceErrors", len(deviceErrs))
 
 	return connect.NewResponse(&scenesv1.SetVariantResponse{Active: s.active(), DeviceErrors: deviceErrs}), nil
 }
@@ -228,7 +228,7 @@ func (s *SceneServiceHandler) setEntityHidden(ctx context.Context, userID, entit
 
 		return nil, sceneError(err)
 	}
-	logger.Info("changed entity visibility", "device_errors", len(deviceErrs))
+	logger.Info("changed entity visibility", "deviceErrors", len(deviceErrs))
 
 	return connect.NewResponse(&scenesv1.SetEntityHiddenResponse{Active: s.active(), DeviceErrors: deviceErrs}), nil
 }
@@ -265,7 +265,7 @@ func (s *SceneServiceHandler) spawnEntity(ctx context.Context, userID string, en
 
 		return nil, sceneError(err)
 	}
-	logger.Info("spawned entity", "device_errors", len(deviceErrs))
+	logger.Info("spawned entity", "deviceErrors", len(deviceErrs))
 
 	return connect.NewResponse(&scenesv1.SpawnEntityResponse{Active: s.active(), DeviceErrors: deviceErrs}), nil
 }
@@ -291,7 +291,7 @@ func (s *SceneServiceHandler) removeEntity(ctx context.Context, userID, entityID
 
 		return nil, sceneError(err)
 	}
-	logger.Info("removed entity", "device_errors", len(deviceErrs))
+	logger.Info("removed entity", "deviceErrors", len(deviceErrs))
 
 	return connect.NewResponse(&scenesv1.RemoveEntityResponse{Active: s.active(), DeviceErrors: deviceErrs}), nil
 }
@@ -352,7 +352,7 @@ func (s *SceneServiceHandler) reset(ctx context.Context, userID, sceneID string)
 
 		return nil, failed
 	}
-	logger.Info("reset scene", "active", t != nil, "device_errors", len(deviceErrs))
+	logger.Info("reset scene", "active", t != nil, "deviceErrors", len(deviceErrs))
 
 	return connect.NewResponse(&scenesv1.ResetSceneResponse{Active: s.active(), DeviceErrors: deviceErrs}), nil
 }

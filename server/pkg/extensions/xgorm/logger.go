@@ -104,7 +104,7 @@ func (g *GormLogger) Trace(ctx context.Context, begin time.Time, fc func() (sql 
 
 	writer := DBLogger.From(ctx, "rows", rows, "duration", time.Since(begin))
 	if err != nil {
-		writer = writer.With("err", err)
+		writer = writer.With("error", err)
 	}
 
 	writer.Debug(msg + ": " + sql)
