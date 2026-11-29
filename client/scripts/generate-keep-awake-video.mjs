@@ -14,7 +14,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Under 5 seconds, so Android treats the clip as a short sound and shows no media notification once unmuted
+// Kept under 5 seconds: Chrome is expected to treat media that short as a passing sound once unmuted, rather than
+// offering media controls for it (not verified on a device)
 const SECONDS = 4;
 const FRAMES_PER_SECOND = 5;
 
