@@ -100,7 +100,7 @@ On startup `JWTService.Cleanup` deletes revoked JTIs and JTIs not refreshed with
 
 ## Where security checks go
 
-Security policies are enforced in the message handler, not in an interceptor. Preferably the exported entry function does the checks (who may call, is the message valid), and a private variant of the same name does the actual work:
+Security policies are enforced in the message handler, not in an interceptor. The exported entry function does the checks (who may call, is the message valid), and a private variant of the same name does the actual work:
 
 ```go
 // Create checks who may call and whether the message is valid.
@@ -123,11 +123,23 @@ func (u *UserServiceHandler) Create(ctx context.Context, req *connect.Request[us
 func (u *UserServiceHandler) create(ctx context.Context, username, password string) (*connect.Response[usersv1.CreateAccountResponse], error) {
 ```
 
-Interceptors can put who is calling on the context, but don't decide whether the call may proceed. `grpc.PolicyInterceptor` on `DeviceService` doesn't follow this yet and is to be replaced, see the [`move-security-checks-into-handlers`](../openspec/changes/move-security-checks-into-handlers/proposal.md) change.
+Code that has already done the checks calls the private variant. A handler that does nothing besides its checks and returning what they looked up (`CampaignService.Get`) needs none.
+
+Handlers check who is calling with:
+
+| Check                                    | Used by                                                  | A credential that isn't accepted |
+| ---------------------------------------- | -------------------------------------------------------- | -------------------------------- |
+| `grpc.requireRole`, `grpc.requireAuthenticated` | services only users call; reads the claims the `Authenticator` put on the context | counts as no credential          |
+| `grpc.requirePolicy`                     | `DeviceService`, which devices and anonymous callers use too; resolves the identity from the request headers and applies an `authentication.Policy` | is refused, also on a procedure that needs no credential |
+| `authentication.Policy` in the handler   | the asset upload (plain HTTP)                            | is refused                       |
+
+Interceptors can put who is calling on the context, but don't decide whether the call may proceed. So nothing guards a new procedure until its handler does. The component specs of `DeviceService` go through every procedure in its proto definition, and fail when one has no authorization specs.
+
+The screen WebSocket is the exception: `http.RequirePolicy` applies its policy around the handler. Whether that moves into the handler is an open question of the [`move-security-checks-into-handlers`](../openspec/changes/move-security-checks-into-handlers/design.md) change.
 
 ## Device authentication
 
-> **Status**: implemented, on the screen WebSocket and `DeviceService`. The other ConnectRPC services enforce per handler (`grpc.requireRole`), as described in "Where security checks go" above, and the `Authenticator` interceptor in front of them keeps treating an invalid token as no token, see "Error codes" above: login and refresh have to work with a stale token around.
+> **Status**: implemented, on the screen WebSocket and `DeviceService`. The other ConnectRPC services only know users (`grpc.requireRole`, see "Where security checks go" above) and keep treating an invalid token as no token, see "Error codes" above: login and refresh have to work with a stale token around.
 
 ### Optional authentication, enforced per route
 
@@ -141,7 +153,7 @@ Authentication on the WebSocket (and on device-facing ConnectRPC routes) is **op
 
 A credential that is present but invalid (bad signature, expired, revoked, an unknown `Authorization` scheme) is **rejected** with `401`, never downgraded to anonymous, on every route including `anonymous` ones — otherwise the client cannot tell "log in / pair again" from "not allowed". The scope keeps the two kinds of token apart: a device token doesn't pass as a user, a user JWT doesn't pass as a device, and refresh tokens pass as neither.
 
-Each route registers a policy alongside its handler: `http.RequirePolicy` for plain HTTP routes such as the WebSocket (`websocket.NewWebsocketRouter`) (the asset upload checks the `user` role in its own handler and ignores cookies), `grpc.PolicyInterceptor` with a policy per procedure for a ConnectRPC service (`grpc.DeviceServicePolicies`, a procedure without a policy is denied; to be moved into the handlers, see "Where security checks go"). ConnectRPC answers `Unauthenticated` for `401` and `PermissionDenied` for `403`.
+The WebSocket registers its policy alongside the route, with `http.RequirePolicy` (`websocket.NewWebsocketRouter`). Every `DeviceService` handler applies its own with `grpc.requirePolicy` before doing anything else: `Pair` and `Refresh` are `anonymous`, `Confirm`, `List`, `Revoke` and `Bind` are `role:admin`. The asset upload checks the `user` role in its own handler and ignores cookies. ConnectRPC answers `Unauthenticated` for `401` and `PermissionDenied` for `403`. One difference follows from checking in the handler: ConnectRPC reads the request before it calls the handler, so a `Pair` request that can't be decoded is answered with the decoding error, whatever its credential.
 
 | Policy        | Accepts                                   | Example                                    |
 | ------------- | ----------------------------------------- | ------------------------------------------ |
