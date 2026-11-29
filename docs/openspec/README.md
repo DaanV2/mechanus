@@ -50,8 +50,6 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 **Goal**: the building blocks every later milestone relies on: server, auth, transport, the scene model. Done, except:
 
 - [`move-security-checks-into-handlers`](./changes/move-security-checks-into-handlers/): `DeviceService` off `grpc.PolicyInterceptor`, entry / private handler split
-- [`add-screen-wake-lock`](./changes/add-screen-wake-lock/): keep screens awake, with a fallback over plain HTTP
-
 ### M1 — First scene on the table
 
 **Goal**: the GM picks a scene and a TV registered as a device shows its battle map or scenery; switching variant updates the TV. **Done.**
