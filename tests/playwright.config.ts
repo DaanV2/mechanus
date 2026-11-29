@@ -9,6 +9,7 @@ const config = defineConfig({
   testDir: "./tests",
   /* Run tests in files in parallel */
   fullyParallel: true,
+  workers: "100%",
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: CI,
   retries: CI ? 2 : 0,
