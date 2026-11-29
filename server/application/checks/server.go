@@ -5,10 +5,10 @@ import (
 
 	"github.com/DaanV2/mechanus/server/components"
 	"github.com/DaanV2/mechanus/server/infrastructure/config"
+	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xgorm"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xstrings"
-	"github.com/charmbracelet/log"
 	"github.com/google/uuid"
 	"github.com/lib/pq"
 )
@@ -29,7 +29,7 @@ func InitializeServer(ctx context.Context, server *components.ServerComponents) 
 	// Is there an admin account?
 	users, err := server.Users.Find(ctx, &models.User{Roles: pq.StringArray{"admin"}})
 	if err != nil {
-		log.Fatal("error attempting to check if there is an admin account", "error", err)
+		logging.From(ctx).Fatal("error attempting to check if there is an admin account", "error", err)
 	}
 	if len(users) == 0 {
 		password := xstrings.FirstNotEmpty(AdminPassword.Value(), uuid.NewString())
@@ -39,9 +39,11 @@ func InitializeServer(ctx context.Context, server *components.ServerComponents) 
 			Roles:        pq.StringArray{"admin"},
 		}
 		if err := server.Users.Create(ctx, &admin); err != nil {
-			log.Fatal("couldn't create admin account", "error", err)
+			logging.From(ctx).Fatal("couldn't create admin account", "error", err)
 		}
 
-		log.Warnf("!!!! Create admin account, will only output this once !!!!\nusername: %s\npassword: %s", admin.Username, password)
+		logging.From(ctx).Info("created the admin account", "userId", admin.ID, "username", admin.Username)
+		// Console only: the password must not end up in the exported logs
+		logging.Console().Warnf("!!!! Create admin account, will only output this once !!!!\nusername: %s\npassword: %s", admin.Username, password)
 	}
 }

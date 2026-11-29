@@ -53,7 +53,8 @@ func (h *InviteServiceHandler) create(ctx context.Context, adminID string, valid
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 
-	InviteLogger.From(ctx).Info("invite created", "inviteId", invite.ID, "expiresAt", invite.ExpiresAt)
+	// Without the invite ID: holding it is enough to create an account
+	InviteLogger.From(ctx).Info("invite created", "createdBy", adminID, "expiresAt", invite.ExpiresAt)
 
 	return connect.NewResponse(&usersv1.CreateInviteResponse{Invite: toInvite(invite)}), nil
 }
@@ -103,6 +104,8 @@ func (h *InviteServiceHandler) revoke(ctx context.Context, id string) (*connect.
 
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
+
+	InviteLogger.From(ctx).Info("invite revoked")
 
 	return connect.NewResponse(&usersv1.RevokeInviteResponse{}), nil
 }

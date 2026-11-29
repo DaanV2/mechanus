@@ -7,10 +7,14 @@ import (
 
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/charmbracelet/log"
+	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 )
 
-var _ logger.Interface = &GormLogger{}
+var (
+	_ logger.Interface  = &GormLogger{}
+	_ gorm.ParamsFilter = &GormLogger{}
+)
 
 const (
 	DBLogger logging.Prefixed = "db"
@@ -28,6 +32,12 @@ func NewGormlogger() *GormLogger {
 	}
 
 	return result
+}
+
+// ParamsFilter implements gorm.ParamsFilter: logged queries keep their placeholders. The values hold
+// password hashes, signing keys and invite IDs.
+func (g *GormLogger) ParamsFilter(_ context.Context, sql string, _ ...any) (query string, params []any) {
+	return sql, nil
 }
 
 // Error implements logger.Interface.

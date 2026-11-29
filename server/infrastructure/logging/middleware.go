@@ -9,11 +9,11 @@ import (
 // HttpMiddleware is a middleware that logs the incoming HTTP requests
 func HttpMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		log.Debugf("request: %s %s %v", r.Method, r.URL.String(), r.ContentLength)
-		ctx := r.Context()
-		ctx = Context(ctx, log.With("request_method", r.Method, "request_path", r.URL.String(), "remote_addr", r.RemoteAddr))
+		// The path only: query strings carry secrets, such as the invite of a signup link
+		logger := log.With("requestMethod", r.Method, "requestPath", r.URL.Path, "remoteAddr", r.RemoteAddr)
+		logger.Debug("request", "contentLength", r.ContentLength)
 
-		r = r.WithContext(ctx)
+		r = r.WithContext(Context(r.Context(), logger))
 
 		next.ServeHTTP(w, r)
 	})
