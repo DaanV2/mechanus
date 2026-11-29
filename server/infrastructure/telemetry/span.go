@@ -10,20 +10,20 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
-// SpanLogger starts a new span and returns a context containing the span and a SpanLogger
-func Span(ctx context.Context, name string, attributes ...attribute.KeyValue) (context.Context, trace.Span) {
-	ctx, span := otel.Tracer("default").Start(ctx, name)
+// tracerName names the tracer of the spans started through this package.
+const tracerName = "github.com/DaanV2/mechanus/server/infrastructure/telemetry"
 
-	return ctx, span
+// Span starts a new span with the attributes and returns a context containing the span
+func Span(ctx context.Context, name string, attributes ...attribute.KeyValue) (context.Context, trace.Span) {
+	return otel.Tracer(tracerName).Start(ctx, name, trace.WithAttributes(attributes...))
 }
 
 // SpanLogger starts a new span and returns a context containing the span and a SpanLogger
 func SpanLogger(ctx context.Context, name string, attributes ...attribute.KeyValue) (context.Context, trace.Span, *log.Logger) {
-	ctx, span := otel.Tracer("default").Start(ctx, name)
+	ctx, span := Span(ctx, name, attributes...)
 	logger := logging.From(ctx)
 
 	if len(attributes) > 0 {
-		span.SetAttributes(attributes...)
 		logger = logger.With(otelToCharmlogAttrs(attributes)...)
 	}
 	logger = logging.InjectTrace(logger, span)

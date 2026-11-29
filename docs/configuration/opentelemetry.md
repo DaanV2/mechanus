@@ -123,10 +123,26 @@ The OpenTelemetry integration automatically captures:
 
 ### Traces
 
-- **HTTP requests** to both the web and API servers
-- **gRPC/Connect RPC calls** including login, user management, and other services
-- **Database queries** through the GORM plugin
+- **HTTP requests**, named after method and route (`POST /users.v1.UserService/`). Health and readiness probes are left out
+- **gRPC/Connect RPC calls** including login, user management, and other services, with `user.id` when signed in
+- **Database queries** through the GORM plugin, without the values bound to them
 - **Request context propagation** across service boundaries
+
+Spans worth searching for:
+
+| Span | What it covers |
+| --- | --- |
+| `scenes.Activate`, `scenes.SetVariant`, `scenes.Reset`, `scenes.Adjust`, `scenes.Exit` | A change of the active scene, including waiting for another change |
+| `scenes.MoveEntity`, `scenes.SpawnEntity`, `scenes.RemoveEntity`, `scenes.SetEntityHidden`, `scenes.SetCamera` | Play on the battle map |
+| `scenes.Dispatch` | Instructing the devices of a change |
+| `devices.Apply` | One instruction to one device: `device.id`, `device.integration`, `scene.id`, `scene.target` |
+| `devices.Update` | A moved token or camera sent to one device: `device.id`, `device.integration` |
+| `screen.InitialSetup`, `screen.MoveEntity`, `screen.SetCamera` | A message of a screen, a trace of its own linked to the connection. A refused action has `screen.action.refused` |
+| `websocket.CheckSession` | The periodic check of a screen connection's token |
+| `mqtt.Connected`, `mqtt.PublishSceneEvent` | (Re)connecting to the broker, announcing a scene change |
+| `server.build`, `server.start`, `lifecycle.*` | Startup and shutdown |
+
+To find why a device didn't respond, search Tempo for `{name="devices.Apply" && status=error}`.
 
 ### Logs
 
@@ -134,6 +150,8 @@ The OpenTelemetry integration automatically captures:
 - Logs include all structured attributes (key-value pairs), plus the logger prefix and caller
 - Log severity levels are mapped to OpenTelemetry severity levels
 - Lines logged through `logging.From(ctx)` while a span is active carry its trace and span id, correlating logs and traces
+- Failed RPCs are logged with their code: `error` when the server failed, `warn` when it couldn't keep up, `info` when the call was refused
+- Secrets stay out: query values, query strings, invite IDs and database passwords are not logged, and the generated admin password is only printed on the console
 
 Under the hood the default logger writes JSON into a bridge (`infrastructure/logging/bridge.go`) that hands every line
 to OpenTelemetry and re-renders it on the console. Loggers derived from `log.Default()` before telemetry is set up are not forwarded.

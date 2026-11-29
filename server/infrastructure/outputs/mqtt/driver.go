@@ -18,8 +18,14 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
+	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 	paho "github.com/eclipse/paho.mqtt.golang"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/trace"
 )
+
+var tracer = otel.Tracer("github.com/DaanV2/mechanus/server/infrastructure/outputs/mqtt")
 
 const (
 	// TopicStatus receives the availability of the server, retained: [StatusOnline] or [StatusOffline].
@@ -206,11 +212,16 @@ func (d *Driver) SceneChanged(ctx context.Context, transition *scenes.Transition
 		event.From = &SceneFrom{Scene: transition.From.SceneID, Variant: transition.From.VariantID}
 	}
 
+	ctx, span := tracer.Start(ctx, "mqtt.PublishSceneEvent", trace.WithSpanKind(trace.SpanKindProducer),
+		trace.WithAttributes(attribute.String("scene.id", event.Scene), attribute.String("scene.variant.id", event.Variant)))
+	defer span.End()
+
 	body, err := json.Marshal(event)
 	if err == nil {
 		err = d.publish(ctx, TopicSceneEvents, false, body)
 	}
 	if err != nil {
+		xtrace.Fail(span, err)
 		logging.From(ctx).Warn("could not publish scene event to mqtt", "error", err)
 	}
 }
@@ -263,7 +274,10 @@ func (d *Driver) publish(ctx context.Context, topic string, retained bool, body 
 
 // onConnect runs on every (re)connect, in its own goroutine.
 func (d *Driver) onConnect(_ paho.Client) {
-	ctx := context.Background()
+	// No request causes this, so it is a trace of its own
+	ctx, span := tracer.Start(context.Background(), "mqtt.Connected")
+	defer span.End()
+
 	logger := logging.From(ctx)
 	logger.Info("connected to the mqtt broker")
 
@@ -272,9 +286,11 @@ func (d *Driver) onConnect(_ paho.Client) {
 	d.lock.Unlock()
 
 	if err := d.publish(ctx, TopicStatus, true, []byte(StatusOnline)); err != nil {
+		xtrace.Fail(span, err)
 		logger.Warn("could not publish mqtt status", "error", err)
 	}
 	for topic, err := range d.redeliver(ctx) {
+		xtrace.Fail(span, err)
 		logger.Warn("could not redeliver mqtt instruction", "topic", topic, "error", err)
 	}
 }

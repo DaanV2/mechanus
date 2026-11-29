@@ -98,11 +98,12 @@ func (s *SceneServiceHandler) activate(ctx context.Context, userID, sceneID, var
 	t, err := s.scenes.Activate(ctx, sceneID, variantID)
 	deviceErrs, err := splitDeviceErrors(t, err)
 	if err != nil {
-		logger.Error("could not activate scene", "error", err)
+		failed := sceneError(err)
+		logger.Log(failureLevel(failed), "could not activate scene", "error", err)
 
-		return nil, sceneError(err)
+		return nil, failed
 	}
-	logger.Info("activated scene", "device_errors", len(deviceErrs))
+	logger.Info("activated scene", "deviceErrors", len(deviceErrs))
 
 	return connect.NewResponse(&scenesv1.ActivateSceneResponse{Active: s.active(), DeviceErrors: deviceErrs}), nil
 }
@@ -124,11 +125,12 @@ func (s *SceneServiceHandler) setVariant(ctx context.Context, userID, variantID 
 	t, err := s.scenes.SetVariant(ctx, variantID)
 	deviceErrs, err := splitDeviceErrors(t, err)
 	if err != nil {
-		logger.Error("could not switch variant", "error", err)
+		failed := sceneError(err)
+		logger.Log(failureLevel(failed), "could not switch variant", "error", err)
 
-		return nil, sceneError(err)
+		return nil, failed
 	}
-	logger.Info("switched variant", "device_errors", len(deviceErrs))
+	logger.Info("switched variant", "deviceErrors", len(deviceErrs))
 
 	return connect.NewResponse(&scenesv1.SetVariantResponse{Active: s.active(), DeviceErrors: deviceErrs}), nil
 }
@@ -226,7 +228,7 @@ func (s *SceneServiceHandler) setEntityHidden(ctx context.Context, userID, entit
 
 		return nil, sceneError(err)
 	}
-	logger.Info("changed entity visibility", "device_errors", len(deviceErrs))
+	logger.Info("changed entity visibility", "deviceErrors", len(deviceErrs))
 
 	return connect.NewResponse(&scenesv1.SetEntityHiddenResponse{Active: s.active(), DeviceErrors: deviceErrs}), nil
 }
@@ -263,7 +265,7 @@ func (s *SceneServiceHandler) spawnEntity(ctx context.Context, userID string, en
 
 		return nil, sceneError(err)
 	}
-	logger.Info("spawned entity", "device_errors", len(deviceErrs))
+	logger.Info("spawned entity", "deviceErrors", len(deviceErrs))
 
 	return connect.NewResponse(&scenesv1.SpawnEntityResponse{Active: s.active(), DeviceErrors: deviceErrs}), nil
 }
@@ -289,7 +291,7 @@ func (s *SceneServiceHandler) removeEntity(ctx context.Context, userID, entityID
 
 		return nil, sceneError(err)
 	}
-	logger.Info("removed entity", "device_errors", len(deviceErrs))
+	logger.Info("removed entity", "deviceErrors", len(deviceErrs))
 
 	return connect.NewResponse(&scenesv1.RemoveEntityResponse{Active: s.active(), DeviceErrors: deviceErrs}), nil
 }
@@ -345,11 +347,12 @@ func (s *SceneServiceHandler) reset(ctx context.Context, userID, sceneID string)
 	t, err := s.scenes.Reset(ctx, sceneID)
 	deviceErrs, err := splitDeviceErrors(t, err)
 	if err != nil {
-		logger.Error("could not reset scene", "error", err)
+		failed := sceneError(err)
+		logger.Log(failureLevel(failed), "could not reset scene", "error", err)
 
-		return nil, sceneError(err)
+		return nil, failed
 	}
-	logger.Info("reset scene", "active", t != nil, "device_errors", len(deviceErrs))
+	logger.Info("reset scene", "active", t != nil, "deviceErrors", len(deviceErrs))
 
 	return connect.NewResponse(&scenesv1.ResetSceneResponse{Active: s.active(), DeviceErrors: deviceErrs}), nil
 }

@@ -3,7 +3,6 @@ package application_test
 import (
 	"cmp"
 	"context"
-	"errors"
 	"maps"
 	"slices"
 	"sync"
@@ -22,7 +21,7 @@ func (c configStore) GetSceneConfig(_ context.Context, id string) (*scenes.Confi
 		return s, nil
 	}
 
-	return nil, errors.New("not found")
+	return nil, scenes.ErrSceneNotFound
 }
 
 func (c configStore) ListSceneConfigs(context.Context) ([]*scenes.Config, error) {

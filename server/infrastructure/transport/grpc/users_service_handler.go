@@ -87,6 +87,8 @@ func (u *UserServiceHandler) create(ctx context.Context, username, password stri
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 
+	UserLogger.From(ctx).Info("account created", "userId", user.ID)
+
 	return connect.NewResponse(&usersv1.CreateAccountResponse{User: &usersv1.User{Id: user.ID}}), nil
 }
 
@@ -117,7 +119,10 @@ func (u *UserServiceHandler) get(ctx context.Context, id string, full bool) (*co
 
 	user, err := retrieve(ctx, id)
 	if err != nil {
-		UserLogger.With("userId", id).From(ctx).Error("error during retrieve of user", "error", err)
+		// Asking for a user that doesn't exist is the caller's mistake, which is logged with the failed call
+		if !persistence.IsNotExist(err) {
+			UserLogger.With("userId", id).From(ctx).Error("error during retrieve of user", "error", err)
+		}
 
 		return nil, connect.NewError(connect.CodeInvalidArgument, xerrors.ErrNotExist)
 	}

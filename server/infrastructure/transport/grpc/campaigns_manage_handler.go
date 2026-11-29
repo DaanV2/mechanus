@@ -66,6 +66,8 @@ func (c *CampaignServiceHandler) update(ctx context.Context, jwt authentication.
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 
+	CampaignLogger.From(ctx, "campaignId", campaign.ID, "userId", jwt.Claims.User.ID).Info("campaign updated")
+
 	return connect.NewResponse(&campaignsv1.UpdateCampaignResponse{Campaign: toCampaign(campaign, canManage(jwt, campaign))}), nil
 }
 

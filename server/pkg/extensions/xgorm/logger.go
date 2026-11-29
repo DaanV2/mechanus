@@ -7,10 +7,14 @@ import (
 
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/charmbracelet/log"
+	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 )
 
-var _ logger.Interface = &GormLogger{}
+var (
+	_ logger.Interface  = &GormLogger{}
+	_ gorm.ParamsFilter = &GormLogger{}
+)
 
 const (
 	DBLogger logging.Prefixed = "db"
@@ -28,6 +32,12 @@ func NewGormlogger() *GormLogger {
 	}
 
 	return result
+}
+
+// ParamsFilter implements gorm.ParamsFilter: logged queries keep their placeholders. The values hold
+// password hashes, signing keys and invite IDs.
+func (g *GormLogger) ParamsFilter(_ context.Context, sql string, _ ...any) (query string, params []any) {
+	return sql, nil
 }
 
 // Error implements logger.Interface.
@@ -94,7 +104,7 @@ func (g *GormLogger) Trace(ctx context.Context, begin time.Time, fc func() (sql 
 
 	writer := DBLogger.From(ctx, "rows", rows, "duration", time.Since(begin))
 	if err != nil {
-		writer = writer.With("err", err)
+		writer = writer.With("error", err)
 	}
 
 	writer.Debug(msg + ": " + sql)

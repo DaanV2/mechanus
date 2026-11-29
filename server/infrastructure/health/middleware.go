@@ -44,17 +44,16 @@ func (h *HealthService) Check(ctx context.Context, req *grpchealth.CheckRequest)
 		return &grpchealth.CheckResponse{Status: grpchealth.StatusNotServing}, nil
 	}
 
-	err := h.checks.HealthCheck(ctx)
-	if err != nil {
-		logging.From(ctx).Warnf("health check failed: %s", err)
+	if err := h.checks.HealthCheck(ctx); err != nil {
+		logging.From(ctx).Warn("health check failed", "error", err)
 
 		return &grpchealth.CheckResponse{
-			Status: grpchealth.StatusServing,
+			Status: grpchealth.StatusNotServing,
 		}, nil
 	}
 
 	return &grpchealth.CheckResponse{
-		Status: grpchealth.StatusNotServing,
+		Status: grpchealth.StatusServing,
 	}, nil
 }
 
@@ -64,6 +63,7 @@ func (h *HealthService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		w.WriteHeader(http.StatusOK)
 	} else {
+		logging.From(r.Context()).Warn("health check failed", "error", err)
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 }
@@ -74,6 +74,7 @@ func (h *ReadyService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		w.WriteHeader(http.StatusOK)
 	} else {
+		logging.From(r.Context()).Warn("readiness check failed", "error", err)
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 }

@@ -4,9 +4,12 @@ import (
 	"net/http"
 	"slices"
 
+	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xurl"
-	"github.com/charmbracelet/log"
 )
+
+// CORSLogger logs what the CORS handler refuses.
+const CORSLogger logging.Prefixed = "cors"
 
 var _ http.Handler = &CORSHandler{}
 
@@ -68,10 +71,12 @@ func (hand *CORSHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	h.Set("Access-Control-Expose-Headers", "Grpc-Status, Grpc-Message, Grpc-Status-Details-Bin, X-Grpc-Web, X-User-Agent, connect-protocol-version")
 
 	if !hand.AllowOrigin(w, r) {
+		logger := CORSLogger.From(r.Context())
+		logger.Warn("rejected origin", "origin", r.Header.Get("Origin"))
 		w.WriteHeader(http.StatusForbidden)
 		_, err := w.Write([]byte("CORS: Origin not allowed"))
 		if err != nil {
-			log.WithPrefix("cors").Error("error during writing 403: CORS origin not allowed", "error", err)
+			logger.Error("error during writing 403: CORS origin not allowed", "error", err)
 		}
 
 		return

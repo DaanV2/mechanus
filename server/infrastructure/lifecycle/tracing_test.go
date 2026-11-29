@@ -25,14 +25,16 @@ func (i *initializer) AfterInitialize(ctx context.Context) error {
 	return i.err
 }
 
-var _ = Describe("Tracing", func() {
-	var exporter *tracetest.InMemoryExporter
+// Set once for the suite: the tracer of the package keeps the first provider it is given
+var exporter = tracetest.NewInMemoryExporter()
 
+var _ = BeforeSuite(func() {
+	otel.SetTracerProvider(sdktrace.NewTracerProvider(sdktrace.WithSyncer(exporter)))
+})
+
+var _ = Describe("Tracing", func() {
 	BeforeEach(func() {
-		exporter = tracetest.NewInMemoryExporter()
-		previous := otel.GetTracerProvider()
-		otel.SetTracerProvider(sdktrace.NewTracerProvider(sdktrace.WithSyncer(exporter)))
-		DeferCleanup(func() { otel.SetTracerProvider(previous) })
+		exporter.Reset()
 	})
 
 	It("should run every component in its own span, under a span of the phase", func(ctx SpecContext) {
@@ -58,6 +60,7 @@ var _ = Describe("Tracing", func() {
 
 		Expect(manager.AfterInitialize(ctx)).ToNot(Succeed())
 
+		Expect(exporter.GetSpans()).To(HaveLen(2))
 		for _, span := range exporter.GetSpans() {
 			Expect(span.Status.Code).To(Equal(codes.Error))
 		}

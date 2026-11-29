@@ -6,7 +6,6 @@ import (
 
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/mechanus"
-	"github.com/charmbracelet/log"
 	"go.opentelemetry.io/contrib/instrumentation/runtime"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploghttp"
@@ -67,7 +66,7 @@ func Setup(ctx context.Context, cfg *Config) (*Manager, error) {
 	logExporter, err := otlploghttp.New(ctx, logOpts...)
 	if err != nil {
 		// Log the error but don't fail setup - the log exporter will fail during export
-		log.Warn("failed to create OTLP log exporter", "error", err)
+		logging.From(ctx).Warn("failed to create OTLP log exporter", "error", err)
 	} else {
 		lp := SetupLogging(logExporter, res)
 		manager.SetLogProvider(lp)
@@ -88,7 +87,7 @@ func Setup(ctx context.Context, cfg *Config) (*Manager, error) {
 	metricExporter, err := otlpmetrichttp.New(ctx, metricOpts...)
 	if err != nil {
 		// Like the log exporter, don't fail setup over it - traces may still work
-		log.Warn("failed to create OTLP metric exporter", "error", err)
+		logging.From(ctx).Warn("failed to create OTLP metric exporter", "error", err)
 
 		return manager, nil
 	}

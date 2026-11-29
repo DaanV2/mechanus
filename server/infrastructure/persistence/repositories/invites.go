@@ -34,7 +34,8 @@ func (repo *InviteRepository) Create(ctx context.Context, invite *models.Invite)
 
 // Get looks up the invite by the given id, revoked invites are not found.
 func (repo *InviteRepository) Get(ctx context.Context, id string) (*models.Invite, error) {
-	InviteLogger.From(ctx, "inviteId", id).Debug("getting invite")
+	// Invite IDs are never logged, holding one is enough to create an account
+	InviteLogger.From(ctx).Debug("getting invite")
 
 	var invite models.Invite
 	tx := repo.db.WithContext(ctx).First(&invite, "id = ?", id)
@@ -61,7 +62,7 @@ func (repo *InviteRepository) ListUsable(ctx context.Context, now time.Time) ([]
 // Claim marks the invite as used when it is still usable at the given time.
 // Returns false when it was already used, revoked or expired, so concurrent claims only succeed once.
 func (repo *InviteRepository) Claim(ctx context.Context, id string, now time.Time) (bool, error) {
-	InviteLogger.From(ctx, "inviteId", id).Debug("claiming invite")
+	InviteLogger.From(ctx).Debug("claiming invite")
 
 	tx := repo.db.WithContext(ctx).
 		Model(&models.Invite{}).
@@ -73,7 +74,7 @@ func (repo *InviteRepository) Claim(ctx context.Context, id string, now time.Tim
 
 // Release undoes a claim that didn't lead to an account, so the invite can be used again.
 func (repo *InviteRepository) Release(ctx context.Context, id string) error {
-	InviteLogger.From(ctx, "inviteId", id).Debug("releasing invite")
+	InviteLogger.From(ctx).Debug("releasing invite")
 
 	return repo.db.WithContext(ctx).
 		Model(&models.Invite{}).
@@ -91,7 +92,7 @@ func (repo *InviteRepository) SetUsedBy(ctx context.Context, id, userID string) 
 
 // Revoke soft deletes the invite, returns false when there was no such invite.
 func (repo *InviteRepository) Revoke(ctx context.Context, id string) (bool, error) {
-	InviteLogger.From(ctx, "inviteId", id).Debug("revoking invite")
+	InviteLogger.From(ctx).Debug("revoking invite")
 
 	tx := repo.db.WithContext(ctx).Delete(&models.Invite{}, "id = ?", id)
 

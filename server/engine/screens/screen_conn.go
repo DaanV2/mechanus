@@ -37,7 +37,7 @@ func NewScreenConn(id, screenid string, connctx context.Context, conn *websocket
 		conn:     conn,
 		info:     info,
 		logger: logging.Enriched{}.
-			With("conn_id", id, "screen", screenid, "device_id", info.DeviceID, "device_type", info.Hardware),
+			With("connectionId", id, "screenId", screenid, "deviceId", info.DeviceID, "deviceType", info.Hardware),
 	}
 }
 
@@ -73,8 +73,9 @@ func (sconn *ScreenConn) Send(ctx context.Context, msg *screensv1.ServerMessages
 }
 
 // Close handles the shutdown and message around closing connection,
-// if the error is not nil it will log and report it to the listener with an [websocket.StatusInternalError]
+// if the error is not nil it is reported to the listener with an [websocket.StatusInternalError]
 // Or if passed as a [websocket.CloseError] then it grabs the code from the error
+// The caller logs why it closes the connection.
 func (connh *ScreenConn) Close(err error) {
 	connh.logger.Debug(connh.connctx, "Closing connection...", "error", err)
 
@@ -85,7 +86,6 @@ func (connh *ScreenConn) Close(err error) {
 			code = websocket.StatusInternalError
 		}
 
-		connh.logger.Error(connh.connctx, "Closing connection due to error", "error", err)
 		connh.CloseWith(code, "connection closed by server due to error: "+err.Error())
 
 		return
@@ -121,14 +121,15 @@ func (connh *ScreenConn) startReadLoop(handleMessage func(ctx context.Context, c
 				logger.Info("Websocket connection closed by client", "code", code)
 			}
 
-			logger.Error("Could not read websocket message", "error", err)
+			// A screen that dropped off the network or sleeps: the client's side, it reconnects
+			logger.Warn("Could not read websocket message")
 			connh.Close(err)
 
 			return
 		}
 
 		if messageType != websocket.MessageBinary {
-			logger.Error("Unsupported websocket message type", "type", messageType)
+			logger.Warn("Unsupported websocket message type", "type", messageType)
 			connh.CloseWith(websocket.StatusUnsupportedData, "only binary messages are supported")
 
 			return
@@ -138,7 +139,7 @@ func (connh *ScreenConn) startReadLoop(handleMessage func(ctx context.Context, c
 		var messageProto screensv1.ClientMessages
 		err = proto.Unmarshal(message, &messageProto)
 		if err != nil {
-			logger.Error("Could not parse websocket message", "error", err)
+			logger.Warn("Could not parse websocket message", "error", err)
 			connh.Close(err)
 
 			return

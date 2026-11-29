@@ -70,7 +70,12 @@ func NewDB(opts ...Option) (*DB, error) {
 	}
 
 	// Connect to the database based on the type
-	log.WithPrefix("db").Debug("opening database", "type", config.Type, "dsn", config.DSN)
+	opening := []any{"type", config.Type}
+	// Only the SQLite DSN is just a path, the others carry the database password
+	if config.Type == SQLite {
+		opening = append(opening, "dsn", config.DSN)
+	}
+	log.WithPrefix("db").Debug("opening database", opening...) //nolint:forbidigo // Setup code without a context
 	var dailer gorm.Dialector
 	switch config.Type {
 	case SQLite:
@@ -89,7 +94,8 @@ func NewDB(opts ...Option) (*DB, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to connect to database: %w", err)
 	}
-	err = db.Use(tracing.NewPlugin())
+	// Without variables: they hold password hashes, signing keys and invite IDs, which must not end up in traces
+	err = db.Use(tracing.NewPlugin(tracing.WithoutQueryVariables()))
 	if err != nil {
 		return nil, fmt.Errorf("failed to enable tracing plugin: %w", err)
 	}
@@ -107,6 +113,7 @@ func NewDB(opts ...Option) (*DB, error) {
 		config.ConnMaxLifetime = 0
 	}
 
+	//nolint:forbidigo // Setup code without a context
 	log.WithPrefix("db").Debug("applying database settings", "max idle conns", config.MaxIdleConns, "max open conns", config.MaxOpenConns, "conn max lifetime", config.ConnMaxLifetime)
 	sqlDB.SetMaxIdleConns(config.MaxIdleConns)
 	sqlDB.SetMaxOpenConns(config.MaxOpenConns)

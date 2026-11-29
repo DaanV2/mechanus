@@ -10,6 +10,7 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/screens/state"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xsync"
+	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 	"github.com/coder/websocket"
 	"google.golang.org/protobuf/proto"
@@ -36,7 +37,7 @@ func NewScreenHandler(id string) *ScreenHandler {
 	return &ScreenHandler{
 		id:        id,
 		listeners: xsync.NewMap[string, *ScreenConn](),
-		logger:    ScreenLogger.With("screen_id", id),
+		logger:    ScreenLogger.With("screenId", id),
 		state:     state.NewScreenState(),
 	}
 }
@@ -138,6 +139,9 @@ func (s *ScreenHandler) HandleMessage(ctx context.Context, listener *ScreenConn,
 		return nil
 	}
 
+	ctx, span := s.traceMessage(ctx, listener, msg)
+	defer span.End()
+
 	switch v := act.(type) {
 	case *screensv1.ClientMessage_Ping:
 		response, err = s.HandlePingRequest(ctx, v)
@@ -165,6 +169,7 @@ func (s *ScreenHandler) HandleMessage(ctx context.Context, listener *ScreenConn,
 	}
 	// A connection that closed in the meantime doesn't need the response
 	if e := listener.Send(ctx, &screensv1.ServerMessages{Action: response}); e != nil && !isClosed(e) {
+		xtrace.Fail(span, e)
 		err = errors.Join(err, e)
 	}
 
