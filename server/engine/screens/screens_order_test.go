@@ -55,7 +55,7 @@ var _ = Describe("Delivery order", func() {
 	It("delivers rapid state changes in the order they were made", func(ctx SpecContext) {
 		client := connectScreen(ctx, manager, "tv", user)
 
-		// Without pauses, so writes that could overtake each other would
+		// Without pauses, so that writes able to overtake each other would do so
 		go func() {
 			defer GinkgoRecover()
 			for i := 1; i <= states; i++ {
