@@ -1,3 +1,5 @@
+import { parseJson } from './json';
+
 type cookieKeys = 'access-token' | 'refresh-token';
 
 export interface CookieOptions {
@@ -31,16 +33,7 @@ export namespace Cookie {
   }
 
   export function getItem<T>(key: cookieKeys): T | null {
-    const item = get(key);
-    if (!item) return null;
-
-    try {
-      return JSON.parse(item) as T;
-    } catch (e) {
-      console.error("couldn't read cookie: " + key, e);
-    }
-
-    return null;
+    return parseJson<T>(get(key), `cookie: ${key}`);
   }
 
   export function setItem<T>(key: cookieKeys, value: T, options?: CookieOptions) {

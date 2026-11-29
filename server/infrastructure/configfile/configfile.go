@@ -4,7 +4,6 @@
 package configfile
 
 import (
-	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -13,6 +12,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/DaanV2/mechanus/server/pkg/extensions/xjson"
+	"github.com/DaanV2/mechanus/server/pkg/extensions/xyaml"
 	"gopkg.in/yaml.v3"
 )
 
@@ -83,11 +84,7 @@ func Decode(name string, data []byte, migrations Migrations, out any) error {
 	}
 	delete(doc, VersionField)
 
-	normalized, err := json.Marshal(doc)
-	if err != nil {
-		return fmt.Errorf("normalizing document: %w", err)
-	}
-	if err := json.Unmarshal(normalized, out); err != nil {
+	if err := xjson.Convert(doc, out); err != nil {
 		return fmt.Errorf("decoding: %w", err)
 	}
 
@@ -96,28 +93,17 @@ func Decode(name string, data []byte, migrations Migrations, out any) error {
 
 // Encode returns v as a file of the format of the file name's extension, with the given version.
 func Encode(name string, version int, v any) ([]byte, error) {
-	data, err := json.Marshal(v)
-	if err != nil {
-		return nil, err
-	}
 	var doc map[string]any
-	if err := json.Unmarshal(data, &doc); err != nil {
+	if err := xjson.Convert(v, &doc); err != nil {
 		return nil, fmt.Errorf("%T is not an object: %w", v, err)
 	}
 	doc[VersionField] = version
 
 	switch strings.ToLower(filepath.Ext(name)) {
 	case ".json":
-		return json.MarshalIndent(doc, "", "  ")
+		return xjson.MarshalIndent(doc)
 	case ".yaml", ".yml":
-		var buf bytes.Buffer
-		enc := yaml.NewEncoder(&buf)
-		enc.SetIndent(2)
-		if err := enc.Encode(doc); err != nil {
-			return nil, err
-		}
-
-		return buf.Bytes(), enc.Close()
+		return xyaml.MarshalIndent(doc)
 	default:
 		return nil, fmt.Errorf("%w: %q", ErrUnsupportedFormat, filepath.Ext(name))
 	}

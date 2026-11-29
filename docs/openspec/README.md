@@ -112,7 +112,7 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 Changes that don't belong to a milestone yet.
 
 - [`add-map-walls-and-lights`](./changes/add-map-walls-and-lights/): wall, door and light layers, kept when importing maps; waits on a feature that uses them
-- [`fix-known-small-issues`](./changes/fix-known-small-issues/): development compose uploads, eslint on generated code, nav bar login button
+- [`fix-known-small-issues`](./changes/fix-known-small-issues/): development compose uploads, eslint on generated code, nav bar login button, unused storage code
 - [`speed-up-ci`](./changes/speed-up-ci/): Playwright and arm64 image build times
 - [`push-device-statuses`](./changes/push-device-statuses/): push device status changes to the GM view instead of polling
 - [`add-custom-overlay`](./changes/add-custom-overlay/): draw `custom` overlays on screens

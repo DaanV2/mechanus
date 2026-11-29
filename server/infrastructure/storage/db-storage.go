@@ -88,7 +88,7 @@ func (d *dbStorage[T]) Get(ctx context.Context, id string) (T, error) {
 		return generics.Empty[T](), tx.Error
 	}
 
-	return unmarshallGeneric[T](kv.Value)
+	return xformat.UnmarshalAs[T](kv.Value)
 }
 
 // Set implements Storage.

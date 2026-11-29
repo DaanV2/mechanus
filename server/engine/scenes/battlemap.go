@@ -1,13 +1,13 @@
 package scenes
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"regexp"
 	"strings"
 
+	"github.com/DaanV2/mechanus/server/pkg/extensions/xjson"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 )
 
@@ -109,18 +109,15 @@ func IsBattleMapFile(ref string) bool {
 // ParseBattleMap reads and validates a battle map file. Unknown fields are rejected, as these files
 // are written by hand and a typo would otherwise silently do nothing.
 func ParseBattleMap(r io.Reader) (*BattleMap, error) {
-	dec := json.NewDecoder(r)
-	dec.DisallowUnknownFields()
-
-	var m BattleMap
-	if err := dec.Decode(&m); err != nil {
+	m, err := xjson.DecodeStrict[BattleMap](r)
+	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrInvalidBattleMap, err)
 	}
 	if err := m.Validate(); err != nil {
 		return nil, err
 	}
 
-	return &m, nil
+	return m, nil
 }
 
 // ImageBattleMap creates the battle map for a plain image: a default grid over that image, sized by

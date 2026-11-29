@@ -1,13 +1,13 @@
 package uvtt
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 
+	"github.com/DaanV2/mechanus/server/pkg/extensions/xjson"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xos"
 )
 
@@ -38,11 +38,11 @@ func Open(filename string, maxSize int64) (*MapData, error) {
 		return nil, fmt.Errorf("%s: %w: %d bytes, the limit is %d", filename, ErrFileTooLarge, info.Size(), maxSize)
 	}
 
-	var r MapData
 	// The file can grow after it was measured, so reading stops at the limit too
-	if err := json.NewDecoder(io.LimitReader(f, maxSize)).Decode(&r); err != nil {
+	r, err := xjson.Decode[MapData](io.LimitReader(f, maxSize))
+	if err != nil {
 		return nil, fmt.Errorf("%s: %w: %w", filename, ErrInvalidMap, err)
 	}
 
-	return &r, nil
+	return r, nil
 }

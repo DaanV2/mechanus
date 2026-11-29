@@ -19,6 +19,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/DaanV2/mechanus/server/pkg/extensions/xjson"
 	"github.com/charmbracelet/log"
 )
 
@@ -57,7 +58,7 @@ func main() {
 		entries = append(entries, entryFor(mod))
 	}
 
-	data, err := json.MarshalIndent(entries, "", "  ")
+	data, err := xjson.MarshalIndent(entries)
 	if err != nil {
 		log.Fatal("encoding licences", "error", err)
 	}
