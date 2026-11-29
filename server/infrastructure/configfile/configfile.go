@@ -95,7 +95,7 @@ func Decode(name string, data []byte, migrations Migrations, out any) error {
 func Encode(name string, version int, v any) ([]byte, error) {
 	var doc map[string]any
 	if err := xformat.ConvertJSON(v, &doc); err != nil {
-		return nil, fmt.Errorf("converting %T to a document: %w", v, err)
+		return nil, fmt.Errorf("%T is not an object: %w", v, err)
 	}
 	doc[VersionField] = version
 

@@ -71,15 +71,13 @@ func MarshalIndentJSON(v any) ([]byte, error) {
 }
 
 // ConvertJSON decodes in, as JSON, into out, which has to be a pointer. This converts between types that share
-// their JSON field names, such as a struct and a map[string]any.
+// their JSON field names, such as a struct and a map[string]any. Errors are those of encoding/json, for the
+// caller to add context to.
 func ConvertJSON(in, out any) error {
 	data, err := json.Marshal(in)
 	if err != nil {
-		return fmt.Errorf("encoding %T: %w", in, err)
-	}
-	if err := json.Unmarshal(data, out); err != nil {
-		return fmt.Errorf("decoding into %T: %w", out, err)
+		return err
 	}
 
-	return nil
+	return json.Unmarshal(data, out)
 }
