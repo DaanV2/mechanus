@@ -5,6 +5,7 @@
   import { Session } from '$lib/authentication/session';
   import { DeviceCredentials } from '$lib/devices/credentials';
   import { deviceId, randomId, type HardwareType } from '$lib/devices/identity';
+  import { keepScreenAwake } from '$lib/devices/wake-lock';
   import { WebsocketHandler } from '$lib/networking/websocket';
   import { create } from '@bufbuild/protobuf';
   import { onMount } from 'svelte';
@@ -39,6 +40,8 @@
       return;
     }
 
+    // A screen nobody touches would otherwise dim or sleep
+    const allowSleep = keepScreenAwake();
     const renderer = new ScreenRenderer();
     let conn: WebsocketHandler | undefined;
     let reconnect: ReturnType<typeof setTimeout> | undefined;
@@ -119,6 +122,7 @@
 
     return () => {
       stopped = true;
+      allowSleep();
       clearTimeout(reconnect);
       conn?.socket.close();
       renderer.destroy();

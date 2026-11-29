@@ -22,6 +22,16 @@ Every page is prerendered (`adapter-static`), so dynamic route segments like `/c
 
 **Pixi.js** for the device/TV view and any canvas-based 2D rendering. Screens are drawn by `lib/2d/screen-renderer.ts`: every frame its Pixi ticker applies a new state or resize, loading the new state's textures while the old one stays on screen. `lib/2d/layers/` holds what it draws: the battle map's image layers, grid and entity layers (each instance group is a `ParticleContainer`), scenery backdrops and overlays. Fog of war is added as a layer in [M3](../openspec/README.md#m3--live-play-on-the-battle-map).
 
+## Keeping screens awake
+
+While the device view is open, `lib/devices/wake-lock.ts` asks the browser not to dim or sleep the screen:
+
+- In a secure context (HTTPS, or `localhost`) it takes a [Screen Wake Lock](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API), and takes it again when the browser releases it, for instance after the page was hidden.
+- Over plain HTTP, or when the lock is refused, it plays `keep-awake.webm` behind the page: a bundled 4 second clip (black VP9 video, silent Opus audio) made by `scripts/generate-keep-awake-video.mjs`. The video fills the viewport, as Chromium ignores a small or hidden muted video, and rewinds itself instead of using `loop`, which Safari lets the screen sleep through.
+- The video starts muted, which autoplay policies allow. The first input unmutes it (Safari needs a video with sound) and retries whatever was refused before.
+
+A browser can't promise either: a TV's own screensaver or power saving may ignore both, and Safari needs one tap on the screen over plain HTTP.
+
 ## Server communication
 
 See [communication.md](./communication.md) for the full protocol details. From the client side:
