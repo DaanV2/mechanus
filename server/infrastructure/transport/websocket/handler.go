@@ -17,7 +17,6 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	mhttp "github.com/DaanV2/mechanus/server/infrastructure/transport/http"
-	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 )
 
 var tracer = otel.Tracer("github.com/DaanV2/mechanus/server/infrastructure/transport/websocket")
@@ -168,11 +167,14 @@ func (handler *WebsocketHandler) watchSession(h *screens.ScreenConn, auth *scree
 
 // checkSession validates the token of a connection again. A trace of its own, linked to the connection: the
 // connection's trace would otherwise grow for as long as it lasts.
-func (handler *WebsocketHandler) checkSession(ctx context.Context, token string) (err error) {
+// A session that expired or was revoked is how a connection is meant to end, so the span doesn't fail over it.
+func (handler *WebsocketHandler) checkSession(ctx context.Context, token string) error {
 	ctx, span := tracer.Start(ctx, "websocket.CheckSession", trace.WithNewRoot(), trace.WithLinks(trace.LinkFromContext(ctx)))
-	defer func() { xtrace.End(span, err) }()
+	defer span.End()
 
-	if _, err = handler.jwt_authenticator.Validate(ctx, token); err != nil {
+	_, err := handler.jwt_authenticator.Validate(ctx, token)
+	if err != nil {
+		span.SetAttributes(attribute.Bool("session.valid", false))
 		WebsocketLogger.From(ctx).Info("closing websocket, session no longer valid", "error", err)
 	}
 

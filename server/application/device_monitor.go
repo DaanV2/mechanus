@@ -159,7 +159,7 @@ type trackedDriver struct {
 }
 
 // Apply implements [OutputDriver].
-func (t *trackedDriver) Apply(ctx context.Context, scene scenes.Ref, target string, device *devices.Device, instruction scenes.Instruction) (err error) {
+func (t *trackedDriver) Apply(ctx context.Context, scene scenes.Ref, target string, device *devices.Device, instruction scenes.Instruction) error {
 	ctx, span := startSpan(ctx, "devices.Apply",
 		attrDeviceID.String(device.ID),
 		attrDeviceKind.String(string(instruction.Kind())),
@@ -168,14 +168,15 @@ func (t *trackedDriver) Apply(ctx context.Context, scene scenes.Ref, target stri
 		attrVariantID.String(scene.VariantID),
 		attrSceneTarget.String(target),
 	)
-	defer func() { xtrace.End(span, err) }()
+	defer span.End()
 
 	applyCtx, cancel := t.monitor.withTimeout(ctx)
 	defer cancel()
 
-	err = t.OutputDriver.Apply(applyCtx, scene, target, device, instruction)
+	err := t.OutputDriver.Apply(applyCtx, scene, target, device, instruction)
 	t.monitor.record(device.ID, err)
 	if err != nil {
+		xtrace.Fail(span, err)
 		DeviceLogger.From(ctx, "deviceId", device.ID, "integration", device.Integration, "sceneId", scene.SceneID, "target", target).
 			Warn("could not instruct device", "error", err)
 	}

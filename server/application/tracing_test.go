@@ -36,6 +36,7 @@ func spanNamed(name string) tracetest.SpanStub {
 var _ = Describe("Tracing", func() {
 	var (
 		driver *flakyDriver
+		states *stateStore
 		svc    *application.SceneService
 	)
 
@@ -52,7 +53,8 @@ var _ = Describe("Tracing", func() {
 		}}
 		driver = &flakyDriver{recordingDriver: recordingDriver{integration: devices.IntegrationSpotify}, blocked: map[string]chan struct{}{}}
 		monitor := application.NewDeviceMonitor(staticRoom{room}, 0)
-		svc = application.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, staticRoom{room}, monitor.Track(driver))
+		states = &stateStore{saved: map[string]scenes.State{}}
+		svc = application.NewSceneService(configs, states, staticRoom{room}, monitor.Track(driver))
 		exporter.Reset()
 	})
 
@@ -71,14 +73,30 @@ var _ = Describe("Tracing", func() {
 		Expect(apply.Status.Code).ToNot(Equal(codes.Error))
 	})
 
-	It("marks the spans of a failed instruction", func(ctx SpecContext) {
+	It("fails the spans of an instruction, not the one of the change that did happen", func(ctx SpecContext) {
 		driver.setErr(errors.New("speaker is gone"))
 
 		_, err := svc.Activate(ctx, "tavern", "")
 		Expect(err).To(HaveOccurred())
 
-		for _, name := range []string{"scenes.Activate", "scenes.Dispatch", "devices.Apply"} {
-			Expect(spanNamed(name).Status.Code).To(Equal(codes.Error), name)
-		}
+		Expect(spanNamed("devices.Apply").Status.Code).To(Equal(codes.Error))
+		Expect(spanNamed("scenes.Dispatch").Status.Code).To(Equal(codes.Error))
+		Expect(spanNamed("scenes.Activate").Status.Code).ToNot(Equal(codes.Error))
+	})
+
+	It("fails the span of a change whose state can't be saved", func(ctx SpecContext) {
+		states.err = errors.New("database is gone")
+
+		_, err := svc.Activate(ctx, "tavern", "")
+		Expect(err).To(HaveOccurred())
+
+		Expect(spanNamed("scenes.Activate").Status.Code).To(Equal(codes.Error))
+	})
+
+	It("doesn't fail the span when asked for a scene that isn't configured", func(ctx SpecContext) {
+		_, err := svc.Activate(ctx, "nowhere", "")
+		Expect(err).To(MatchError(scenes.ErrSceneNotFound))
+
+		Expect(spanNamed("scenes.Activate").Status.Code).ToNot(Equal(codes.Error))
 	})
 })

@@ -74,17 +74,30 @@ directly, which keeps them free of infrastructure.
 ```go
 var tracer = otel.Tracer("github.com/DaanV2/mechanus/server/application")
 
-func (s *Service) Activate(ctx context.Context, sceneID string) (err error) {
-	ctx, span := tracer.Start(ctx, "scenes.Activate", trace.WithAttributes(attribute.String("scene.id", sceneID)))
-	defer func() { xtrace.End(span, err) }() // pkg/extensions/xtrace: records err and marks the span failed
+func (s *Service) Save(ctx context.Context, sceneID string) error {
+	ctx, span := tracer.Start(ctx, "scenes.Save", trace.WithAttributes(attribute.String("scene.id", sceneID)))
+	defer span.End()
+
 	// Pass ctx on, so the work nests under this span
+	if err := s.store.Save(ctx, sceneID); err != nil {
+		xtrace.Fail(span, err) // pkg/extensions/xtrace: records err and marks the span failed
+
+		return fmt.Errorf("saving scene %q: %w", sceneID, err)
+	}
+
+	return nil
 }
 ```
 
 - Span names are `<area>.<Operation>` and constant: ids are attributes, never part of the name.
 - Attribute keys are lower case with dots: `scene.id`, `scene.variant.id`, `device.id`, `device.integration`,
   `screen.id`, `user.id`.
-- Mark a span as failed when its operation failed: `xtrace.End`, or `xtrace.Fail` for a span that goes on.
+- End a span with a plain `defer span.End()`, and call `xtrace.Fail` where the failure happens. Don't wrap `End`
+  in a deferred closure that fails the span over whatever error is returned. A helper without a span of its own
+  fails the one on its context: `xtrace.Fail(trace.SpanFromContext(ctx), err)`.
+- Fail a span when the server failed at something: storage, a device, a send. A caller asking for something that
+  doesn't exist or isn't allowed is no failure, nor is an expired session. When the operation happened but a part
+  of it didn't, fail the span of that part (an unreachable device fails `devices.Apply`, not the scene change).
 - Work that outlives its request keeps the trace with `context.WithoutCancel(ctx)`. Work on a long-lived connection
   starts a new trace (`trace.WithNewRoot()`) linked to the connection (`trace.WithLinks`), or the connection's trace
   grows without end and only shows up once it closes.

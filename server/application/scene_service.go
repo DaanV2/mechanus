@@ -11,6 +11,7 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
+	"go.opentelemetry.io/otel/trace"
 )
 
 // SceneLogger logs what happens to the scenes during play.
@@ -142,10 +143,10 @@ func (s *SceneService) Active() scenes.Ref {
 // first; if that fails the switch is aborted. The loaded scene resumes from its saved state, or
 // starts fresh from its configuration. A non-empty variantID switches variant after loading.
 // Activating the already active scene only switches variant (or does nothing for an empty variantID).
-func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) (_ *scenes.Transition, err error) {
+func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) (*scenes.Transition, error) {
 	// Started before taking the lock, so waiting on another change shows up as well
 	ctx, span := startSpan(ctx, "scenes.Activate", attrSceneID.String(sceneID), attrVariantID.String(variantID))
-	defer func() { xtrace.End(span, err) }()
+	defer span.End()
 
 	s.lock.Lock()
 	defer s.lock.Unlock()
@@ -176,8 +177,8 @@ func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) 
 	if err := s.exit(ctx); err != nil {
 		return nil, err
 	}
-	if err := s.states.SaveSceneState(ctx, next.State); err != nil {
-		return nil, fmt.Errorf("saving state of scene %q: %w", sceneID, err)
+	if err := s.save(ctx, next.State); err != nil {
+		return nil, err
 	}
 
 	// No previous instructions: a new scene instructs every device, even where nothing would change.
@@ -185,9 +186,9 @@ func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) 
 }
 
 // SetVariant switches the variant of the active scene (empty for the default).
-func (s *SceneService) SetVariant(ctx context.Context, variantID string) (_ *scenes.Transition, err error) {
+func (s *SceneService) SetVariant(ctx context.Context, variantID string) (*scenes.Transition, error) {
 	ctx, span := startSpan(ctx, "scenes.SetVariant", attrVariantID.String(variantID))
-	defer func() { xtrace.End(span, err) }()
+	defer span.End()
 
 	s.lock.Lock()
 	defer s.lock.Unlock()
@@ -196,9 +197,9 @@ func (s *SceneService) SetVariant(ctx context.Context, variantID string) (_ *sce
 }
 
 // Adjust applies live instruction overrides to the active scene, e.g. the GM changing the volume.
-func (s *SceneService) Adjust(ctx context.Context, overrides scenes.Instructions) (_ *scenes.Transition, err error) {
+func (s *SceneService) Adjust(ctx context.Context, overrides scenes.Instructions) (*scenes.Transition, error) {
 	ctx, span := startSpan(ctx, "scenes.Adjust")
-	defer func() { xtrace.End(span, err) }()
+	defer span.End()
 
 	s.lock.Lock()
 	defer s.lock.Unlock()
@@ -217,23 +218,25 @@ func (s *SceneService) Adjust(ctx context.Context, overrides scenes.Instructions
 // The active scene is reset in place and every device of the room is re-instructed, like a fresh
 // activation. Another scene only has its saved state replaced, which its next activation picks up;
 // the returned transition is then nil. Nothing changes when the fresh state can't be saved.
-func (s *SceneService) Reset(ctx context.Context, sceneID string) (_ *scenes.Transition, err error) {
+func (s *SceneService) Reset(ctx context.Context, sceneID string) (*scenes.Transition, error) {
 	ctx, span := startSpan(ctx, "scenes.Reset", attrSceneID.String(sceneID))
-	defer func() { xtrace.End(span, err) }()
+	defer span.End()
 
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
-	cfg, err := s.configs.GetSceneConfig(ctx, sceneID)
-	if err != nil {
-		return nil, fmt.Errorf("loading config of scene %q: %w", sceneID, err)
-	}
-	next, err := scenes.Load(cfg, nil)
+	cfg, err := s.config(ctx, sceneID)
 	if err != nil {
 		return nil, err
 	}
-	if err := s.states.SaveSceneState(ctx, next.State); err != nil {
-		return nil, fmt.Errorf("saving state of scene %q: %w", sceneID, err)
+	next, err := scenes.Load(cfg, nil)
+	if err != nil {
+		xtrace.Fail(span, err)
+
+		return nil, err
+	}
+	if err := s.save(ctx, next.State); err != nil {
+		return nil, err
 	}
 	if s.active == nil || s.active.ID() != sceneID {
 		return nil, nil //nolint:nilnil // Reset, but not active: no devices to instruct
@@ -245,9 +248,9 @@ func (s *SceneService) Reset(ctx context.Context, sceneID string) (_ *scenes.Tra
 }
 
 // SetEntityHidden hides an entity of the active scene from the screens, or reveals it.
-func (s *SceneService) SetEntityHidden(ctx context.Context, entityID string, hidden bool) (_ *scenes.Transition, err error) {
+func (s *SceneService) SetEntityHidden(ctx context.Context, entityID string, hidden bool) (*scenes.Transition, error) {
 	ctx, span := startSpan(ctx, "scenes.SetEntityHidden", attrEntityID.String(entityID))
-	defer func() { xtrace.End(span, err) }()
+	defer span.End()
 
 	s.lock.Lock()
 	defer s.lock.Unlock()
@@ -257,9 +260,9 @@ func (s *SceneService) SetEntityHidden(ctx context.Context, entityID string, hid
 
 // SpawnEntity adds an entity to the active scene during play, at position when given. Without a
 // position, and not placed by the battle map, it isn't drawn on battle maps until it is moved.
-func (s *SceneService) SpawnEntity(ctx context.Context, entity scenes.Entity, position *vectors.Vector2D) (_ *scenes.Transition, err error) {
+func (s *SceneService) SpawnEntity(ctx context.Context, entity scenes.Entity, position *vectors.Vector2D) (*scenes.Transition, error) {
 	ctx, span := startSpan(ctx, "scenes.SpawnEntity", attrEntityID.String(entity.ID))
-	defer func() { xtrace.End(span, err) }()
+	defer span.End()
 
 	s.lock.Lock()
 	defer s.lock.Unlock()
@@ -284,9 +287,9 @@ func (s *SceneService) SpawnEntity(ctx context.Context, entity scenes.Entity, po
 }
 
 // RemoveEntity removes an entity from the active scene (defeated, fled, ...).
-func (s *SceneService) RemoveEntity(ctx context.Context, entityID string) (_ *scenes.Transition, err error) {
+func (s *SceneService) RemoveEntity(ctx context.Context, entityID string) (*scenes.Transition, error) {
 	ctx, span := startSpan(ctx, "scenes.RemoveEntity", attrEntityID.String(entityID))
-	defer func() { xtrace.End(span, err) }()
+	defer span.End()
 
 	s.lock.Lock()
 	defer s.lock.Unlock()
@@ -300,9 +303,9 @@ func (s *SceneService) RemoveEntity(ctx context.Context, entityID string) (_ *sc
 // A hidden entity is moved without telling any screen.
 //
 // An error wrapping [ErrDeviceUpdate] means the entity was moved but some devices could not be told.
-func (s *SceneService) MoveEntity(ctx context.Context, entityID string, position vectors.Vector2D) (err error) {
+func (s *SceneService) MoveEntity(ctx context.Context, entityID string, position vectors.Vector2D) error {
 	ctx, span := startSpan(ctx, "scenes.MoveEntity", attrEntityID.String(entityID))
-	defer func() { xtrace.End(span, err) }()
+	defer span.End()
 
 	s.lock.Lock()
 	defer s.lock.Unlock()
@@ -337,9 +340,9 @@ func (s *SceneService) MoveEntity(ctx context.Context, entityID string, position
 // device bound to the same targets follows. Returns [ErrNoBattleMap] when the device shows none.
 //
 // An error wrapping [ErrDeviceUpdate] means the camera was moved but some devices could not be told.
-func (s *SceneService) SetCamera(ctx context.Context, deviceID string, camera scenes.Camera) (err error) {
+func (s *SceneService) SetCamera(ctx context.Context, deviceID string, camera scenes.Camera) error {
 	ctx, span := startSpan(ctx, "scenes.SetCamera", attrDeviceID.String(deviceID))
-	defer func() { xtrace.End(span, err) }()
+	defer span.End()
 
 	if err := camera.Validate(); err != nil {
 		return err
@@ -419,9 +422,9 @@ func (s *SceneService) battleMapTargetsOf(ctx context.Context, deviceID string) 
 	if err != nil {
 		return nil, err
 	}
-	room, err := s.rooms.CurrentRoom(ctx)
+	room, err := s.currentRoom(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("loading room: %w", err)
+		return nil, err
 	}
 
 	var result []string
@@ -443,9 +446,9 @@ func (s *SceneService) battleMapTargetsOf(ctx context.Context, deviceID string) 
 
 // updateBattleMaps hands a live change to the battle map driver of every screen device bound to the targets.
 func (s *SceneService) updateBattleMaps(ctx context.Context, targets []string, update func(BattleMapDriver, *devices.Device) error) error {
-	room, err := s.rooms.CurrentRoom(ctx)
+	room, err := s.currentRoom(ctx)
 	if err != nil {
-		return fmt.Errorf("%w: loading room: %w", ErrDeviceUpdate, err)
+		return fmt.Errorf("%w: %w", ErrDeviceUpdate, err)
 	}
 
 	var errs []error
@@ -467,7 +470,11 @@ func (s *SceneService) updateBattleMaps(ctx context.Context, targets []string, u
 		}
 	}
 
-	return deviceUpdateError(true, errors.Join(errs...))
+	failed := errors.Join(errs...)
+	// Live changes have no span per device, so the span of the change is where this shows up
+	xtrace.Fail(trace.SpanFromContext(ctx), failed)
+
+	return deviceUpdateError(true, failed)
 }
 
 // deviceUpdateError marks err as a device error when the change itself happened.
@@ -503,9 +510,9 @@ func (s *SceneService) BeforeShutdown(ctx context.Context) error {
 }
 
 // Exit saves the state of the active scene and deactivates it. Call before shutdown.
-func (s *SceneService) Exit(ctx context.Context) (err error) {
+func (s *SceneService) Exit(ctx context.Context) error {
 	ctx, span := startSpan(ctx, "scenes.Exit")
-	defer func() { xtrace.End(span, err) }()
+	defer span.End()
 
 	s.lock.Lock()
 	defer s.lock.Unlock()
@@ -514,9 +521,9 @@ func (s *SceneService) Exit(ctx context.Context) (err error) {
 }
 
 func (s *SceneService) load(ctx context.Context, sceneID string) (*scenes.Scene, error) {
-	cfg, err := s.configs.GetSceneConfig(ctx, sceneID)
+	cfg, err := s.config(ctx, sceneID)
 	if err != nil {
-		return nil, fmt.Errorf("loading config of scene %q: %w", sceneID, err)
+		return nil, err
 	}
 
 	state, err := s.states.LoadSceneState(ctx, sceneID)
@@ -524,18 +531,67 @@ func (s *SceneService) load(ctx context.Context, sceneID string) (*scenes.Scene,
 		state, err = nil, nil
 	}
 	if err != nil {
-		return nil, fmt.Errorf("loading state of scene %q: %w", sceneID, err)
+		err = fmt.Errorf("loading state of scene %q: %w", sceneID, err)
+		xtrace.Fail(trace.SpanFromContext(ctx), err)
+
+		return nil, err
 	}
 
-	return scenes.Load(cfg, state)
+	scene, err := scenes.Load(cfg, state)
+	if err != nil {
+		xtrace.Fail(trace.SpanFromContext(ctx), err)
+	}
+
+	return scene, err
+}
+
+// config reads the configuration of a scene. Asking for a scene that isn't configured is no failure of the
+// server, so it leaves the span as it is.
+func (s *SceneService) config(ctx context.Context, sceneID string) (*scenes.Config, error) {
+	cfg, err := s.configs.GetSceneConfig(ctx, sceneID)
+	if err != nil {
+		err = fmt.Errorf("loading config of scene %q: %w", sceneID, err)
+		if !errors.Is(err, scenes.ErrSceneNotFound) {
+			xtrace.Fail(trace.SpanFromContext(ctx), err)
+		}
+
+		return nil, err
+	}
+
+	return cfg, nil
+}
+
+// save stores the state of a scene.
+func (s *SceneService) save(ctx context.Context, state *scenes.State) error {
+	if err := s.states.SaveSceneState(ctx, state); err != nil {
+		err = fmt.Errorf("saving state of scene %q: %w", state.SceneID, err)
+		xtrace.Fail(trace.SpanFromContext(ctx), err)
+
+		return err
+	}
+
+	return nil
+}
+
+// currentRoom reads the room the devices are in.
+func (s *SceneService) currentRoom(ctx context.Context) (*devices.Room, error) {
+	room, err := s.rooms.CurrentRoom(ctx)
+	if err != nil {
+		err = fmt.Errorf("loading room: %w", err)
+		xtrace.Fail(trace.SpanFromContext(ctx), err)
+
+		return nil, err
+	}
+
+	return room, nil
 }
 
 func (s *SceneService) exit(ctx context.Context) error {
 	if s.active == nil {
 		return nil
 	}
-	if err := s.states.SaveSceneState(ctx, s.active.State); err != nil {
-		return fmt.Errorf("saving state of scene %q: %w", s.active.ID(), err)
+	if err := s.save(ctx, s.active.State); err != nil {
+		return err
 	}
 	SceneLogger.From(ctx, "sceneId", s.active.ID()).Debug("saved the state of the exited scene")
 	s.active = nil
@@ -567,9 +623,9 @@ func (s *SceneService) transition(ctx context.Context, from scenes.Ref, prev sce
 	if err != nil {
 		return nil, err
 	}
-	room, err := s.rooms.CurrentRoom(ctx)
+	room, err := s.currentRoom(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("loading room: %w", err)
+		return nil, err
 	}
 
 	t := scenes.NewTransition(from, prev, next.Ref(), ins)
@@ -588,13 +644,13 @@ func (s *SceneService) transition(ctx context.Context, from scenes.Ref, prev sce
 
 // dispatch instructs every device concurrently, so a slow or unreachable device does not hold up the
 // others. A device gets its instructions in order, one at a time.
-func (s *SceneService) dispatch(ctx context.Context, room *devices.Room, scene scenes.Ref, ins scenes.Instructions) (err error) {
+func (s *SceneService) dispatch(ctx context.Context, room *devices.Room, scene scenes.Ref, ins scenes.Instructions) error {
 	queues := deviceQueues(room, ins)
 	errs := make([]error, len(queues))
 
 	ctx, span := startSpan(ctx, "scenes.Dispatch",
 		attrSceneID.String(scene.SceneID), attrVariantID.String(scene.VariantID), attrDeviceCount.Int(len(queues)))
-	defer func() { xtrace.End(span, err) }()
+	defer span.End()
 
 	var wg sync.WaitGroup
 	for i, queue := range queues {
@@ -602,7 +658,11 @@ func (s *SceneService) dispatch(ctx context.Context, room *devices.Room, scene s
 	}
 	wg.Wait()
 
-	return errors.Join(errs...)
+	// Only this span fails, not the one of the change: the change happened, see [ErrDeviceUpdate]
+	failed := errors.Join(errs...)
+	xtrace.Fail(span, failed)
+
+	return failed
 }
 
 func (s *SceneService) applyQueue(ctx context.Context, scene scenes.Ref, queue deviceQueue) error {

@@ -214,15 +214,16 @@ func (d *Driver) SceneChanged(ctx context.Context, transition *scenes.Transition
 
 	ctx, span := tracer.Start(ctx, "mqtt.PublishSceneEvent", trace.WithSpanKind(trace.SpanKindProducer),
 		trace.WithAttributes(attribute.String("scene.id", event.Scene), attribute.String("scene.variant.id", event.Variant)))
+	defer span.End()
 
 	body, err := json.Marshal(event)
 	if err == nil {
 		err = d.publish(ctx, TopicSceneEvents, false, body)
 	}
 	if err != nil {
+		xtrace.Fail(span, err)
 		logging.From(ctx).Warn("could not publish scene event to mqtt", "error", err)
 	}
-	xtrace.End(span, err)
 }
 
 // Topic returns the topic instructions for a device are published to.

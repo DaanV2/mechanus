@@ -10,6 +10,7 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/screens/state"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xsync"
+	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 	"github.com/coder/websocket"
 	"google.golang.org/protobuf/proto"
@@ -122,7 +123,7 @@ func (s *ScreenHandler) HandleMessages(ctx context.Context, listener *ScreenConn
 }
 
 // HandleMessage processes a single client message of a listener and queues the responses for it.
-func (s *ScreenHandler) HandleMessage(ctx context.Context, listener *ScreenConn, msg *screensv1.ClientMessage) (err error) {
+func (s *ScreenHandler) HandleMessage(ctx context.Context, listener *ScreenConn, msg *screensv1.ClientMessage) error {
 	// Non block read to see if we need to stop
 	select {
 	case <-ctx.Done():
@@ -131,14 +132,15 @@ func (s *ScreenHandler) HandleMessage(ctx context.Context, listener *ScreenConn,
 	}
 
 	var response []*screensv1.ServerMessage
+	var err error
 
 	act := msg.GetAction()
 	if act == nil {
 		return nil
 	}
 
-	ctx, endSpan := s.traceMessage(ctx, listener, msg)
-	defer func() { endSpan(err) }()
+	ctx, span := s.traceMessage(ctx, listener, msg)
+	defer span.End()
 
 	switch v := act.(type) {
 	case *screensv1.ClientMessage_Ping:
@@ -167,6 +169,7 @@ func (s *ScreenHandler) HandleMessage(ctx context.Context, listener *ScreenConn,
 	}
 	// A connection that closed in the meantime doesn't need the response
 	if e := listener.Send(ctx, &screensv1.ServerMessages{Action: response}); e != nil && !isClosed(e) {
+		xtrace.Fail(span, e)
 		err = errors.Join(err, e)
 	}
 

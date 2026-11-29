@@ -4,22 +4,22 @@ import (
 	"context"
 
 	"github.com/DaanV2/mechanus/server/engine/devices"
-	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/trace"
+	"go.opentelemetry.io/otel/trace/noop"
 )
 
 var tracer = otel.Tracer("github.com/DaanV2/mechanus/server/engine/screens")
 
-// traceMessage starts the span of a client message and returns the function that ends it. A connection lasts
-// for hours, so every message is a trace of its own, linked to the trace of the connection. Pings and unknown
-// messages aren't traced.
-func (s *ScreenHandler) traceMessage(ctx context.Context, listener *ScreenConn, msg *screensv1.ClientMessage) (_ context.Context, end func(error)) {
+// traceMessage starts the span of a client message, the caller ends it. A connection lasts for hours, so every
+// message is a trace of its own, linked to the trace of the connection. Pings and unknown messages aren't
+// traced, they get a span that records nothing.
+func (s *ScreenHandler) traceMessage(ctx context.Context, listener *ScreenConn, msg *screensv1.ClientMessage) (context.Context, trace.Span) {
 	name := messageSpanName(msg)
 	if name == "" {
-		return ctx, func(error) {}
+		return ctx, noop.Span{} // Not the span on ctx: ending that one would end the trace of the connection
 	}
 
 	attributes := []attribute.KeyValue{attribute.String("screen.id", s.id)}
@@ -33,14 +33,12 @@ func (s *ScreenHandler) traceMessage(ctx context.Context, listener *ScreenConn, 
 		}
 	}
 
-	ctx, span := tracer.Start(ctx, name,
+	return tracer.Start(ctx, name,
 		trace.WithNewRoot(),
 		trace.WithLinks(trace.LinkFromContext(ctx)),
 		trace.WithSpanKind(trace.SpanKindServer),
 		trace.WithAttributes(attributes...),
 	)
-
-	return ctx, func(err error) { xtrace.End(span, err) }
 }
 
 // messageSpanName returns the span name of a client message, empty for messages that aren't traced.
