@@ -7,7 +7,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/DaanV2/mechanus/server/pkg/extensions/xformat"
+	"github.com/DaanV2/mechanus/server/pkg/extensions/xjson"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 )
 
@@ -109,7 +109,7 @@ func IsBattleMapFile(ref string) bool {
 // ParseBattleMap reads and validates a battle map file. Unknown fields are rejected, as these files
 // are written by hand and a typo would otherwise silently do nothing.
 func ParseBattleMap(r io.Reader) (*BattleMap, error) {
-	m, err := xformat.DecodeStrictJSON[BattleMap](r)
+	m, err := xjson.DecodeStrict[BattleMap](r)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrInvalidBattleMap, err)
 	}

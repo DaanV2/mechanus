@@ -7,6 +7,10 @@ import (
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xformat"
 )
 
+type item struct {
+	Name string `json:"name"`
+}
+
 type text struct{ value string }
 
 func (t *text) UnmarshalText(data []byte) error {

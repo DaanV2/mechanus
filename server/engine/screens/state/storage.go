@@ -6,8 +6,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/DaanV2/mechanus/server/pkg/extensions/xformat"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xio"
+	"github.com/DaanV2/mechanus/server/pkg/extensions/xjson"
 	"github.com/DaanV2/mechanus/server/pkg/paths"
 )
 
@@ -65,7 +65,7 @@ func (s *ScreenStorage) GetScreenMetadata(screenID string) (*ScreenMetadata, err
 	if !xio.DirExists(f) {
 		return nil, ErrScreenNotFound
 	}
-	metadata, err := xformat.ReadJSONFile[ScreenMetadata](filePath)
+	metadata, err := xjson.ReadFile[ScreenMetadata](filePath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to load screen metadata: %w", err)
 	}
@@ -79,7 +79,7 @@ func (s *ScreenStorage) SaveScreenMetadata(screenID string, metadata *ScreenMeta
 	filePath := filepath.Join(f, "metadata.json")
 	xio.MakeDirAll(f)
 
-	if err := xformat.WriteJSONFile(filePath, metadata); err != nil {
+	if err := xjson.WriteFile(filePath, metadata); err != nil {
 		return fmt.Errorf("failed to save screen metadata: %w", err)
 	}
 
@@ -94,7 +94,7 @@ func (s *ScreenStorage) GetScreenState(screenID string) (*ScreenState, error) {
 		return nil, ErrScreenNotFound
 	}
 
-	state, err := xformat.ReadJSONFile[ScreenState](filePath)
+	state, err := xjson.ReadFile[ScreenState](filePath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to load screen state: %w", err)
 	}
@@ -108,7 +108,7 @@ func (s *ScreenStorage) SaveScreenState(screenID string, state *ScreenState) err
 	filePath := filepath.Join(f, "state.json")
 	xio.MakeDirAll(f)
 
-	if err := xformat.WriteJSONFile(filePath, state); err != nil {
+	if err := xjson.WriteFile(filePath, state); err != nil {
 		return fmt.Errorf("failed to save screen state: %w", err)
 	}
 

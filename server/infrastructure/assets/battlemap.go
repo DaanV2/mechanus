@@ -13,7 +13,7 @@ import (
 	"strings"
 
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/pkg/extensions/xformat"
+	"github.com/DaanV2/mechanus/server/pkg/extensions/xjson"
 )
 
 // pendingFile is one of the files [Manager.WriteBattleMap] puts in place.
@@ -79,7 +79,7 @@ func (m *Manager) WriteBattleMap(sceneID string, add scenes.BattleMapFiles) (*sc
 	if err := add.Map.Validate(); err != nil {
 		return nil, err
 	}
-	data, err := xformat.MarshalIndentJSON(add.Map)
+	data, err := xjson.MarshalIndent(add.Map)
 	if err != nil {
 		return nil, fmt.Errorf("encoding battle map: %w", err)
 	}

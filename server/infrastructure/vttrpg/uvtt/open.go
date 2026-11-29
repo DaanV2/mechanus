@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/DaanV2/mechanus/server/pkg/extensions/xformat"
+	"github.com/DaanV2/mechanus/server/pkg/extensions/xjson"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xos"
 )
 
@@ -39,7 +39,7 @@ func Open(filename string, maxSize int64) (*MapData, error) {
 	}
 
 	// The file can grow after it was measured, so reading stops at the limit too
-	r, err := xformat.DecodeJSON[MapData](io.LimitReader(f, maxSize))
+	r, err := xjson.Decode[MapData](io.LimitReader(f, maxSize))
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w: %w", filename, ErrInvalidMap, err)
 	}
