@@ -104,6 +104,8 @@ func actionError(err error) []*screensv1.ServerMessage {
 // and sends nothing, when the screen doesn't draw the entity.
 func (s *ScreenHandler) MoveEntity(ctx context.Context, entityID string, position vectors.Vector2D) bool {
 	s.stateLock.Lock()
+	defer s.stateLock.Unlock()
+
 	var update *screensv1.EntityUpdate
 	for _, layer := range s.state.Layers {
 		if e, ok := layer.Entities[entityID]; ok {
@@ -113,7 +115,6 @@ func (s *ScreenHandler) MoveEntity(ctx context.Context, entityID string, positio
 			break
 		}
 	}
-	s.stateLock.Unlock()
 
 	if update == nil {
 		return false
@@ -128,12 +129,11 @@ func (s *ScreenHandler) MoveEntity(ctx context.Context, entityID string, positio
 // SetCamera moves the part of the view the screen shows and sends it to every listener.
 func (s *ScreenHandler) SetCamera(ctx context.Context, camera state.Camera) {
 	s.stateLock.Lock()
-	s.state.Camera = &camera
-	msg := camera.ToProto()
-	s.stateLock.Unlock()
+	defer s.stateLock.Unlock()
 
+	s.state.Camera = &camera
 	s.Broadcast(ctx, &screensv1.ServerMessage{
-		Action: &screensv1.ServerMessage_CameraUpdate{CameraUpdate: msg},
+		Action: &screensv1.ServerMessage_CameraUpdate{CameraUpdate: camera.ToProto()},
 	})
 }
 

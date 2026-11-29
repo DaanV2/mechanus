@@ -125,6 +125,8 @@ The server-side model is `engine/screens/state`; `ScreenState.ToProto()` convert
 
 The route's policy (`http.RequirePolicy`) resolves the connection's identity and checks it. The handler then checks the device ID against a device token, resolves the screen ID (the device ID), and registers the connection with `engine/screens.ScreenManager`. The `ScreenHandler` for that screen ID manages the listener set and broadcasts state to all connected clients for that screen.
 
+Every connection gets its messages in the order they were produced. `Broadcast` and `ScreenConn.Send` only queue a message, which a single writer per connection then writes, so a slow client never holds up the sender. The `ScreenHandler` queues state changes under the same lock that guards the state, including the `InitialSetupResponse`, so an older state can't overtake a newer one. A connection that has 256 messages waiting is closed with `1013` (try again later), and one whose write fails or takes longer than 10 seconds is dropped; the client reconnects and gets the current state with its initial setup.
+
 ### Scene assets
 
 Scene assets (maps, images, video) are served by `infrastructure/assets.Store` under `/assets/`: scene assets from `<app config dir>/scenes/<scene id>/...` (referenced relative to the scene folder, `maps/cave.webp`), shared assets from `<app config dir>/shared/...` (referenced as `shared:/monsters/goblin.png`). The screen driver resolves references to URLs with a content hash (`?v=<hash>`); versioned requests are served `Cache-Control: immutable`. Only files inside a scene folder or the shared folder are served, never scene configs (`scenes/<id>.yaml`), battle map files (`*.map.json`, which the server reads itself) or other config files.

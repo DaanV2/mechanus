@@ -17,9 +17,8 @@ func (s *ScreenHandler) HandlePingRequest(ctx context.Context, msg *screensv1.Cl
 	return nil, nil // TODO implement handler later
 }
 
-// HandleInitialSetupRequest processes an initial setup request from a client.
-func (s *ScreenHandler) HandleInitialSetupRequest(ctx context.Context, msg *screensv1.ClientMessage_InitialSetupRequest) ([]*screensv1.ServerMessage, error) {
-	st := s.State()
+// initialSetup answers an initial setup request with the screen's state.
+func initialSetup(st *screensv1.ScreenState) []*screensv1.ServerMessage {
 	response := make([]*screensv1.ServerMessage, 0, 2)
 	response = append(response, &screensv1.ServerMessage{
 		Action: &screensv1.ServerMessage_InitialSetup{
@@ -30,7 +29,7 @@ func (s *ScreenHandler) HandleInitialSetupRequest(ctx context.Context, msg *scre
 	})
 	// The splash screen is only shown while no scene has instructed this screen yet
 	if st.GetView().GetKind() != screensv1.ViewKind_VIEW_KIND_BLANK {
-		return response, nil
+		return response
 	}
 
 	return append(response,
@@ -45,5 +44,5 @@ func (s *ScreenHandler) HandleInitialSetupRequest(ctx context.Context, msg *scre
 				},
 			},
 		},
-	), nil
+	)
 }

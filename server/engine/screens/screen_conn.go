@@ -22,6 +22,7 @@ type ScreenConn struct {
 	conn     *websocket.Conn
 	logger   logging.Enriched
 	info     *ConnectionInfo
+	outbox   outbox
 }
 
 // NewScreenConn creates a new screen connection with the provided parameters.
@@ -57,14 +58,18 @@ func (sconn *ScreenConn) Context() context.Context {
 	return sconn.connctx
 }
 
-// Send sends a server message to the client over the WebSocket connection.
+// Send queues a server message for the client. Messages are written in the background, in the order
+// they were queued, so Send never waits for the client. A connection that falls too far behind, or
+// whose write fails, is closed.
+//
+// Returns [net.ErrClosed] when the connection takes no more messages.
 func (sconn *ScreenConn) Send(ctx context.Context, msg *screensv1.ServerMessages) error {
 	data, err := proto.Marshal(msg)
 	if err != nil {
 		return err
 	}
 
-	return sconn.conn.Write(ctx, websocket.MessageBinary, data)
+	return sconn.enqueue(ctx, data)
 }
 
 // Close handles the shutdown and message around closing connection,
