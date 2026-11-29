@@ -1,0 +1,123 @@
+# Observability
+
+When something goes wrong during a game, the logs and traces are all there is to find out why. Code that can't be
+followed in them isn't done. This page is how to add them; [CLAUDE.md](../../CLAUDE.md#observability) has the
+checklist every change goes through. How to switch telemetry on and read it is in
+[OpenTelemetry configuration](../configuration/opentelemetry.md).
+
+## What you get for free
+
+These need no code, as long as the context is passed along:
+
+| What | From | Needs |
+| --- | --- | --- |
+| A span and metrics per HTTP request | `telemetry.TraceHttpMiddleware` | nothing |
+| A span and metrics per RPC | `telemetry.TraceGRPCMiddleware` | registering the service with the shared interceptors |
+| A span per database query | GORM tracing plugin | `db.WithContext(ctx)` |
+| A span per lifecycle call (startup, shutdown) | `lifecycle.Manager` | adding the component to the manager |
+| Trace and span ids on log lines | `logging.From(ctx)` | the context of the active span |
+
+Everything else you add yourself.
+
+## Logs
+
+Get the logger from the context, so the line carries its trace and the fields added further up (request, procedure,
+user):
+
+```go
+const SceneLogger logging.Prefixed = "scenes"
+
+logger := SceneLogger.From(ctx, "sceneId", sceneID)
+logger.Info("activated scene")
+```
+
+Package-level `log.Info(...)` from `charmbracelet/log` has no context: only use it in `cmd/`, `scripts/` and setup
+code that has no `ctx` to pass.
+
+### Levels
+
+| Level | For | Example |
+| --- | --- | --- |
+| `Debug` | Detail only a developer wants, including anything that happens many times a second | a repository call, a message received |
+| `Info` | Something changed that a GM or admin would want to see afterwards | scene activated, device paired, user signed in |
+| `Warn` | Something is degraded, the server carries on | a device can't be reached, a config file is skipped, a login failed |
+| `Error` | The server failed to do what it should | the state couldn't be saved, an internal error |
+| `Fatal` | The server can't start. Only in `cmd/` and startup code | |
+
+A client asking for something it may not have, or sending nonsense, is not an `Error`.
+
+### Messages and fields
+
+- A short, constant message in lower case. Values go in key / value pairs, not in the message (no `Infof` with ids).
+- Keys are camelCase: `sceneId`, `variantId`, `deviceId`, `userId`, `screenId`, `entityId`. The error is `error`.
+- Include the ids needed to find the thing again.
+- Log a failure once, where it is handled. Code that returns it wraps it with `fmt.Errorf("context: %w", err)`.
+
+## Traces
+
+Add a span when the code:
+
+- is a use case that does several things (the RPC span alone doesn't show which part was slow or failed),
+- talks to something outside the process: a device, a broker, a bridge, another service,
+- runs without a request around it: a goroutine, a timer, a callback,
+- handles one message of a long-lived connection (a stream or WebSocket).
+
+Use one tracer per package, named after its import path. `engine` and `application` use the OpenTelemetry API
+directly, which keeps them free of infrastructure.
+
+```go
+var tracer = otel.Tracer("github.com/DaanV2/mechanus/server/application")
+
+func (s *Service) Activate(ctx context.Context, sceneID string) (err error) {
+	ctx, span := tracer.Start(ctx, "scenes.Activate", trace.WithAttributes(attribute.String("scene.id", sceneID)))
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, err.Error())
+		}
+		span.End()
+	}()
+	// Pass ctx on, so the work nests under this span
+}
+```
+
+- Span names are `<area>.<Operation>` and constant: ids are attributes, never part of the name.
+- Attribute keys are lower case with dots: `scene.id`, `scene.variant.id`, `device.id`, `device.integration`,
+  `screen.id`, `user.id`.
+- Mark a span as failed (`RecordError` and `SetStatus`) when its operation failed.
+- Work that outlives its request keeps the trace with `context.WithoutCancel(ctx)`. Work on a long-lived connection
+  starts a new trace (`trace.WithNewRoot()`) linked to the connection (`trace.WithLinks`), or the connection's trace
+  grows without end and only shows up once it closes.
+
+`telemetry.SpanLogger(ctx, name, attributes...)` is a shortcut for `infrastructure`, `components` and `cmd` code: it
+starts a span and returns a context and logger that carry the attributes.
+
+## Never log or trace
+
+Logs and spans leave the process, and everyone who can open Grafana can read them. Keep out:
+
+- passwords and password hashes,
+- tokens of any kind (access, refresh, device), private keys and pairing codes,
+- invite IDs and invite links: holding one is enough to create an account,
+- database DSNs and broker URLs that carry credentials,
+- request and response bodies, and URLs with their query string,
+- the values bound to SQL queries.
+
+Output that must show a secret (the generated admin password) goes through `logging.Console()`, which only prints to
+the console.
+
+## Metrics
+
+HTTP, RPC, database pool and Go runtime metrics are automatic. For a number worth graphing over time (how often
+something fails, how long a device takes), add an instrument with `otel.Meter(<import path>)`. Keep attribute values
+bounded: a device kind or integration is fine, a user or request id is not.
+
+List new metrics, and span names worth searching for, in
+[OpenTelemetry configuration](../configuration/opentelemetry.md#what-is-traced-logged-and-measured). Dashboards live
+in [`docker/grafana/dashboards/`](../../docker/grafana/dashboards).
+
+## Checking it
+
+- Test that matters: record spans with `tracetest.NewInMemoryExporter`, see
+  [`lifecycle/tracing_test.go`](../../server/infrastructure/lifecycle/tracing_test.go).
+- Look at it: `just dev` starts Grafana on http://localhost:3000, with traces in Tempo and logs in Loki.
