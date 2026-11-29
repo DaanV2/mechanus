@@ -103,6 +103,17 @@ The system SHALL support rotating the RSA signing key.
 - **WHEN** the signing key is rotated
 - **THEN** new tokens are signed with the new key
 
+### Requirement: Cross-origin requests
+The system SHALL match the `Origin` of a request as a whole against the configured allowed origins, where `*` allows every origin. When local origins are allowed, which `*` implies, it SHALL treat only `http` and `https` origins whose host is exactly `localhost` or `127.0.0.1`, on any port, as local. Local origins and listed origins SHALL be echoed in `Access-Control-Allow-Origin`.
+
+#### Scenario: Origin that starts like an allowed one
+- **WHEN** `https://mechanus.example` is allowed and a request comes from `https://mechanus.example.other.test`
+- **THEN** the request is refused with `403`
+
+#### Scenario: Host that starts like localhost
+- **WHEN** every origin is allowed and a request comes from `http://localhost.other.test`
+- **THEN** it is answered with `Access-Control-Allow-Origin: *`, so a browser doesn't send credentials with it
+
 ### Requirement: Transport options
 The system SHALL serve plain HTTP by default, SHALL support optional TLS through configuration, and SHALL honour `X-Forwarded-Proto`, `X-Forwarded-Host` and `X-Forwarded-For` only when `server.trust-proxy-headers` is enabled.
 
