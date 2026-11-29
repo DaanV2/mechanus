@@ -56,7 +56,7 @@ func requirePolicy(ctx context.Context, identities *authentication.IdentityResol
 	}
 
 	if err := policy.Authorize(identity); err != nil {
-		logging.From(ctx).Info("policy denied", "policy", policy, "identity", identity.Kind)
+		logging.From(ctx).Info("route policy denied", "policy", policy, "identity", identity.Kind)
 		if errors.Is(err, authentication.ErrIdentityRequired) {
 			return nil, connect.NewError(connect.CodeUnauthenticated, err)
 		}
