@@ -13,4 +13,5 @@ See docs/architecture/authentication.md ("Where security checks go"). The interc
 
 ## Open Questions
 
-- Whether the screen WebSocket's `http.RequirePolicy` moves into the handler as well (roadmap TBD)
+- Is the `Pair` difference above (decoding error before the credential check) acceptable? The proposal promises no observable behaviour change
+- Whether the screen WebSocket's `http.RequirePolicy` moves into the handler as well (roadmap TBD). Moving it would put every access check of a screen connection (policy, device ID, screen access) in `ServeHTTP`, keeping the same `401` / `403` answers and checking before the `400` ones, and leaves `RequirePolicy` without a production user
