@@ -3,6 +3,7 @@ package application_test
 import (
 	"context"
 	"errors"
+	"slices"
 	"sync"
 
 	"github.com/DaanV2/mechanus/server/application"
@@ -89,11 +90,27 @@ var _ = Describe("SceneService during play", func() {
 		screen.applied = nil
 	})
 
+	// lastInstruction returns the newest instruction a device got. Devices are instructed concurrently,
+	// so only the order of the instructions of a single device is fixed.
+	lastInstruction := func(device string) scenes.ScreenInstruction {
+		GinkgoHelper()
+		for _, a := range slices.Backward(screen.applied) {
+			if a.device != device {
+				continue
+			}
+			ins, ok := a.instruction.(scenes.ScreenInstruction)
+			Expect(ok).To(BeTrue())
+
+			return ins
+		}
+		Fail("no instruction for device " + device)
+
+		return scenes.ScreenInstruction{}
+	}
+
 	battleMapEntities := func() []string {
 		GinkgoHelper()
-		Expect(screen.applied).ToNot(BeEmpty())
-		ins, ok := screen.applied[len(screen.applied)-1].instruction.(scenes.ScreenInstruction)
-		Expect(ok).To(BeTrue())
+		ins := lastInstruction("tv")
 
 		ids := make([]string, 0, len(ins.Entities))
 		for _, e := range ins.Entities {
@@ -120,8 +137,7 @@ var _ = Describe("SceneService during play", func() {
 			Expect(err).ToNot(HaveOccurred())
 			Expect(battleMapEntities()).To(ConsistOf("hero", "wolf"))
 
-			ins, _ := screen.applied[len(screen.applied)-1].instruction.(scenes.ScreenInstruction)
-			Expect(ins.Positions).To(HaveKeyWithValue("wolf", vectors.Vector2D{X: 2, Y: 3}))
+			Expect(lastInstruction("tv").Positions).To(HaveKeyWithValue("wolf", vectors.Vector2D{X: 2, Y: 3}))
 			Expect(svc.ActiveEntities()).To(ContainElement(application.ActiveEntity{
 				Entity:   scenes.Entity{ID: "wolf", Kind: scenes.EntityEnemy, Name: "Wolf"},
 				Position: &vectors.Vector2D{X: 2, Y: 3},
@@ -189,8 +205,7 @@ var _ = Describe("SceneService during play", func() {
 
 			_, err := svc.SetEntityHidden(ctx, "troll", false)
 			Expect(err).ToNot(HaveOccurred())
-			ins, _ := screen.applied[len(screen.applied)-1].instruction.(scenes.ScreenInstruction)
-			Expect(ins.Positions).To(HaveKeyWithValue("troll", vectors.Vector2D{X: 3, Y: 3}), "revealed where it was moved to")
+			Expect(lastInstruction("tv").Positions).To(HaveKeyWithValue("troll", vectors.Vector2D{X: 3, Y: 3}), "revealed where it was moved to")
 		})
 
 		It("saves the position with the state on exit", func(ctx SpecContext) {
@@ -232,8 +247,7 @@ var _ = Describe("SceneService during play", func() {
 			_, err := svc.SetEntityHidden(ctx, "troll", false)
 			Expect(err).ToNot(HaveOccurred())
 
-			ins, _ := screen.applied[len(screen.applied)-1].instruction.(scenes.ScreenInstruction)
-			Expect(ins.Camera).To(Equal(&camera))
+			Expect(lastInstruction("tv").Camera).To(Equal(&camera))
 		})
 
 		It("refuses screens without a battle map, and invalid cameras", func(ctx SpecContext) {
