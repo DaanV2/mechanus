@@ -113,3 +113,5 @@ Changes that don't belong to a milestone yet.
 
 - [`fix-known-small-issues`](./changes/fix-known-small-issues/): development compose uploads, eslint on generated code, nav bar login button
 - [`speed-up-ci`](./changes/speed-up-ci/): Playwright and arm64 image build times
+- [`push-device-statuses`](./changes/push-device-statuses/): push device status changes to the GM view instead of polling
+- [`add-custom-overlay`](./changes/add-custom-overlay/): draw `custom` overlays on screens

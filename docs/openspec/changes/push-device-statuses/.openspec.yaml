@@ -1,0 +1,7 @@
+schema: spec-driven
+created: 2026-11-29
+goal: Parking lot
+affected_areas:
+  - server
+  - client
+skip_specs: true
