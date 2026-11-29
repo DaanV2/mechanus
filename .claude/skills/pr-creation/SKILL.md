@@ -16,7 +16,7 @@ Opening a PR notifies reviewers and kicks off CI across multiple workflows (`che
    - `git log main..HEAD` (or the actual base branch) and `git diff main...HEAD` — the **full** set of commits going into the PR, not just the latest one. A branch with several commits needs the PR body to reflect all of them, not just the tip.
 
 2. **Run lint and tests before pushing.** CI fails on lint, so run the checks for every part of the repo the branch touches (`git diff --name-only main...HEAD`) and fix every reported issue, committing the fixes, before you push:
-   - `server/` → `just server lint` (uses the pinned `go tool golangci-lint`; never a global install) and `just server test`.
+   - `server/` → `just server lint` (uses the pinned `go tool golangci-lint`; never a global install), `just server test`, `just server vet` and `just server vulncheck`.
    - `client/` → `just client lint` and `npm run check` in `client/`.
    - `server/proto/` → `just proto-lint`.
    Don't open the PR while any of these fail. If a tool itself crashes and you can't run it, say so in the PR body's test plan instead of claiming it passed.
