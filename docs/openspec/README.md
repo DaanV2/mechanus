@@ -105,10 +105,11 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 ### Cross-cutting
 
-- [`add-gm-role`](./changes/add-gm-role/): the GM role that several "until a GM role exists" decisions wait on (scene control, invites into a campaign, campaign management, per-screen access)
+- [`add-gm-role`](./changes/add-gm-role/): the GM role that several "until a GM role exists" decisions wait on (scene control, asset management, invites into a campaign, campaign management, per-screen access)
 
 ### Parking lot
 
 Changes that don't belong to a milestone yet.
 
-None right now.
+- [`fix-known-small-issues`](./changes/fix-known-small-issues/): development compose uploads, eslint on generated code, nav bar login button
+- [`speed-up-ci`](./changes/speed-up-ci/): Playwright and arm64 image build times
