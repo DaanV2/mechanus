@@ -244,6 +244,31 @@ var _ = Describe("Manager", func() {
 		Expect(paths(ctx, "")).To(ConsistOf("own.png"))
 	})
 
+	// A real file system, as the names it accepts for a file differ per operating system
+	Describe("serving battle map files", func() {
+		DescribeTable("never serves one, whatever it is called",
+			func(url string) {
+				write("scenes/cave/maps/cave.png", "an image")
+				Expect(get("/assets/scenes/cave/maps/cave.png").Code).To(Equal(http.StatusOK))
+
+				Expect(get(url).Code).To(Equal(http.StatusNotFound))
+			},
+			Entry("its own name", "/assets/scenes/cave/maps/cave.map.json"),
+			Entry("a trailing dot", "/assets/scenes/cave/maps/cave.map.json."),
+			Entry("a trailing space", "/assets/scenes/cave/maps/cave.map.json%20"),
+			Entry("a Windows short name", "/assets/scenes/cave/maps/CAVEMA~1.JSO"),
+			Entry("a data stream", "/assets/scenes/cave/maps/cave.map.json::$DATA"),
+			Entry("a trailing dot on its folders too", "/assets/scenes/cave./maps./cave.map.json."),
+		)
+
+		It("recognises one that has a second name", func() {
+			maps := filepath.Join(dir, "scenes", "cave", "maps")
+			Expect(os.Link(filepath.Join(maps, "cave.map.json"), filepath.Join(maps, "alias.png"))).To(Succeed())
+
+			Expect(get("/assets/scenes/cave/maps/alias.png").Code).To(Equal(http.StatusNotFound))
+		})
+	})
+
 	Describe("List", func() {
 		It("lists the images and videos of a scene, sorted by path", func(ctx SpecContext) {
 			write("scenes/cave/tokens/bat.svg", "bat")
