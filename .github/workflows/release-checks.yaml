@@ -23,7 +23,21 @@ jobs:
         uses: actions/setup-go@v7
         with:
           go-version-file: ./server/go.mod
-          cache-dependency-path: ./server/go.sum
+          cache: false # restored below
+
+      # setup-go shares one cache per go.sum with the server checks, which only build for the runner
+      # (cgo, no -trimpath): the cross-compiled release builds cannot reuse its build cache. This
+      # cache holds theirs. The key has nothing per commit in it, as the repository's cache space is
+      # limited: our own packages that changed since it was saved are simply compiled again.
+      - name: ♻️ Restore Go release cache
+        id: go-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: release-go-${{ runner.os }}-${{ hashFiles('server/go.mod', 'server/go.sum') }}
+          restore-keys: release-go-${{ runner.os }}-
 
       - name: ⚒️ Setup Node.js Environment
         uses: actions/setup-node@v7
@@ -38,6 +52,19 @@ jobs:
           distribution: goreleaser
           version: "~> v2"
           args: release --snapshot --clean
+
+      # Only main writes the cache (PR runs can read it, but not each other's). Run this workflow
+      # manually to fill the cache of another branch.
+      - name: 💾 Save Go release cache
+        if: >-
+          steps.go-cache.outputs.cache-hit != 'true' &&
+          (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: ${{ steps.go-cache.outputs.cache-primary-key }}
 
       # One quick run on this runner (linux/amd64); the other targets are only cross-compiled.
       - name: 🚀 Start the linux/amd64 server and fetch pages
