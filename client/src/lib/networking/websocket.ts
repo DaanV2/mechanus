@@ -44,6 +44,8 @@ export class WebsocketHandler {
       `/api/v1/screen/${encodeURIComponent(this.screenid)}/${encodeURIComponent(this.id)}`;
     if (query && Object.keys(query).length > 0) url += '?' + new URLSearchParams(query).toString();
     this.socket = new WebSocket(url, this.subprotocols());
+    // Reading a Blob is async, which could apply a small message before a larger one that arrived earlier
+    this.socket.binaryType = 'arraybuffer';
     console.log('opening websocket on', url);
     this.socket.addEventListener('message', this._received.bind(this));
   }

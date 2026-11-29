@@ -111,4 +111,4 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 Changes that don't belong to a milestone yet.
 
-- [`order-screen-state-delivery`](./changes/order-screen-state-delivery/): screen messages can arrive out of order (seen in the code, not yet in practice)
+None right now.

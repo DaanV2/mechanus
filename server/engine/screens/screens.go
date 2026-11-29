@@ -5,7 +5,6 @@ import (
 	"errors"
 	"net"
 	"sync"
-	"time"
 
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/screens/state"
@@ -13,10 +12,8 @@ import (
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xsync"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 	"github.com/coder/websocket"
+	"google.golang.org/protobuf/proto"
 )
-
-// broadcastTimeout limits how long a listener that stopped reading can hold up a broadcast to it.
-const broadcastTimeout = 10 * time.Second
 
 const (
 	ScreenLogger logging.Prefixed = "screen"
@@ -54,13 +51,13 @@ func (s *ScreenHandler) State() *screensv1.ScreenState {
 
 // SetState replaces the screen's state and broadcasts the new snapshot to all listeners.
 func (s *ScreenHandler) SetState(ctx context.Context, st *state.ScreenState) {
+	// Broadcast under the lock, so listeners get the changes in the order they were made
 	s.stateLock.Lock()
-	s.state = st
-	snapshot := st.ToProto()
-	s.stateLock.Unlock()
+	defer s.stateLock.Unlock()
 
+	s.state = st
 	s.Broadcast(ctx, &screensv1.ServerMessage{
-		Action: &screensv1.ServerMessage_ScreenState{ScreenState: snapshot},
+		Action: &screensv1.ServerMessage_ScreenState{ScreenState: st.ToProto()},
 	})
 }
 
@@ -69,26 +66,21 @@ func (s *ScreenHandler) GetID() string {
 	return s.id
 }
 
-// Broadcast sends a message to all listeners of this screen.
+// Broadcast queues a message for all listeners of this screen, without waiting for them. Every
+// listener gets the messages in the order they were broadcast.
 func (s *ScreenHandler) Broadcast(ctx context.Context, msg ...*screensv1.ServerMessage) {
-	msgs := &screensv1.ServerMessages{
+	data, err := proto.Marshal(&screensv1.ServerMessages{
 		Action: msg,
+	})
+	if err != nil {
+		s.logger.From(ctx).Error("could not marshal broadcast", "error", err)
+
+		return
 	}
 
 	for _, listener := range s.listeners.Items() {
-		go s.broadcast(ctx, msgs, listener)
-	}
-}
-
-// broadcast outlives the caller, which is often a request that ends before the write happens: its
-// cancellation would silently drop the message, leaving the screen on an old state.
-func (s *ScreenHandler) broadcast(ctx context.Context, msg *screensv1.ServerMessages, listener *ScreenConn) {
-	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), broadcastTimeout)
-	defer cancel()
-
-	err := listener.Send(ctx, msg)
-	if isClosed(err) {
-		s.RemoveListener(listener.id)
+		// Only fails for a closed connection, which is removed once its read loop ends
+		_ = listener.enqueue(ctx, data)
 	}
 }
 
@@ -120,36 +112,21 @@ func (s *ScreenHandler) setupListener(listener *ScreenConn) {
 
 // HandleMessages processes a batch of client messages from a listener.
 func (s *ScreenHandler) HandleMessages(ctx context.Context, listener *ScreenConn, msg *screensv1.ClientMessages) error {
-	var response []*screensv1.ServerMessage
 	var err error
 
 	for _, v := range msg.GetAction() {
-		resp, e := s.HandleMessage(ctx, listener, v)
-		if e != nil {
-			err = errors.Join(err, e)
-		}
-		if len(resp) > 0 {
-			response = append(response, resp...)
-		}
-	}
-
-	if len(response) > 0 {
-		var send screensv1.ServerMessages
-		send.Action = response
-		if e := listener.Send(ctx, &send); e != nil {
-			err = errors.Join(err, e)
-		}
+		err = errors.Join(err, s.HandleMessage(ctx, listener, v))
 	}
 
 	return err
 }
 
-// HandleMessage processes a single client message of a listener and returns server responses.
-func (s *ScreenHandler) HandleMessage(ctx context.Context, listener *ScreenConn, msg *screensv1.ClientMessage) ([]*screensv1.ServerMessage, error) {
+// HandleMessage processes a single client message of a listener and queues the responses for it.
+func (s *ScreenHandler) HandleMessage(ctx context.Context, listener *ScreenConn, msg *screensv1.ClientMessage) error {
 	// Non block read to see if we need to stop
 	select {
 	case <-ctx.Done():
-		return nil, ctx.Err()
+		return ctx.Err()
 	default:
 	}
 
@@ -158,19 +135,27 @@ func (s *ScreenHandler) HandleMessage(ctx context.Context, listener *ScreenConn,
 
 	act := msg.GetAction()
 	if act == nil {
-		return response, nil
+		return nil
 	}
 
 	switch v := act.(type) {
 	case *screensv1.ClientMessage_Ping:
 		response, err = s.HandlePingRequest(ctx, v)
 	case *screensv1.ClientMessage_InitialSetupRequest:
-		response, err = s.HandleInitialSetupRequest(ctx, v)
+		// The response carries the state: the lock is held until it is queued, so a newer state can't
+		// be queued before this older one
+		s.stateLock.RLock()
+		defer s.stateLock.RUnlock()
+		response = initialSetup(s.state.ToProto())
 	case *screensv1.ClientMessage_MoveEntity:
 		response = s.HandleMoveEntity(ctx, listener, v.MoveEntity)
 	case *screensv1.ClientMessage_SetCamera:
 		response = s.HandleSetCamera(ctx, listener, v.SetCamera)
 	}
+	if len(response) == 0 {
+		return err
+	}
+
 	// Message track id
 	id := msg.GetId()
 	if id != "" {
@@ -178,8 +163,12 @@ func (s *ScreenHandler) HandleMessage(ctx context.Context, listener *ScreenConn,
 			resp.Id = &id
 		}
 	}
+	// A connection that closed in the meantime doesn't need the response
+	if e := listener.Send(ctx, &screensv1.ServerMessages{Action: response}); e != nil && !isClosed(e) {
+		err = errors.Join(err, e)
+	}
 
-	return response, err
+	return err
 }
 
 // Close closes all listener connections for this screen.
