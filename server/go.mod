@@ -26,7 +26,7 @@ require (
 	github.com/coder/websocket v1.8.15
 	github.com/daanv2/go-kit v1.1.1
 	github.com/daanv2/go-locks v1.5.1
-	github.com/eclipse/paho.mqtt.golang v1.5.1
+	github.com/eclipse/paho.mqtt.golang v1.5.2
 	github.com/glebarez/sqlite v1.11.0
 	github.com/golang-jwt/jwt/v5 v5.3.1
 	github.com/google/uuid v1.6.0
