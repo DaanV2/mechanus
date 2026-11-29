@@ -34,6 +34,7 @@ Key architecture docs:
 - `docs/architecture/authentication.md` — JWT / JTI / RSA key flow
 - `docs/architecture/database.md` — schema, backends, config
 - `docs/architecture/mdns.md` — LAN discovery
+- `docs/architecture/observability.md` — logs, traces and metrics: read before writing server code
 
 ## Development
 
@@ -120,9 +121,24 @@ npm run check       # svelte-check + tsc
 - **Security policies**: enforce them in the message handler, not in an interceptor. Preferably the entry function (`Create(ctx)`) handles the validations and a private variant (`create(ctx)`) does the actual creation of data. See `docs/architecture/authentication.md`.
 - **Config**: use Viper config sets (`infrastructure/config`). Add flags to the relevant `*ConfigSet` and register them in the appropriate `cmd/*.go` file.
 - **Error handling**: wrap errors with `fmt.Errorf("context: %w", err)`. Use `errors.Join` to combine multiple errors.
-- **Logging**: use `infrastructure/logging` (Charm.sh). Pass `ctx` through and use `logging.From(ctx)` to get a logger with trace context.
+- **Logging and tracing**: use `infrastructure/logging` (Charm.sh) and pass `ctx` through. Every server change ships its logs and traces, see [Observability](#observability).
 - **Tests**: Ginkgo + Gomega for Go tests, in three kinds (see `server/tests/README.md`): unit tests next to the code, component tests in `server/tests/component` (behaviour of handlers / services; the database is only setup) and integration tests in `server/tests/integration` (what gets stored and read back from the database). Playwright for end-to-end browser tests in `tests/`.
 - **Proto style**: follow Buf lint rules. Run `just proto-lint` before committing proto changes.
+
+## Observability
+
+Logs and traces are all there is to debug a running game table. They are part of the change, not a later pass: a server change without them isn't done. Examples, naming and levels: `docs/architecture/observability.md`.
+
+Before every commit that changes server Go code, check each new or changed code path:
+
+- [ ] **Logs go through the context**: `logging.From(ctx)` or a package `logging.Prefixed` logger. Package-level `log.*` only in `cmd/`, `scripts/` and setup code without a `ctx`.
+- [ ] **Spans**: a multi-step use case, a call out of the process (device, broker, ...), background work and each message of a long-lived connection gets one, marked as failed when it fails. HTTP, RPC and database spans are automatic when `ctx` is passed on.
+- [ ] **Failures** are logged once, where handled, with the ids needed to find the cause. A client mistake isn't an `Error`.
+- [ ] **Changes someone made** (activated, created, deleted, paired, ...) are logged at `Info` with who and what.
+- [ ] **No secrets** in logs or span attributes: passwords, hashes, tokens, keys, pairing codes, invite IDs, DSNs, bodies, query strings, SQL values.
+- [ ] **Docs**: new metrics, and span names worth searching for, are listed in `docs/configuration/opentelemetry.md`.
+
+In the PR body, say what logs and spans the change adds, or why it needs none.
 
 ## Git workflow
 

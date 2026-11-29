@@ -13,6 +13,7 @@ context: |
   Until a GM role exists, "GM" actions are allowed for any logged-in user unless a spec says
   otherwise; admin-only actions need the `admin` role.
   Architecture docs in docs/architecture/ describe the how; specs describe observable behaviour.
+  Server work includes its logs and traces (CLAUDE.md, Observability).
   Proposals name the milestone (M0-M6) they belong to, or the Parking lot; the Milestones
   section of docs/openspec/README.md is the milestone index and must link every open change.
   Battle map layer kinds beyond image and entity layers (walls, lights, sound, ...) are added
@@ -22,8 +23,15 @@ rules:
   proposal:
     - State the milestone (M0-M6), or "Parking lot", in the Why section.
     - Carry unresolved decisions into design.md Open Questions, never into specs.
+  design:
+    - >-
+      For server work, name the new spans, the changes logged at Info and the failures that can
+      happen, and any secret that must stay out of them (docs/architecture/observability.md).
   tasks:
     - Each task group lands its own tests (Ginkgo for server, Playwright for browser flows) and docs.
+    - >-
+      Each task group with server code has a task of its own for its logs and traces, naming
+      them (CLAUDE.md, Observability).
     - Include running the lint checks from CLAUDE.md for every part touched.
     - >-
       End with a "Workflow follow-up" section: record anything deferred in an open change
@@ -32,6 +40,9 @@ rules:
 operations:
   apply:
     guidance:
+      - >-
+        Before ticking a task with server code, go through the Observability checklist in
+        CLAUDE.md for what it added, also when the task doesn't mention logs or traces.
       - >-
         Before reporting that you are done or paused, record everything you deferred, narrowed
         or found but did not fix in an open change, as "Deferred work" in CLAUDE.md describes,
