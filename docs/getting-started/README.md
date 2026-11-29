@@ -51,6 +51,8 @@ If a phone or TV can't load the page:
 
 The server also announces itself on the LAN over mDNS, so apps that browse for services can find it without the IP. For Docker that needs host networking, see [Docker → LAN discovery](./docker.md#lan-discovery-mdns).
 
+A TV or tablet used as a screen must not dim or lock during a session, which Mechanus can't prevent: [set up the device to stay awake](./screen-sleep.md).
+
 ## 4. Next steps
 
 - [Battle maps](../configuration/battle-maps.md): put your first scene on the table
