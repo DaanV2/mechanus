@@ -131,6 +131,7 @@ npm run check       # svelte-check + tsc
 - **Update OpenSpec before every PR** — specs describe current behaviour, so they ship in the same PR as the code:
   - Implementing an OpenSpec change: tick the tasks you completed in its `tasks.md`. When every task is done, archive it (`openspec-archive-change` skill, which syncs its delta specs into `docs/openspec/specs/`) and remove it from the Milestones section of `docs/openspec/README.md`; otherwise leave it open and name the remaining tasks in the PR body.
   - Changing behaviour no change covers: update the affected spec in `docs/openspec/specs/` directly.
+  - Record everything left for later in an open change (see [Deferred work](#deferred-work)).
   - Run `just spec validate`, commit the result, and link the change from the PR body.
 - **Lint before every commit and PR** — CI fails on lint, so run the checks for each part you touched and fix every reported issue first:
   - Server: `just server lint` (runs `go tool golangci-lint`, the version pinned in `server/go.mod` — don't use a globally installed `golangci-lint`, which may not match CI or may crash on this Go version) plus `just server test`, `just server vet` and `just server vulncheck`.
@@ -138,6 +139,26 @@ npm run check       # svelte-check + tsc
   - CI layout: lint, type check and govulncheck run once on Linux; build, `go vet` and tests run on Linux, Windows and macOS. A govulncheck hit in the standard library means bumping the `go` directive in `server/go.mod` and `go.work`.
   - Proto: `just proto-lint`.
   - Linter rules worth knowing: Go tests must live in an external `<pkg>_test` package (`testpackage`); expose unexported identifiers to tests through an `export_test.go` in the package itself.
+
+## Deferred work
+
+Work left for later only counts as recorded when an open change in `docs/openspec/changes/` says so. A PR note, commit message, chat reply, TODO comment or "not implemented yet" line in the docs doesn't: nobody plans from those. This applies to every task, with or without an OpenSpec change.
+
+**Record it, on the same branch**, when you:
+- leave part of what was asked, or a task in `tasks.md`, undone, or narrow or simplify it (agree that with the user first);
+- find a bug, limitation, flaky test or cleanup and don't fix it;
+- are about to write "follow-up", "later", "for now", "not yet", "X should cover this" or a TODO.
+
+**Where**, the first that fits:
+1. **The change you are implementing**, if it is still part of it: leave its task unticked, or add one. Never tick a partly done task.
+2. **Another open change** that covers it (`just spec list`): edit its files, naming it in a PR body is not enough. Add it to `proposal.md`, add a task, and add or adjust a delta spec if behaviour changes. An undecided point goes under "Open Questions" in `design.md`.
+3. **A new change** otherwise (`just spec new <name>`): `proposal.md`, `tasks.md`, `goal` in `.openspec.yaml`, and either a delta spec under `specs/` or `skip_specs: true` when no requirement changes (CI, tooling, docs, fixes that restore specified behaviour). Group small related items in one change. Link it from its milestone, or the Parking lot, in `docs/openspec/README.md`.
+
+If something isn't worth recording, fix it now or say that it won't be done and why; don't call it a follow-up.
+
+**Archiving**: nobody picks up work from the archive. First move every unticked task, deferred item and unanswered Open Question to an open change.
+
+Tell the user what you recorded and where, in your final reply and in the PR body.
 
 ## Environment variables
 

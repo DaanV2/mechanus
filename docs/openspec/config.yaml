@@ -13,20 +13,33 @@ context: |
   Until a GM role exists, "GM" actions are allowed for any logged-in user unless a spec says
   otherwise; admin-only actions need the `admin` role.
   Architecture docs in docs/architecture/ describe the how; specs describe observable behaviour.
-  Proposals name the milestone (M0-M6) they belong to; the Milestones section of
-  docs/openspec/README.md is the milestone index and must link every open change.
+  Proposals name the milestone (M0-M6) they belong to, or the Parking lot; the Milestones
+  section of docs/openspec/README.md is the milestone index and must link every open change.
   Battle map layer kinds beyond image and entity layers (walls, lights, sound, ...) are added
   with the feature that needs them.
 
 rules:
   proposal:
-    - State the milestone (M0-M6) in the Why section.
+    - State the milestone (M0-M6), or "Parking lot", in the Why section.
     - Carry unresolved decisions into design.md Open Questions, never into specs.
   tasks:
     - Each task group lands its own tests (Ginkgo for server, Playwright for browser flows) and docs.
     - Include running the lint checks from CLAUDE.md for every part touched.
+    - >-
+      End with a "Workflow follow-up" section: record anything deferred in an open change
+      (CLAUDE.md, Deferred work), then archive and update the milestone list.
 
 operations:
+  apply:
+    guidance:
+      - >-
+        Before reporting that you are done or paused, record everything you deferred, narrowed
+        or found but did not fix in an open change, as "Deferred work" in CLAUDE.md describes,
+        and tell the user where. Leave partly done tasks unticked.
   archive:
     guidance:
+      - >-
+        Before archiving, move every unticked task, deferred item and unanswered Open Question
+        to an open change (CLAUDE.md, Deferred work). A confirmation to archive with
+        incomplete tasks is not permission to drop them.
       - When archiving, remove the change from the Milestones section of docs/openspec/README.md.
