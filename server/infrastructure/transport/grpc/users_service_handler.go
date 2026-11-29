@@ -66,6 +66,11 @@ func (u *UserServiceHandler) Create(ctx context.Context, req *connect.Request[us
 		return nil, connect.NewError(connect.CodeInvalidArgument, ErrInvalidUserPassword)
 	}
 
+	return u.create(ctx, username, password)
+}
+
+// create makes the account, the caller has done the checks.
+func (u *UserServiceHandler) create(ctx context.Context, username, password string) (*connect.Response[usersv1.CreateAccountResponse], error) {
 	user := models.User{
 		Username:     username,
 		PasswordHash: []byte(password),
@@ -87,33 +92,32 @@ func (u *UserServiceHandler) Create(ctx context.Context, req *connect.Request[us
 
 // Get implements usersv1connect.UserServiceClient.
 func (u *UserServiceHandler) Get(ctx context.Context, req *connect.Request[usersv1.GetUserRequest]) (*connect.Response[usersv1.GetUserResponse], error) {
-	if req.Msg.GetId() == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, xerrors.ErrNotExist)
-	}
-
-	id := req.Msg.GetId()
-	logger := UserLogger.With("userId", id)
-
 	jwt, err := requireRole(ctx, roles.Viewer)
 	if err != nil {
 		return nil, err
 	}
 
-	// If admin or current user
-	if jwt.IsAuthenicatedWithRole(roles.Admin) || jwt.Claims.User.ID == id {
-		user, cerr := u.getFullInfo(ctx, id)
-		if cerr != nil {
-			logger.From(ctx).Error("error during retrieve of user", "error", cerr)
-
-			return nil, connect.NewError(connect.CodeInvalidArgument, xerrors.ErrNotExist)
-		}
-
-		return connect.NewResponse(&usersv1.GetUserResponse{User: user}), nil
+	id := req.Msg.GetId()
+	if id == "" {
+		return nil, connect.NewError(connect.CodeInvalidArgument, xerrors.ErrNotExist)
 	}
 
-	user, err := u.getReducedInfo(ctx, id)
+	// Only admins and the user themselves get to see everything
+	full := jwt.IsAuthenicatedWithRole(roles.Admin) || jwt.Claims.User.ID == id
+
+	return u.get(ctx, id, full)
+}
+
+// get returns the user, with all or only the public information. The caller has done the checks.
+func (u *UserServiceHandler) get(ctx context.Context, id string, full bool) (*connect.Response[usersv1.GetUserResponse], error) {
+	retrieve := u.getReducedInfo
+	if full {
+		retrieve = u.getFullInfo
+	}
+
+	user, err := retrieve(ctx, id)
 	if err != nil {
-		logger.From(ctx).Error("error during retrieve of user", "error", err)
+		UserLogger.With("userId", id).From(ctx).Error("error during retrieve of user", "error", err)
 
 		return nil, connect.NewError(connect.CodeInvalidArgument, xerrors.ErrNotExist)
 	}
@@ -127,6 +131,11 @@ func (u *UserServiceHandler) List(ctx context.Context, _ *connect.Request[usersv
 		return nil, err
 	}
 
+	return u.list(ctx)
+}
+
+// list returns every user, the caller has done the checks.
+func (u *UserServiceHandler) list(ctx context.Context) (*connect.Response[usersv1.ListUsersResponse], error) {
 	users, err := u.users.Find(ctx, &models.User{})
 	if err != nil {
 		UserLogger.From(ctx).Error("error during listing of users", "error", err)
@@ -156,6 +165,11 @@ func (u *UserServiceHandler) ResetPassword(ctx context.Context, req *connect.Req
 		return nil, connect.NewError(connect.CodeInvalidArgument, application.ErrEmptyPassword)
 	}
 
+	return u.resetPassword(ctx, id, password)
+}
+
+// resetPassword replaces the password of the user and signs them out, the caller has done the checks.
+func (u *UserServiceHandler) resetPassword(ctx context.Context, id, password string) (*connect.Response[usersv1.ResetPasswordResponse], error) {
 	logger := UserLogger.With("userId", id)
 
 	err := u.users.UpdatePassword(ctx, id, []byte(password))
@@ -208,6 +222,14 @@ func (u *UserServiceHandler) ChangePassword(ctx context.Context, req *connect.Re
 		return nil, connect.NewError(connect.CodePermissionDenied, ErrWrongPassword)
 	}
 
+	return u.changePassword(ctx, id, jwt.Claims.ID, password)
+}
+
+// changePassword replaces the password of the user and signs them out of every session but keepSession,
+// the caller has done the checks.
+func (u *UserServiceHandler) changePassword(ctx context.Context, id, keepSession, password string) (*connect.Response[usersv1.ChangePasswordResponse], error) {
+	logger := UserLogger.With("userId", id)
+
 	if err := u.users.UpdatePassword(ctx, id, []byte(password)); err != nil {
 		logger.From(ctx).Error("error during password change", "error", err)
 
@@ -215,7 +237,7 @@ func (u *UserServiceHandler) ChangePassword(ctx context.Context, req *connect.Re
 	}
 
 	// Keep the session that changed the password, sign out all the others
-	revoked, err := u.jtis.RevokeUser(ctx, id, jwt.Claims.ID)
+	revoked, err := u.jtis.RevokeUser(ctx, id, keepSession)
 	if err != nil {
 		logger.From(ctx).Error("error revoking sessions after password change", "error", err)
 
@@ -256,8 +278,6 @@ func (u *UserServiceHandler) SetRoles(ctx context.Context, req *connect.Request[
 		return nil, connect.NewError(connect.CodeFailedPrecondition, ErrRemoveOwnAdmin)
 	}
 
-	logger := UserLogger.With("userId", id)
-
 	if _, err := u.users.Get(ctx, id); err != nil {
 		if persistence.IsNotExist(err) {
 			return nil, connect.NewError(connect.CodeNotFound, xerrors.ErrNotExist)
@@ -265,6 +285,13 @@ func (u *UserServiceHandler) SetRoles(ctx context.Context, req *connect.Request[
 
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
+
+	return u.setRoles(ctx, id, newRoles)
+}
+
+// setRoles replaces the roles of the user, the caller has done the checks.
+func (u *UserServiceHandler) setRoles(ctx context.Context, id string, newRoles []string) (*connect.Response[usersv1.SetRolesResponse], error) {
+	logger := UserLogger.With("userId", id)
 
 	if err := u.users.Update(ctx, &models.User{ID: id, Roles: newRoles}); err != nil {
 		logger.From(ctx).Error("error updating roles", "error", err)

@@ -3,7 +3,6 @@ package components
 import (
 	"context"
 	gohttp "net/http"
-	"slices"
 
 	"connectrpc.com/connect"
 	"connectrpc.com/grpchealth"
@@ -49,10 +48,9 @@ type RouterSetup struct {
 	Interceptors     []connect.Interceptor
 	ReadyChecker     health.ReadyCheck
 	WebsocketHandler *websocket.WebsocketHandler
-	DevicePolicies   connect.Interceptor // Enforces the route policies of the device service
-	Assets           gohttp.Handler      // Serves scene and shared assets under assets.RoutePrefix
-	AssetUpload      gohttp.Handler      // Receives asset uploads on http.AssetUploadRoute
-	WebClient        gohttp.FileSystem   // The web client served under /, falls back to the static folder when nil
+	Assets           gohttp.Handler    // Serves scene and shared assets under assets.RoutePrefix
+	AssetUpload      gohttp.Handler    // Receives asset uploads on http.AssetUploadRoute
+	WebClient        gohttp.FileSystem // The web client served under /, falls back to the static folder when nil
 }
 
 // RouterRPCS contains the gRPC service handlers for the router.
@@ -82,8 +80,6 @@ func CreateRouter(setup *RouterSetup, rpcs *RouterRPCS, cfgs RouterConfig) (goht
 		connect.WithInterceptors(setup.Interceptors...),
 	}
 
-	deviceOpts := append(slices.Clone(grpcOpts), connect.WithInterceptors(setup.DevicePolicies))
-
 	reflecter := grpcreflect.NewStaticReflector(
 		assetsv1connect.AssetServiceName,
 		campaignsv1connect.CampaignServiceName,
@@ -109,7 +105,7 @@ func CreateRouter(setup *RouterSetup, rpcs *RouterRPCS, cfgs RouterConfig) (goht
 		routers.WithGrpcRoute(scenesv1connect.NewSceneServiceHandler, rpcs.Scene, grpcOpts),
 		routers.WithGrpcRoute(usersv1connect.NewUserServiceHandler, rpcs.User, grpcOpts),
 		routers.WithGrpcRoute(usersv1connect.NewInviteServiceHandler, rpcs.Invite, grpcOpts),
-		routers.WithGrpcRoute(devicesv1connect.NewDeviceServiceHandler, rpcs.Device, deviceOpts),
+		routers.WithGrpcRoute(devicesv1connect.NewDeviceServiceHandler, rpcs.Device, grpcOpts),
 		// gRPC utils
 		routers.WithGrpcRoute(grpcreflect.NewHandlerV1, reflecter, grpcOpts),
 		routers.WithGrpcRoute(grpcreflect.NewHandlerV1Alpha, reflecter, grpcOpts),

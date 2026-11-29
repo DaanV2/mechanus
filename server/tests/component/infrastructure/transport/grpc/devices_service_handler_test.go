@@ -52,10 +52,7 @@ var _ = Describe("DeviceService", func() {
 
 	start := func(options application.PairingOptions) {
 		service = application.NewDeviceService(repositories.NewDeviceRepository(env.db), env.jwts, env.jtis, manager).WithPairingOptions(options)
-		_, handler := devicesv1connect.NewDeviceServiceHandler(
-			grpc.NewDeviceServiceHandler(service),
-			connect.WithInterceptors(grpc.NewPolicyInterceptor(authentication.NewIdentityResolver(env.jwts), grpc.DeviceServicePolicies())),
-		)
+		_, handler := devicesv1connect.NewDeviceServiceHandler(grpc.NewDeviceServiceHandler(authentication.NewIdentityResolver(env.jwts), service))
 		server := httptest.NewServer(handler)
 		DeferCleanup(server.Close)
 
@@ -372,21 +369,6 @@ var _ = Describe("DeviceService", func() {
 				}, SpecTimeout(15*time.Second))
 			})
 		}
-
-		It("denies a procedure without a policy", func(ctx SpecContext) {
-			interceptor := grpc.NewPolicyInterceptor(authentication.NewIdentityResolver(env.jwts), map[string]authentication.Policy{})
-			_, handler := devicesv1connect.NewDeviceServiceHandler(grpc.NewDeviceServiceHandler(service), connect.WithInterceptors(interceptor))
-			server := httptest.NewServer(handler)
-			DeferCleanup(server.Close)
-
-			uncovered := devicesv1connect.NewDeviceServiceClient(http.DefaultClient, server.URL, authorizationFromContext())
-			_, err := uncovered.List(withAuthorization(ctx, admin), connect.NewRequest(&devicesv1.ListDevicesRequest{}))
-			Expect(err).To(HaveConnectCode(connect.CodePermissionDenied))
-		})
-
-		It("covers every procedure of the service", func() {
-			Expect(grpc.DeviceServicePolicies()).To(HaveLen(6))
-		})
 	})
 
 	Describe("Refresh", func() {

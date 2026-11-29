@@ -56,6 +56,11 @@ func (s *SceneServiceHandler) List(ctx context.Context, _ *connect.Request[scene
 		return nil, err
 	}
 
+	return s.list(ctx)
+}
+
+// list returns the authored scenes and the errors of their files, the caller has done the checks.
+func (s *SceneServiceHandler) list(ctx context.Context) (*connect.Response[scenesv1.ListScenesResponse], error) {
 	cfgs, err := s.scenes.Scenes(ctx)
 	if err != nil {
 		// Broken scene files are skipped, the readable ones are still listed
@@ -83,10 +88,14 @@ func (s *SceneServiceHandler) Activate(ctx context.Context, req *connect.Request
 		return nil, err
 	}
 
-	sceneID := strings.TrimSpace(req.Msg.GetSceneId())
-	logger := SceneLogger.From(ctx, "userId", jwt.Claims.User.ID, "sceneId", sceneID, "variantId", req.Msg.GetVariantId())
+	return s.activate(ctx, jwt.Claims.User.ID, strings.TrimSpace(req.Msg.GetSceneId()), req.Msg.GetVariantId())
+}
 
-	t, err := s.scenes.Activate(ctx, sceneID, req.Msg.GetVariantId())
+// activate makes the scene the active one on behalf of the user, the caller has done the checks.
+func (s *SceneServiceHandler) activate(ctx context.Context, userID, sceneID, variantID string) (*connect.Response[scenesv1.ActivateSceneResponse], error) {
+	logger := SceneLogger.From(ctx, "userId", userID, "sceneId", sceneID, "variantId", variantID)
+
+	t, err := s.scenes.Activate(ctx, sceneID, variantID)
 	deviceErrs, err := splitDeviceErrors(t, err)
 	if err != nil {
 		logger.Error("could not activate scene", "error", err)
@@ -105,9 +114,14 @@ func (s *SceneServiceHandler) SetVariant(ctx context.Context, req *connect.Reque
 		return nil, err
 	}
 
-	logger := SceneLogger.From(ctx, "userId", jwt.Claims.User.ID, "variantId", req.Msg.GetVariantId())
+	return s.setVariant(ctx, jwt.Claims.User.ID, req.Msg.GetVariantId())
+}
 
-	t, err := s.scenes.SetVariant(ctx, req.Msg.GetVariantId())
+// setVariant switches the variant of the active scene on behalf of the user, the caller has done the checks.
+func (s *SceneServiceHandler) setVariant(ctx context.Context, userID, variantID string) (*connect.Response[scenesv1.SetVariantResponse], error) {
+	logger := SceneLogger.From(ctx, "userId", userID, "variantId", variantID)
+
+	t, err := s.scenes.SetVariant(ctx, variantID)
 	deviceErrs, err := splitDeviceErrors(t, err)
 	if err != nil {
 		logger.Error("could not switch variant", "error", err)
@@ -198,10 +212,14 @@ func (s *SceneServiceHandler) SetEntityHidden(ctx context.Context, req *connect.
 		return nil, err
 	}
 
-	entityID := req.Msg.GetEntityId()
-	logger := SceneLogger.From(ctx, "userId", jwt.Claims.User.ID, "entityId", entityID, "hidden", req.Msg.GetHidden())
+	return s.setEntityHidden(ctx, jwt.Claims.User.ID, req.Msg.GetEntityId(), req.Msg.GetHidden())
+}
 
-	t, err := s.scenes.SetEntityHidden(ctx, entityID, req.Msg.GetHidden())
+// setEntityHidden hides or reveals the entity on behalf of the user, the caller has done the checks.
+func (s *SceneServiceHandler) setEntityHidden(ctx context.Context, userID, entityID string, hidden bool) (*connect.Response[scenesv1.SetEntityHiddenResponse], error) {
+	logger := SceneLogger.From(ctx, "userId", userID, "entityId", entityID, "hidden", hidden)
+
+	t, err := s.scenes.SetEntityHidden(ctx, entityID, hidden)
 	deviceErrs, err := splitDeviceErrors(t, err)
 	if err != nil {
 		logger.Warn("could not hide / reveal entity", "error", err)
@@ -230,7 +248,13 @@ func (s *SceneServiceHandler) SpawnEntity(ctx context.Context, req *connect.Requ
 	if p := req.Msg.GetPosition(); p != nil {
 		position = &vectors.Vector2D{X: p.GetX(), Y: p.GetY()}
 	}
-	logger := SceneLogger.From(ctx, "userId", jwt.Claims.User.ID, "entityId", entity.ID)
+
+	return s.spawnEntity(ctx, jwt.Claims.User.ID, entity, position)
+}
+
+// spawnEntity adds the entity to the active scene on behalf of the user, the caller has done the checks.
+func (s *SceneServiceHandler) spawnEntity(ctx context.Context, userID string, entity scenes.Entity, position *vectors.Vector2D) (*connect.Response[scenesv1.SpawnEntityResponse], error) {
+	logger := SceneLogger.From(ctx, "userId", userID, "entityId", entity.ID)
 
 	t, err := s.scenes.SpawnEntity(ctx, entity, position)
 	deviceErrs, err := splitDeviceErrors(t, err)
@@ -251,8 +275,12 @@ func (s *SceneServiceHandler) RemoveEntity(ctx context.Context, req *connect.Req
 		return nil, err
 	}
 
-	entityID := req.Msg.GetEntityId()
-	logger := SceneLogger.From(ctx, "userId", jwt.Claims.User.ID, "entityId", entityID)
+	return s.removeEntity(ctx, jwt.Claims.User.ID, req.Msg.GetEntityId())
+}
+
+// removeEntity takes the entity out of the active scene on behalf of the user, the caller has done the checks.
+func (s *SceneServiceHandler) removeEntity(ctx context.Context, userID, entityID string) (*connect.Response[scenesv1.RemoveEntityResponse], error) {
+	logger := SceneLogger.From(ctx, "userId", userID, "entityId", entityID)
 
 	t, err := s.scenes.RemoveEntity(ctx, entityID)
 	deviceErrs, err := splitDeviceErrors(t, err)
@@ -273,15 +301,20 @@ func (s *SceneServiceHandler) MoveEntity(ctx context.Context, req *connect.Reque
 		return nil, err
 	}
 
-	entityID := req.Msg.GetEntityId()
 	p := req.Msg.GetPosition()
-	logger := SceneLogger.From(ctx, "userId", jwt.Claims.User.ID, "entityId", entityID)
 	if p == nil {
 		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("%w: no position", scenes.ErrInvalidPosition))
 	}
 
+	return s.moveEntity(ctx, jwt.Claims.User.ID, req.Msg.GetEntityId(), vectors.Vector2D{X: p.GetX(), Y: p.GetY()})
+}
+
+// moveEntity moves the entity of the active scene on behalf of the user, the caller has done the checks.
+func (s *SceneServiceHandler) moveEntity(ctx context.Context, userID, entityID string, position vectors.Vector2D) (*connect.Response[scenesv1.MoveEntityResponse], error) {
+	logger := SceneLogger.From(ctx, "userId", userID, "entityId", entityID)
+
 	var deviceErrs []string
-	err = s.scenes.MoveEntity(ctx, entityID, vectors.Vector2D{X: p.GetX(), Y: p.GetY()})
+	err := s.scenes.MoveEntity(ctx, entityID, position)
 	if errors.Is(err, application.ErrDeviceUpdate) {
 		deviceErrs, err = []string{err.Error()}, nil
 	}
@@ -290,7 +323,7 @@ func (s *SceneServiceHandler) MoveEntity(ctx context.Context, req *connect.Reque
 
 		return nil, sceneError(err)
 	}
-	logger.Debug("moved entity", "x", p.GetX(), "y", p.GetY())
+	logger.Debug("moved entity", "x", position.X, "y", position.Y)
 
 	return connect.NewResponse(&scenesv1.MoveEntityResponse{Active: s.active(), DeviceErrors: deviceErrs}), nil
 }
@@ -302,8 +335,12 @@ func (s *SceneServiceHandler) Reset(ctx context.Context, req *connect.Request[sc
 		return nil, err
 	}
 
-	sceneID := strings.TrimSpace(req.Msg.GetSceneId())
-	logger := SceneLogger.From(ctx, "userId", jwt.Claims.User.ID, "sceneId", sceneID)
+	return s.reset(ctx, jwt.Claims.User.ID, strings.TrimSpace(req.Msg.GetSceneId()))
+}
+
+// reset returns the scene to its authored state on behalf of the user, the caller has done the checks.
+func (s *SceneServiceHandler) reset(ctx context.Context, userID, sceneID string) (*connect.Response[scenesv1.ResetSceneResponse], error) {
+	logger := SceneLogger.From(ctx, "userId", userID, "sceneId", sceneID)
 
 	t, err := s.scenes.Reset(ctx, sceneID)
 	deviceErrs, err := splitDeviceErrors(t, err)

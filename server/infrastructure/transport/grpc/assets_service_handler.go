@@ -40,7 +40,12 @@ func (a *AssetServiceHandler) List(ctx context.Context, req *connect.Request[ass
 		return nil, err
 	}
 
-	list, err := a.assets.List(ctx, req.Msg.GetSceneId())
+	return a.list(ctx, req.Msg.GetSceneId())
+}
+
+// list returns the assets of the scene, or the shared ones. The caller has done the checks.
+func (a *AssetServiceHandler) list(ctx context.Context, sceneID string) (*connect.Response[assetsv1.ListAssetsResponse], error) {
+	list, err := a.assets.List(ctx, sceneID)
 	if err != nil {
 		return nil, assetError(ctx, err)
 	}
@@ -60,12 +65,16 @@ func (a *AssetServiceHandler) Rename(ctx context.Context, req *connect.Request[a
 		return nil, err
 	}
 
-	sceneID, from, to := req.Msg.GetSceneId(), req.Msg.GetPath(), req.Msg.GetNewPath()
+	return a.rename(ctx, jwt.Claims.User.ID, req.Msg.GetSceneId(), req.Msg.GetPath(), req.Msg.GetNewPath())
+}
+
+// rename moves the asset on behalf of the user, the caller has done the checks.
+func (a *AssetServiceHandler) rename(ctx context.Context, userID, sceneID, from, to string) (*connect.Response[assetsv1.RenameAssetResponse], error) {
 	asset, err := a.assets.Rename(ctx, sceneID, from, to)
 	if err != nil {
 		return nil, assetError(ctx, err)
 	}
-	AssetLogger.From(ctx).Info("renamed asset", "userId", jwt.Claims.User.ID, "sceneId", sceneID, "from", from, "to", to)
+	AssetLogger.From(ctx).Info("renamed asset", "userId", userID, "sceneId", sceneID, "from", from, "to", to)
 
 	return connect.NewResponse(&assetsv1.RenameAssetResponse{Asset: asset.Proto()}), nil
 }
@@ -77,11 +86,15 @@ func (a *AssetServiceHandler) Delete(ctx context.Context, req *connect.Request[a
 		return nil, err
 	}
 
-	sceneID, p := req.Msg.GetSceneId(), req.Msg.GetPath()
+	return a.delete(ctx, jwt.Claims.User.ID, req.Msg.GetSceneId(), req.Msg.GetPath())
+}
+
+// delete removes the asset on behalf of the user, the caller has done the checks.
+func (a *AssetServiceHandler) delete(ctx context.Context, userID, sceneID, p string) (*connect.Response[assetsv1.DeleteAssetResponse], error) {
 	if err := a.assets.Delete(ctx, sceneID, p); err != nil {
 		return nil, assetError(ctx, err)
 	}
-	AssetLogger.From(ctx).Info("deleted asset", "userId", jwt.Claims.User.ID, "sceneId", sceneID, "path", p)
+	AssetLogger.From(ctx).Info("deleted asset", "userId", userID, "sceneId", sceneID, "path", p)
 
 	return connect.NewResponse(&assetsv1.DeleteAssetResponse{}), nil
 }

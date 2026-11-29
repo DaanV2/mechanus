@@ -77,6 +77,11 @@ var _ = Describe("UserServiceHandler", func() {
 			Expect(err).To(HaveConnectCode(connect.CodeUnauthenticated))
 		})
 
+		It("checks who is calling before the message", func(ctx SpecContext) {
+			_, err := get(ctx, "")
+			Expect(err).To(HaveConnectCode(connect.CodeUnauthenticated))
+		})
+
 		It("is unauthenticated for a request with an invalid token", func(ctx SpecContext) {
 			_, err := get(authentication.ContextWithJWT(ctx, userClaims, false), user.ID)
 			Expect(err).To(HaveConnectCode(connect.CodeUnauthenticated))
