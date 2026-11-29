@@ -111,7 +111,6 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	}
 	routerSetup := &RouterSetup{
 		WebsocketHandler: websocketHandler,
-		DevicePolicies:   grpc.NewPolicyInterceptor(identities, grpc.DeviceServicePolicies()),
 		Assets:           assetStore,
 		AssetUpload:      http.NewAssetUploadHandler(identities, assetManager),
 		WebClient:        installWebClient(setupCtx, serverCfg.StaticFolder),
@@ -130,7 +129,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		Scene:    grpc.NewSceneServiceHandler(sceneService, deviceMonitor, sceneConfigs),
 		User:     grpc.NewUserServiceHandler(userService, jtiService, grpc.UserServiceOptions{SignupEnabled: authCfg.SignupEnabled}),
 		Invite:   grpc.NewInviteServiceHandler(inviteService),
-		Device:   grpc.NewDeviceServiceHandler(deviceService),
+		Device:   grpc.NewDeviceServiceHandler(identities, deviceService),
 	}
 
 	router, err := CreateRouter(routerSetup, routerRpcs, routerConfig)

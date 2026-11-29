@@ -378,12 +378,8 @@ var _ = Describe("DeviceService authorization", func() {
 
 		// The interceptors the server puts in front of the device service
 		_, handler := devicesv1connect.NewDeviceServiceHandler(
-			grpc.NewDeviceServiceHandler(service),
-			connect.WithInterceptors(
-				&grpc.LoggingInterceptor{},
-				grpc.NewAuthenticator(env.jwts),
-				grpc.NewPolicyInterceptor(authentication.NewIdentityResolver(env.jwts), grpc.DeviceServicePolicies()),
-			),
+			grpc.NewDeviceServiceHandler(authentication.NewIdentityResolver(env.jwts), service),
+			connect.WithInterceptors(&grpc.LoggingInterceptor{}, grpc.NewAuthenticator(env.jwts)),
 		)
 		server := httptest.NewServer(handler)
 		DeferCleanup(server.Close)
