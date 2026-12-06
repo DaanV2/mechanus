@@ -5,7 +5,6 @@
 - [ ] 1.1 Decide per item how a battle map holds it (layer kind, or part of an existing one) and update the specs
 - [ ] 1.2 Work out the layout of the cave bitmap (`cave.bitmap`: 1484 values for the 35 × 20 tavern, 394 for the 16 × 11 test map) and of the tiles (`tiles.cells`, `lookup`), then convert them; verify with fixtures that have them
 - [ ] 1.3 Convert paths; needs a fixture that has them
-- [ ] 1.4 Draw roofs, with a way to hide them
 - [ ] 1.5 Draw water, texts, shadows and building wear from a Dungeondraft map; verify with `tests/test-data/maps/tavern.dungeondraft_map`
 - [ ] 1.6 Convert the rotation and outline of floors, and import levels beyond the ground level
 - [ ] 1.7 Decide whether asset pack textures are ported, and implement it if so

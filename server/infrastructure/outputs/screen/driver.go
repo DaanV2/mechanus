@@ -155,6 +155,9 @@ func (d *Driver) applyBattleMap(st *state.ScreenState, sceneID string, ins *scen
 
 	unplaced := unplacedTokens(m, ins)
 	for i := range m.Layers {
+		if !layerShown(&m.Layers[i], ins.LayerGroups) {
+			continue
+		}
 		layer, err := d.layer(sceneID, &m.Layers[i], present, ins.Positions)
 		if err != nil {
 			return fmt.Errorf("battle map layer %q: %w", m.Layers[i].ID, err)
@@ -172,6 +175,19 @@ func (d *Driver) applyBattleMap(st *state.ScreenState, sceneID string, ins *scen
 	}
 
 	return nil
+}
+
+// layerShown reports whether a layer is drawn: a layer in a group follows what the GM chose for the group, or the
+// map's own initial choice when the GM chose nothing.
+func layerShown(l *scenes.MapLayer, chosen map[string]bool) bool {
+	if l.Group == "" {
+		return true
+	}
+	if visible, ok := chosen[l.Group]; ok {
+		return visible
+	}
+
+	return !l.Hidden // All layers of a group start the same, the map is validated for it
 }
 
 // PlayLayerID is the ID of the entity layer added to a battle map without one, to draw the entities
@@ -325,4 +341,14 @@ func cellsOrOne(size *vectors.Vector2D) vectors.Vector2D {
 	}
 
 	return *size
+}
+
+// LayerGroups implements application.LayerGrouper.
+func (d *Driver) LayerGroups(sceneID, ref string) ([]scenes.LayerGroup, error) {
+	m, err := d.loadBattleMap(sceneID, ref)
+	if err != nil {
+		return nil, err
+	}
+
+	return m.Groups(), nil
 }

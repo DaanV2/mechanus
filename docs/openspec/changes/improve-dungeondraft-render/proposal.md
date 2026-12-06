@@ -7,7 +7,6 @@ No milestone yet (parking lot). `add-map-import` converts the terrain, floors, w
 ## What Changes
 
 - Convert the cave bitmap and tiles (their layout in the file has to be worked out first), and paths (no fixture has any yet)
-- Draw roofs, which need a way to show and hide them, as they cover the map
 - Draw water, including its border, map texts, shadows of walls and objects, and building wear
 - Convert the rotation and outline of floors, and import levels other than the ground level
 - Port the textures of Dungeondraft asset packs, if that is decided

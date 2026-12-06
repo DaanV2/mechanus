@@ -17,6 +17,8 @@ service SceneService {
   rpc GetActive(GetActiveSceneRequest) returns (GetActiveSceneResponse) {}
   // Hide an entity of the active scene from the screens, or reveal it
   rpc SetEntityHidden(SetEntityHiddenRequest) returns (SetEntityHiddenResponse) {}
+  // Show or hide a group of layers of the active scene's battle map, such as its roofs
+  rpc SetLayerGroupVisible(SetLayerGroupVisibleRequest) returns (SetLayerGroupVisibleResponse) {}
   // Add an entity to the active scene during play
   rpc SpawnEntity(SpawnEntityRequest) returns (SpawnEntityResponse) {}
   // Remove an entity from the active scene (defeated, fled, ...)
@@ -88,6 +90,23 @@ message ActiveScene {
   Scene scene = 1;
   string variant_id = 2; // Empty when the base instructions are active
   repeated Entity entities = 3; // Entities present in the scene, hidden ones included
+  repeated LayerGroup layer_groups = 4; // Layer groups of the battle map, with whether they are drawn now
+}
+
+// A set of battle map layers that is shown or hidden together
+message LayerGroup {
+  string name = 1;
+  bool visible = 2; // What the GM chose, or else what the map starts with
+}
+
+message SetLayerGroupVisibleRequest {
+  string group = 1;
+  bool visible = 2;
+}
+
+message SetLayerGroupVisibleResponse {
+  ActiveScene active = 1;
+  repeated string device_errors = 2; // Devices that could not be instructed; the change happened regardless
 }
 
 message SetEntityHiddenRequest {

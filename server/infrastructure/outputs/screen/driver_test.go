@@ -58,6 +58,10 @@ var _ = Describe("Driver", func() {
 		{"id": "wall", "kind": "path", "asset": "shared:/rug.png", "width": 0.25, "loop": true, "points": [{"x":0,"y":0},{"x":2,"y":0}]},
 		{"id": "props", "kind": "entities", "instance_groups": [{"id": "b", "asset": "shared:/barrel.png", "instances": [{"x": 1, "y": 1, "scale": {"x": 2, "y": 2}, "mirror": true, "color": "#445566"}]}]}
 	]}`)},
+			"scenes/tavern/maps/roofs.map.json": {Data: []byte(`{"version": 0, "grid": {"cell_size": 256, "columns": 4, "rows": 4}, "layers": [
+		{"id": "floor", "kind": "polygon", "color": "#aabbcc", "points": [{"x":0,"y":0},{"x":2,"y":0},{"x":2,"y":2}]},
+		{"id": "roof", "kind": "polygon", "color": "#112233", "group": "roofs", "hidden": true, "points": [{"x":0,"y":0},{"x":1,"y":0},{"x":1,"y":1}]}
+	]}`)},
 			"scenes/tavern/maps/broken.map.json": {Data: []byte(`{"version": 7}`)},
 			"scenes/tavern/maps/lost.map.json":   {Data: []byte(`{"grid": {"cell_size": 1, "columns": 1, "rows": 1}, "layers": [{"id": "a", "kind": "image", "asset": "gone.png"}]}`)},
 			"scenes/tavern/images/floor.png":     {Data: []byte("floor")},
@@ -147,6 +151,29 @@ var _ = Describe("Driver", func() {
 		Expect(groups[0].Asset.Url).To(HavePrefix("/assets/shared/barrel.png?v="))
 		Expect(groups[0].Size).To(Equal(vectors.Vector2D{X: 1, Y: 1}))
 		Expect(groups[0].Instances).To(Equal([]scenes.Instance{{X: 1, Y: 1}, {X: 2, Y: 1, Rotation: 45}}))
+	})
+
+	It("draws a layer group the way the map starts, until the GM chose", func() {
+		layers := func(chosen map[string]bool) []string {
+			st, err := driver.State(ref, &scenes.ScreenInstruction{View: scenes.ViewBattleMap, Asset: "maps/roofs.map.json", LayerGroups: chosen})
+			Expect(err).ToNot(HaveOccurred())
+			ids := make([]string, 0, len(st.Layers))
+			for _, l := range st.Layers {
+				ids = append(ids, l.ID)
+			}
+
+			return ids
+		}
+
+		Expect(layers(nil)).To(Equal([]string{"floor"}), "starts hidden")
+		Expect(layers(map[string]bool{"roofs": true})).To(Equal([]string{"floor", "roof"}))
+		Expect(layers(map[string]bool{"roofs": false})).To(Equal([]string{"floor"}))
+	})
+
+	It("lists the layer groups of a map", func() {
+		groups, err := driver.LayerGroups("tavern", "maps/roofs.map.json")
+		Expect(err).ToNot(HaveOccurred())
+		Expect(groups).To(Equal([]scenes.LayerGroup{{Name: "roofs", Hidden: true}}))
 	})
 
 	It("sends polygons, paths and the appearance of instances", func() {

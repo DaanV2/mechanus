@@ -148,6 +148,7 @@ On battle maps, the state also holds where an entity was moved to during play (`
 | `Exit()`                       | Save state, deactivate. Intended for `BeforeShutdown`.                  |
 | `Active()`                     | Active scene + variant.                                                 |
 | `SetEntityHidden` / `SpawnEntity` / `RemoveEntity` | GM entity controls on the active scene; a transition, so only battle map screens are re-instructed and hidden entities are never sent. |
+| `SetLayerGroup(group, visible)` / `ActiveLayerGroups()` | Show or hide a group of battle map layers (`State.LayerGroups`, handed to the screen as `ScreenInstruction.LayerGroups`); the groups and whether each is drawn come from the map file, read through the optional `LayerGrouper` of the battle map driver. |
 | `MoveEntity(entityID, position)` | Store the position; screens showing a battle map get just the token through the `BattleMapDriver`. The first move of an entity re-instructs them instead, as the map may not draw it yet. Hidden entities are moved silently. |
 | `SetCamera(deviceID, camera)`  | Set the camera of the battle map targets the device shows; every device bound to those targets follows through the `BattleMapDriver`. |
 | `ActiveEntities()`             | Entities present in the active scene, hidden ones included, with their state position. |

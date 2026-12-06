@@ -24,7 +24,8 @@ var (
 	// ErrInvalidBattleMap is returned for battle map files that do not follow the format.
 	ErrInvalidBattleMap = errors.New("invalid battle map")
 
-	hexColor = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
+	hexColor       = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
+	layerGroupName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9 _-]{0,63}$`)
 )
 
 // MapLayerKind is the type of a battle map layer.
@@ -64,6 +65,11 @@ type MapGrid struct {
 type MapLayer struct {
 	ID   string       `json:"id"` // Unique within the map
 	Kind MapLayerKind `json:"kind"`
+
+	// Group names layers the GM can show or hide together, such as the roofs of a building. A layer without a group is always shown.
+	Group string `json:"group,omitempty"`
+	// Hidden starts the layer hidden: the state of its group when the scene is first loaded. The GM can change it during play.
+	Hidden bool `json:"hidden,omitempty"`
 
 	// [MapLayerImage]
 	Asset    string            `json:"asset,omitempty"`   // Image: scene relative or shared:/ reference
@@ -159,6 +165,7 @@ func (m *BattleMap) Validate() error {
 
 	layerIDs := map[string]bool{}
 	entities := map[string]bool{}
+	groupHidden := map[string]bool{}
 	for i := range m.Layers {
 		l := &m.Layers[i]
 		if l.ID == "" {
@@ -169,6 +176,15 @@ func (m *BattleMap) Validate() error {
 		}
 		layerIDs[l.ID] = true
 
+		if err := l.validateGroup(); err != nil {
+			fail("layer %q: %w", l.ID, err)
+		}
+		if first, ok := groupHidden[l.Group]; l.Group != "" && ok && first != l.Hidden {
+			fail("layer %q: group %q starts hidden in one layer and shown in another, set hidden the same on all of them", l.ID, l.Group)
+		}
+		if l.Group != "" {
+			groupHidden[l.Group] = l.Hidden
+		}
 		for _, err := range l.validate(entities) {
 			fail("layer %q: %w", l.ID, err)
 		}
@@ -353,4 +369,37 @@ func (g *InstanceGroup) validateInstances() []error {
 	}
 
 	return errs
+}
+
+// LayerGroup is a set of layers of a battle map that the GM shows or hides together.
+type LayerGroup struct {
+	Name   string
+	Hidden bool // Whether it starts hidden, from the first layer of the group
+}
+
+// Groups returns the layer groups of the map, in the order they first appear.
+func (m *BattleMap) Groups() []LayerGroup {
+	var result []LayerGroup
+	seen := map[string]bool{}
+	for i := range m.Layers {
+		l := &m.Layers[i]
+		if l.Group == "" || seen[l.Group] {
+			continue
+		}
+		seen[l.Group] = true
+		result = append(result, LayerGroup{Name: l.Group, Hidden: l.Hidden})
+	}
+
+	return result
+}
+
+func (l *MapLayer) validateGroup() error {
+	if l.Group != "" && !layerGroupName.MatchString(l.Group) {
+		return fmt.Errorf("group %q: use letters, digits, spaces, - and _, at most 64", l.Group)
+	}
+	if l.Hidden && l.Group == "" {
+		return errors.New("hidden layer without a group, the GM could not show it")
+	}
+
+	return nil
 }

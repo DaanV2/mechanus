@@ -86,7 +86,8 @@ mechanus maps import tavern.dungeondraft_map
 The import writes one battle map file, `scenes/tavern/maps/tavern.map.json`, without an image. It is built of [polygon](#polygon-layer-kind-polygon) layers (terrain and floors), [path](#path-layer-kind-path) layers (walls) and [instance groups](#entities-layer-kind-entities) (furniture, props and doors) that draw those shared textures. The flags are the same as for Universal VTT files. The grid is 256 pixels per cell, as in Dungeondraft.
 
 - A texture that isn't in the shared folder (the textures weren't copied yet, or the map uses a custom asset pack) is drawn as a flat colour, or left out for props and doors. The map is still written, but the command **ends with an error** listing the missing textures. Run `import-assets`, then import the map again with `--force`.
-- Left out, and listed by the command: lights, texts, paths, roofs (they would cover the map), cave drawings and tiles, shadows, building wear, the blending between terrain textures, levels other than the ground level, and the rotation and outline of floors.
+- Roofs are drawn above everything, in the layer group `roofs` that starts hidden (see [Layer groups](#layer-groups)): the GM shows them from the scene controls. Set `"hidden": false` on the roof layers in the map file to start with them shown. A roof is drawn as a rectangle along its ridge, its texture is not rotated with it.
+- Left out, and listed by the command: lights, texts, paths, cave drawings and tiles, shadows, building wear, the blending between terrain textures, levels other than the ground level, and the rotation and outline of floors.
 - Dungeondraft's file format is not documented by its maker. Files of format version 3 are read, others are refused.
 
 ## Format
@@ -136,6 +137,17 @@ Unknown fields and invalid values are an error, so a typo doesn't silently do no
 | `background_color` |          | `#rrggbb` shown behind the layers and around the map           |
 | `grid`             | yes      | See [Grid](#grid)                                              |
 | `layers`           |          | Drawn in order, the first layer at the bottom                  |
+
+### Layer groups
+
+Every layer can have a `group`: a name (letters, digits, spaces, `-` and `_`, at most 64) that the GM shows or hides with all the other layers of that group, from the scene controls of the GM view. Use it for what covers the map, such as roofs or a secret room. A layer without a group is always drawn.
+
+| Field    | Required | Description                                                                                                                  |
+| -------- | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `group`  |          | The group the layer is in                                                                                                    |
+| `hidden` |          | `true` when the group starts hidden. Needs a `group`, and all layers of a group have to say the same                         |
+
+The GM sees every group with whether it is drawn now. That is what the GM chose, and when nothing was chosen yet, how the map starts it. The choice is kept in the scene's state, so it survives a restart and goes away with a reset of the scene.
 
 ### Grid
 

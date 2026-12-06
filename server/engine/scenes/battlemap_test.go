@@ -178,6 +178,27 @@ func layers(content string) string {
 	return grid(`"layers": [` + content + `]`)
 }
 
+var _ = Describe("BattleMap layer groups", func() {
+	const head = `{"version": 0, "grid": {"cell_size": 70, "columns": 4, "rows": 4}, "layers": [`
+
+	It("lists the groups with whether they start hidden", func() {
+		m, err := scenes.ParseBattleMap(strings.NewReader(head + `
+			{"id": "a", "kind": "entities", "group": "roofs", "hidden": true},
+			{"id": "b", "kind": "entities", "group": "secret"},
+			{"id": "c", "kind": "entities", "group": "roofs", "hidden": true},
+			{"id": "d", "kind": "entities"}]}`))
+		Expect(err).ToNot(HaveOccurred())
+		Expect(m.Groups()).To(Equal([]scenes.LayerGroup{{Name: "roofs", Hidden: true}, {Name: "secret"}}))
+	})
+
+	It("refuses a group that starts hidden in one layer and shown in another", func() {
+		_, err := scenes.ParseBattleMap(strings.NewReader(head + `
+			{"id": "a", "kind": "entities", "group": "roofs", "hidden": true},
+			{"id": "b", "kind": "entities", "group": "roofs"}]}`))
+		Expect(err).To(MatchError(ContainSubstring("starts hidden in one layer")))
+	})
+})
+
 var _ = Describe("BattleMap shapes", func() {
 	const head = `{"version": 0, "grid": {"cell_size": 70, "columns": 4, "rows": 4}, "layers": [`
 	parse := func(layer string) error {
@@ -214,6 +235,8 @@ var _ = Describe("BattleMap shapes", func() {
 		Entry("path with 1 point", `{"id":"x","kind":"path","color":"#000000","width":1,"points":[{"x":0,"y":0}]}`, "at least 2 points"),
 		Entry("path without width", `{"id":"x","kind":"path","color":"#000000","points":[{"x":0,"y":0},{"x":1,"y":1}]}`, "width must be positive"),
 		Entry("image with points", `{"id":"x","kind":"image","asset":"a.png","points":[{"x":0,"y":0}]}`, "polygon or path fields"),
+		Entry("hidden without group", `{"id":"x","kind":"entities","hidden":true}`, "without a group"),
+		Entry("bad group name", `{"id":"x","kind":"entities","group":"a/b"}`, "group"),
 		Entry("instance with bad scale", `{"id":"x","kind":"entities","instance_groups":[{"id":"g","asset":"a.png","instances":[{"x":0,"y":0,"scale":{"x":0,"y":1}}]}]}`, "scale must be positive"),
 	)
 })

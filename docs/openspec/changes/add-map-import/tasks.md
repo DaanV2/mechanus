@@ -32,10 +32,11 @@
 - [x] 4.2 Convert to battle map layers, with the texture of each reference taken from `shared:/dungeondraft/...`; compare the grid and size with `tavern.dd2vtt`
 - [x] 4.3 Report textures that aren't ported: flat colour fallback, a list of the missing ones, and a non-zero exit saying to run `mechanus maps import-assets` and import again with `--force`; verify with tests
 - [x] 4.4 List what isn't converted in the import report
+- [x] 4.5 Draw roofs in a layer group that starts hidden, and let the GM show or hide a layer group (map file fields `group` and `hidden`, scene state, `SetLayerGroupVisible`, GM view); verify with tests
 
 ## 5. Deferred work
 
-- [x] 5.1 Record everything the Dungeondraft import leaves out in the open change `improve-dungeondraft-render` (roofs, cave, tiles, paths, water, texts, shadows, building wear, floor rotation, levels, asset packs), and the blended terrain edges in `add-terrain-blending`, and lights in `add-map-walls-and-lights`
+- [x] 5.1 Record everything the Dungeondraft import leaves out in the open change `improve-dungeondraft-render` (cave, tiles, paths, water, texts, shadows, building wear, floor rotation, levels, asset packs), and the blended terrain edges in `add-terrain-blending`, and lights in `add-map-walls-and-lights`
 
 ## Workflow follow-up
 

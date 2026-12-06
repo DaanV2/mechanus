@@ -115,9 +115,34 @@ var _ = Describe("Map", func() {
 
 		Expect(m.Dropped()).To(And(
 			ContainElement("lights: 9"),
-			ContainElement(ContainSubstring("roofs")),
 			ContainElement(ContainSubstring("shadows")),
 		))
+	})
+
+	It("draws roofs on top, in a group that starts hidden", func() {
+		m, err := dungeondraft.Open(tavern, dungeondraft.MaxFileSize, every)
+		Expect(err).ToNot(HaveOccurred())
+		bm, err := m.BattleMap("tavern", "")
+		Expect(err).ToNot(HaveOccurred())
+
+		Expect(bm.Groups()).To(Equal([]scenes.LayerGroup{{Name: dungeondraft.RoofGroup, Hidden: true}}))
+		roofs := 0
+		for i, l := range bm.Layers {
+			if l.Group == "" {
+				Expect(i).To(BeNumerically("<", len(bm.Layers)-2), "roofs are drawn last")
+
+				continue
+			}
+			roofs++
+			Expect(l.Kind).To(Equal(scenes.MapLayerPolygon))
+			Expect(l.Hidden).To(BeTrue())
+			Expect(l.Points).To(HaveLen(4))
+		}
+		Expect(roofs).To(Equal(2))
+		// The ridge at y 1920 with a width of 1152 covers 768 to 3072, the floor underneath
+		first := bm.Layers[len(bm.Layers)-2]
+		Expect(first.Points[2].Y).To(BeNumerically("~", (1920-1152)/256.0))
+		Expect(first.Points[0].Y).To(BeNumerically("~", (1920+1152)/256.0))
 	})
 
 	It("keeps the position, rotation, scale and mirroring of props", func() {

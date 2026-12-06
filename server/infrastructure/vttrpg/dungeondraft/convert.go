@@ -28,6 +28,10 @@ const (
 	zTerrain = -1000
 	zWalls   = 500
 	zPortals = 550
+	zRoofs   = 800
+
+	// RoofGroup is the layer group the roofs of a map are in, so the GM can show or hide them.
+	RoofGroup = "roofs"
 
 	// flatWidth is the width of a wall in cells when its texture is missing.
 	flatWidth = 0.25
@@ -40,6 +44,7 @@ const (
 	rankWall
 	rankPortal
 	rankObjects
+	rankRoof
 )
 
 // flatTerrain are the colours of the terrain textures that are drawn without their texture.
@@ -102,6 +107,7 @@ func (m *Map) BattleMap(name, _ string) (*scenes.BattleMap, error) {
 		parts = append(parts, m.wall(&lv.Walls[i]))
 	}
 	parts = append(parts, m.objects(&lv)...)
+	parts = append(parts, m.roofs(&lv)...)
 	m.noteDropped(&lv)
 
 	// Stable, so what Dungeondraft draws in one layer keeps its order
@@ -361,6 +367,43 @@ func (m *Map) objects(lv *level) []drawn {
 	return result
 }
 
+// roofs draws the roofs above everything, each stretch of a ridge as a rectangle of the roof's width on both sides. They
+// are in a layer group that starts hidden: a roof covers what is under it, and the GM shows it when the party is outside.
+func (m *Map) roofs(lv *level) []drawn {
+	var layers []scenes.MapLayer
+	for i := range lv.Roofs.Roofs {
+		r := &lv.Roofs.Roofs[i]
+		scale := r.Scale
+		if scale.X <= 0 {
+			scale.X = 1
+		}
+		ridge := r.Points.points()
+		for j := 1; j < len(ridge); j++ {
+			a, b := ridge[j-1], ridge[j]
+			length := math.Hypot(b.X-a.X, b.Y-a.Y)
+			if length == 0 || r.Width <= 0 {
+				continue
+			}
+			// The ridge's normal, as long as the roof is wide
+			nx, ny := -(b.Y-a.Y)/length*r.Width, (b.X-a.X)/length*r.Width
+
+			layer := m.shape(scenes.MapLayerPolygon, fmt.Sprintf("roof-%s-%d", r.NodeID, j), r.Texture, "", "#6b4a3a", 1, PixelsPerCell/scale.X)
+			for _, c := range []vectors.Vector2D{
+				{X: a.X + nx, Y: a.Y + ny}, {X: b.X + nx, Y: b.Y + ny}, {X: b.X - nx, Y: b.Y - ny}, {X: a.X - nx, Y: a.Y - ny},
+			} {
+				layer.Points = append(layer.Points, vectors.Vector2D{X: c.X / PixelsPerCell, Y: c.Y / PixelsPerCell})
+			}
+			layer.Group, layer.Hidden = RoofGroup, true
+			layers = append(layers, layer)
+		}
+	}
+	if len(layers) == 0 {
+		return nil
+	}
+
+	return []drawn{{z: zRoofs, rank: rankRoof, layers: layers}}
+}
+
 func sortedKeys[V any](m map[int]V) []int {
 	keys := make([]int, 0, len(m))
 	for k := range m {
@@ -382,7 +425,6 @@ func (m *Map) noteDropped(lv *level) {
 	count(len(lv.Lights), "lights")
 	count(len(lv.Texts), "texts")
 	count(len(lv.Paths), "paths")
-	count(len(lv.Roofs.Roofs), "roofs (they would hide the map)")
 	count(nonZero(lv.Cave.Bitmap), "cave cells")
 	count(countAbove(lv.Tiles.Cells, -1), "tiles")
 	count(len(w.Levels)-1, "other levels")

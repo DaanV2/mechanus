@@ -52,7 +52,7 @@ type level struct {
 	Lights   []json.RawMessage `json:"lights"`
 	Texts    []json.RawMessage `json:"texts"`
 	Roofs    struct {
-		Roofs []json.RawMessage `json:"roofs"`
+		Roofs []roof `json:"roofs"`
 	} `json:"roofs"`
 	Terrain terrain `json:"terrain"`
 	Cave    struct {
@@ -75,6 +75,15 @@ type pattern struct {
 	Rotation      float64  `json:"rotation"`
 	ShapeRotation float64  `json:"shape_rotation"`
 	NodeID        string   `json:"node_id"`
+}
+
+// roof is a ridge line with the width of the roof on both sides of it.
+type roof struct {
+	Scale   gdVector `json:"scale"`
+	Points  gdArray  `json:"points"` // The ridge, in world pixels
+	Texture string   `json:"texture"`
+	Width   float64  `json:"width"` // From the ridge to the eaves, in world pixels
+	NodeID  string   `json:"node_id"`
 }
 
 // wall is a line of wall, with the doors and windows in it.

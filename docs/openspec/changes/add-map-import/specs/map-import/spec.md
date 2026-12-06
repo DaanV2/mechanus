@@ -66,8 +66,12 @@ The system SHALL convert a Dungeondraft map (`.dungeondraft_map`) into a battle 
 - **AND** a warning in the log names every missing asset path, so it can be uploaded to the shared assets by hand
 
 #### Scenario: Data not converted
-- **WHEN** the map has lights, roofs, texts, paths, cave drawings, tiles, shadows or building wear
+- **WHEN** the map has lights, texts, paths, cave drawings, tiles, shadows or building wear
 - **THEN** they are left out and the command lists what it left out
+
+#### Scenario: Roofs
+- **WHEN** the map has roofs
+- **THEN** they are polygon layers above all others, in the layer group `roofs` that starts hidden
 
 #### Scenario: Unknown format version
 - **WHEN** the file's `world.format` is not a version the system knows

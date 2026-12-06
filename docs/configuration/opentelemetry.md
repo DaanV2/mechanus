@@ -133,7 +133,7 @@ Spans worth searching for:
 | Span | What it covers |
 | --- | --- |
 | `scenes.Activate`, `scenes.SetVariant`, `scenes.Reset`, `scenes.Adjust`, `scenes.Exit` | A change of the active scene, including waiting for another change |
-| `scenes.MoveEntity`, `scenes.SpawnEntity`, `scenes.RemoveEntity`, `scenes.SetEntityHidden`, `scenes.SetCamera` | Play on the battle map |
+| `scenes.MoveEntity`, `scenes.SpawnEntity`, `scenes.RemoveEntity`, `scenes.SetEntityHidden`, `scenes.SetLayerGroup`, `scenes.SetCamera` | Play on the battle map |
 | `scenes.Dispatch` | Instructing the devices of a change |
 | `devices.Apply` | One instruction to one device: `device.id`, `device.integration`, `scene.id`, `scene.target` |
 | `devices.Update` | A moved token or camera sent to one device: `device.id`, `device.integration` |

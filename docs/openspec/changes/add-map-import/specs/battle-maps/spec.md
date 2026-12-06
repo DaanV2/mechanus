@@ -29,6 +29,23 @@ The system SHALL support battle map layers of kind `path` that draw a texture al
 - **WHEN** a path layer has fewer than 2 points or no width
 - **THEN** the map file is rejected with an error naming the layer
 
+### Requirement: Layer groups
+The system SHALL let layers of a battle map belong to a group that starts hidden or shown, and let the GM show or hide a group of the active scene.
+
+#### Scenario: Group starts hidden
+- **WHEN** a map has layers in a group with `hidden` set and the GM chose nothing for the group
+- **THEN** screens don't draw those layers
+- **AND** the GM sees the group as hidden
+
+#### Scenario: GM shows a group
+- **WHEN** the GM shows a group
+- **THEN** every screen showing the map draws the layers of the group
+- **AND** the choice is kept in the scene's state, and removed by a reset of the scene
+
+#### Scenario: Invalid group
+- **WHEN** a layer is hidden without a group, has an invalid group name, or its group starts hidden in one layer and shown in another
+- **THEN** the map file is rejected with an error naming the layer
+
 ### Requirement: Instance appearance
 The system SHALL let each instance of an instance group carry its own scale, mirroring and tint next to its rotation.
 
