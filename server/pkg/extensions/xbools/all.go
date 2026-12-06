@@ -1,4 +1,4 @@
-package bools
+package xbools
 
 // And returns true if all values are true. Returns true for an empty slice.
 func And(values ...bool) bool {
