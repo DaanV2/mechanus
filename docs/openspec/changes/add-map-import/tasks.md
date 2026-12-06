@@ -5,6 +5,7 @@
 - [x] 1.1 Implement `.dd2vtt` conversion; verify with a fixture-based test
 - [ ] 1.2 Specify the Dungeondraft format, then implement its conversion; verify with a fixture-based test
   - A stub recognises `.dungeondraft_map` files and says they aren't supported yet.
+  - Fixture: `tests/test-data/maps/tavern.dungeondraft_map`. `tavern.dd2vtt` is the Universal VTT export of the same drawing, so both imports can be compared.
 - [ ] 1.3 Wire both into `mechanus maps import` and document it; verify the documented command runs
   - Done for `.dd2vtt`. Remaining: wire in and document the Dungeondraft conversion of 1.2.
 - [ ] 1.4 Run `just server lint` and `just server test` and fix every reported issue
