@@ -8,7 +8,7 @@ This guide gets that server running from a [GitHub release](https://github.com/D
 
 Every release ships the same server in two forms:
 
-| | [Docker image](./docker.md) | [Release binary](./binaries.md) |
+| | [Docker image](./docker.md) | [Run directly](./binaries.md) |
 | --- | --- | --- |
 | What you download | `ghcr.io/daanv2/mechanus:<version>` | `mechanus_<version>_<os>_<arch>` archive |
 | Runs on | Linux (amd64, arm64); Windows and macOS through Docker Desktop | Linux, Windows and macOS, each on amd64 and arm64 |
@@ -16,10 +16,10 @@ Every release ships the same server in two forms:
 | Updating | Pull the new image, recreate the container | Download the new archive, swap the files |
 | Good fit for | A NAS or home server that already runs containers | A laptop or Raspberry Pi, or when you don't want Docker |
 
-Not sure? Use the **binary**: it is one download and one command on every OS. Use **Docker** if the machine already runs other containers.
+Not sure? Use **run directly**: it is one download and one command on every OS. Use **Docker** if the machine already runs other containers.
 
 - **[Run the Docker image →](./docker.md)**
-- **[Run a release binary →](./binaries.md)**
+- **[Run the app directly →](./binaries.md)**
 
 Both guides cover Linux, Windows and macOS. Come back here once the server is running.
 
@@ -51,7 +51,7 @@ If a phone or TV can't load the page:
 
 The server also announces itself on the LAN over mDNS, so apps that browse for services can find it without the IP. For Docker that needs host networking, see [Docker → LAN discovery](./docker.md#lan-discovery-mdns).
 
-A TV or tablet used as a screen must not dim or lock during a session, which Mechanus can't prevent: [set up the device to stay awake](./screen-sleep.md).
+A TV or tablet used as a screen needs a bit more: [set up a screen](./screen.md), including how to keep it from locking.
 
 ## 4. Next steps
 

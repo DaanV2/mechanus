@@ -9,8 +9,8 @@
 - [configuration/integrations](./configuration/integrations.md)
 - [configuration/opentelemetry](./configuration/opentelemetry.md)
 - [configuration/scene-files](./configuration/scene-files.md) — scene and room files: YAML / JSON, versions
-- [getting-started](./getting-started/README.md) — install a release: [Docker image](./getting-started/docker.md) or [binary](./getting-started/binaries.md) (Linux, Windows, macOS)
-- [getting-started/screen-sleep](./getting-started/screen-sleep.md) — set up TVs and tablets so they don't lock
+- [getting-started](./getting-started/README.md) — install a release: [Docker image](./getting-started/docker.md) or [run the app directly](./getting-started/binaries.md) (Linux, Windows, macOS)
+- [getting-started/screen](./getting-started/screen.md) — set up a TV or tablet as a screen, and keep it from locking
 - [contributing](./contributing.md)
 - [development](./development.md)
 - [openspec](./openspec/README.md) — specs of current behaviour, changes still to build, and the milestones (replaces the roadmap)

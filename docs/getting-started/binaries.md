@@ -1,6 +1,6 @@
-# Run a release binary
+# Run the app directly
 
-Part of [Getting started](./README.md). Prefer containers? See [Run the Docker image](./docker.md).
+Part of [Install](./README.md). Prefer containers? See [Run the Docker image](./docker.md).
 
 The binary is self-contained: no runtime, database server or Docker needed. SQLite is built in.
 

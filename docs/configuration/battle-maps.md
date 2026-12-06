@@ -191,4 +191,4 @@ Then:
 2. In another tab, open the GM view at `/views/game-master/`.
 3. Activate **Example tavern**, and switch to **Night**.
 
-To use a real screen, pair it at `/devices` and bind it to the `table` target. Set it up [not to lock](../getting-started/screen-sleep.md).
+To use a real screen, [set it up and pair it](../getting-started/screen.md) and bind it to the `table` target.

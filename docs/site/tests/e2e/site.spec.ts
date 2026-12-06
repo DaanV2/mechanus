@@ -15,8 +15,8 @@ test('a page renders with its navigation and rewritten links', async ({ page }) 
     'page'
   );
 
-  await page.getByRole('link', { name: 'release binary', exact: false }).first().click();
-  await expect(page).toHaveURL(/\/get-started\/binaries\//);
+  await page.getByRole('link', { name: 'run the app directly', exact: false }).first().click();
+  await expect(page).toHaveURL(/\/get-started\/run-directly\//);
 });
 
 test('search finds a page by what is written in it', async ({ page }) => {

@@ -1,6 +1,6 @@
 # Run the Docker image
 
-Part of [Getting started](./README.md). Prefer no Docker? See [Run a release binary](./binaries.md).
+Part of [Install](./README.md). Prefer no Docker? See [Run the app directly](./binaries.md).
 
 Every release publishes a multi-arch image for `linux/amd64` and `linux/arm64`:
 
@@ -178,7 +178,7 @@ docker run -d --name mechanus --network host \
 
 In Compose: `network_mode: host` instead of `ports:`.
 
-On **Windows and macOS**, Docker Desktop's VM sits between the container and the LAN, so mDNS won't reach other devices even with host networking. Everything else works; devices just connect by IP. Use the [release binary](./binaries.md) if you need discovery on those OSes.
+On **Windows and macOS**, Docker Desktop's VM sits between the container and the LAN, so mDNS won't reach other devices even with host networking. Everything else works; devices just connect by IP. Use the [direct download](./binaries.md) if you need discovery on those OSes.
 
 ## Update
 

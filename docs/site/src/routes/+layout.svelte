@@ -3,7 +3,7 @@
   import { onMount } from 'svelte';
   import { page } from '$app/state';
   import { site } from '$lib/site.js';
-  import { sections, routeOf } from '$lib/nav.js';
+  import { sections, routeOf, type NavItem, type NavSection } from '$lib/nav.js';
   import Search from '$lib/components/Search.svelte';
   import ThemeToggle from '$lib/components/ThemeToggle.svelte';
 
@@ -61,16 +61,17 @@
       </p>
       <ul class="space-y-0.5">
         {#each section.items as item (item.slug)}
-          {@const route = routeOf(section, item)}
           <li>
-            <a
-              href={`${site.base}/${route}/`}
-              aria-current={here(route) ? 'page' : undefined}
-              onclick={() => (open = false)}
-              class="aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary block rounded px-2 py-1 text-sm hover:bg-stone-100 aria-[current=page]:font-medium dark:hover:bg-stone-800"
-            >
-              {item.title}
-            </a>
+            {@render link(section, item)}
+            {#if item.children}
+              <ul
+                class="mt-0.5 ml-3 space-y-0.5 border-l border-stone-200 pl-2 dark:border-stone-800"
+              >
+                {#each item.children as child (child.slug)}
+                  <li>{@render link(section, child)}</li>
+                {/each}
+              </ul>
+            {/if}
           </li>
         {/each}
       </ul>
@@ -81,3 +82,15 @@
     {@render children()}
   </main>
 </div>
+
+{#snippet link(section: NavSection, item: NavItem)}
+  {@const route = routeOf(section, item)}
+  <a
+    href={`${site.base}/${route}/`}
+    aria-current={here(route) ? 'page' : undefined}
+    onclick={() => (open = false)}
+    class="aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary block rounded px-2 py-1 text-sm hover:bg-stone-100 aria-[current=page]:font-medium dark:hover:bg-stone-800"
+  >
+    {item.title}
+  </a>
+{/snippet}
