@@ -1,0 +1,37 @@
+## ADDED Requirements
+
+### Requirement: Published documentation site
+The project SHALL publish its documentation as a static site on GitHub Pages, built from the Markdown in `docs/`, on every push to `main`.
+
+#### Scenario: Merge to main
+- **WHEN** a change that touches the docs or the site is merged to `main`
+- **THEN** the site is rebuilt and deployed to GitHub Pages
+
+#### Scenario: Pull request
+- **WHEN** a pull request touches the docs or the site
+- **THEN** CI builds the site without deploying it and fails on broken internal links
+
+### Requirement: Docs organised by audience
+The site SHALL group pages into Get started, Guides, Reference, Concepts and Developer, with navigation and search across all of them.
+
+#### Scenario: Find an install page
+- **WHEN** a visitor opens the site
+- **THEN** the install instructions are reachable from the top-level navigation without knowing the repo layout
+
+#### Scenario: Search
+- **WHEN** a visitor searches for a setting name
+- **THEN** pages that mention it are listed
+
+### Requirement: Existing links keep working
+Moved or renamed pages SHALL keep their previous URLs through redirects.
+
+#### Scenario: Old path
+- **WHEN** a visitor opens a pre-reorganisation docs URL
+- **THEN** they land on the page's new location
+
+### Requirement: Planning material not published
+The site SHALL NOT publish `docs/openspec/`.
+
+#### Scenario: Build output
+- **WHEN** the site is built
+- **THEN** no OpenSpec specs or changes appear in it

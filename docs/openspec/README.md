@@ -102,6 +102,7 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 - [`add-client-server-discovery`](./changes/add-client-server-discovery/)
 - [`add-user-documentation`](./changes/add-user-documentation/)
+- [`docs-site`](./changes/docs-site/): GitHub Pages docs site (SvelteKit + mdsvex), docs reorganised by audience, `config schema` command and config builder
 
 ### Cross-cutting
 

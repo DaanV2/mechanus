@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-06
+goal: M6 Polish & release
+affected_areas:
+  - docs
+  - server
