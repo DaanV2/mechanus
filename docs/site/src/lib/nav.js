@@ -1,0 +1,115 @@
+// The single source of the site's structure: sections, their pages, and which Markdown file
+// in docs/ each page is rendered from. Pages without a `source` are routes of their own.
+//
+// A Markdown file that is linked to from a page but missing here fails the build, so
+// nothing is published (or linked) by accident.
+
+/**
+ * @typedef {object} NavItem
+ * @property {string} title
+ * @property {string} slug  Route of the page, without the section: `docker` is `/get-started/docker/`.
+ * @property {string} [source]  Markdown file, relative to docs/. Omitted for pages built as routes.
+ * @property {string} [summary]
+ */
+
+/**
+ * @typedef {object} NavSection
+ * @property {string} title
+ * @property {string} slug
+ * @property {string} description
+ * @property {NavItem[]} items
+ */
+
+/** @type {NavSection[]} */
+export const sections = [
+  {
+    title: 'Get started',
+    slug: 'get-started',
+    description: 'Install Mechanus on a home network and get your first screen running.',
+    items: [
+      { title: 'Install', slug: 'install', source: 'getting-started/README.md' },
+      { title: 'Docker', slug: 'docker', source: 'getting-started/docker.md' },
+      { title: 'Release binary', slug: 'binaries', source: 'getting-started/binaries.md' },
+      {
+        title: 'Keep screens awake',
+        slug: 'screen-sleep',
+        source: 'getting-started/screen-sleep.md'
+      }
+    ]
+  },
+  {
+    title: 'Guides',
+    slug: 'guides',
+    description: 'Set up your room: scenes, battle maps, integrations and the database.',
+    items: [
+      { title: 'Battle maps', slug: 'battle-maps', source: 'configuration/battle-maps.md' },
+      {
+        title: 'Scene and room files',
+        slug: 'scene-files',
+        source: 'configuration/scene-files.md'
+      },
+      { title: 'Integrations', slug: 'integrations', source: 'configuration/integrations.md' },
+      { title: 'Database', slug: 'database', source: 'configuration/database.md' }
+    ]
+  },
+  {
+    title: 'Reference',
+    slug: 'reference',
+    description: 'Every setting, file location and protocol, looked up rather than read.',
+    items: [
+      { title: 'Config file', slug: 'config-file', source: 'configuration/config-file.md' },
+      { title: 'OpenTelemetry', slug: 'opentelemetry', source: 'configuration/opentelemetry.md' },
+      { title: 'Web server API', slug: 'webserver', source: 'api/webserver.md' },
+      { title: 'Screen WebSocket', slug: 'websocket', source: 'api/websocket.md' }
+    ]
+  },
+  {
+    title: 'Concepts',
+    slug: 'concepts',
+    description: 'How Mechanus thinks: scenes, variants, targets and discovery.',
+    items: [
+      { title: 'Scenes and outputs', slug: 'scenes', source: 'architecture/scenes.md' },
+      { title: 'LAN discovery (mDNS)', slug: 'mdns', source: 'architecture/mdns.md' }
+    ]
+  },
+  {
+    title: 'Developer',
+    slug: 'developer',
+    description: 'Architecture, protocols and how to work on Mechanus.',
+    items: [
+      { title: 'Architecture', slug: 'architecture', source: 'architecture/README.md' },
+      { title: 'Server', slug: 'server', source: 'architecture/server.md' },
+      { title: 'Client', slug: 'client', source: 'architecture/client.md' },
+      { title: 'Communication', slug: 'communication', source: 'architecture/communication.md' },
+      { title: 'Authentication', slug: 'authentication', source: 'architecture/authentication.md' },
+      { title: 'Database schema', slug: 'database-schema', source: 'architecture/database.md' },
+      { title: 'Observability', slug: 'observability', source: 'architecture/observability.md' },
+      { title: 'Development', slug: 'development', source: 'development.md' },
+      { title: 'Contributing', slug: 'contributing', source: 'contributing.md' }
+    ]
+  }
+];
+
+/** Full route of a page, without base path or slashes: `get-started/docker`. */
+export const routeOf = (/** @type {NavSection} */ section, /** @type {NavItem} */ item) =>
+  `${section.slug}/${item.slug}`;
+
+/** Every page that is rendered from a Markdown file, by file. @returns {Map<string, string>} */
+export function sourceRoutes() {
+  /** @type {Map<string, string>} */
+  const map = new Map();
+  for (const section of sections) {
+    for (const item of section.items) {
+      if (item.source) map.set(item.source, routeOf(section, item));
+    }
+  }
+
+  return map;
+}
+
+/**
+ * The path a page of docs/ had before the site existed, read as a URL: `getting-started/docker`.
+ * Visitors with an old link land on the page's route through a redirect.
+ */
+export const legacyRoute = (/** @type {string} */ source) =>
+  source.replace(/\.md$/, '').replace(/\/README$/, '');

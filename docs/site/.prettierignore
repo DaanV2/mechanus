@@ -1,0 +1,6 @@
+build/
+.svelte-kit/
+static/schema.json
+static/_docs/
+node_modules/
+package-lock.json

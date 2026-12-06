@@ -24,13 +24,13 @@
 
 ## Decisions
 
-**SvelteKit + mdsvex, in `docs/site/`.** `adapter-static` with prerendering and a base path from config. Chosen over Astro Starlight: one framework for the repo and a Svelte builder with no island glue, at the price of building the docs chrome (sidebar, layout, anchors, edit link) ourselves. Kept small by deriving the sidebar from a single `nav.ts` and the front matter of each page.
+**SvelteKit, in `docs/site/`.** `adapter-static` with prerendering and a base path from config. Chosen over Astro Starlight: one framework for the repo and a Svelte builder with no island glue, at the price of building the docs chrome (sidebar, layout, anchors, edit link) ourselves. Kept small by deriving the sidebar and the home page from a single `src/lib/nav.js`.
 
-**Markdown stays in `docs/`, the site reads it.** A Vite plugin / loader globs `../**/*.md` (excluding `openspec/`, `site/`) and compiles it with mdsvex. Page order and section come from `nav.ts`, not file names. Repo-relative links are rewritten to site routes at build time; a link that resolves to nothing fails the build.
+**Markdown stays in `docs/`, the site reads it.** A Vite plugin globs `../**/*.md` (excluding `openspec/`, `site/`) and renders each file to HTML with remark and rehype (GFM, Shiki, heading anchors); the layout shows it with `{@html}`. mdsvex (Markdown as a Svelte component) was tried first and dropped: it parses `<uuid>`, `<ws|wss>://` and `{screenId}` in the existing pages as Svelte syntax and fails to compile them, and the pages must stay valid GitHub Markdown. Page order and section come from `nav.js`, not file names. Repo-relative links are rewritten to site routes at build time; a link that resolves to nothing fails the build.
 
 **Sections: Get started, Guides, Reference, Concepts, Developer.** `getting-started/*` → Get started; the how-to parts of `configuration/*` → Guides; `config-file.md` and generated settings → Reference; `scenes.md` and `mdns.md` → Concepts; remaining `architecture/*`, `api/*`, `development.md`, `contributing.md` → Developer. Mixed pages (`configuration/database.md`, `architecture/scenes.md`) are split by kind.
 
-**Redirects.** Pages gets no server-side redirects, so each moved page leaves a prerendered stub route with a `<meta http-equiv="refresh">` and canonical link.
+**Redirects.** Pages has no server-side redirects, so a page's previous path (its file path in `docs/`, such as `configuration/battle-maps`) is a prerendered "this page has moved" page with a canonical link and a `<meta http-equiv="refresh">`. They are derived from `nav.js` (the `source` of every item), so moving a page needs no extra entry. SvelteKit's own prerendered redirect was tried and dropped: it writes a bare `<script>` without `<html>`.
 
 **Search with Pagefind** run on the build output; it needs no server.
 

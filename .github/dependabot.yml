@@ -9,6 +9,7 @@ updates:
     directories:
       - /client # Location of package manifests
       - /tests
+      - /docs/site
     labels:
       - dependencies
     schedule:

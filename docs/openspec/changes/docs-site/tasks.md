@@ -2,12 +2,12 @@
 
 ## 1. Site scaffold and Pages workflow
 
-- [ ] 1.1 Create `docs/site/` (SvelteKit, `adapter-static`, mdsvex, Tailwind, eslint, prettier) with layout, sidebar from `nav.ts`, heading anchors, edit-on-GitHub link and dark mode
-- [ ] 1.2 Load the Markdown in `docs/` (excluding `openspec/` and `site/`), rewrite repo-relative links to routes and fail the build on unresolved links
-- [ ] 1.3 Add Pagefind search to the build
-- [ ] 1.4 Add `.github/workflows/pages.yaml` (build on PR, build and deploy on `main`, path filters) and note the required repo setting "Pages source: GitHub Actions"
-- [ ] 1.5 Tests: Playwright smoke test of the built site (home, a page, search, a 404) and a unit test of the link rewriting
-- [ ] 1.6 Docs: `docs/development.md` section on running and building the site; run `just client lint`-equivalent checks for `docs/site`
+- [x] 1.1 Create `docs/site/` (SvelteKit, `adapter-static`, Tailwind, eslint, prettier) with layout, sidebar from `nav.js`, heading anchors, edit-on-GitHub link and dark mode
+- [x] 1.2 Load the Markdown in `docs/` (excluding `openspec/` and `site/`), rewrite repo-relative links to routes and fail the build on unresolved links
+- [x] 1.3 Add Pagefind search to the build
+- [x] 1.4 Add `.github/workflows/pages.yaml` (build on PR, build and deploy on `main`, path filters) and note the required repo setting "Pages source: GitHub Actions"
+- [x] 1.5 Tests: Playwright smoke test of the built site (home, a page, search, a 404) and a unit test of the link rewriting
+- [x] 1.6 Docs: `docs/development.md` section on running and building the site; run `just client lint`-equivalent checks for `docs/site`
 
 ## 2. Reorganise the docs
 
@@ -21,7 +21,7 @@
 - [x] 3.1 Add `mechanus config schema` in `server/cmd/config/`, walking the registered config sets and printing a JSON Schema (2020-12) with `default`, `description`, `x-mechanus-flag` and `x-mechanus-env`, redacting secret defaults, marking computed defaults, and allowing an optional `$schema` property
 - [x] 3.2 Add missing descriptions to every flag and a Ginkgo test that fails on an undescribed flag, on a key in `docs/examples/config.yaml` that the schema lacks, on `docs/examples/config.yaml` not validating against the schema, and on a config file with a `$schema` key failing to load
 - [x] 3.3 Logs and traces: none beyond the existing `cmd/` logging; confirm against the Observability checklist and say so in the PR body
-- [ ] 3.4 Pages workflow builds the server, generates the schema, passes it to the site build and publishes it as `schema.json` at the site root
+- [x] 3.4 Pages workflow builds the server, generates the schema, passes it to the site build and publishes it as `schema.json` at the site root
 - [ ] 3.5 Build the config builder page: schema-driven form, YAML serializer omitting defaults, preview with the `yaml-language-server` `$schema` modeline, copy, download, config locations per OS
 - [ ] 3.6 Tests: unit test of the YAML serializer; Playwright test that changing a setting updates the preview, the download is valid YAML, and the built site serves `schema.json` as valid JSON
 - [ ] 3.7 Docs: guide page for the builder and one on referencing `schema.json` from `config.yaml` (VS Code, JetBrains, Neovim); add the modeline to `docs/examples/config.yaml`

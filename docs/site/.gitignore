@@ -1,0 +1,13 @@
+node_modules
+/build
+/.svelte-kit
+/test-results
+/playwright-report
+
+# Generated from the repo before every dev / build, see scripts/prepare.mjs
+/static/schema.json
+/static/_docs
+
+.env
+.env.*
+!.env.example
