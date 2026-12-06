@@ -3,5 +3,6 @@
 *_connect.ts linguist-generated=true
 * text=auto eol=lf
 
-*.dd2vtt text
-*.dungeondraft_map text
+# Dungeondraft maps and their Universal VTT exports are JSON
+*.dd2vtt text eol=lf diff linguist-language=JSON
+*.dungeondraft_map text eol=lf diff linguist-language=JSON
