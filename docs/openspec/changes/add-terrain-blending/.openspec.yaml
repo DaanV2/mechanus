@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-06
+goal: Blend the edges between terrain textures of imported Dungeondraft maps
+skip_specs: true

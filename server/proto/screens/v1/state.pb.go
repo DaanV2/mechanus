@@ -144,6 +144,8 @@ const (
 	LayerKind_LAYER_KIND_UNSPECIFIED LayerKind = 0
 	LayerKind_LAYER_KIND_IMAGE       LayerKind = 1 // A single image
 	LayerKind_LAYER_KIND_ENTITIES    LayerKind = 2 // Entity tokens and instance groups
+	LayerKind_LAYER_KIND_POLYGON     LayerKind = 3 // A tiled texture or colour inside a polygon
+	LayerKind_LAYER_KIND_PATH        LayerKind = 4 // A texture along a line
 )
 
 // Enum value maps for LayerKind.
@@ -152,11 +154,15 @@ var (
 		0: "LAYER_KIND_UNSPECIFIED",
 		1: "LAYER_KIND_IMAGE",
 		2: "LAYER_KIND_ENTITIES",
+		3: "LAYER_KIND_POLYGON",
+		4: "LAYER_KIND_PATH",
 	}
 	LayerKind_value = map[string]int32{
 		"LAYER_KIND_UNSPECIFIED": 0,
 		"LAYER_KIND_IMAGE":       1,
 		"LAYER_KIND_ENTITIES":    2,
+		"LAYER_KIND_POLYGON":     3,
+		"LAYER_KIND_PATH":        4,
 	}
 )
 
@@ -692,11 +698,17 @@ type Layer struct {
 	Entity        []*Entity              `protobuf:"bytes,1,rep,name=entity,proto3" json:"entity,omitempty"` // LAYER_KIND_ENTITIES: tokens
 	Id            string                 `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`         // Unique identifier for the layer within the screen
 	Kind          LayerKind              `protobuf:"varint,3,opt,name=kind,proto3,enum=screens.v1.LayerKind" json:"kind,omitempty"`
-	Asset         *Asset                 `protobuf:"bytes,4,opt,name=asset,proto3,oneof" json:"asset,omitempty"`                                // LAYER_KIND_IMAGE: the image
-	Position      *Vector2               `protobuf:"bytes,5,opt,name=position,proto3" json:"position,omitempty"`                                // LAYER_KIND_IMAGE: top left corner in grid units, from the map's origin
-	Size          *Vector2               `protobuf:"bytes,6,opt,name=size,proto3,oneof" json:"size,omitempty"`                                  // LAYER_KIND_IMAGE: size in grid units, unset for the image's natural size
-	Opacity       float64                `protobuf:"fixed64,7,opt,name=opacity,proto3" json:"opacity,omitempty"`                                // LAYER_KIND_IMAGE: value between 0.0 (invisible) and 1.0 (opaque)
-	InstanceGroup []*InstanceGroup       `protobuf:"bytes,8,rep,name=instance_group,json=instanceGroup,proto3" json:"instance_group,omitempty"` // LAYER_KIND_ENTITIES: scenery
+	Asset         *Asset                 `protobuf:"bytes,4,opt,name=asset,proto3,oneof" json:"asset,omitempty"`                                     // LAYER_KIND_IMAGE: the image
+	Position      *Vector2               `protobuf:"bytes,5,opt,name=position,proto3" json:"position,omitempty"`                                     // LAYER_KIND_IMAGE: top left corner in grid units, from the map's origin
+	Size          *Vector2               `protobuf:"bytes,6,opt,name=size,proto3,oneof" json:"size,omitempty"`                                       // LAYER_KIND_IMAGE: size in grid units, unset for the image's natural size
+	Opacity       float64                `protobuf:"fixed64,7,opt,name=opacity,proto3" json:"opacity,omitempty"`                                     // LAYER_KIND_IMAGE: value between 0.0 (invisible) and 1.0 (opaque)
+	InstanceGroup []*InstanceGroup       `protobuf:"bytes,8,rep,name=instance_group,json=instanceGroup,proto3" json:"instance_group,omitempty"`      // LAYER_KIND_ENTITIES: scenery
+	Point         []*Vector2             `protobuf:"bytes,9,rep,name=point,proto3" json:"point,omitempty"`                                           // LAYER_KIND_POLYGON and LAYER_KIND_PATH: the corners or the line, in grid units from the map's origin
+	Hole          []*Polygon             `protobuf:"bytes,10,rep,name=hole,proto3" json:"hole,omitempty"`                                            // LAYER_KIND_POLYGON: areas cut out of the polygon
+	Color         string                 `protobuf:"bytes,11,opt,name=color,proto3" json:"color,omitempty"`                                          // LAYER_KIND_POLYGON and LAYER_KIND_PATH: #rrggbb, the fill without an asset, else a tint
+	TexelsPerCell float64                `protobuf:"fixed64,12,opt,name=texels_per_cell,json=texelsPerCell,proto3" json:"texels_per_cell,omitempty"` // LAYER_KIND_POLYGON and LAYER_KIND_PATH: texture pixels per grid cell, 0 for the cell size of the map
+	Width         float64                `protobuf:"fixed64,13,opt,name=width,proto3" json:"width,omitempty"`                                        // LAYER_KIND_PATH: thickness of the line in grid units
+	Loop          bool                   `protobuf:"varint,14,opt,name=loop,proto3" json:"loop,omitempty"`                                           // LAYER_KIND_PATH: the last point connects to the first
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -787,6 +799,93 @@ func (x *Layer) GetInstanceGroup() []*InstanceGroup {
 	return nil
 }
 
+func (x *Layer) GetPoint() []*Vector2 {
+	if x != nil {
+		return x.Point
+	}
+	return nil
+}
+
+func (x *Layer) GetHole() []*Polygon {
+	if x != nil {
+		return x.Hole
+	}
+	return nil
+}
+
+func (x *Layer) GetColor() string {
+	if x != nil {
+		return x.Color
+	}
+	return ""
+}
+
+func (x *Layer) GetTexelsPerCell() float64 {
+	if x != nil {
+		return x.TexelsPerCell
+	}
+	return 0
+}
+
+func (x *Layer) GetWidth() float64 {
+	if x != nil {
+		return x.Width
+	}
+	return 0
+}
+
+func (x *Layer) GetLoop() bool {
+	if x != nil {
+		return x.Loop
+	}
+	return false
+}
+
+// Polygon is a closed outline.
+type Polygon struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Point         []*Vector2             `protobuf:"bytes,1,rep,name=point,proto3" json:"point,omitempty"` // In grid units, from the map's origin
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Polygon) Reset() {
+	*x = Polygon{}
+	mi := &file_screens_v1_state_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Polygon) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Polygon) ProtoMessage() {}
+
+func (x *Polygon) ProtoReflect() protoreflect.Message {
+	mi := &file_screens_v1_state_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Polygon.ProtoReflect.Descriptor instead.
+func (*Polygon) Descriptor() ([]byte, []int) {
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *Polygon) GetPoint() []*Vector2 {
+	if x != nil {
+		return x.Point
+	}
+	return nil
+}
+
 // InstanceGroup is one asset drawn at many positions.
 type InstanceGroup struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -800,7 +899,7 @@ type InstanceGroup struct {
 
 func (x *InstanceGroup) Reset() {
 	*x = InstanceGroup{}
-	mi := &file_screens_v1_state_proto_msgTypes[7]
+	mi := &file_screens_v1_state_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -812,7 +911,7 @@ func (x *InstanceGroup) String() string {
 func (*InstanceGroup) ProtoMessage() {}
 
 func (x *InstanceGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_screens_v1_state_proto_msgTypes[7]
+	mi := &file_screens_v1_state_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -825,7 +924,7 @@ func (x *InstanceGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InstanceGroup.ProtoReflect.Descriptor instead.
 func (*InstanceGroup) Descriptor() ([]byte, []int) {
-	return file_screens_v1_state_proto_rawDescGZIP(), []int{7}
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *InstanceGroup) GetId() string {
@@ -859,16 +958,20 @@ func (x *InstanceGroup) GetInstance() []*Instance {
 // Instance is one position of an instance group.
 type Instance struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	X             float64                `protobuf:"fixed64,1,opt,name=x,proto3" json:"x,omitempty"`               // Left in grid units
-	Y             float64                `protobuf:"fixed64,2,opt,name=y,proto3" json:"y,omitempty"`               // Top in grid units
-	Rotation      float64                `protobuf:"fixed64,3,opt,name=rotation,proto3" json:"rotation,omitempty"` // Rotation in degrees, around the center
+	X             float64                `protobuf:"fixed64,1,opt,name=x,proto3" json:"x,omitempty"`                         // Left in grid units
+	Y             float64                `protobuf:"fixed64,2,opt,name=y,proto3" json:"y,omitempty"`                         // Top in grid units
+	Rotation      float64                `protobuf:"fixed64,3,opt,name=rotation,proto3" json:"rotation,omitempty"`           // Rotation in degrees, around the center
+	ScaleX        float64                `protobuf:"fixed64,4,opt,name=scale_x,json=scaleX,proto3" json:"scale_x,omitempty"` // Horizontal scale on the group's size, 0 for 1
+	ScaleY        float64                `protobuf:"fixed64,5,opt,name=scale_y,json=scaleY,proto3" json:"scale_y,omitempty"` // Vertical scale on the group's size, 0 for 1
+	Mirror        bool                   `protobuf:"varint,6,opt,name=mirror,proto3" json:"mirror,omitempty"`                // Flipped horizontally
+	Color         string                 `protobuf:"bytes,7,opt,name=color,proto3" json:"color,omitempty"`                   // #rrggbb tint, empty for none
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Instance) Reset() {
 	*x = Instance{}
-	mi := &file_screens_v1_state_proto_msgTypes[8]
+	mi := &file_screens_v1_state_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -880,7 +983,7 @@ func (x *Instance) String() string {
 func (*Instance) ProtoMessage() {}
 
 func (x *Instance) ProtoReflect() protoreflect.Message {
-	mi := &file_screens_v1_state_proto_msgTypes[8]
+	mi := &file_screens_v1_state_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -893,7 +996,7 @@ func (x *Instance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Instance.ProtoReflect.Descriptor instead.
 func (*Instance) Descriptor() ([]byte, []int) {
-	return file_screens_v1_state_proto_rawDescGZIP(), []int{8}
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *Instance) GetX() float64 {
@@ -917,6 +1020,34 @@ func (x *Instance) GetRotation() float64 {
 	return 0
 }
 
+func (x *Instance) GetScaleX() float64 {
+	if x != nil {
+		return x.ScaleX
+	}
+	return 0
+}
+
+func (x *Instance) GetScaleY() float64 {
+	if x != nil {
+		return x.ScaleY
+	}
+	return 0
+}
+
+func (x *Instance) GetMirror() bool {
+	if x != nil {
+		return x.Mirror
+	}
+	return false
+}
+
+func (x *Instance) GetColor() string {
+	if x != nil {
+		return x.Color
+	}
+	return ""
+}
+
 type Entity struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`               // Unique identifier for the entity
@@ -933,7 +1064,7 @@ type Entity struct {
 
 func (x *Entity) Reset() {
 	*x = Entity{}
-	mi := &file_screens_v1_state_proto_msgTypes[9]
+	mi := &file_screens_v1_state_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -945,7 +1076,7 @@ func (x *Entity) String() string {
 func (*Entity) ProtoMessage() {}
 
 func (x *Entity) ProtoReflect() protoreflect.Message {
-	mi := &file_screens_v1_state_proto_msgTypes[9]
+	mi := &file_screens_v1_state_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -958,7 +1089,7 @@ func (x *Entity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Entity.ProtoReflect.Descriptor instead.
 func (*Entity) Descriptor() ([]byte, []int) {
-	return file_screens_v1_state_proto_rawDescGZIP(), []int{9}
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *Entity) GetId() string {
@@ -1029,7 +1160,7 @@ type Asset struct {
 
 func (x *Asset) Reset() {
 	*x = Asset{}
-	mi := &file_screens_v1_state_proto_msgTypes[10]
+	mi := &file_screens_v1_state_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1041,7 +1172,7 @@ func (x *Asset) String() string {
 func (*Asset) ProtoMessage() {}
 
 func (x *Asset) ProtoReflect() protoreflect.Message {
-	mi := &file_screens_v1_state_proto_msgTypes[10]
+	mi := &file_screens_v1_state_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1054,7 +1185,7 @@ func (x *Asset) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Asset.ProtoReflect.Descriptor instead.
 func (*Asset) Descriptor() ([]byte, []int) {
-	return file_screens_v1_state_proto_rawDescGZIP(), []int{10}
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *Asset) GetName() string {
@@ -1095,7 +1226,7 @@ type Vector2 struct {
 
 func (x *Vector2) Reset() {
 	*x = Vector2{}
-	mi := &file_screens_v1_state_proto_msgTypes[11]
+	mi := &file_screens_v1_state_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1107,7 +1238,7 @@ func (x *Vector2) String() string {
 func (*Vector2) ProtoMessage() {}
 
 func (x *Vector2) ProtoReflect() protoreflect.Message {
-	mi := &file_screens_v1_state_proto_msgTypes[11]
+	mi := &file_screens_v1_state_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1120,7 +1251,7 @@ func (x *Vector2) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Vector2.ProtoReflect.Descriptor instead.
 func (*Vector2) Descriptor() ([]byte, []int) {
-	return file_screens_v1_state_proto_rawDescGZIP(), []int{11}
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *Vector2) GetX() float64 {
@@ -1189,7 +1320,7 @@ const file_screens_v1_state_proto_rawDesc = "" +
 	"_component\"I\n" +
 	"\x06Camera\x12+\n" +
 	"\x06center\x18\x01 \x01(\v2\x13.screens.v1.Vector2R\x06center\x12\x12\n" +
-	"\x04zoom\x18\x02 \x01(\x01R\x04zoom\"\xea\x02\n" +
+	"\x04zoom\x18\x02 \x01(\x01R\x04zoom\"\xa6\x04\n" +
 	"\x05Layer\x12*\n" +
 	"\x06entity\x18\x01 \x03(\v2\x12.screens.v1.EntityR\x06entity\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12)\n" +
@@ -1198,18 +1329,31 @@ const file_screens_v1_state_proto_rawDesc = "" +
 	"\bposition\x18\x05 \x01(\v2\x13.screens.v1.Vector2R\bposition\x12,\n" +
 	"\x04size\x18\x06 \x01(\v2\x13.screens.v1.Vector2H\x01R\x04size\x88\x01\x01\x12\x18\n" +
 	"\aopacity\x18\a \x01(\x01R\aopacity\x12@\n" +
-	"\x0einstance_group\x18\b \x03(\v2\x19.screens.v1.InstanceGroupR\rinstanceGroupB\b\n" +
+	"\x0einstance_group\x18\b \x03(\v2\x19.screens.v1.InstanceGroupR\rinstanceGroup\x12)\n" +
+	"\x05point\x18\t \x03(\v2\x13.screens.v1.Vector2R\x05point\x12'\n" +
+	"\x04hole\x18\n" +
+	" \x03(\v2\x13.screens.v1.PolygonR\x04hole\x12\x14\n" +
+	"\x05color\x18\v \x01(\tR\x05color\x12&\n" +
+	"\x0ftexels_per_cell\x18\f \x01(\x01R\rtexelsPerCell\x12\x14\n" +
+	"\x05width\x18\r \x01(\x01R\x05width\x12\x12\n" +
+	"\x04loop\x18\x0e \x01(\bR\x04loopB\b\n" +
 	"\x06_assetB\a\n" +
-	"\x05_size\"\xa3\x01\n" +
+	"\x05_size\"4\n" +
+	"\aPolygon\x12)\n" +
+	"\x05point\x18\x01 \x03(\v2\x13.screens.v1.Vector2R\x05point\"\xa3\x01\n" +
 	"\rInstanceGroup\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12'\n" +
 	"\x05asset\x18\x02 \x01(\v2\x11.screens.v1.AssetR\x05asset\x12'\n" +
 	"\x04size\x18\x03 \x01(\v2\x13.screens.v1.Vector2R\x04size\x120\n" +
-	"\binstance\x18\x04 \x03(\v2\x14.screens.v1.InstanceR\binstance\"B\n" +
+	"\binstance\x18\x04 \x03(\v2\x14.screens.v1.InstanceR\binstance\"\xa2\x01\n" +
 	"\bInstance\x12\f\n" +
 	"\x01x\x18\x01 \x01(\x01R\x01x\x12\f\n" +
 	"\x01y\x18\x02 \x01(\x01R\x01y\x12\x1a\n" +
-	"\brotation\x18\x03 \x01(\x01R\brotation\"\x8f\x02\n" +
+	"\brotation\x18\x03 \x01(\x01R\brotation\x12\x17\n" +
+	"\ascale_x\x18\x04 \x01(\x01R\x06scaleX\x12\x17\n" +
+	"\ascale_y\x18\x05 \x01(\x01R\x06scaleY\x12\x16\n" +
+	"\x06mirror\x18\x06 \x01(\bR\x06mirror\x12\x14\n" +
+	"\x05color\x18\a \x01(\tR\x05color\"\x8f\x02\n" +
 	"\x06Entity\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12'\n" +
 	"\x05asset\x18\x02 \x01(\v2\x11.screens.v1.AssetR\x05asset\x12/\n" +
@@ -1240,11 +1384,13 @@ const file_screens_v1_state_proto_rawDesc = "" +
 	"\x18OVERLAY_KIND_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17OVERLAY_KIND_INITIATIVE\x10\x01\x12\x19\n" +
 	"\x15OVERLAY_KIND_ENTITIES\x10\x02\x12\x17\n" +
-	"\x13OVERLAY_KIND_CUSTOM\x10\x03*V\n" +
+	"\x13OVERLAY_KIND_CUSTOM\x10\x03*\x83\x01\n" +
 	"\tLayerKind\x12\x1a\n" +
 	"\x16LAYER_KIND_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10LAYER_KIND_IMAGE\x10\x01\x12\x17\n" +
-	"\x13LAYER_KIND_ENTITIES\x10\x02*\x85\x01\n" +
+	"\x13LAYER_KIND_ENTITIES\x10\x02\x12\x16\n" +
+	"\x12LAYER_KIND_POLYGON\x10\x03\x12\x13\n" +
+	"\x0fLAYER_KIND_PATH\x10\x04*\x85\x01\n" +
 	"\n" +
 	"EntityKind\x12\x1b\n" +
 	"\x17ENTITY_KIND_UNSPECIFIED\x10\x00\x12\x16\n" +
@@ -1266,7 +1412,7 @@ func file_screens_v1_state_proto_rawDescGZIP() []byte {
 }
 
 var file_screens_v1_state_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_screens_v1_state_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
+var file_screens_v1_state_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
 var file_screens_v1_state_proto_goTypes = []any{
 	(ViewKind)(0),                 // 0: screens.v1.ViewKind
 	(OverlayKind)(0),              // 1: screens.v1.OverlayKind
@@ -1279,15 +1425,16 @@ var file_screens_v1_state_proto_goTypes = []any{
 	(*Overlay)(nil),               // 8: screens.v1.Overlay
 	(*Camera)(nil),                // 9: screens.v1.Camera
 	(*Layer)(nil),                 // 10: screens.v1.Layer
-	(*InstanceGroup)(nil),         // 11: screens.v1.InstanceGroup
-	(*Instance)(nil),              // 12: screens.v1.Instance
-	(*Entity)(nil),                // 13: screens.v1.Entity
-	(*Asset)(nil),                 // 14: screens.v1.Asset
-	(*Vector2)(nil),               // 15: screens.v1.Vector2
-	nil,                           // 16: screens.v1.View.ParamsEntry
-	nil,                           // 17: screens.v1.Overlay.ParamsEntry
-	(*SplashScreen)(nil),          // 18: screens.v1.SplashScreen
-	(*timestamppb.Timestamp)(nil), // 19: google.protobuf.Timestamp
+	(*Polygon)(nil),               // 11: screens.v1.Polygon
+	(*InstanceGroup)(nil),         // 12: screens.v1.InstanceGroup
+	(*Instance)(nil),              // 13: screens.v1.Instance
+	(*Entity)(nil),                // 14: screens.v1.Entity
+	(*Asset)(nil),                 // 15: screens.v1.Asset
+	(*Vector2)(nil),               // 16: screens.v1.Vector2
+	nil,                           // 17: screens.v1.View.ParamsEntry
+	nil,                           // 18: screens.v1.Overlay.ParamsEntry
+	(*SplashScreen)(nil),          // 19: screens.v1.SplashScreen
+	(*timestamppb.Timestamp)(nil), // 20: google.protobuf.Timestamp
 }
 var file_screens_v1_state_proto_depIdxs = []int32{
 	5,  // 0: screens.v1.ScreenState.environment:type_name -> screens.v1.Environment
@@ -1295,33 +1442,36 @@ var file_screens_v1_state_proto_depIdxs = []int32{
 	10, // 2: screens.v1.ScreenState.layer:type_name -> screens.v1.Layer
 	7,  // 3: screens.v1.ScreenState.view:type_name -> screens.v1.View
 	9,  // 4: screens.v1.ScreenState.camera:type_name -> screens.v1.Camera
-	18, // 5: screens.v1.ScreenState.splash_screen:type_name -> screens.v1.SplashScreen
-	19, // 6: screens.v1.Environment.current_time:type_name -> google.protobuf.Timestamp
+	19, // 5: screens.v1.ScreenState.splash_screen:type_name -> screens.v1.SplashScreen
+	20, // 6: screens.v1.Environment.current_time:type_name -> google.protobuf.Timestamp
 	0,  // 7: screens.v1.View.kind:type_name -> screens.v1.ViewKind
-	14, // 8: screens.v1.View.asset:type_name -> screens.v1.Asset
-	16, // 9: screens.v1.View.params:type_name -> screens.v1.View.ParamsEntry
+	15, // 8: screens.v1.View.asset:type_name -> screens.v1.Asset
+	17, // 9: screens.v1.View.params:type_name -> screens.v1.View.ParamsEntry
 	8,  // 10: screens.v1.View.overlay:type_name -> screens.v1.Overlay
 	1,  // 11: screens.v1.Overlay.kind:type_name -> screens.v1.OverlayKind
-	17, // 12: screens.v1.Overlay.params:type_name -> screens.v1.Overlay.ParamsEntry
-	15, // 13: screens.v1.Camera.center:type_name -> screens.v1.Vector2
-	13, // 14: screens.v1.Layer.entity:type_name -> screens.v1.Entity
+	18, // 12: screens.v1.Overlay.params:type_name -> screens.v1.Overlay.ParamsEntry
+	16, // 13: screens.v1.Camera.center:type_name -> screens.v1.Vector2
+	14, // 14: screens.v1.Layer.entity:type_name -> screens.v1.Entity
 	2,  // 15: screens.v1.Layer.kind:type_name -> screens.v1.LayerKind
-	14, // 16: screens.v1.Layer.asset:type_name -> screens.v1.Asset
-	15, // 17: screens.v1.Layer.position:type_name -> screens.v1.Vector2
-	15, // 18: screens.v1.Layer.size:type_name -> screens.v1.Vector2
-	11, // 19: screens.v1.Layer.instance_group:type_name -> screens.v1.InstanceGroup
-	14, // 20: screens.v1.InstanceGroup.asset:type_name -> screens.v1.Asset
-	15, // 21: screens.v1.InstanceGroup.size:type_name -> screens.v1.Vector2
-	12, // 22: screens.v1.InstanceGroup.instance:type_name -> screens.v1.Instance
-	14, // 23: screens.v1.Entity.asset:type_name -> screens.v1.Asset
-	15, // 24: screens.v1.Entity.position:type_name -> screens.v1.Vector2
-	15, // 25: screens.v1.Entity.size:type_name -> screens.v1.Vector2
-	3,  // 26: screens.v1.Entity.kind:type_name -> screens.v1.EntityKind
-	27, // [27:27] is the sub-list for method output_type
-	27, // [27:27] is the sub-list for method input_type
-	27, // [27:27] is the sub-list for extension type_name
-	27, // [27:27] is the sub-list for extension extendee
-	0,  // [0:27] is the sub-list for field type_name
+	15, // 16: screens.v1.Layer.asset:type_name -> screens.v1.Asset
+	16, // 17: screens.v1.Layer.position:type_name -> screens.v1.Vector2
+	16, // 18: screens.v1.Layer.size:type_name -> screens.v1.Vector2
+	12, // 19: screens.v1.Layer.instance_group:type_name -> screens.v1.InstanceGroup
+	16, // 20: screens.v1.Layer.point:type_name -> screens.v1.Vector2
+	11, // 21: screens.v1.Layer.hole:type_name -> screens.v1.Polygon
+	16, // 22: screens.v1.Polygon.point:type_name -> screens.v1.Vector2
+	15, // 23: screens.v1.InstanceGroup.asset:type_name -> screens.v1.Asset
+	16, // 24: screens.v1.InstanceGroup.size:type_name -> screens.v1.Vector2
+	13, // 25: screens.v1.InstanceGroup.instance:type_name -> screens.v1.Instance
+	15, // 26: screens.v1.Entity.asset:type_name -> screens.v1.Asset
+	16, // 27: screens.v1.Entity.position:type_name -> screens.v1.Vector2
+	16, // 28: screens.v1.Entity.size:type_name -> screens.v1.Vector2
+	3,  // 29: screens.v1.Entity.kind:type_name -> screens.v1.EntityKind
+	30, // [30:30] is the sub-list for method output_type
+	30, // [30:30] is the sub-list for method input_type
+	30, // [30:30] is the sub-list for extension type_name
+	30, // [30:30] is the sub-list for extension extendee
+	0,  // [0:30] is the sub-list for field type_name
 }
 
 func init() { file_screens_v1_state_proto_init() }
@@ -1340,7 +1490,7 @@ func file_screens_v1_state_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_screens_v1_state_proto_rawDesc), len(file_screens_v1_state_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   14,
+			NumMessages:   15,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

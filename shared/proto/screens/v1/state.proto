@@ -80,6 +80,8 @@ enum LayerKind {
   LAYER_KIND_UNSPECIFIED = 0;
   LAYER_KIND_IMAGE = 1; // A single image
   LAYER_KIND_ENTITIES = 2; // Entity tokens and instance groups
+  LAYER_KIND_POLYGON = 3; // A tiled texture or colour inside a polygon
+  LAYER_KIND_PATH = 4; // A texture along a line
 }
 
 message Layer {
@@ -91,6 +93,17 @@ message Layer {
   optional Vector2 size = 6; // LAYER_KIND_IMAGE: size in grid units, unset for the image's natural size
   double opacity = 7; // LAYER_KIND_IMAGE: value between 0.0 (invisible) and 1.0 (opaque)
   repeated InstanceGroup instance_group = 8; // LAYER_KIND_ENTITIES: scenery
+  repeated Vector2 point = 9; // LAYER_KIND_POLYGON and LAYER_KIND_PATH: the corners or the line, in grid units from the map's origin
+  repeated Polygon hole = 10; // LAYER_KIND_POLYGON: areas cut out of the polygon
+  string color = 11; // LAYER_KIND_POLYGON and LAYER_KIND_PATH: #rrggbb, the fill without an asset, else a tint
+  double texels_per_cell = 12; // LAYER_KIND_POLYGON and LAYER_KIND_PATH: texture pixels per grid cell, 0 for the cell size of the map
+  double width = 13; // LAYER_KIND_PATH: thickness of the line in grid units
+  bool loop = 14; // LAYER_KIND_PATH: the last point connects to the first
+}
+
+// Polygon is a closed outline.
+message Polygon {
+  repeated Vector2 point = 1; // In grid units, from the map's origin
 }
 
 // InstanceGroup is one asset drawn at many positions.
@@ -106,6 +119,10 @@ message Instance {
   double x = 1; // Left in grid units
   double y = 2; // Top in grid units
   double rotation = 3; // Rotation in degrees, around the center
+  double scale_x = 4; // Horizontal scale on the group's size, 0 for 1
+  double scale_y = 5; // Vertical scale on the group's size, 0 for 1
+  bool mirror = 6; // Flipped horizontally
+  string color = 7; // #rrggbb tint, empty for none
 }
 
 // EntityKind is the role an entity plays in a scene.

@@ -97,6 +97,8 @@
     run(() => createSceneClient().setVariant({ variantId }));
   const setHidden = (entity: Entity, hidden: boolean) =>
     run(() => createSceneClient().setEntityHidden({ entityId: entity.id, hidden }));
+  const setLayerGroup = (group: string, visible: boolean) =>
+    run(() => createSceneClient().setLayerGroupVisible({ group, visible }));
   const remove = (entity: Entity) =>
     run(() => createSceneClient().removeEntity({ entityId: entity.id }));
 
@@ -223,6 +225,25 @@
         {/if}
       </SimpleCard>
     </div>
+
+    {#if active.layerGroups.length > 0}
+      <div class="w-full max-w-3xl px-5 py-3">
+        <Heading tag="h3" class="py-2 text-xl">Map layers</Heading>
+        <div class="flex flex-wrap gap-2" data-testid="layer-groups">
+          {#each active.layerGroups as group (group.name)}
+            <Button
+              size="sm"
+              color={group.visible ? 'primary' : 'alternative'}
+              disabled={busy}
+              aria-pressed={group.visible}
+              data-testid={`layer-group-${group.name}`}
+              onclick={() => setLayerGroup(group.name, !group.visible)}
+              >{group.name}: {group.visible ? 'shown' : 'hidden'}</Button
+            >
+          {/each}
+        </div>
+      </div>
+    {/if}
 
     <div class="w-full max-w-3xl px-5 py-3">
       <Heading tag="h3" class="py-2 text-xl">Entities</Heading>
