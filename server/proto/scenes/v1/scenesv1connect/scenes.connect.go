@@ -44,6 +44,9 @@ const (
 	// SceneServiceSetEntityHiddenProcedure is the fully-qualified name of the SceneService's
 	// SetEntityHidden RPC.
 	SceneServiceSetEntityHiddenProcedure = "/scenes.v1.SceneService/SetEntityHidden"
+	// SceneServiceSetLayerGroupVisibleProcedure is the fully-qualified name of the SceneService's
+	// SetLayerGroupVisible RPC.
+	SceneServiceSetLayerGroupVisibleProcedure = "/scenes.v1.SceneService/SetLayerGroupVisible"
 	// SceneServiceSpawnEntityProcedure is the fully-qualified name of the SceneService's SpawnEntity
 	// RPC.
 	SceneServiceSpawnEntityProcedure = "/scenes.v1.SceneService/SpawnEntity"
@@ -71,6 +74,8 @@ type SceneServiceClient interface {
 	GetActive(context.Context, *connect.Request[v1.GetActiveSceneRequest]) (*connect.Response[v1.GetActiveSceneResponse], error)
 	// Hide an entity of the active scene from the screens, or reveal it
 	SetEntityHidden(context.Context, *connect.Request[v1.SetEntityHiddenRequest]) (*connect.Response[v1.SetEntityHiddenResponse], error)
+	// Show or hide a group of layers of the active scene's battle map, such as its roofs
+	SetLayerGroupVisible(context.Context, *connect.Request[v1.SetLayerGroupVisibleRequest]) (*connect.Response[v1.SetLayerGroupVisibleResponse], error)
 	// Add an entity to the active scene during play
 	SpawnEntity(context.Context, *connect.Request[v1.SpawnEntityRequest]) (*connect.Response[v1.SpawnEntityResponse], error)
 	// Remove an entity from the active scene (defeated, fled, ...)
@@ -125,6 +130,12 @@ func NewSceneServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			connect.WithSchema(sceneServiceMethods.ByName("SetEntityHidden")),
 			connect.WithClientOptions(opts...),
 		),
+		setLayerGroupVisible: connect.NewClient[v1.SetLayerGroupVisibleRequest, v1.SetLayerGroupVisibleResponse](
+			httpClient,
+			baseURL+SceneServiceSetLayerGroupVisibleProcedure,
+			connect.WithSchema(sceneServiceMethods.ByName("SetLayerGroupVisible")),
+			connect.WithClientOptions(opts...),
+		),
 		spawnEntity: connect.NewClient[v1.SpawnEntityRequest, v1.SpawnEntityResponse](
 			httpClient,
 			baseURL+SceneServiceSpawnEntityProcedure,
@@ -160,16 +171,17 @@ func NewSceneServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 
 // sceneServiceClient implements SceneServiceClient.
 type sceneServiceClient struct {
-	list               *connect.Client[v1.ListScenesRequest, v1.ListScenesResponse]
-	activate           *connect.Client[v1.ActivateSceneRequest, v1.ActivateSceneResponse]
-	setVariant         *connect.Client[v1.SetVariantRequest, v1.SetVariantResponse]
-	getActive          *connect.Client[v1.GetActiveSceneRequest, v1.GetActiveSceneResponse]
-	setEntityHidden    *connect.Client[v1.SetEntityHiddenRequest, v1.SetEntityHiddenResponse]
-	spawnEntity        *connect.Client[v1.SpawnEntityRequest, v1.SpawnEntityResponse]
-	removeEntity       *connect.Client[v1.RemoveEntityRequest, v1.RemoveEntityResponse]
-	moveEntity         *connect.Client[v1.MoveEntityRequest, v1.MoveEntityResponse]
-	reset              *connect.Client[v1.ResetSceneRequest, v1.ResetSceneResponse]
-	listDeviceStatuses *connect.Client[v1.ListDeviceStatusesRequest, v1.ListDeviceStatusesResponse]
+	list                 *connect.Client[v1.ListScenesRequest, v1.ListScenesResponse]
+	activate             *connect.Client[v1.ActivateSceneRequest, v1.ActivateSceneResponse]
+	setVariant           *connect.Client[v1.SetVariantRequest, v1.SetVariantResponse]
+	getActive            *connect.Client[v1.GetActiveSceneRequest, v1.GetActiveSceneResponse]
+	setEntityHidden      *connect.Client[v1.SetEntityHiddenRequest, v1.SetEntityHiddenResponse]
+	setLayerGroupVisible *connect.Client[v1.SetLayerGroupVisibleRequest, v1.SetLayerGroupVisibleResponse]
+	spawnEntity          *connect.Client[v1.SpawnEntityRequest, v1.SpawnEntityResponse]
+	removeEntity         *connect.Client[v1.RemoveEntityRequest, v1.RemoveEntityResponse]
+	moveEntity           *connect.Client[v1.MoveEntityRequest, v1.MoveEntityResponse]
+	reset                *connect.Client[v1.ResetSceneRequest, v1.ResetSceneResponse]
+	listDeviceStatuses   *connect.Client[v1.ListDeviceStatusesRequest, v1.ListDeviceStatusesResponse]
 }
 
 // List calls scenes.v1.SceneService.List.
@@ -195,6 +207,11 @@ func (c *sceneServiceClient) GetActive(ctx context.Context, req *connect.Request
 // SetEntityHidden calls scenes.v1.SceneService.SetEntityHidden.
 func (c *sceneServiceClient) SetEntityHidden(ctx context.Context, req *connect.Request[v1.SetEntityHiddenRequest]) (*connect.Response[v1.SetEntityHiddenResponse], error) {
 	return c.setEntityHidden.CallUnary(ctx, req)
+}
+
+// SetLayerGroupVisible calls scenes.v1.SceneService.SetLayerGroupVisible.
+func (c *sceneServiceClient) SetLayerGroupVisible(ctx context.Context, req *connect.Request[v1.SetLayerGroupVisibleRequest]) (*connect.Response[v1.SetLayerGroupVisibleResponse], error) {
+	return c.setLayerGroupVisible.CallUnary(ctx, req)
 }
 
 // SpawnEntity calls scenes.v1.SceneService.SpawnEntity.
@@ -234,6 +251,8 @@ type SceneServiceHandler interface {
 	GetActive(context.Context, *connect.Request[v1.GetActiveSceneRequest]) (*connect.Response[v1.GetActiveSceneResponse], error)
 	// Hide an entity of the active scene from the screens, or reveal it
 	SetEntityHidden(context.Context, *connect.Request[v1.SetEntityHiddenRequest]) (*connect.Response[v1.SetEntityHiddenResponse], error)
+	// Show or hide a group of layers of the active scene's battle map, such as its roofs
+	SetLayerGroupVisible(context.Context, *connect.Request[v1.SetLayerGroupVisibleRequest]) (*connect.Response[v1.SetLayerGroupVisibleResponse], error)
 	// Add an entity to the active scene during play
 	SpawnEntity(context.Context, *connect.Request[v1.SpawnEntityRequest]) (*connect.Response[v1.SpawnEntityResponse], error)
 	// Remove an entity from the active scene (defeated, fled, ...)
@@ -284,6 +303,12 @@ func NewSceneServiceHandler(svc SceneServiceHandler, opts ...connect.HandlerOpti
 		connect.WithSchema(sceneServiceMethods.ByName("SetEntityHidden")),
 		connect.WithHandlerOptions(opts...),
 	)
+	sceneServiceSetLayerGroupVisibleHandler := connect.NewUnaryHandler(
+		SceneServiceSetLayerGroupVisibleProcedure,
+		svc.SetLayerGroupVisible,
+		connect.WithSchema(sceneServiceMethods.ByName("SetLayerGroupVisible")),
+		connect.WithHandlerOptions(opts...),
+	)
 	sceneServiceSpawnEntityHandler := connect.NewUnaryHandler(
 		SceneServiceSpawnEntityProcedure,
 		svc.SpawnEntity,
@@ -326,6 +351,8 @@ func NewSceneServiceHandler(svc SceneServiceHandler, opts ...connect.HandlerOpti
 			sceneServiceGetActiveHandler.ServeHTTP(w, r)
 		case SceneServiceSetEntityHiddenProcedure:
 			sceneServiceSetEntityHiddenHandler.ServeHTTP(w, r)
+		case SceneServiceSetLayerGroupVisibleProcedure:
+			sceneServiceSetLayerGroupVisibleHandler.ServeHTTP(w, r)
 		case SceneServiceSpawnEntityProcedure:
 			sceneServiceSpawnEntityHandler.ServeHTTP(w, r)
 		case SceneServiceRemoveEntityProcedure:
@@ -363,6 +390,10 @@ func (UnimplementedSceneServiceHandler) GetActive(context.Context, *connect.Requ
 
 func (UnimplementedSceneServiceHandler) SetEntityHidden(context.Context, *connect.Request[v1.SetEntityHiddenRequest]) (*connect.Response[v1.SetEntityHiddenResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scenes.v1.SceneService.SetEntityHidden is not implemented"))
+}
+
+func (UnimplementedSceneServiceHandler) SetLayerGroupVisible(context.Context, *connect.Request[v1.SetLayerGroupVisibleRequest]) (*connect.Response[v1.SetLayerGroupVisibleResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scenes.v1.SceneService.SetLayerGroupVisible is not implemented"))
 }
 
 func (UnimplementedSceneServiceHandler) SpawnEntity(context.Context, *connect.Request[v1.SpawnEntityRequest]) (*connect.Response[v1.SpawnEntityResponse], error) {

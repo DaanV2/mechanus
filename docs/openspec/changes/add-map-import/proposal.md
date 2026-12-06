@@ -7,7 +7,9 @@ Milestone M2 (Scene authoring). GMs already have maps made in other tools. `mech
 ## What Changes
 
 - Import Universal VTT (`.dd2vtt`) files into a battle map
-- Import Dungeondraft maps from Dungeondraft's own format
+- Port the default textures of an installed Dungeondraft into the shared assets (`mechanus maps import-assets`)
+- Import Dungeondraft maps from Dungeondraft's own format as layers over those textures, importing in full but exiting with an error and a hint when textures are missing
+- Extend the battle map format and the client with tiled polygon layers, textured path layers and instance scale, mirroring and tint
 - Implement the `mechanus maps import` command
 
 ## Capabilities
@@ -18,10 +20,12 @@ Milestone M2 (Scene authoring). GMs already have maps made in other tools. `mech
 
 ### Modified Capabilities
 
-None.
+- `battle-maps`: adds `polygon` and `path` layers and instance scale, mirroring and tint
 
 ## Impact
 
-- `server/cmd` maps command
+- `server/cmd` maps commands (`import`, `import-assets`)
+- battle map model, screen driver and the Pixi renderer in `client`
+- `docs/configuration/battle-maps.md`
 - map import use case in `server/application`, wired in `server/components`
-- map readers and battle map writer in `server/infrastructure`
+- map readers, texture port (Godot PCK / stex) and battle map writer in `server/infrastructure`
