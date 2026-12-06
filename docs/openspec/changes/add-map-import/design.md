@@ -23,4 +23,4 @@ The Universal VTT import is built: `mechanus maps import` writes a battle map an
 
 ## Open Questions
 
-- The specification of the Dungeondraft format (task 1.2): what a `.dungeondraft_map` holds, and where the map image comes from. It is believed to refer to separate asset packs (not verified)
+- The specification of the Dungeondraft format (task 1.2): what a `.dungeondraft_map` holds, and where the map image comes from. It is believed to refer to separate asset packs. The fixture `tests/test-data/maps/tavern.dungeondraft_map` supports this: it holds no image, has `"uses_default_assets": true` and refers to Dungeondraft's built-in textures by `res://textures/...` paths (108 of them). Still open: whether those textures can be read outside Dungeondraft, and how custom asset packs are referenced (the tavern uses none, its `asset_manifest` is empty)
