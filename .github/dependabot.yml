@@ -77,6 +77,16 @@ updates:
     schedule:
       interval: "weekly"
     groups:
+      stdlib:
+        patterns:
+          - "golang.org/*"
+      opentelemetry:
+        patterns:
+          - "go.opentelemetry.io*"
+      testing:
+        patterns:
+          - "github.com/onsi/ginkgo*"
+          - "github.com/onsi/gomega*"
       all:
         patterns:
           - "*"
