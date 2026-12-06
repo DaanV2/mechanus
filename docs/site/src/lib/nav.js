@@ -42,6 +42,7 @@ export const sections = [
     slug: 'guides',
     description: 'Set up your room: scenes, battle maps, integrations and the database.',
     items: [
+      { title: 'Config builder', slug: 'config-builder' },
       { title: 'Battle maps', slug: 'battle-maps', source: 'configuration/battle-maps.md' },
       {
         title: 'Scene and room files',
@@ -58,6 +59,7 @@ export const sections = [
     description: 'Every setting, file location and protocol, looked up rather than read.',
     items: [
       { title: 'Config file', slug: 'config-file', source: 'configuration/config-file.md' },
+      { title: 'Settings', slug: 'settings' },
       { title: 'OpenTelemetry', slug: 'opentelemetry', source: 'configuration/opentelemetry.md' },
       { title: 'Web server API', slug: 'webserver', source: 'api/webserver.md' },
       { title: 'Screen WebSocket', slug: 'websocket', source: 'api/websocket.md' }

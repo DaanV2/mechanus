@@ -41,3 +41,19 @@ Besides config, Mechanus keeps state (such as the SQLite database and screen sta
 | Windows | `%LOCALAPPDATA%\mechanus`                                          |
 
 A `.local` folder in the current working directory replaces it.
+
+## Editor completion and validation
+
+Mechanus publishes a [JSON Schema](https://json-schema.org/) of `config.yaml`, with the type, default and description of every setting. Reference it on the first line of your file and an editor with YAML language support offers completion, shows the description on hover and flags a value of the wrong type:
+
+```yaml
+# yaml-language-server: $schema=https://daanv2.github.io/mechanus/schema.json
+server:
+  port: 8080
+```
+
+The comment is all it takes in **VS Code** (with the Red Hat YAML extension), **JetBrains IDEs** and **Neovim** (with `yaml-language-server`). The server ignores the line, and also loads a file that has a `$schema:` key instead, which is how JSON-based tools expect to be pointed at a schema.
+
+- The schema describes the latest release. A setting from an older release is not flagged as unknown, so an older config file still validates.
+- Prefer a form? The [config builder](https://daanv2.github.io/mechanus/guides/config-builder/) writes a `config.yaml` with this line on top, and the [settings reference](https://daanv2.github.io/mechanus/reference/settings/) lists every setting with its flag and environment variable.
+- `mechanus config schema` prints the schema of the version you run, to point an editor at a local copy.

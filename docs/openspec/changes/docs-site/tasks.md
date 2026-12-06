@@ -22,15 +22,14 @@
 - [x] 3.2 Add missing descriptions to every flag and a Ginkgo test that fails on an undescribed flag, on a key in `docs/examples/config.yaml` that the schema lacks, on `docs/examples/config.yaml` not validating against the schema, and on a config file with a `$schema` key failing to load
 - [x] 3.3 Logs and traces: none beyond the existing `cmd/` logging; confirm against the Observability checklist and say so in the PR body
 - [x] 3.4 Pages workflow builds the server, generates the schema, passes it to the site build and publishes it as `schema.json` at the site root
-- [ ] 3.5 Build the config builder page: schema-driven form, YAML serializer omitting defaults, preview with the `yaml-language-server` `$schema` modeline, copy, download, config locations per OS
-- [ ] 3.6 Tests: unit test of the YAML serializer; Playwright test that changing a setting updates the preview, the download is valid YAML, and the built site serves `schema.json` as valid JSON
-- [ ] 3.7 Docs: guide page for the builder and one on referencing `schema.json` from `config.yaml` (VS Code, JetBrains, Neovim); add the modeline to `docs/examples/config.yaml`
+- [x] 3.5 Build the config builder page: schema-driven form, YAML serializer omitting defaults, preview with the `yaml-language-server` `$schema` modeline, copy, download, config locations per OS
+- [x] 3.6 Tests: unit test of the YAML serializer; Playwright test that changing a setting updates the preview, the download is valid YAML, and the built site serves `schema.json` as valid JSON
+- [x] 3.7 Docs: guide page for the builder and one on referencing `schema.json` from `config.yaml` (VS Code, JetBrains, Neovim); add the modeline to `docs/examples/config.yaml`
 
 ## 4. Generated settings reference
 
-- [ ] 4.1 Generate the Reference settings page from the schema, grouped by config set, with flag, env var and default
-- [ ] 4.2 Link the generated page from `server/docs` settings text it overlaps with (that file isn't migrated or removed here)
-- [ ] 4.3 Tests: build fails if the generated page is empty or lacks a known setting
+- [x] 4.1 Generate the Reference settings page from the schema, grouped by config set, with flag, env var and default
+- [x] 4.2 Tests: build fails if the generated page is empty or lacks a known setting
 
 ## Workflow follow-up
 
