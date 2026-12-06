@@ -11,6 +11,8 @@ const must = (file) => {
 };
 
 must('index.html');
+must('guides/config-builder/index.html');
+must('reference/settings/index.html');
 must('404.html');
 must('schema.json');
 must('pagefind/pagefind.js');
@@ -24,6 +26,12 @@ if (existsSync(path.join(build, 'schema.json'))) {
   } catch (e) {
     problems.push(`schema.json is not valid JSON: ${e.message}`);
   }
+}
+
+// The generated settings page must list real settings, not be an empty shell.
+const settingsPage = path.join(build, 'reference', 'settings', 'index.html');
+if (existsSync(settingsPage) && !readFileSync(settingsPage, 'utf8').includes('SERVER_PORT')) {
+  problems.push('the settings reference lacks server.port, was the schema empty?');
 }
 
 // Planning material must never be published.
