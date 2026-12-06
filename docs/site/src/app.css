@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+/* Dark theme: the toggle puts `.dark` on <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-primary: #dc5f00;
+}
+
+html {
+  scroll-padding-top: 4.5rem;
+}
+
+body {
+  @apply bg-white text-stone-900 dark:bg-stone-950 dark:text-stone-100;
+}
+
+/* The autolinked headings keep the heading's own colour and look. */
+.prose :where(h1, h2, h3, h4) > a {
+  @apply no-underline;
+  color: inherit;
+}

@@ -1,0 +1,51 @@
+import { expect, test } from '@playwright/test';
+
+test('the home page links every section', async ({ page }) => {
+  await page.goto('./');
+  for (const name of ['Get started', 'Guides', 'Reference', 'Concepts', 'Developer']) {
+    await expect(page.getByRole('heading', { name })).toBeVisible();
+  }
+});
+
+test('a page renders with its navigation and rewritten links', async ({ page }) => {
+  await page.goto('get-started/docker/');
+  await expect(page.getByRole('heading', { name: 'Run the Docker image', level: 1 })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Docker', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page'
+  );
+
+  await page.getByRole('link', { name: 'release binary', exact: false }).first().click();
+  await expect(page).toHaveURL(/\/get-started\/binaries\//);
+});
+
+test('search finds a page by what is written in it', async ({ page }) => {
+  await page.goto('./');
+  await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
+
+  // "multi-arch" only appears in the body of the Docker page, not in any title or the navigation.
+  await page.getByRole('searchbox', { name: 'Search the documentation' }).fill('multi-arch');
+  await expect(page.getByRole('main').getByText(/not available|No results/)).toHaveCount(0);
+  await expect(page.locator('header a[href$="/get-started/docker/"]').first()).toBeVisible();
+});
+
+test('an unknown path gets the 404 page with a 404 status', async ({ page }) => {
+  const response = await page.goto('nothing-here/');
+
+  expect(response?.status()).toBe(404);
+  await expect(page.getByText('Not Found')).toBeVisible();
+});
+
+test('a path from before the sections redirects to the page', async ({ page }) => {
+  await page.goto('configuration/battle-maps/');
+  await expect(page).toHaveURL(/\/guides\/battle-maps\//);
+});
+
+test('schema.json is published and valid', async ({ request }) => {
+  const response = await request.get('schema.json');
+  expect(response.ok()).toBeTruthy();
+
+  const schema = await response.json();
+  expect(schema.$schema).toContain('json-schema.org');
+  expect(schema.properties.server.properties.port.type).toBe('integer');
+});

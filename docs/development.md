@@ -57,3 +57,22 @@ The following ports are exposed:
 
 - `8080` - Main web server (HTTP). Configurable via `--server.port` / `SERVER_PORT`.
 - `8443` - Reserved in `docker-compose.yaml` for a future HTTPS listener; the server does not yet bind to it.
+
+## Docs site
+
+The documentation is published to GitHub Pages by [`.github/workflows/pages.yaml`](../.github/workflows/pages.yaml) on every push to `main`. The site is a SvelteKit project in [`docs/site/`](./site/) that renders the Markdown in `docs/` (not `docs/openspec/`); pull requests build it without deploying.
+
+```bash
+cd docs/site
+npm ci
+npm run dev          # http://localhost:5173, generates the config schema first (needs Go)
+npm run build        # what CI runs: renders every page, builds the search index, checks the output
+npm run test         # unit tests
+npm run test:e2e     # browser tests against the build (npm run preview serves build/ like Pages); set PLAYWRIGHT_BROWSER_PATH to use an installed browser
+npm run schema       # regenerate static/schema.json with `mechanus config schema`
+```
+
+- Which page is where is decided in [`docs/site/src/lib/nav.js`](./site/src/lib/nav.js): a Markdown file that is linked to but missing there fails the build, as does a link to nothing. Links to files outside the site (`docs/openspec`, `server/docs`, examples) become GitHub links.
+- Pages are rendered with a Vite plugin (remark + rehype) instead of as Svelte components, so text such as `<uuid>` or `{screenId}` in a page is just text.
+- The site is served from `/<repo>/` on GitHub Pages. A maintainer must set **Settings › Pages › Source** to **GitHub Actions** once.
+- `schema.json` at the site root is the output of `mechanus config schema` for the commit that was deployed.
