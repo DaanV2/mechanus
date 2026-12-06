@@ -17,10 +17,11 @@ build:
 generate:
   go generate ./...
 
-# Run all tests with coverage
+# Run all tests with coverage. Output of passing specs (like the DB query log) is only shown with -v / --vv,
+# e.g. `just server test --vv`; failed specs always show it.
 [group('test')]
-test:
-  go tool ginkgo run --vv --output-dir reports --cover --covermode atomic -coverprofile=coverage.out ./...
+test *args:
+  go tool ginkgo run {{args}} --output-dir reports --cover --covermode atomic -coverprofile=coverage.out ./...
 
 # Run only the unit tests: the tests next to the code, without server/tests (see server/tests/README.md)
 [group('test')]

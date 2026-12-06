@@ -7,6 +7,10 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
+func Default() *log.Logger {
+	return log.Default()
+}
+
 // With returns a logger with the given key-value pairs attached,
 // based on the logger extracted from the provided context.
 func With(ctx context.Context, keyvals ...any) *log.Logger {

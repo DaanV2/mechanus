@@ -3,6 +3,7 @@ package xos
 import (
 	"os"
 
+	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xio"
 	"github.com/charmbracelet/log"
 )
@@ -26,7 +27,7 @@ func CloseOrReport(f *os.File, logger *log.Logger) {
 	}
 
 	if logger == nil {
-		logger = log.Default()
+		logger = logging.Default()
 	}
 
 	logger.With("error", err).Errorf("error closing the file: %s", f.Name())
