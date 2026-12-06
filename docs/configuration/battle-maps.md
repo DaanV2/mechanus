@@ -1,241 +1,241 @@
-# Battle maps'
-'
-A battle map is what a screen shows for the `battlemap` view: grid settings plus an ordered list of typed layers. It is a JSON file, `<name>.map.json`, in the scene's folder, written by hand or [imported](#importing-maps) from another map maker. See [scenes.md](../architecture/scenes.md#screens--views) for how this fits in the scene model.'
-'
-A scene points to a map from a screen instruction:'
-'
-```json'
-{ "view": "battlemap", "asset": "maps/tavern.map.json" }'
-```'
-'
-The file extension makes it a map. Any other asset (`"asset": "maps/cave.webp"`) is shown as one image under a default grid of 70 pixel cells, sized by the image.'
-'
-Map files are configuration: the server reads them when it instructs a screen and only sends what the screen may see. They are not served under `/assets/`, as they name where hidden entities are. A file is read every time a screen is instructed, so an edit shows the next time the scene is activated.'
-'
-## Folder layout'
-'
-```text'
-<app config dir>/'
-├── rooms/room.yaml                   The room: devices and target bindings, see scene-files.md'
-├── scenes/'
-│   ├── tavern.yaml                   The scene config, see scene-files.md'
-│   └── tavern/                       The scene's assets'
-│       ├── maps/tavern.map.json'
-│       ├── images/floor.webp'
-│       └── tokens/barkeep.png'
-└── shared/                           Assets shared between scenes'
-    └── props/barrel.png'
-```'
-'
-Asset references are relative to the scene's folder (`images/floor.webp`) or point to the shared folder (`shared:/props/barrel.png`), including the references inside a map file.'
-'
-## Importing maps'
-'
-`mechanus maps import` converts a Universal VTT file (`.dd2vtt`, which Dungeondraft and other map makers can export) into a battle map and its image:'
-'
-```bash'
-mechanus maps import cave.dd2vtt'
-```'
-'
-This writes to the folder of a scene in the [app config folder](./config-file.md):'
-'
-```text'
-scenes/cave/maps/cave.map.json    The battle map: the grid and one image layer'
-scenes/cave/images/cave.png       The image of the map (.png, .jpg or .webp)'
-```'
-'
-The scene and the map are named after the file. A file name that can't be a scene ID is turned into one: `The Cave (v2).dd2vtt` goes to scene `The-Cave-v2`, and the command says so. Choose other names with flags:'
-'
-| Flag          | Description                                                                                          |'
-| ------------- | ---------------------------------------------------------------------------------------------------- |'
-| `--scene`     | ID of the scene to add the map to. Letters, digits, `-` and `_`                                      |'
-| `--name`      | Name of the map and its files, by the [rules for asset names](./scene-files.md#assets), without `/` |'
-| `--force`     | Overwrite the map file and image when they exist                                                     |'
-| `--clean-all` | Remove everything in the folder of the scene before writing. Doesn't need `--force`                  |'
-'
-```bash'
-mechanus maps import "The Cave.dd2vtt" --scene dungeon --name cave'
-```'
-'
-### Importing again'
-'
-When the map file or its image exists, the import fails and nothing changes. Pick another `--name`, or:'
-'
-- `--force` overwrites those two files. Other files stay. **Changes you made in the map file, such as placed tokens, are lost.** An old image of another type (`cave.jpg` next to a new `cave.png`) stays behind.'
-- `--clean-all` **deletes everything in `scenes/<scene>/`**: all maps, images, tokens and videos, also the ones you added yourself. Check the scene ID first. The scene file (`scenes/<scene>.yaml`) and the `shared` folder are outside it and stay. If the scene's folder is a link, what it points to is emptied.'
-'
-Nothing is overwritten or removed before the new map has been read and checked. `--clean-all` refuses to run when the file you're importing is in the folder it would empty.'
-'
-- Run the command where you run the server, so both use the same app config folder: a `.config` folder in the working directory takes precedence. In Docker, put the file in your `config` folder and run `docker exec mechanus /app/mechanus maps import .config/cave.dd2vtt`.'
-- The scene config isn't created or changed. Point to the map from a screen instruction in the [scene file](./scene-files.md#scene-file): `{ view: battlemap, asset: maps/cave.map.json }`.'
-- A battle map holds only what is listed under [Format](#format). **Walls, doors and windows, lights and ambient light are left out**, and the command lists what it dropped. Light that is baked into the image stays visible.'
-- The image fills the map's size in squares. A map that ends in part of a square gets a whole grid cell there.'
-- Files up to 512 MiB are read, and the image must fit the upload limit `assets.max-upload-size-mb` (see the [settings](../../server/docs/settings.md)). A square can be up to 4096 pixels, and a map up to 10000 squares wide or high.'
-'
-### Importing Dungeondraft maps'
-'
-Dungeondraft's own map files (`.dungeondraft_map`) hold the drawing as shapes, and refer to Dungeondraft's built-in textures instead of containing an image. Import them in two steps:'
-'
-```bash'
-mechanus maps import-assets'
-mechanus maps import tavern.dungeondraft_map'
-```'
-'
-`import-assets` copies the textures from your installation of Dungeondraft (its `Dungeondraft.pck`) into the shared folder, as `shared/dungeondraft/<path of the texture>.png`. It looks in the usual places of your operating system; pass the folder Dungeondraft is installed in when it isn't found there: `mechanus maps import-assets "D:\Games\Dungeondraft"`. Run it once. **The textures belong to Dungeondraft**: they are copied for your own use, don't share or publish the `shared/dungeondraft` folder.'
-'
-The import writes one battle map file, `scenes/tavern/maps/tavern.map.json`, without an image: it is built of [polygon](#polygon-layer-kind-polygon) layers (terrain and floors), [path](#path-layer-kind-path) layers (walls) and [instance groups](#entities-layer-kind-entities) (furniture, props and doors) that draw those shared textures. The flags are the same as for Universal VTT files. The grid is 256 pixels per cell, as in Dungeondraft.'
-'
-- A texture that isn't in the shared folder (the textures weren't copied yet, or the map uses a custom asset pack) is drawn as a flat colour, or left out for props. The map is still written, but the command **ends with an error** listing the missing textures. Run `import-assets`, then import the map again with `--force`.'
-- Left out, and listed by the command: lights, texts, paths, roofs (they cover the map), cave drawings and tiles, shadows, building wear, the blending between terrain textures, levels other than the ground level, and the rotation and outline of floors.'
-- Dungeondraft's file format is not documented by its maker; files of format version 3 are read, others are refused.'
-'
-## Format'
-'
-```json'
-{'
-  "version": 0,'
-  "name": "Tavern",'
-  "background_color": "#101010",'
-  "grid": { "cell_size": 70, "columns": 16, "rows": 9, "line_color": "#000000" },'
-  "layers": ['
-    { "id": "floor", "kind": "image", "asset": "images/floor.svg" },'
-    {'
-      "id": "rug",'
-      "kind": "image",'
-      "asset": "images/rug.svg",'
-      "position": { "x": 6, "y": 3 },'
-      "size": { "x": 4, "y": 3 }'
-    },'
-    {'
-      "id": "tokens",'
-      "kind": "entities",'
-      "instance_groups": ['
-        {'
-          "id": "barrels",'
-          "asset": "shared:/props/barrel.svg",'
-          "instances": [{ "x": 1, "y": 1 }, { "x": 2, "y": 1, "rotation": 45 }]'
-        }'
-      ],'
-      "entities": ['
-        { "entity": "barkeep", "asset": "tokens/barkeep.svg", "position": { "x": 11, "y": 2 } },'
-        { "entity": "hero", "position": { "x": 4, "y": 4 } }'
-      ]'
-    }'
-  ]'
-}'
-```'
-'
-Unknown fields and invalid values are an error, so a typo doesn't silently do nothing: activating the scene reports it as a device error, and the screen keeps what it was showing.'
-'
-### Map'
-'
-| Field              | Required | Description                                                    |'
-| ------------------ | -------- | -------------------------------------------------------------- |'
-| `version`          |          | Format version, only `0` exists                                |'
-| `name`             |          | Display name                                                   |'
-| `background_color` |          | `#rrggbb` shown behind the layers and around the map           |'
-| `grid`             | yes      | See [Grid](#grid)                                              |'
-| `layers`           |          | Drawn in order, the first layer at the bottom                  |'
-'
-### Grid'
-'
-Positions and sizes in a map are in grid units: 1 is one cell. One map pixel is one pixel of an image at its natural size. A screen scales the whole map to fit.'
-'
-| Field                  | Required | Description                                                             |'
-| ---------------------- | -------- | ----------------------------------------------------------------------- |'
-| `cell_size`            | yes      | Size of one cell in map pixels                                          |'
-| `columns`, `rows`      | yes      | Size of the map in cells                                                |'
-| `x_offset`, `y_offset` |          | Moves the grid, entities and instances, in map pixels. Use it to line them up with a grid painted on an image. Image layers stay where they are |'
-| `hidden`               |          | `true` to not draw the grid lines                                       |'
-| `line_color`           |          | `#rrggbb` of the grid lines, black by default                           |'
-'
-The grid lines are drawn above the image layers and below the first entities layer.'
-'
-### Image layer (`"kind": "image"`)'
-'
-| Field      | Required | Description                                                           |'
-| ---------- | -------- | --------------------------------------------------------------------- |'
-| `id`       | yes      | Unique within the map                                                 |'
-| `asset`    | yes      | The image, or a video                                                 |'
-| `position` |          | Top left corner in grid units, from the map's top left. Default `0,0` |'
-| `size`     |          | Size in grid units. Default the image's natural size                  |'
-| `opacity`  |          | Between `0` and `1`. Default `1`                                      |'
-'
-### Polygon layer (`"kind": "polygon"`)'
-'
-Fills a polygon with a texture repeated over it, or with a flat colour. The texture is anchored to the map, so neighbouring polygons with the same texture line up.'
-'
-| Field             | Required | Description                                                                                          |'
-| ----------------- | -------- | ---------------------------------------------------------------------------------------------------- |'
-| `id`              | yes      | Unique within the map                                                                                |'
-| `points`          | yes      | The corners, at least 3, each with `x` and `y` in grid units from the map's top left                 |'
-| `holes`           |          | Areas cut out of the polygon: a list of lists of at least 3 points                                   |'
-| `asset`           | *       | The texture, repeated                                                                                |'
-| `color`           | *       | `#rrggbb`: the fill without an `asset`, else a tint over the texture                                |'
-| `texels_per_cell` |          | Texture pixels per grid cell: 256 draws a 256 pixel texture one cell wide. Default: one texture pixel per map pixel |'
-| `opacity`         |          | Between `0` and `1`. Default `1`                                                                    |'
-'
-* An `asset` or a `color` is required.'
-'
-### Path layer (`"kind": "path"`)'
-'
-Draws a texture along a line, such as a wall. The texture is as wide as the line and repeats along its length.'
-'
-| Field     | Required | Description                                                          |'
-| --------- | -------- | -------------------------------------------------------------------- |'
-| `id`      | yes      | Unique within the map                                                |'
-| `points`  | yes      | The points of the line, at least 2, in grid units from the map's top left |'
-| `width`   | yes      | Thickness of the line in grid units                                  |'
-| `loop`    |          | `true` to connect the last point to the first                        |'
-| `asset`   | *       | The texture                                                          |'
-| `color`   | *       | `#rrggbb`: the colour of the line without an `asset`, else a tint    |'
-| `opacity` |          | Between `0` and `1`. Default `1`                                    |'
-'
-* An `asset` or a `color` is required.'
-'
-### Entities layer (`"kind": "entities"`)'
-'
-Holds `instance_groups` and, on top of them, `entities`. An `id` is required, unique within the map.'
-'
-**`entities`** places the scene's entities (`entities` in the scene config) on the map. A placement draws nothing while its entity is hidden, removed or not in the scene: hidden entities are never sent to a screen. An entity can be placed once per map. Within a layer, tokens are drawn sorted by entity ID.'
-'
-| Field      | Required | Description                                                  |'
-| ---------- | -------- | ------------------------------------------------------------ |'
-| `entity`   | yes      | ID of the entity in the scene                                |'
-| `asset`    |          | Token image. Default a coloured disc with the name's initial |'
-| `position` | yes      | Top left corner in grid units                                |'
-| `size`     |          | Size in grid units. Default one cell                         |'
-| `rotation` |          | Degrees around the center                                    |'
-'
-The position is where the entity starts. Moving tokens during play is not built yet; those positions will be stored in the scene's state, not in this file.'
-'
-**`instance_groups`** draws one asset at many positions, for scenery such as trees, barrels and rubble. Instances have no identity in the scene. A group's instances are drawn together in one go, so a map can hold thousands of them.'
-'
-| Field       | Required | Description                                                         |'
-| ----------- | -------- | ------------------------------------------------------------------- |'
-| `id`        | yes      | Unique within the layer                                             |'
-| `asset`     | yes      | Image of every instance                                             |'
-| `size`      |          | Size of every instance in grid units. Default one cell              |'
-| `instances` |          | Each with `x`, `y` (top left, in grid units) and optional `rotation`, `scale` (`x` and `y`, around the center), `mirror` (flip horizontally) and `color` (`#rrggbb` tint) |'
-'
-## Example scene'
-'
-[`docs/examples/battlemap`](../examples/battlemap) is a small scene to develop against: a tavern with image layers, barrels as an instance group, an NPC with a token, a player with a placeholder token, a hidden enemy, and a `night` variant with another map. It comes with a room binding the `table` target to the device `example-tv`.'
-'
-`docker compose watch` mounts it into the server. Running the server yourself, copy the folders into a `.config` folder in the directory you start the server from, which then becomes the app config folder (or into your [app config folder](./config-file.md)):'
-'
-```bash'
-cp -r docs/examples/battlemap/. server/.config/'
-```'
-'
-```bash'
-just server start-server'
-```'
-'
-Then:'
-'
-1. Log in, and open the TV view at `/views/devices/?device=example-tv`. Looking at a device's screen takes a logged in user. A screen without credentials goes to the pairing page instead.'
-2. In another tab, open the GM view at `/views/game-master/`.'
-3. Activate **Example tavern**, and switch to **Night**.'
-'
-To use a real screen, pair it at `/devices` and bind it to the `table` target. Set it up [not to lock](../getting-started/screen-sleep.md).'
+# Battle maps
+
+A battle map is what a screen shows for the `battlemap` view: grid settings plus an ordered list of typed layers. It is a JSON file, `<name>.map.json`, in the scene's folder, written by hand or [imported](#importing-maps) from another map maker. See [scenes.md](../architecture/scenes.md#screens--views) for how this fits in the scene model.
+
+A scene points to a map from a screen instruction:
+
+```json
+{ "view": "battlemap", "asset": "maps/tavern.map.json" }
+```
+
+The file extension makes it a map. Any other asset (`"asset": "maps/cave.webp"`) is shown as one image under a default grid of 70 pixel cells, sized by the image.
+
+Map files are configuration: the server reads them when it instructs a screen and only sends what the screen may see. They are not served under `/assets/`, as they name where hidden entities are. A file is read every time a screen is instructed, so an edit shows the next time the scene is activated.
+
+## Folder layout
+
+```text
+<app config dir>/
+├── rooms/room.yaml                   The room: devices and target bindings, see scene-files.md
+├── scenes/
+│   ├── tavern.yaml                   The scene config, see scene-files.md
+│   └── tavern/                       The scene's assets
+│       ├── maps/tavern.map.json
+│       ├── images/floor.webp
+│       └── tokens/barkeep.png
+└── shared/                           Assets shared between scenes
+    └── props/barrel.png
+```
+
+Asset references are relative to the scene's folder (`images/floor.webp`) or point to the shared folder (`shared:/props/barrel.png`), including the references inside a map file.
+
+## Importing maps
+
+`mechanus maps import` converts a Universal VTT file (`.dd2vtt`, which Dungeondraft and other map makers can export) into a battle map and its image:
+
+```bash
+mechanus maps import cave.dd2vtt
+```
+
+This writes to the folder of a scene in the [app config folder](./config-file.md):
+
+```text
+scenes/cave/maps/cave.map.json    The battle map: the grid and one image layer
+scenes/cave/images/cave.png       The image of the map (.png, .jpg or .webp)
+```
+
+The scene and the map are named after the file. A file name that can't be a scene ID is turned into one: `The Cave (v2).dd2vtt` goes to scene `The-Cave-v2`, and the command says so. Choose other names with flags:
+
+| Flag          | Description                                                                                          |
+| ------------- | ---------------------------------------------------------------------------------------------------- |
+| `--scene`     | ID of the scene to add the map to. Letters, digits, `-` and `_`                                      |
+| `--name`      | Name of the map and its files, by the [rules for asset names](./scene-files.md#assets), without `/` |
+| `--force`     | Overwrite the map file and image when they exist                                                     |
+| `--clean-all` | Remove everything in the folder of the scene before writing. Doesn't need `--force`                  |
+
+```bash
+mechanus maps import "The Cave.dd2vtt" --scene dungeon --name cave
+```
+
+### Importing again
+
+When the map file or its image exists, the import fails and nothing changes. Pick another `--name`, or:
+
+- `--force` overwrites those two files. Other files stay. **Changes you made in the map file, such as placed tokens, are lost.** An old image of another type (`cave.jpg` next to a new `cave.png`) stays behind.
+- `--clean-all` **deletes everything in `scenes/<scene>/`**: all maps, images, tokens and videos, also the ones you added yourself. Check the scene ID first. The scene file (`scenes/<scene>.yaml`) and the `shared` folder are outside it and stay. If the scene's folder is a link, what it points to is emptied.
+
+Nothing is overwritten or removed before the new map has been read and checked. `--clean-all` refuses to run when the file you're importing is in the folder it would empty.
+
+- Run the command where you run the server, so both use the same app config folder: a `.config` folder in the working directory takes precedence. In Docker, put the file in your `config` folder and run `docker exec mechanus /app/mechanus maps import .config/cave.dd2vtt`.
+- The scene config isn't created or changed. Point to the map from a screen instruction in the [scene file](./scene-files.md#scene-file): `{ view: battlemap, asset: maps/cave.map.json }`.
+- A battle map holds only what is listed under [Format](#format). **Walls, doors and windows, lights and ambient light are left out**, and the command lists what it dropped. Light that is baked into the image stays visible.
+- The image fills the map's size in squares. A map that ends in part of a square gets a whole grid cell there.
+- Files up to 512 MiB are read, and the image must fit the upload limit `assets.max-upload-size-mb` (see the [settings](../../server/docs/settings.md)). A square can be up to 4096 pixels, and a map up to 10000 squares wide or high.
+
+### Importing Dungeondraft maps
+
+Dungeondraft's own map files (`.dungeondraft_map`) hold the drawing as shapes, and refer to Dungeondraft's built-in textures instead of containing an image. Import them in two steps:
+
+```bash
+mechanus maps import-assets
+mechanus maps import tavern.dungeondraft_map
+```
+
+`import-assets` copies the textures from your installation of Dungeondraft (its `Dungeondraft.pck`) into the shared folder, as `shared/dungeondraft/<path of the texture>.png`. It looks in the usual places of your operating system; pass the folder Dungeondraft is installed in when it isn't found there: `mechanus maps import-assets "D:\Games\Dungeondraft"`. Run it once. **The textures belong to Dungeondraft**: they are copied for your own use, don't share or publish the `shared/dungeondraft` folder.
+
+The import writes one battle map file, `scenes/tavern/maps/tavern.map.json`, without an image. It is built of [polygon](#polygon-layer-kind-polygon) layers (terrain and floors), [path](#path-layer-kind-path) layers (walls) and [instance groups](#entities-layer-kind-entities) (furniture, props and doors) that draw those shared textures. The flags are the same as for Universal VTT files. The grid is 256 pixels per cell, as in Dungeondraft.
+
+- A texture that isn't in the shared folder (the textures weren't copied yet, or the map uses a custom asset pack) is drawn as a flat colour, or left out for props and doors. The map is still written, but the command **ends with an error** listing the missing textures. Run `import-assets`, then import the map again with `--force`.
+- Left out, and listed by the command: lights, texts, paths, roofs (they would cover the map), cave drawings and tiles, shadows, building wear, the blending between terrain textures, levels other than the ground level, and the rotation and outline of floors.
+- Dungeondraft's file format is not documented by its maker. Files of format version 3 are read, others are refused.
+
+## Format
+
+```json
+{
+  "version": 0,
+  "name": "Tavern",
+  "background_color": "#101010",
+  "grid": { "cell_size": 70, "columns": 16, "rows": 9, "line_color": "#000000" },
+  "layers": [
+    { "id": "floor", "kind": "image", "asset": "images/floor.svg" },
+    {
+      "id": "rug",
+      "kind": "image",
+      "asset": "images/rug.svg",
+      "position": { "x": 6, "y": 3 },
+      "size": { "x": 4, "y": 3 }
+    },
+    {
+      "id": "tokens",
+      "kind": "entities",
+      "instance_groups": [
+        {
+          "id": "barrels",
+          "asset": "shared:/props/barrel.svg",
+          "instances": [{ "x": 1, "y": 1 }, { "x": 2, "y": 1, "rotation": 45 }]
+        }
+      ],
+      "entities": [
+        { "entity": "barkeep", "asset": "tokens/barkeep.svg", "position": { "x": 11, "y": 2 } },
+        { "entity": "hero", "position": { "x": 4, "y": 4 } }
+      ]
+    }
+  ]
+}
+```
+
+Unknown fields and invalid values are an error, so a typo doesn't silently do nothing: activating the scene reports it as a device error, and the screen keeps what it was showing.
+
+### Map
+
+| Field              | Required | Description                                                    |
+| ------------------ | -------- | -------------------------------------------------------------- |
+| `version`          |          | Format version, only `0` exists                                |
+| `name`             |          | Display name                                                   |
+| `background_color` |          | `#rrggbb` shown behind the layers and around the map           |
+| `grid`             | yes      | See [Grid](#grid)                                              |
+| `layers`           |          | Drawn in order, the first layer at the bottom                  |
+
+### Grid
+
+Positions and sizes in a map are in grid units: 1 is one cell. One map pixel is one pixel of an image at its natural size. A screen scales the whole map to fit.
+
+| Field                  | Required | Description                                                             |
+| ---------------------- | -------- | ----------------------------------------------------------------------- |
+| `cell_size`            | yes      | Size of one cell in map pixels                                          |
+| `columns`, `rows`      | yes      | Size of the map in cells                                                |
+| `x_offset`, `y_offset` |          | Moves the grid, entities and instances, in map pixels. Use it to line them up with a grid painted on an image. Image layers stay where they are |
+| `hidden`               |          | `true` to not draw the grid lines                                       |
+| `line_color`           |          | `#rrggbb` of the grid lines, black by default                           |
+
+The grid lines are drawn above the image layers and below the first entities layer.
+
+### Image layer (`"kind": "image"`)
+
+| Field      | Required | Description                                                           |
+| ---------- | -------- | --------------------------------------------------------------------- |
+| `id`       | yes      | Unique within the map                                                 |
+| `asset`    | yes      | The image, or a video                                                 |
+| `position` |          | Top left corner in grid units, from the map's top left. Default `0,0` |
+| `size`     |          | Size in grid units. Default the image's natural size                  |
+| `opacity`  |          | Between `0` and `1`. Default `1`                                      |
+
+### Polygon layer (`"kind": "polygon"`)
+
+Fills a polygon with a texture repeated over it, or with a flat colour. The texture is anchored to the map, so neighbouring polygons with the same texture line up.
+
+| Field             | Required | Description                                                                                                         |
+| ----------------- | -------- | ------------------------------------------------------------------------------------------------------------------- |
+| `id`              | yes      | Unique within the map                                                                                               |
+| `points`          | yes      | The corners, at least 3, each with `x` and `y` in grid units from the map's top left                                |
+| `holes`           |          | Areas cut out of the polygon: a list of lists of at least 3 points                                                  |
+| `asset`           | \*       | The texture, repeated                                                                                               |
+| `color`           | \*       | `#rrggbb`: the fill without an `asset`, else a tint over the texture                                                |
+| `texels_per_cell` |          | Texture pixels per grid cell: 256 draws a 256 pixel texture one cell wide. Default: one texture pixel per map pixel |
+| `opacity`         |          | Between `0` and `1`. Default `1`                                                                                    |
+
+\* An `asset` or a `color` is required.
+
+### Path layer (`"kind": "path"`)
+
+Draws a texture along a line, such as a wall. The texture is as wide as the line and repeats along its length.
+
+| Field     | Required | Description                                                                |
+| --------- | -------- | -------------------------------------------------------------------------- |
+| `id`      | yes      | Unique within the map                                                      |
+| `points`  | yes      | The points of the line, at least 2, in grid units from the map's top left  |
+| `width`   | yes      | Thickness of the line in grid units                                        |
+| `loop`    |          | `true` to connect the last point to the first                              |
+| `asset`   | \*       | The texture                                                                |
+| `color`   | \*       | `#rrggbb`: the colour of the line without an `asset`, else a tint          |
+| `opacity` |          | Between `0` and `1`. Default `1`                                           |
+
+\* An `asset` or a `color` is required.
+
+### Entities layer (`"kind": "entities"`)
+
+Holds `instance_groups` and, on top of them, `entities`. An `id` is required, unique within the map.
+
+**`entities`** places the scene's entities (`entities` in the scene config) on the map. A placement draws nothing while its entity is hidden, removed or not in the scene: hidden entities are never sent to a screen. An entity can be placed once per map. Within a layer, tokens are drawn sorted by entity ID.
+
+| Field      | Required | Description                                                  |
+| ---------- | -------- | ------------------------------------------------------------ |
+| `entity`   | yes      | ID of the entity in the scene                                |
+| `asset`    |          | Token image. Default a coloured disc with the name's initial |
+| `position` | yes      | Top left corner in grid units                                |
+| `size`     |          | Size in grid units. Default one cell                         |
+| `rotation` |          | Degrees around the center                                    |
+
+The position is where the entity starts. Moving tokens during play is not built yet; those positions will be stored in the scene's state, not in this file.
+
+**`instance_groups`** draws one asset at many positions, for scenery such as trees, barrels and rubble. Instances have no identity in the scene. A group's instances are drawn together in one go, so a map can hold thousands of them.
+
+| Field       | Required | Description                                                         |
+| ----------- | -------- | ------------------------------------------------------------------- |
+| `id`        | yes      | Unique within the layer                                             |
+| `asset`     | yes      | Image of every instance                                             |
+| `size`      |          | Size of every instance in grid units. Default one cell              |
+| `instances` |          | Each with `x`, `y` (top left, in grid units) and optional `rotation`, `scale` (`x` and `y`, around the center), `mirror` (flip horizontally) and `color` (`#rrggbb` tint) |
+
+## Example scene
+
+[`docs/examples/battlemap`](../examples/battlemap) is a small scene to develop against: a tavern with image layers, barrels as an instance group, an NPC with a token, a player with a placeholder token, a hidden enemy, and a `night` variant with another map. It comes with a room binding the `table` target to the device `example-tv`.
+
+`docker compose watch` mounts it into the server. Running the server yourself, copy the folders into a `.config` folder in the directory you start the server from, which then becomes the app config folder (or into your [app config folder](./config-file.md)):
+
+```bash
+cp -r docs/examples/battlemap/. server/.config/
+```
+
+```bash
+just server start-server
+```
+
+Then:
+
+1. Log in, and open the TV view at `/views/devices/?device=example-tv`. Looking at a device's screen takes a logged in user. A screen without credentials goes to the pairing page instead.
+2. In another tab, open the GM view at `/views/game-master/`.
+3. Activate **Example tavern**, and switch to **Night**.
+
+To use a real screen, pair it at `/devices` and bind it to the `table` target. Set it up [not to lock](../getting-started/screen-sleep.md).

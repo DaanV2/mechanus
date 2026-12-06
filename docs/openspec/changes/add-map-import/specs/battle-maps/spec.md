@@ -6,8 +6,8 @@
 The system SHALL support battle map layers of kind `polygon` that fill a polygon with a tiled texture or a flat colour.
 
 #### Scenario: Tiled texture
-- **WHEN** a map has a polygon layer with an asset, points, and a tile size
-- **THEN** screens draw the texture repeated inside the polygon at that size, with the layer's tint and opacity
+- **WHEN** a map has a polygon layer with an asset, points and `texels_per_cell`
+- **THEN** screens draw the texture repeated inside the polygon, `texels_per_cell` texture pixels to a grid cell, with the layer's tint and opacity
 
 #### Scenario: Flat colour
 - **WHEN** a polygon layer has a colour and no asset

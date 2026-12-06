@@ -23,7 +23,7 @@
 ## 3. Texture port
 
 - [x] 3.1 Read a Godot 3 PCK and decode its `.stex` textures to PNG; verify against a synthetic PCK in testdata, not the real assets
-- [x] 3.2 Add the `mechanus maps import-assets [dir]` use case and command writing to `shared/dungeondraft/`; default install folders per OS, spans and an Info log; verify with component tests and run it against a real install
+- [x] 3.2 Add the `mechanus maps import-assets [dir]` use case and command writing to `shared/dungeondraft/`; default install folders per OS, spans and an Info log; verify with unit tests of the use case, the package reader and the shared folder writer, and run it against a real install
 - [x] 3.3 Document the command, including that the textures are not to be shared
 
 ## 4. Dungeondraft reader

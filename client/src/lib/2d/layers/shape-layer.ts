@@ -35,7 +35,7 @@ export async function createPolygonLayer(
 ): Promise<Graphics> {
   const texture = await textures.load(layer.asset);
   const graphics = new Graphics({ label: layer.id });
-  graphics.alpha = layer.opacity || 1;
+  graphics.alpha = layer.opacity;
 
   graphics.poly(mapPoints(layer.point, space));
   if (texture) {
@@ -66,7 +66,7 @@ export async function createPathLayer(
   textures: TextureCache
 ): Promise<Container> {
   const root = new Container({ label: layer.id });
-  root.alpha = layer.opacity || 1;
+  root.alpha = layer.opacity;
 
   const points = layer.point.map((p) => ({ x: space.x(p.x), y: space.y(p.y) }));
   const thickness = layer.width * space.cell;
