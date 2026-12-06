@@ -1,6 +1,6 @@
-# Run a release binary
+# Run the app directly
 
-Part of [Getting started](./README.md). Prefer containers? See [Run the Docker image](./docker.md).
+Part of [Install](./README.md). Prefer containers? See [Run the Docker image](./docker.md).
 
 The binary is self-contained: no runtime, database server or Docker needed. SQLite is built in.
 
@@ -123,7 +123,7 @@ From the extracted folder:
 - The web app is built into the binary. On the first start the server writes it to a `web/` folder in the folder you start from and serves it from there; a newer binary replaces that folder with its own version. To keep it elsewhere, pass `--server.static.folder <path>`. A folder the server didn't create itself (no `.mechanus-client` file in it) is served as it is, so you can point it at your own build of the client.
 - `--initialize.admin.*` creates the first admin account when the database has none. Leave them off on later starts. Without them, the first start creates `admin` with a random password and prints it **once** in the log.
 
-The server runs in the foreground and logs to the terminal; stop it with `Ctrl+C`. Open `http://localhost:8080` and continue with [Getting started → Log in](./README.md#2-log-in).
+The server runs in the foreground and logs to the terminal; stop it with `Ctrl+C`. Open `http://localhost:8080` and continue with [Log in and connect](./connect.md#log-in).
 
 ### First start on macOS
 
@@ -327,7 +327,7 @@ Stop and remove the service if you set one up, then delete the extracted folder.
 - **The page is blank or 404s**: the server serves a `web/` folder it didn't create (it has no `.mechanus-client` file), for example one left over from an older release. Delete that `web/` folder and start again; the server writes a fresh one.
 - **`cannot install the web client` in the log**: the server can't write `web/` in the folder it starts from. It still serves the web app from memory; to get rid of the warning, make the folder writable for the user running the server, or point it somewhere writable with `--server.static.folder`.
 - **`address already in use` / `Only one usage of each socket address`**: something else uses port 8080. Pick another with `--server.port 8081`.
-- **Other devices can't connect**: it's almost always the firewall, see the first-start notes for [Windows](#first-start-on-windows), [macOS](#first-start-on-macos) and [Linux](#first-start-on-linux), and [Getting started → Connect the other devices](./README.md#3-connect-the-other-devices).
+- **Other devices can't connect**: it's almost always the firewall, see the first-start notes for [Windows](#first-start-on-windows), [macOS](#first-start-on-macos) and [Linux](#first-start-on-linux), and [Log in and connect → Connect the other devices](./connect.md#connect-the-other-devices).
 - **`permission denied` on Linux / macOS**: the executable bit got lost (for example after copying through a Windows share). Run `chmod +x mechanus`.
 - **`exec format error` / `cannot execute binary file`**: wrong archive for this machine. Check the [architecture](#pick-your-archive).
 - **Lost the generated admin password**: it is only printed on the start that created the account. If nobody else has an admin account, stop the server, move the database (`db.sqlite` in the state folder) away and start again with `--initialize.admin.*`. That starts with an empty database.

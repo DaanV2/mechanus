@@ -1,4 +1,4 @@
-import { legacyRoute, routeOf, sections, type NavItem, type NavSection } from './nav.js';
+import { flatItems, legacyRoute, routeOf, sections, type NavItem, type NavSection } from './nav.js';
 
 // The Markdown of docs/ sits one folder above this project; the docsMarkdown Vite plugin renders each file to HTML.
 const modules = import.meta.glob<{ default: string }>(
@@ -14,7 +14,7 @@ const loaders = new Map(
 export type Page = { section: NavSection; item: NavItem; route: string };
 
 const pages: Page[] = sections.flatMap((section) =>
-  section.items.map((item) => ({ section, item, route: routeOf(section, item) }))
+  flatItems(section).map((item) => ({ section, item, route: routeOf(section, item) }))
 );
 
 /** The page at a route such as `get-started/docker`. */

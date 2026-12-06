@@ -12,7 +12,7 @@ The project SHALL publish its documentation as a static site on GitHub Pages, bu
 - **THEN** CI builds the site without deploying it and fails on broken internal links
 
 ### Requirement: Docs organised by audience
-The site SHALL group pages into Get started, Guides, Reference, Concepts and Developer, with navigation and search across all of them.
+The site SHALL group pages into Get started, Guides, Tools, Reference, Concepts and Developer, with navigation and search across all of them, and SHALL nest a page below another one in the sidebar where it belongs to it (Docker and running the app directly below Install).
 
 #### Scenario: Find an install page
 - **WHEN** a visitor opens the site

@@ -21,3 +21,10 @@ body {
   @apply no-underline;
   color: inherit;
 }
+
+/* Shiki writes both themes into every token (`--shiki-dark`); the light one is inline, so the dark theme takes over here. */
+.dark .shiki,
+.dark .shiki span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+}

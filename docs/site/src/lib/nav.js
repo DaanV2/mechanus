@@ -10,6 +10,7 @@
  * @property {string} slug  Route of the page, without the section: `docker` is `/get-started/docker/`.
  * @property {string} [source]  Markdown file, relative to docs/. Omitted for pages built as routes.
  * @property {string} [summary]
+ * @property {NavItem[]} [children]  Pages nested below this one in the sidebar. Routes stay flat: `docker` under `install` is still `/get-started/docker/`.
  */
 
 /**
@@ -27,13 +28,31 @@ export const sections = [
     slug: 'get-started',
     description: 'Install Mechanus on a home network and get your first screen running.',
     items: [
-      { title: 'Install', slug: 'install', source: 'getting-started/README.md' },
-      { title: 'Docker', slug: 'docker', source: 'getting-started/docker.md' },
-      { title: 'Release binary', slug: 'binaries', source: 'getting-started/binaries.md' },
       {
-        title: 'Keep screens awake',
-        slug: 'screen-sleep',
-        source: 'getting-started/screen-sleep.md'
+        title: 'Install',
+        slug: 'install',
+        source: 'getting-started/README.md',
+        children: [
+          { title: 'Docker', slug: 'docker', source: 'getting-started/docker.md' },
+          {
+            title: 'Run the app directly',
+            slug: 'run-directly',
+            source: 'getting-started/binaries.md'
+          }
+        ]
+      },
+      { title: 'Log in and connect', slug: 'connect', source: 'getting-started/connect.md' },
+      {
+        title: 'Set up a screen',
+        slug: 'screen',
+        source: 'getting-started/screen.md',
+        children: [
+          {
+            title: 'Keep screens awake',
+            slug: 'screen-sleep',
+            source: 'getting-started/screen-sleep.md'
+          }
+        ]
       }
     ]
   },
@@ -42,7 +61,6 @@ export const sections = [
     slug: 'guides',
     description: 'Set up your room: scenes, battle maps, integrations and the database.',
     items: [
-      { title: 'Config builder', slug: 'config-builder' },
       { title: 'Battle maps', slug: 'battle-maps', source: 'configuration/battle-maps.md' },
       {
         title: 'Scene and room files',
@@ -52,6 +70,12 @@ export const sections = [
       { title: 'Integrations', slug: 'integrations', source: 'configuration/integrations.md' },
       { title: 'Database', slug: 'database', source: 'configuration/database.md' }
     ]
+  },
+  {
+    title: 'Tools',
+    slug: 'tools',
+    description: 'Interactive helpers that build files for you.',
+    items: [{ title: 'Config builder', slug: 'config-builder' }]
   },
   {
     title: 'Reference',
@@ -92,6 +116,10 @@ export const sections = [
   }
 ];
 
+/** Every page of a section, nested ones included, in sidebar order. @returns {NavItem[]} */
+export const flatItems = (/** @type {NavSection} */ section) =>
+  section.items.flatMap((item) => [item, ...(item.children ?? [])]);
+
 /** Full route of a page, without base path or slashes: `get-started/docker`. */
 export const routeOf = (/** @type {NavSection} */ section, /** @type {NavItem} */ item) =>
   `${section.slug}/${item.slug}`;
@@ -101,7 +129,7 @@ export function sourceRoutes() {
   /** @type {Map<string, string>} */
   const map = new Map();
   for (const section of sections) {
-    for (const item of section.items) {
+    for (const item of flatItems(section)) {
       if (item.source) map.set(item.source, routeOf(section, item));
     }
   }
