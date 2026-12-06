@@ -35,6 +35,8 @@ var entityKinds = map[scenes.EntityKind]screensv1.EntityKind{
 var layerKinds = map[scenes.MapLayerKind]screensv1.LayerKind{
 	scenes.MapLayerImage:    screensv1.LayerKind_LAYER_KIND_IMAGE,
 	scenes.MapLayerEntities: screensv1.LayerKind_LAYER_KIND_ENTITIES,
+	scenes.MapLayerPolygon:  screensv1.LayerKind_LAYER_KIND_POLYGON,
+	scenes.MapLayerPath:     screensv1.LayerKind_LAYER_KIND_PATH,
 }
 
 // ToProto converts the screen state into the message sent to screen clients.
@@ -120,6 +122,14 @@ func (l *Layer) ToProto() *screensv1.Layer {
 		Position:      vectorToProto(l.Position),
 		Opacity:       l.Opacity,
 		InstanceGroup: groups,
+		Point:         vectorsToProto(l.Points),
+		Color:         l.Color,
+		TexelsPerCell: l.TexelsPerCell,
+		Width:         l.Width,
+		Loop:          l.Loop,
+	}
+	for _, hole := range l.Holes {
+		msg.Hole = append(msg.Hole, &screensv1.Polygon{Point: vectorsToProto(hole)})
 	}
 	if l.Size != nil {
 		msg.Size = vectorToProto(*l.Size)
@@ -136,7 +146,11 @@ func (g *InstanceGroup) ToProto() *screensv1.InstanceGroup {
 
 	instances := make([]*screensv1.Instance, 0, len(g.Instances))
 	for _, i := range g.Instances {
-		instances = append(instances, &screensv1.Instance{X: i.X, Y: i.Y, Rotation: i.Rotation})
+		msg := &screensv1.Instance{X: i.X, Y: i.Y, Rotation: i.Rotation, Mirror: i.Mirror, Color: i.Color}
+		if i.Scale != nil {
+			msg.ScaleX, msg.ScaleY = i.Scale.X, i.Scale.Y
+		}
+		instances = append(instances, msg)
 	}
 
 	return &screensv1.InstanceGroup{
@@ -239,4 +253,16 @@ func optionalString(s string) *string {
 	}
 
 	return &s
+}
+
+func vectorsToProto(points []vectors.Vector2D) []*screensv1.Vector2 {
+	if len(points) == 0 {
+		return nil
+	}
+	result := make([]*screensv1.Vector2, 0, len(points))
+	for _, p := range points {
+		result = append(result, vectorToProto(p))
+	}
+
+	return result
 }

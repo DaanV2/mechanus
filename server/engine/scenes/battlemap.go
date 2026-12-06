@@ -34,6 +34,8 @@ type MapLayerKind string
 const (
 	MapLayerImage    MapLayerKind = "image"    // MapLayerImage draws a single image.
 	MapLayerEntities MapLayerKind = "entities" // MapLayerEntities draws entity tokens and instance groups.
+	MapLayerPolygon  MapLayerKind = "polygon"  // MapLayerPolygon fills a polygon with a tiled texture or a colour.
+	MapLayerPath     MapLayerKind = "path"     // MapLayerPath draws a texture along a line.
 )
 
 // BattleMap is the Mechanus battle map format: grid settings and an ordered list of typed layers.
@@ -69,6 +71,14 @@ type MapLayer struct {
 	Size     *vectors.Vector2D `json:"size,omitempty"`    // Size in grid units, nil for the image's natural size
 	Opacity  *float64          `json:"opacity,omitempty"` // Between 0.0 and 1.0, nil is fully opaque
 
+	// [MapLayerPolygon] and [MapLayerPath]
+	Points        []vectors.Vector2D   `json:"points,omitempty"`          // Corners of the polygon, or the points of the line, in grid units from the map's origin
+	Holes         [][]vectors.Vector2D `json:"holes,omitempty"`           // Polygon: areas cut out of it
+	Color         string               `json:"color,omitempty"`           // Hex color code: the fill without an asset, else a tint
+	TexelsPerCell float64              `json:"texels_per_cell,omitempty"` // Texture pixels per grid cell, zero draws the texture at one pixel per map pixel
+	Width         float64              `json:"width,omitempty"`           // Path: thickness of the line in grid units
+	Loop          bool                 `json:"loop,omitempty"`            // Path: the last point connects to the first
+
 	// [MapLayerEntities]
 	Entities       []MapEntity     `json:"entities,omitempty"`        // Tokens of the scene's entities
 	InstanceGroups []InstanceGroup `json:"instance_groups,omitempty"` // Scenery, one asset at many positions
@@ -99,6 +109,10 @@ type Instance struct {
 	X        float64 `json:"x"`                  // Left in grid units
 	Y        float64 `json:"y"`                  // Top in grid units
 	Rotation float64 `json:"rotation,omitempty"` // Rotation in degrees, around the center
+
+	Scale  *vectors.Vector2D `json:"scale,omitempty"`  // Scale on the group's size, nil for 1
+	Mirror bool              `json:"mirror,omitempty"` // Flip horizontally
+	Color  string            `json:"color,omitempty"`  // Hex color code to tint the instance with
 }
 
 // IsBattleMapFile reports whether an asset reference points to a battle map file.
@@ -188,6 +202,10 @@ func (l *MapLayer) validate(entities map[string]bool) []error {
 		return l.validateImage()
 	case MapLayerEntities:
 		return l.validateEntities(entities)
+	case MapLayerPolygon:
+		return l.validatePolygon()
+	case MapLayerPath:
+		return l.validatePath()
 	default:
 		return []error{fmt.Errorf("unknown kind %q", l.Kind)}
 	}
@@ -207,6 +225,62 @@ func (l *MapLayer) validateImage() []error {
 	if len(l.Entities) > 0 || len(l.InstanceGroups) > 0 {
 		errs = append(errs, errors.New("image layer with entities or instance groups"))
 	}
+	if len(l.Points) > 0 || len(l.Holes) > 0 || l.Color != "" || l.TexelsPerCell != 0 || l.Width != 0 || l.Loop {
+		errs = append(errs, errors.New("image layer with polygon or path fields"))
+	}
+
+	return errs
+}
+
+func (l *MapLayer) validateShape(minPoints int) []error {
+	var errs []error
+	if len(l.Points) < minPoints {
+		errs = append(errs, fmt.Errorf("needs at least %d points, got %d", minPoints, len(l.Points)))
+	}
+	if l.Color != "" && !hexColor.MatchString(l.Color) {
+		errs = append(errs, fmt.Errorf("color %q is not a hex color", l.Color))
+	}
+	if l.TexelsPerCell < 0 {
+		errs = append(errs, fmt.Errorf("texels_per_cell must not be negative, got %v", l.TexelsPerCell))
+	}
+	if l.Opacity != nil && (*l.Opacity < 0 || *l.Opacity > 1) {
+		errs = append(errs, fmt.Errorf("opacity must be between 0 and 1, got %v", *l.Opacity))
+	}
+	if l.Size != nil || len(l.Entities) > 0 || len(l.InstanceGroups) > 0 {
+		errs = append(errs, errors.New("shape layer with size, entities or instance groups"))
+	}
+
+	return errs
+}
+
+func (l *MapLayer) validatePolygon() []error {
+	errs := l.validateShape(3)
+	if l.Asset == "" && l.Color == "" {
+		errs = append(errs, errors.New("polygon layer needs an asset or a color"))
+	}
+	if l.Width != 0 || l.Loop {
+		errs = append(errs, errors.New("polygon layer with path fields"))
+	}
+	for i, hole := range l.Holes {
+		if len(hole) < 3 {
+			errs = append(errs, fmt.Errorf("hole %d: needs at least 3 points, got %d", i, len(hole)))
+		}
+	}
+
+	return errs
+}
+
+func (l *MapLayer) validatePath() []error {
+	errs := l.validateShape(2)
+	if l.Asset == "" && l.Color == "" {
+		errs = append(errs, errors.New("path layer needs an asset or a color"))
+	}
+	if l.Width <= 0 {
+		errs = append(errs, fmt.Errorf("path layer: width must be positive, got %v", l.Width))
+	}
+	if len(l.Holes) > 0 {
+		errs = append(errs, errors.New("path layer with holes"))
+	}
 
 	return errs
 }
@@ -215,6 +289,9 @@ func (l *MapLayer) validateEntities(seen map[string]bool) []error {
 	var errs []error
 	if l.Asset != "" || l.Size != nil || l.Opacity != nil {
 		errs = append(errs, errors.New("entities layer with image fields"))
+	}
+	if len(l.Points) > 0 || len(l.Holes) > 0 || l.Color != "" || l.TexelsPerCell != 0 || l.Width != 0 || l.Loop {
+		errs = append(errs, errors.New("entities layer with polygon or path fields"))
 	}
 
 	for i := range l.Entities {
@@ -248,6 +325,15 @@ func (l *MapLayer) validateEntities(seen map[string]bool) []error {
 		}
 		if err := validateSize(g.Size); err != nil {
 			errs = append(errs, fmt.Errorf("instance group %q: %w", g.ID, err))
+		}
+		for j := range g.Instances {
+			in := &g.Instances[j]
+			if in.Color != "" && !hexColor.MatchString(in.Color) {
+				errs = append(errs, fmt.Errorf("instance group %q: instance %d: color %q is not a hex color", g.ID, j, in.Color))
+			}
+			if in.Scale != nil && (in.Scale.X <= 0 || in.Scale.Y <= 0) {
+				errs = append(errs, fmt.Errorf("instance group %q: instance %d: scale must be positive", g.ID, j))
+			}
 		}
 	}
 

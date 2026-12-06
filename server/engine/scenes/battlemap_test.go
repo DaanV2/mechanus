@@ -177,3 +177,43 @@ func grid(field string) string {
 func layers(content string) string {
 	return grid(`"layers": [` + content + `]`)
 }
+
+var _ = Describe("BattleMap shapes", func() {
+	const head = `{"version": 0, "grid": {"cell_size": 70, "columns": 4, "rows": 4}, "layers": [`
+	parse := func(layer string) error {
+		_, err := scenes.ParseBattleMap(strings.NewReader(head + layer + `]}`))
+
+		return err
+	}
+
+	It("reads polygons, paths and instance appearance", func() {
+		m, err := scenes.ParseBattleMap(strings.NewReader(head + `
+			{"id": "floor", "kind": "polygon", "asset": "shared:/f.png", "color": "#aabbcc", "texels_per_cell": 256,
+			 "points": [{"x":0,"y":0},{"x":2,"y":0},{"x":2,"y":2}], "holes": [[{"x":1,"y":0},{"x":1,"y":1},{"x":0,"y":1}]]},
+			{"id": "wall", "kind": "path", "color": "#000000", "width": 0.2, "loop": true, "points": [{"x":0,"y":0},{"x":2,"y":0}]},
+			{"id": "o", "kind": "entities", "instance_groups": [{"id": "g", "asset": "a.png",
+			 "instances": [{"x": 1, "y": 1, "scale": {"x": 2, "y": 2}, "mirror": true, "color": "#112233"}]}]}
+		]}`))
+		Expect(err).ToNot(HaveOccurred())
+		Expect(m.Layers[0].Points).To(HaveLen(3))
+		Expect(m.Layers[0].Holes).To(HaveLen(1))
+		Expect(m.Layers[1].Loop).To(BeTrue())
+		Expect(m.Layers[2].InstanceGroups[0].Instances[0].Mirror).To(BeTrue())
+	})
+
+	DescribeTable("rejects invalid shapes",
+		func(layer, problem string) {
+			err := parse(layer)
+			Expect(err).To(MatchError(ContainSubstring(problem)))
+			Expect(err).To(MatchError(ContainSubstring(`layer "x"`)))
+		},
+		Entry("polygon with 2 points", `{"id":"x","kind":"polygon","color":"#000000","points":[{"x":0,"y":0},{"x":1,"y":1}]}`, "at least 3 points"),
+		Entry("polygon without fill", `{"id":"x","kind":"polygon","points":[{"x":0,"y":0},{"x":1,"y":0},{"x":1,"y":1}]}`, "asset or a color"),
+		Entry("polygon with bad color", `{"id":"x","kind":"polygon","color":"red","points":[{"x":0,"y":0},{"x":1,"y":0},{"x":1,"y":1}]}`, "not a hex color"),
+		Entry("polygon with small hole", `{"id":"x","kind":"polygon","color":"#000000","points":[{"x":0,"y":0},{"x":1,"y":0},{"x":1,"y":1}],"holes":[[{"x":0,"y":0}]]}`, "hole 0"),
+		Entry("path with 1 point", `{"id":"x","kind":"path","color":"#000000","width":1,"points":[{"x":0,"y":0}]}`, "at least 2 points"),
+		Entry("path without width", `{"id":"x","kind":"path","color":"#000000","points":[{"x":0,"y":0},{"x":1,"y":1}]}`, "width must be positive"),
+		Entry("image with points", `{"id":"x","kind":"image","asset":"a.png","points":[{"x":0,"y":0}]}`, "polygon or path fields"),
+		Entry("instance with bad scale", `{"id":"x","kind":"entities","instance_groups":[{"id":"g","asset":"a.png","instances":[{"x":0,"y":0,"scale":{"x":0,"y":1}}]}]}`, "scale must be positive"),
+	)
+})

@@ -243,12 +243,17 @@ func (d *Driver) loadBattleMap(sceneID, ref string) (*scenes.BattleMap, error) {
 func (d *Driver) layer(sceneID string, l *scenes.MapLayer, present map[string]*scenes.Entity, positions map[string]vectors.Vector2D) (*state.Layer, error) {
 	result := &state.Layer{ID: l.ID, Kind: l.Kind}
 
-	if l.Kind == scenes.MapLayerImage {
-		asset, err := d.asset(sceneID, l.Asset)
-		if err != nil {
-			return nil, err
+	if l.Kind == scenes.MapLayerImage || l.Kind == scenes.MapLayerPolygon || l.Kind == scenes.MapLayerPath {
+		// Polygons and paths may be a plain colour
+		if l.Asset != "" || l.Kind == scenes.MapLayerImage {
+			asset, err := d.asset(sceneID, l.Asset)
+			if err != nil {
+				return nil, err
+			}
+			result.Asset = asset
 		}
-		result.Asset = asset
+		result.Points, result.Holes, result.Color = l.Points, l.Holes, l.Color
+		result.TexelsPerCell, result.Width, result.Loop = l.TexelsPerCell, l.Width, l.Loop
 		result.Position = l.Position
 		result.Size = l.Size
 		result.Opacity = 1

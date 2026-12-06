@@ -9,6 +9,7 @@ import {
 import { createEntityLayer } from './entity-layer';
 import { createGridLayer } from './grid-layer';
 import { createImageLayer } from './image-layer';
+import { createPathLayer, createPolygonLayer } from './shape-layer';
 import { MapSpace, type ScreenSize, type ViewContent } from './layer';
 import type { TextureCache } from './textures';
 
@@ -167,6 +168,10 @@ export async function createBattleMap(
           return createImageLayer(layer, space, textures);
         case LayerKind.ENTITIES:
           return createEntityLayer(layer, space, textures);
+        case LayerKind.POLYGON:
+          return createPolygonLayer(layer, space, textures);
+        case LayerKind.PATH:
+          return createPathLayer(layer, space, textures);
         default:
           return undefined;
       }
