@@ -139,7 +139,7 @@ var _ = Describe("SceneService during play", func() {
 
 			Expect(lastInstruction("tv").Positions).To(HaveKeyWithValue("wolf", vectors.Vector2D{X: 2, Y: 3}))
 			Expect(svc.ActiveEntities()).To(ContainElement(application.ActiveEntity{
-				Entity:   scenes.Entity{ID: "wolf", Kind: scenes.EntityEnemy, Name: "Wolf"},
+				ID: "wolf", Kind: scenes.EntityEnemy, Name: "Wolf",
 				Position: &vectors.Vector2D{X: 2, Y: 3},
 			}))
 		})
@@ -161,7 +161,7 @@ var _ = Describe("SceneService during play", func() {
 			Expect(err).ToNot(HaveOccurred())
 			Expect(battleMapEntities()).To(BeEmpty())
 			Expect(svc.ActiveEntities()).To(ConsistOf(application.ActiveEntity{
-				Entity: scenes.Entity{ID: "troll", Kind: scenes.EntityEnemy, Hidden: true},
+				ID: "troll", Kind: scenes.EntityEnemy, Hidden: true,
 			}), "the GM still sees hidden entities")
 		})
 
@@ -286,8 +286,8 @@ var _ = Describe("SceneService during play", func() {
 			Expect(err).ToNot(HaveOccurred())
 			Expect(t).ToNot(BeNil())
 			Expect(svc.ActiveEntities()).To(ConsistOf(
-				application.ActiveEntity{Entity: scenes.Entity{ID: "troll", Kind: scenes.EntityEnemy, Hidden: true}},
-				application.ActiveEntity{Entity: scenes.Entity{ID: "hero", Kind: scenes.EntityPlayer}},
+				application.ActiveEntity{ID: "troll", Kind: scenes.EntityEnemy, Hidden: true},
+				application.ActiveEntity{ID: "hero", Kind: scenes.EntityPlayer},
 			))
 
 			Expect(screen.applied).To(HaveLen(3), "tv, tablet and wall-tv, even the unchanged scenery")

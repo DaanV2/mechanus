@@ -130,8 +130,8 @@ var _ = Describe("DeviceMonitor", func() {
 			},
 		}
 		states = &stateStore{saved: map[string]scenes.State{}}
-		lights = &bridgeDriver{recordingDriver: recordingDriver{integration: devices.IntegrationHue}}
-		music = &flakyDriver{recordingDriver: recordingDriver{integration: devices.IntegrationSpotify}, blocked: map[string]chan struct{}{}}
+		lights = &bridgeDriver{integration: devices.IntegrationHue}
+		music = &flakyDriver{integration: devices.IntegrationSpotify, blocked: map[string]chan struct{}{}}
 		create(0)
 	})
 

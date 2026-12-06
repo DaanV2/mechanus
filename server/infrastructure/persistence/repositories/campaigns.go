@@ -92,7 +92,7 @@ func (repo *CampaignRepository) Update(ctx context.Context, campaign *models.Cam
 	logger.Debug("updating campaign")
 
 	tx := repo.db.WithContext(ctx).
-		Model(&models.Campaign{Model: models.Model{ID: campaign.ID}}).
+		Model(&models.Campaign{ID: campaign.ID}).
 		Updates(map[string]any{
 			"name":        campaign.Name,
 			"description": campaign.Description,

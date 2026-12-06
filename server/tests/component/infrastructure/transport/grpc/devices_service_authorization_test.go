@@ -165,9 +165,7 @@ var _ = Describe("DeviceService authorization", func() {
 
 		req := connect.NewRequest(&devicesv1.PairRequest{})
 		req.Header().Set(authentication.DeviceIDHeader, deviceID)
-		for key, values := range headers {
-			req.Header()[key] = values
-		}
+		maps.Copy(req.Header(), headers)
 		stream, err := client.Pair(streamCtx, req)
 		if err != nil {
 			return err

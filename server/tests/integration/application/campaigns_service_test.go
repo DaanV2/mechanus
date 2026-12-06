@@ -165,7 +165,7 @@ var _ = Describe("Campaign Service", func() {
 		})
 
 		It("returns not found for unknown campaigns", func(ctx SpecContext) {
-			err := service.Update(ctx, &models.Campaign{Model: models.Model{ID: "does-not-exist"}, Name: "x"})
+			err := service.Update(ctx, &models.Campaign{ID: "does-not-exist", Name: "x"})
 			Expect(persistence.IsNotExist(err)).To(BeTrue())
 		})
 	})

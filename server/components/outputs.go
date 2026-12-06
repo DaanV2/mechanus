@@ -41,4 +41,3 @@ func createSceneService(
 
 	return service, monitor, nil
 }
-

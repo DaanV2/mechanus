@@ -78,8 +78,7 @@ func (s *ScreenHandler) actionResult(ctx context.Context, action string, err err
 	}
 
 	span := trace.SpanFromContext(ctx)
-	var refused *RefusedError
-	if errors.As(err, &refused) {
+	if refused, ok := errors.AsType[*RefusedError](err); ok {
 		span.SetAttributes(attribute.String("screen.action.refused", refused.Code.String()))
 		s.logger.From(ctx).Debug("action refused", "action", action, "error", err)
 	} else {
@@ -93,8 +92,7 @@ func (s *ScreenHandler) actionResult(ctx context.Context, action string, err err
 func actionError(err error) []*screensv1.ServerMessage {
 	code := screensv1.ActionErrorCode_ACTION_ERROR_CODE_INTERNAL
 	message := "internal error"
-	var refused *RefusedError
-	if errors.As(err, &refused) {
+	if refused, ok := errors.AsType[*RefusedError](err); ok {
 		code = refused.Code
 		message = refused.Err.Error()
 	}

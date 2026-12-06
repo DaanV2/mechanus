@@ -51,7 +51,7 @@ var _ = Describe("Tracing", func() {
 				Music: map[string]scenes.MusicInstruction{"music": {Action: scenes.MusicPlay, Source: "spotify:playlist:tavern"}},
 			},
 		}}
-		driver = &flakyDriver{recordingDriver: recordingDriver{integration: devices.IntegrationSpotify}, blocked: map[string]chan struct{}{}}
+		driver = &flakyDriver{integration: devices.IntegrationSpotify, blocked: map[string]chan struct{}{}}
 		monitor := application.NewDeviceMonitor(staticRoom{room}, 0)
 		states = &stateStore{saved: map[string]scenes.State{}}
 		svc = application.NewSceneService(configs, states, staticRoom{room}, monitor.Track(driver))
