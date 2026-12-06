@@ -18,9 +18,7 @@ func BindFlags(flags *pflag.FlagSet) {
 }
 
 func BindFlag(flag *pflag.Flag) {
-	env := flag.Name
-	env = strings.ToUpper(env)
-	env = EnvironmentNamer().Replace(env)
+	env := EnvName(flag.Name)
 
 	logger := log.With("env", env, "flag", flag.Name)
 	if err := viper.BindPFlag(flag.Name, flag); err != nil {
@@ -41,4 +39,9 @@ func EnvironmentNamer() *strings.Replacer {
 	}
 
 	return strings.NewReplacer(v...)
+}
+
+// EnvName returns the environment variable that sets the flag with the given name.
+func EnvName(flagName string) string {
+	return EnvironmentNamer().Replace(strings.ToUpper(flagName))
 }

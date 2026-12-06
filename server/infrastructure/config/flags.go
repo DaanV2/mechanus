@@ -12,6 +12,10 @@ type BaseFlag interface {
 	Name() string
 	Description() string
 	Type() string
+	// Default is the default value of the flag, formatted as text.
+	Default() string
+	// Kind is the name of the underlying pflag type, such as "string", "int", "bool", "duration" or "stringArray".
+	Kind() string
 	AddToSet(set *pflag.FlagSet)
 }
 
@@ -41,6 +45,14 @@ func (in *infoFlag[T]) Value() T {
 
 func (in *infoFlag[T]) Type() string {
 	return generics.NameOf[T]()
+}
+
+func (in *infoFlag[T]) Default() string {
+	return in.f.DefValue
+}
+
+func (in *infoFlag[T]) Kind() string {
+	return in.f.Value.Type()
 }
 
 func (in *infoFlag[T]) AddToSet(set *pflag.FlagSet) {
