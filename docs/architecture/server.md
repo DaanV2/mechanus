@@ -50,11 +50,11 @@ All technical adapters. See dedicated sub-docs for detail:
 | `storage`             | Generic file / database key-value storage providers            | —                                                                         |
 | `telemetry`           | OpenTelemetry setup (traces, logs, metrics); HTTP middleware   | [../../configuration/opentelemetry.md](../configuration/opentelemetry.md) |
 | `transport/cors`      | CORS middleware                                                | —                                                                         |
-| `transport/grpc`      | gRPC interceptors                                              | [communication.md](./communication.md)                                    |
-| `transport/http`      | WebSocket splitter                                             | [communication.md](./communication.md)                                    |
+| `transport/grpc`      | gRPC interceptors                                              | [communication.md](./communication/README.md)                                    |
+| `transport/http`      | WebSocket splitter                                             | [communication.md](./communication/README.md)                                    |
 | `transport/mdns`      | mDNS LAN discovery                                             | [mdns.md](./mdns.md)                                                      |
-| `transport/routers`   | Assembles all HTTP routes                                      | [communication.md](./communication.md)                                    |
-| `transport/websocket` | WebSocket upgrade + screen state streaming                     | [communication.md](./communication.md)                                    |
+| `transport/routers`   | Assembles all HTTP routes                                      | [communication.md](./communication/README.md)                                    |
+| `transport/websocket` | WebSocket upgrade + screen state streaming                     | [communication.md](./communication/README.md)                                    |
 | `vttrpg`              | Reads Universal VTT and Dungeondraft maps, and ports Dungeondraft textures       | [../../configuration/battle-maps.md](../configuration/battle-maps.md)     |
 
 ### components — composition root
