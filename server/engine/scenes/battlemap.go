@@ -326,15 +326,7 @@ func (l *MapLayer) validateEntities(seen map[string]bool) []error {
 		if err := validateSize(g.Size); err != nil {
 			errs = append(errs, fmt.Errorf("instance group %q: %w", g.ID, err))
 		}
-		for j := range g.Instances {
-			in := &g.Instances[j]
-			if in.Color != "" && !hexColor.MatchString(in.Color) {
-				errs = append(errs, fmt.Errorf("instance group %q: instance %d: color %q is not a hex color", g.ID, j, in.Color))
-			}
-			if in.Scale != nil && (in.Scale.X <= 0 || in.Scale.Y <= 0) {
-				errs = append(errs, fmt.Errorf("instance group %q: instance %d: scale must be positive", g.ID, j))
-			}
-		}
+		errs = append(errs, g.validateInstances()...)
 	}
 
 	return errs
@@ -346,4 +338,19 @@ func validateSize(size *vectors.Vector2D) error {
 	}
 
 	return nil
+}
+
+func (g *InstanceGroup) validateInstances() []error {
+	var errs []error
+	for j := range g.Instances {
+		in := &g.Instances[j]
+		if in.Color != "" && !hexColor.MatchString(in.Color) {
+			errs = append(errs, fmt.Errorf("instance group %q: instance %d: color %q is not a hex color", g.ID, j, in.Color))
+		}
+		if in.Scale != nil && (in.Scale.X <= 0 || in.Scale.Y <= 0) {
+			errs = append(errs, fmt.Errorf("instance group %q: instance %d: scale must be positive", g.ID, j))
+		}
+	}
+
+	return errs
 }

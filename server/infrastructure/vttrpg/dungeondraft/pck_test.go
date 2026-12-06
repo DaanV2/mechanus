@@ -22,7 +22,7 @@ func stex(token string, body []byte) []byte {
 	for _, v := range []uint16{4, 0, 4, 0} {
 		_ = binary.Write(b, binary.LittleEndian, v)
 	}
-	for _, v := range []uint32{6, 0x07200000, 1, uint32(len(body) + 4)} { // flags, format, mipmaps, size
+	for _, v := range []uint32{6, 0x07200000, 1, uint32(len(body)) + 4} { //nolint:gosec // G115 tiny test texture
 		_ = binary.Write(b, binary.LittleEndian, v)
 	}
 	b.WriteString(token)
@@ -48,17 +48,17 @@ func pngBytes(c color.Color) []byte {
 func buildPackage(files map[string][]byte, order []string) string {
 	GinkgoHelper()
 	var dir, data bytes.Buffer
-	_ = binary.Write(&dir, binary.LittleEndian, uint32(len(order)))
+	_ = binary.Write(&dir, binary.LittleEndian, uint32(len(order))) //nolint:gosec // G115 a few test files
 	// The directory is as long as: header (88 bytes) and an entry per file
 	size := 4 + 4*4 + 16*4 + 4
 	for _, name := range order {
 		size += 4 + padded(name) + 8 + 8 + 16
 	}
 	for _, name := range order {
-		_ = binary.Write(&dir, binary.LittleEndian, uint32(padded(name)))
+		_ = binary.Write(&dir, binary.LittleEndian, uint32(padded(name))) //nolint:gosec // G115 short test names
 		dir.WriteString(name)
 		dir.Write(make([]byte, padded(name)-len(name)))
-		_ = binary.Write(&dir, binary.LittleEndian, uint64(size+data.Len()))
+		_ = binary.Write(&dir, binary.LittleEndian, uint64(size+data.Len())) //nolint:gosec // G115 sizes are positive
 		_ = binary.Write(&dir, binary.LittleEndian, uint64(len(files[name])))
 		dir.Write(make([]byte, 16))
 		data.Write(files[name])

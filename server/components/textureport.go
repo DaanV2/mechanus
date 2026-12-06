@@ -43,14 +43,14 @@ type DungeondraftSource struct {
 }
 
 // Textures lists the textures of the package.
-func (s *DungeondraftSource) Textures() ([]application.SourceTexture, []string) {
-	textures, skipped := s.archive.Textures()
-	result := make([]application.SourceTexture, 0, len(textures))
-	for _, t := range textures {
-		result = append(result, application.SourceTexture{Name: t.Name, PNG: func() ([]byte, error) { return s.archive.PNG(t) }})
+func (s *DungeondraftSource) Textures() (textures []application.SourceTexture, skipped []string) {
+	found, skipped := s.archive.Textures()
+	textures = make([]application.SourceTexture, 0, len(found))
+	for _, t := range found {
+		textures = append(textures, application.SourceTexture{Name: t.Name, PNG: func() ([]byte, error) { return s.archive.PNG(t) }})
 	}
 
-	return result, skipped
+	return textures, skipped
 }
 
 // Close closes the package.

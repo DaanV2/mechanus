@@ -56,8 +56,6 @@ func NewTexturePortService(shared SharedWriter) *TexturePortService {
 func (s *TexturePortService) Port(ctx context.Context, source TextureSource) (*PortedTextures, error) {
 	ctx, span := startSpan(ctx, "texture_port.Port")
 	defer span.End()
-	log := TexturePortLogger.From(ctx)
-
 	textures, skipped := source.Textures()
 	if len(textures) == 0 {
 		err := ErrNoTextures
@@ -74,7 +72,7 @@ func (s *TexturePortService) Port(ctx context.Context, source TextureSource) (*P
 		}
 		if err != nil {
 			result.Failed = append(result.Failed, fmt.Sprintf("%s: %v", t.Name, err))
-			log.Warn("Could not port texture", "texture", t.Name, "error", err)
+			TexturePortLogger.Warn(ctx, "Could not port texture", "texture", t.Name, "error", err)
 
 			continue
 		}
@@ -88,7 +86,7 @@ func (s *TexturePortService) Port(ctx context.Context, source TextureSource) (*P
 
 		return nil, err
 	}
-	log.Info("Ported textures", "written", result.Written, "skipped", len(result.Skipped), "failed", len(result.Failed))
+	TexturePortLogger.Info(ctx, "Ported textures", "written", result.Written, "skipped", len(result.Skipped), "failed", len(result.Failed))
 
 	return result, nil
 }

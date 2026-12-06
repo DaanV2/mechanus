@@ -1,7 +1,6 @@
 package application_test
 
 import (
-	"context"
 	"errors"
 
 	"github.com/DaanV2/mechanus/server/application"
@@ -14,7 +13,7 @@ type textureSource struct {
 	skipped  []string
 }
 
-func (s textureSource) Textures() ([]application.SourceTexture, []string) {
+func (s textureSource) Textures() (textures []application.SourceTexture, skipped []string) {
 	return s.textures, s.skipped
 }
 
@@ -34,9 +33,9 @@ func texture(name string, err error) application.SourceTexture {
 }
 
 var _ = Describe("TexturePortService", func() {
-	It("writes every texture and reports what it skipped and what failed", func() {
+	It("writes every texture and reports what it skipped and what failed", func(ctx SpecContext) {
 		files := sharedFiles{}
-		result, err := application.NewTexturePortService(files).Port(context.Background(), textureSource{
+		result, err := application.NewTexturePortService(files).Port(ctx, textureSource{
 			textures: []application.SourceTexture{
 				texture("a.png", nil), texture("b.png", nil), texture("broken.png", errors.New("bad data")), texture("unwritable.png", nil),
 			},
@@ -50,11 +49,11 @@ var _ = Describe("TexturePortService", func() {
 		Expect(result.Failed).To(ConsistOf(ContainSubstring("broken.png: bad data"), ContainSubstring("unwritable.png: disk full")))
 	})
 
-	It("fails when there is nothing to port", func() {
-		_, err := application.NewTexturePortService(sharedFiles{}).Port(context.Background(), textureSource{})
+	It("fails when there is nothing to port", func(ctx SpecContext) {
+		_, err := application.NewTexturePortService(sharedFiles{}).Port(ctx, textureSource{})
 		Expect(err).To(MatchError(application.ErrNoTextures))
 
-		_, err = application.NewTexturePortService(sharedFiles{}).Port(context.Background(),
+		_, err = application.NewTexturePortService(sharedFiles{}).Port(ctx,
 			textureSource{textures: []application.SourceTexture{texture("x.png", errors.New("bad"))}})
 		Expect(err).To(MatchError(application.ErrNoTextures))
 	})

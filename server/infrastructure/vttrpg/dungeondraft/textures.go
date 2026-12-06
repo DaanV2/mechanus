@@ -11,8 +11,6 @@ const (
 	ResourceTextures = "res://textures/"
 	// SharedFolder is where ported textures are in the shared assets folder.
 	SharedFolder = "dungeondraft"
-	// SharedPrefix is the prefix of the asset reference of a ported texture.
-	sharedRefPrefix = "shared:/" + SharedFolder + "/"
 )
 
 // SharedName returns the path, in the shared assets folder, of a Dungeondraft texture, such as
@@ -94,7 +92,7 @@ func (a *Archive) Textures() (textures []Texture, skipped []string) {
 		}
 		shared, ok := SharedName(info.source)
 		if !ok || !a.Has(info.path) {
-			skipped = append(skipped, fmt.Sprintf("%s: no usable image", info.source))
+			skipped = append(skipped, info.source+": no usable image")
 
 			continue
 		}

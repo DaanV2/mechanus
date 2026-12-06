@@ -24,7 +24,7 @@ var _ = Describe("Manager.WriteShared", func() {
 		Expect(manager.WriteShared("dungeondraft/walls/wood.png", []byte("one"))).To(Succeed())
 		Expect(manager.WriteShared("dungeondraft/walls/wood.png", []byte("two"))).To(Succeed())
 
-		got, err := os.ReadFile(filepath.Join(dir, "shared", "dungeondraft", "walls", "wood.png"))
+		got, err := os.ReadFile(filepath.Join(dir, "shared", "dungeondraft", "walls", "wood.png")) // #nosec G304 -- a temporary folder
 		Expect(err).ToNot(HaveOccurred())
 		Expect(string(got)).To(Equal("two"))
 

@@ -10,12 +10,11 @@ import (
 )
 
 const (
-	pckMagic       = "GDPC"
-	pckVersion     = 1 // Godot 3, which Dungeondraft is built on
-	pckReserved    = 16
-	pckMaxEntries  = 1_000_000
-	pckMaxPathLen  = 4096
-	pckEntryFooter = 8 + 8 + 16 // offset, size, md5
+	pckMagic      = "GDPC"
+	pckVersion    = 1 // Godot 3, which Dungeondraft is built on
+	pckReserved   = 16
+	pckMaxEntries = 1_000_000
+	pckMaxPathLen = 4096
 
 	// MaxEntrySize is the largest file read from an archive, in bytes.
 	MaxEntrySize = 64 << 20
@@ -38,7 +37,7 @@ type Archive struct {
 
 // OpenArchive opens a Godot 3 package (format version 1) and reads its directory. Close it when done.
 func OpenArchive(filename string) (*Archive, error) {
-	f, err := os.Open(filename)
+	f, err := os.Open(filename) // #nosec G304 -- the file the user points to
 	if err != nil {
 		return nil, fmt.Errorf("opening archive: %w", err)
 	}

@@ -28,14 +28,16 @@ var (
 
 // SourceMap is a map read from the file of another map maker.
 type SourceMap interface {
-	// ImageData is the content of the map's image.
+	// ImageData is the content of the map's image, empty for a map that has none.
 	ImageData() []byte
-	// ImageExtension is the file extension of the image, including the dot.
+	// ImageExtension is the file extension of the image, including the dot, empty for a map that has none.
 	ImageExtension() (string, error)
-	// BattleMap converts the map to a battle map showing the image at imageRef.
+	// BattleMap converts the map to a battle map showing the image at imageRef, which is empty without an image.
 	BattleMap(name, imageRef string) (*scenes.BattleMap, error)
 	// Dropped describes what of the map a battle map can't hold.
 	Dropped() []string
+	// MissingAssets lists the shared assets the map needs that aren't there. The map is converted without them.
+	MissingAssets() []string
 }
 
 // MapReader reads a map file.
@@ -78,6 +80,7 @@ type ImportedMap struct {
 	ImagePath      string
 	Columns, Rows  int
 	Dropped        []string // What of the map was left out
+	Missing        []string // Shared assets the map needs that are not there, such as textures that were not ported
 	SceneProblem   error    // Why the scene's configuration can't be loaded, nil when it can
 }
 
@@ -147,7 +150,9 @@ func (s *MapImportService) read(file, name string, result *ImportedMap) (*scenes
 	if err != nil {
 		return nil, fmt.Errorf("reading map: %w", err)
 	}
-	result.ImagePath = path.Join(importedImagesFolder, name+ext)
+	if ext != "" {
+		result.ImagePath = path.Join(importedImagesFolder, name+ext)
+	}
 	result.MapPath = path.Join(importedMapsFolder, name+scenes.BattleMapExtension)
 
 	battleMap, err := source.BattleMap(name, result.ImagePath)
@@ -156,6 +161,7 @@ func (s *MapImportService) read(file, name string, result *ImportedMap) (*scenes
 	}
 	result.Columns, result.Rows = battleMap.Grid.Columns, battleMap.Grid.Rows
 	result.Dropped = source.Dropped()
+	result.Missing = source.MissingAssets()
 
 	return &scenes.BattleMapFiles{
 		MapPath:   result.MapPath,
