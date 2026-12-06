@@ -55,17 +55,17 @@ The system SHALL convert a Dungeondraft map (`.dungeondraft_map`) into a battle 
 
 #### Scenario: Import Dungeondraft
 - **WHEN** the GM imports a Dungeondraft map and the textures it uses are ported
-- **THEN** a battle map file with the grid and layers for its floors, terrain, cave, walls, paths, objects and roofs is written to the target scene folder
+- **THEN** a battle map file with the grid and layers for its terrain, floors, walls, doors and props is written to the target scene folder, without an image
 - **AND** each layer refers to a texture in `shared:/dungeondraft/`
 - **AND** the grid size matches the Universal VTT export of the same map
 
 #### Scenario: Textures not ported
 - **WHEN** the map uses textures that are not in `shared/dungeondraft/`
-- **THEN** the battle map is written in full, with a flat colour for each missing texture
+- **THEN** the battle map is written in full, with a flat colour for each missing floor, wall or terrain texture and without the props and doors whose texture is missing
 - **AND** the command lists the missing textures, exits with an error, and says to run `mechanus maps import-assets` and import again with `--force`
 
 #### Scenario: Data not converted
-- **WHEN** the map has lights, water, texts, shadows or building wear
+- **WHEN** the map has lights, roofs, texts, paths, cave drawings, tiles, shadows or building wear
 - **THEN** they are left out and the command lists what it left out
 
 #### Scenario: Unknown format version

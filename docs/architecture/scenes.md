@@ -285,7 +285,7 @@ server/
 
 - Battle map play: token control (`controlled_by`), fog of war, walls and other layer kinds ([M3](../openspec/README.md#m3--live-play-on-the-battle-map)). Any logged in user can move any token until a GM role and per entity control exist; paired devices can only pan and zoom. A spawned entity without a position isn't drawn until it is moved.
 - The `initiative` and `custom` overlays, and the `entities` overlay on views other than the battle map.
-- Authoring: no tooling or API to create / edit scene and room configs (files have to be written by hand). Their images and videos can be managed in the app, and `mechanus maps import` adds battle maps from Universal VTT files (not yet from Dungeondraft's own map files).
+- Authoring: no tooling or API to create / edit scene and room configs (files have to be written by hand). Their images and videos can be managed in the app, and `mechanus maps import` adds battle maps from Universal VTT files and from Dungeondraft's own map files, the latter drawn with textures that `mechanus maps import-assets` copies from an installed Dungeondraft.
 - Remembering which scene was active across a server restart.
 - No drivers other than the screen and MQTT drivers: Hue, Matter, Home Assistant, Spotify, iTunes.
 - Device statuses are polled by the GM view, not pushed when a device drops out.

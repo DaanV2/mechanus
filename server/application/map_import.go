@@ -9,7 +9,13 @@ import (
 	"strings"
 
 	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/logging"
+	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
+	"go.opentelemetry.io/otel/attribute"
 )
+
+// MapImportLogger is the logger prefix of the map import.
+const MapImportLogger logging.Prefixed = "map-import"
 
 const (
 	// The folders of a scene an imported map is written to, as in docs/configuration/battle-maps.md
@@ -98,6 +104,21 @@ func NewMapImportService(sceneLookup MapSceneLookup, folders MapSceneFolders, re
 
 // Import converts a map file into a battle map and writes it, with its image, into the folder of a scene.
 func (s *MapImportService) Import(ctx context.Context, in MapImport) (*ImportedMap, error) {
+	ctx, span := startSpan(ctx, "map_import.Import")
+	defer span.End()
+
+	result, err := s.importMap(ctx, in)
+	xtrace.Fail(span, err)
+	if result != nil {
+		span.SetAttributes(attrSceneID.String(result.SceneID), attribute.Int("map.missing", len(result.Missing)))
+		MapImportLogger.Info(ctx, "Imported map", "scene", result.SceneID, "file", filepath.Base(in.File),
+			"mode", in.Mode, "dropped", len(result.Dropped), "missing", len(result.Missing))
+	}
+
+	return result, err
+}
+
+func (s *MapImportService) importMap(ctx context.Context, in MapImport) (*ImportedMap, error) {
 	result, name, err := importTarget(in)
 	if err != nil {
 		return nil, err

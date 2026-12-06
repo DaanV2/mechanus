@@ -51,6 +51,13 @@ var _ = Describe("Driver", func() {
 		manager = screens.NewScreenManager()
 		driver = screen.NewDriver(manager, assets.NewStore(fstest.MapFS{
 			"scenes/tavern/maps/tavern.map.json": {Data: []byte(tavernMap)},
+			"scenes/tavern/maps/shapes.map.json": {Data: []byte(`{"version": 0, "grid": {"cell_size": 256, "columns": 4, "rows": 4}, "layers": [
+		{"id": "floor", "kind": "polygon", "asset": "shared:/rug.png", "color": "#aabbcc", "texels_per_cell": 256, "opacity": 0.5,
+		 "points": [{"x":0,"y":0},{"x":2,"y":0},{"x":2,"y":2}], "holes": [[{"x":1,"y":0},{"x":1,"y":1},{"x":0,"y":1}]]},
+		{"id": "rock", "kind": "polygon", "color": "#112233", "points": [{"x":0,"y":0},{"x":1,"y":0},{"x":1,"y":1}]},
+		{"id": "wall", "kind": "path", "asset": "shared:/rug.png", "width": 0.25, "loop": true, "points": [{"x":0,"y":0},{"x":2,"y":0}]},
+		{"id": "props", "kind": "entities", "instance_groups": [{"id": "b", "asset": "shared:/barrel.png", "instances": [{"x": 1, "y": 1, "scale": {"x": 2, "y": 2}, "mirror": true, "color": "#445566"}]}]}
+	]}`)},
 			"scenes/tavern/maps/broken.map.json": {Data: []byte(`{"version": 7}`)},
 			"scenes/tavern/maps/lost.map.json":   {Data: []byte(`{"grid": {"cell_size": 1, "columns": 1, "rows": 1}, "layers": [{"id": "a", "kind": "image", "asset": "gone.png"}]}`)},
 			"scenes/tavern/images/floor.png":     {Data: []byte("floor")},
@@ -140,6 +147,36 @@ var _ = Describe("Driver", func() {
 		Expect(groups[0].Asset.Url).To(HavePrefix("/assets/shared/barrel.png?v="))
 		Expect(groups[0].Size).To(Equal(vectors.Vector2D{X: 1, Y: 1}))
 		Expect(groups[0].Instances).To(Equal([]scenes.Instance{{X: 1, Y: 1}, {X: 2, Y: 1, Rotation: 45}}))
+	})
+
+	It("sends polygons, paths and the appearance of instances", func() {
+		st, err := driver.State(ref, &scenes.ScreenInstruction{View: scenes.ViewBattleMap, Asset: "maps/shapes.map.json"})
+		Expect(err).ToNot(HaveOccurred())
+		Expect(st.Layers).To(HaveLen(4))
+
+		floor := st.Layers[0]
+		Expect(floor.Kind).To(Equal(scenes.MapLayerPolygon))
+		Expect(floor.Asset.Url).To(HavePrefix("/assets/shared/rug.png"))
+		Expect(floor.Points).To(HaveLen(3))
+		Expect(floor.Holes).To(HaveLen(1))
+		Expect(floor.Color).To(Equal("#aabbcc"))
+		Expect(floor.TexelsPerCell).To(Equal(256.0))
+		Expect(floor.Opacity).To(Equal(0.5))
+
+		// A polygon can be a colour alone
+		Expect(st.Layers[1].Asset).To(BeNil())
+		Expect(st.Layers[1].Color).To(Equal("#112233"))
+		Expect(st.Layers[1].Opacity).To(Equal(1.0))
+
+		wall := st.Layers[2]
+		Expect(wall.Kind).To(Equal(scenes.MapLayerPath))
+		Expect(wall.Width).To(Equal(0.25))
+		Expect(wall.Loop).To(BeTrue())
+
+		instance := st.Layers[3].InstanceGroups[0].Instances[0]
+		Expect(instance.Mirror).To(BeTrue())
+		Expect(instance.Scale).To(Equal(&vectors.Vector2D{X: 2, Y: 2}))
+		Expect(instance.Color).To(Equal("#445566"))
 	})
 
 	It("converts all of it to the message sent to screens", func() {

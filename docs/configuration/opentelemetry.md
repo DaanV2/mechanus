@@ -138,6 +138,7 @@ Spans worth searching for:
 | `devices.Apply` | One instruction to one device: `device.id`, `device.integration`, `scene.id`, `scene.target` |
 | `devices.Update` | A moved token or camera sent to one device: `device.id`, `device.integration` |
 | `screen.InitialSetup`, `screen.MoveEntity`, `screen.SetCamera` | A message of a screen, a trace of its own linked to the connection. A refused action has `screen.action.refused` |
+| `map_import.Import`, `texture_port.Port` | Importing a map into a scene, copying textures to the shared assets (`scene.id`, `texture.count`, `texture.failed`, `map.missing`) |
 | `websocket.CheckSession` | The periodic check of a screen connection's token |
 | `mqtt.Connected`, `mqtt.PublishSceneEvent` | (Re)connecting to the broker, announcing a scene change |
 | `server.build`, `server.start`, `lifecycle.*` | Startup and shutdown |
