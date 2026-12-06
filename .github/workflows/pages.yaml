@@ -1,10 +1,10 @@
 name: 📚 Docs site
 env:
   FORCE_COLOR: true
-  # The site lives at https://<owner>.github.io/<repo>/, schema.json is published next to it.
+  # The site lives at https://<owner>.github.io/<repo>/, schema.json is published next to it
+  # (SCHEMA_URL is set per job: Pages host names are lowercase, an expression cannot lowercase).
   BASE_PATH: /${{ github.event.repository.name }}
   REPO_URL: ${{ github.server_url }}/${{ github.repository }}
-  SCHEMA_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/schema.json
 
 # Builds on every change to the docs or to what the settings reference is generated from;
 # only a push to main deploys. Needs "Pages > Source: GitHub Actions" in the repo settings.
@@ -44,6 +44,9 @@ jobs:
       - name: 📦 Checkout Repository
         uses: actions/checkout@v7
 
+      - name: 🔗 Resolve the Pages URL
+        run: echo "SCHEMA_URL=https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${{ github.event.repository.name }}/schema.json" >> "$GITHUB_ENV"
+
       - name: ⚒️ Setup Node.js Environment
         uses: actions/setup-node@v7
         with:
@@ -61,6 +64,12 @@ jobs:
       - name: ⚒️ Setup Project
         working-directory: docs/site
         run: npm ci
+
+      # The type check, the build and the settings page all read static/schema.json, which the
+      # server generates (`mechanus config schema`).
+      - name: 🧬 Generate the config schema
+        working-directory: docs/site
+        run: npm run prepare:content
 
       # Check-only variants of `npm run lint`, which rewrites files instead of failing.
       - name: 🎨 Formatting
