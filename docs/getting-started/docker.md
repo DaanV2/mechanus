@@ -67,7 +67,7 @@ What each part does:
 - `INITIALIZE_ADMIN_*` creates the first admin account when the database has none. Leave them out and the server creates `admin` with a random password, printed once in `docker logs mechanus`. Once the account exists these variables are ignored.
 - `--restart unless-stopped` starts the container again after a reboot (as long as Docker itself starts on boot, the default on Linux; enable _Start Docker Desktop when you sign in_ on Windows/macOS).
 
-Then open `http://localhost:8080` and continue with [Getting started → Log in](./README.md#2-log-in).
+Then open `http://localhost:8080` and continue with [Log in and connect](./connect.md#log-in).
 
 Day-to-day commands:
 
@@ -214,7 +214,7 @@ On Windows PowerShell, use `-v "${PWD}:/backup"`. Your `config` folder is a norm
 
 ## Troubleshooting
 
-- **The page doesn't load from other devices**: check the host firewall allows the published port, see [Getting started → Connect the other devices](./README.md#3-connect-the-other-devices).
+- **The page doesn't load from other devices**: check the host firewall allows the published port, see [Log in and connect → Connect the other devices](./connect.md#connect-the-other-devices).
 - **`port is already allocated`**: something else uses 8080 on the host. Publish another port, e.g. `-p 8081:8080`, and open `http://<host>:8081`.
 - **Lost the generated admin password**: it is only printed on the start that created the account. Search the log with `docker logs mechanus 2>&1 | grep -A2 "admin account"`; if the container was recreated since, the log is gone.
 - **Scenes don't show up**: check the mount with `docker exec mechanus ls /app/.config/scenes`. An empty listing means the host path is wrong (or, on Docker Desktop, not shared).

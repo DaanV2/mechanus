@@ -41,6 +41,7 @@ export const sections = [
           }
         ]
       },
+      { title: 'Log in and connect', slug: 'connect', source: 'getting-started/connect.md' },
       {
         title: 'Set up a screen',
         slug: 'screen',
