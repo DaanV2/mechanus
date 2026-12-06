@@ -51,8 +51,39 @@ The system SHALL NOT replace or remove files of a scene unless the GM asks for i
 - **THEN** the import fails and nothing is removed
 
 ### Requirement: Import Dungeondraft
-The system SHALL convert a Dungeondraft map into a battle map file.
+The system SHALL convert a Dungeondraft map (`.dungeondraft_map`) into a battle map file whose layers refer to textures ported from Dungeondraft.
 
 #### Scenario: Import Dungeondraft
-- **WHEN** the GM imports a Dungeondraft map
-- **THEN** a battle map file with the map image and grid is created
+- **WHEN** the GM imports a Dungeondraft map and the textures it uses are ported
+- **THEN** a battle map file with the grid and layers for its floors, terrain, cave, walls, paths, objects and roofs is written to the target scene folder
+- **AND** each layer refers to a texture in `shared:/dungeondraft/`
+- **AND** the grid size matches the Universal VTT export of the same map
+
+#### Scenario: Textures not ported
+- **WHEN** the map uses textures that are not in `shared/dungeondraft/`
+- **THEN** the battle map is written in full, with a flat colour for each missing texture
+- **AND** the command lists the missing textures, exits with an error, and says to run `mechanus maps import-assets` and import again with `--force`
+
+#### Scenario: Data not converted
+- **WHEN** the map has lights, water, texts, shadows or building wear
+- **THEN** they are left out and the command lists what it left out
+
+#### Scenario: Unknown format version
+- **WHEN** the file's `world.format` is not a version the system knows
+- **THEN** the import fails and nothing is written or removed
+
+### Requirement: Port Dungeondraft textures
+The system SHALL copy the default textures of a Dungeondraft installation into the shared assets folder.
+
+#### Scenario: Port the textures
+- **WHEN** the GM runs `mechanus maps import-assets`, optionally with the installation folder
+- **THEN** each texture under `res://textures/` of `Dungeondraft.pck` is written as PNG to `shared/dungeondraft/` with the same path
+- **AND** the command reports how many were written
+
+#### Scenario: Installation not found
+- **WHEN** no `Dungeondraft.pck` is in the given or default folder
+- **THEN** the command fails, says where it looked, and suggests passing the folder
+
+#### Scenario: Not redistributed
+- **WHEN** the system is built or released
+- **THEN** it contains no Dungeondraft textures; they only ever come from the user's own installation

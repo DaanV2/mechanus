@@ -62,7 +62,7 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 **Goal**: a GM can create and edit scenes, variants and the room setup from the app, and import existing maps, without touching JSON files.
 
 - [`add-scene-editor`](./changes/add-scene-editor/): scene and room editors, preview
-- [`add-map-import`](./changes/add-map-import/): Universal VTT and Dungeondraft
+- [`add-map-import`](./changes/add-map-import/): Universal VTT and Dungeondraft (texture port, layers over shared textures)
 - Scene state keyed by campaign + scene: part of [`add-campaign-sessions`](./changes/add-campaign-sessions/) (M5)
 
 ### M3 — Live play on the battle map
@@ -113,6 +113,7 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 Changes that don't belong to a milestone yet.
 
 - [`add-map-walls-and-lights`](./changes/add-map-walls-and-lights/): wall, door and light layers, kept when importing maps; waits on a feature that uses them
+- [`improve-dungeondraft-render`](./changes/improve-dungeondraft-render/): water, texts, shadows and building wear when importing Dungeondraft maps
 - [`fix-known-small-issues`](./changes/fix-known-small-issues/): development compose uploads, eslint on generated code, nav bar login button, unused storage code, server keeps running when it can't listen
 - [`extend-observability`](./changes/extend-observability/): own metrics and a dashboard, browser errors, one user key in the logs
 - [`speed-up-ci`](./changes/speed-up-ci/): Playwright and arm64 image build times
