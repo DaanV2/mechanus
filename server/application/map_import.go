@@ -111,6 +111,11 @@ func (s *MapImportService) Import(ctx context.Context, in MapImport) (*ImportedM
 	xtrace.Fail(span, err)
 	if result != nil {
 		span.SetAttributes(attrSceneID.String(result.SceneID), attribute.Int("map.missing", len(result.Missing)))
+		if len(result.Missing) > 0 {
+			// Everything needed to fix it: where each missing asset has to be put, below the shared folder of the app config folder
+			MapImportLogger.Warn(ctx, "Map needs textures that are not in the shared assets, upload them there or run maps import-assets",
+				"scene", result.SceneID, "assets", result.Missing)
+		}
 		MapImportLogger.Info(ctx, "Imported map", "scene", result.SceneID, "file", filepath.Base(in.File),
 			"mode", in.Mode, "dropped", len(result.Dropped), "missing", len(result.Missing))
 	}

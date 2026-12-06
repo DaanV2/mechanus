@@ -35,7 +35,7 @@
 
 ## 5. Deferred work
 
-- [x] 5.1 Record everything the Dungeondraft import leaves out in the open change `improve-dungeondraft-render` (roofs, cave, tiles, paths, water, texts, shadows, building wear, blended terrain edges, floor rotation, levels, asset packs), and lights in `add-map-walls-and-lights`
+- [x] 5.1 Record everything the Dungeondraft import leaves out in the open change `improve-dungeondraft-render` (roofs, cave, tiles, paths, water, texts, shadows, building wear, floor rotation, levels, asset packs), and the blended terrain edges in `add-terrain-blending`, and lights in `add-map-walls-and-lights`
 
 ## Workflow follow-up
 

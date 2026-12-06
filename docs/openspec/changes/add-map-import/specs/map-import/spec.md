@@ -63,6 +63,7 @@ The system SHALL convert a Dungeondraft map (`.dungeondraft_map`) into a battle 
 - **WHEN** the map uses textures that are not in `shared/dungeondraft/`
 - **THEN** the battle map is written in full, with a flat colour for each missing floor, wall or terrain texture and without the props and doors whose texture is missing
 - **AND** the command lists the missing textures, exits with an error, and says to run `mechanus maps import-assets` and import again with `--force`
+- **AND** a warning in the log names every missing asset path, so it can be uploaded to the shared assets by hand
 
 #### Scenario: Data not converted
 - **WHEN** the map has lights, roofs, texts, paths, cave drawings, tiles, shadows or building wear
