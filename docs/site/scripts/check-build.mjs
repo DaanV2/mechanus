@@ -11,7 +11,7 @@ const must = (file) => {
 };
 
 must('index.html');
-must('guides/config-builder/index.html');
+must('tools/config-builder/index.html');
 must('reference/settings/index.html');
 must('404.html');
 must('schema.json');

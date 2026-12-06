@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('the home page links every section', async ({ page }) => {
   await page.goto('./');
-  for (const name of ['Get started', 'Guides', 'Reference', 'Concepts', 'Developer']) {
+  for (const name of ['Get started', 'Guides', 'Tools', 'Reference', 'Concepts', 'Developer']) {
     await expect(page.getByRole('heading', { name })).toBeVisible();
   }
 });

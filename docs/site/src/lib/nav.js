@@ -61,7 +61,6 @@ export const sections = [
     slug: 'guides',
     description: 'Set up your room: scenes, battle maps, integrations and the database.',
     items: [
-      { title: 'Config builder', slug: 'config-builder' },
       { title: 'Battle maps', slug: 'battle-maps', source: 'configuration/battle-maps.md' },
       {
         title: 'Scene and room files',
@@ -71,6 +70,12 @@ export const sections = [
       { title: 'Integrations', slug: 'integrations', source: 'configuration/integrations.md' },
       { title: 'Database', slug: 'database', source: 'configuration/database.md' }
     ]
+  },
+  {
+    title: 'Tools',
+    slug: 'tools',
+    description: 'Interactive helpers that build files for you.',
+    items: [{ title: 'Config builder', slug: 'config-builder' }]
   },
   {
     title: 'Reference',
