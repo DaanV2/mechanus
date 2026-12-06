@@ -18,9 +18,9 @@
 
 ## 3. Config schema and builder
 
-- [ ] 3.1 Add `mechanus config schema` in `server/cmd/config/`, walking the registered config sets and printing a JSON Schema (2020-12) with `default`, `description`, `x-mechanus-flag` and `x-mechanus-env`, redacting secret defaults, marking computed defaults, and allowing an optional `$schema` property
-- [ ] 3.2 Add missing descriptions to every flag and a Ginkgo test that fails on an undescribed flag, on a key in `docs/examples/config.yaml` that the schema lacks, on `docs/examples/config.yaml` not validating against the schema, and on a config file with a `$schema` key failing to load
-- [ ] 3.3 Logs and traces: none beyond the existing `cmd/` logging; confirm against the Observability checklist and say so in the PR body
+- [x] 3.1 Add `mechanus config schema` in `server/cmd/config/`, walking the registered config sets and printing a JSON Schema (2020-12) with `default`, `description`, `x-mechanus-flag` and `x-mechanus-env`, redacting secret defaults, marking computed defaults, and allowing an optional `$schema` property
+- [x] 3.2 Add missing descriptions to every flag and a Ginkgo test that fails on an undescribed flag, on a key in `docs/examples/config.yaml` that the schema lacks, on `docs/examples/config.yaml` not validating against the schema, and on a config file with a `$schema` key failing to load
+- [x] 3.3 Logs and traces: none beyond the existing `cmd/` logging; confirm against the Observability checklist and say so in the PR body
 - [ ] 3.4 Pages workflow builds the server, generates the schema, passes it to the site build and publishes it as `schema.json` at the site root
 - [ ] 3.5 Build the config builder page: schema-driven form, YAML serializer omitting defaults, preview with the `yaml-language-server` `$schema` modeline, copy, download, config locations per OS
 - [ ] 3.6 Tests: unit test of the YAML serializer; Playwright test that changing a setting updates the preview, the download is valid YAML, and the built site serves `schema.json` as valid JSON

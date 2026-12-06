@@ -139,3 +139,8 @@ func getValue[T any](c *Config, name string) T {
 
 	return v.Value()
 }
+
+// Name returns the name of the config set, such as "server".
+func (c *Config) Name() string {
+	return c.name
+}
