@@ -1,6 +1,6 @@
 # Mechanus (WIP)
 
-[![⚙️ CI](https://github.com/DaanV2/mechanus/actions/workflows/checks.yaml/badge.svg)](https://github.com/DaanV2/mechanus/actions/workflows/checks.yaml)
+[![⚙️ CI](https://github.com/DaanV2/mechanus/actions/workflows/ci.yaml/badge.svg)](https://github.com/DaanV2/mechanus/actions/workflows/ci.yaml)
 
 This project provides software for a local vttrpg / gaming setup, by managing multiple screens/clients/players/dm to help create a ttrpg experience using hardware, allowing a virtual table screen, scenery screens etc.
 
