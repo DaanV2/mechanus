@@ -16,4 +16,4 @@ Default port is `8080` (`--server.port` / `SERVER_PORT`); see [configuration/con
 
 ConnectRPC also exposes gRPC reflection and gRPC health endpoints for tooling.
 
-See [architecture/communication.md](../architecture/communication.md) for protocol details and [architecture/authentication.md](../architecture/authentication.md) for how requests are authenticated.
+See [architecture/communication.md](../architecture/communication/README.md) for protocol details and [architecture/authentication.md](../architecture/authentication.md) for how requests are authenticated.

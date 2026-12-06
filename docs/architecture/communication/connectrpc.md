@@ -1,0 +1,23 @@
+# ConnectRPC (gRPC)
+
+Used for request/response flows: login, user management, campaign CRUD, scene control.
+
+**Proto definitions:** `server/proto/` compiled with [Buf](https://github.com/bufbuild/buf). Generated Go code (server) and TypeScript stubs (client, `src/proto/`) are both produced from the same sources.
+
+Current services:
+
+| Service           | Proto package  | Purpose                                                                     |
+| ----------------- | -------------- | --------------------------------------------------------------------------- |
+| `LoginService`    | `users/v1`     | Authenticate and issue JWTs                                                 |
+| `UserService`     | `users/v1`     | User CRUD, admin list / password reset                                      |
+| `CampaignService` | `campaigns/v1` | Create, get, list, update and (soft) delete campaigns, and list / add / remove their players. Members and admins see a campaign; its owner (creator) and admins manage it; players can leave |
+| `SceneService`    | `scenes/v1`    | GM scene control: list scenes, activate a scene, switch variant, get the active scene with its entities, reveal / hide / spawn / remove / move entities, reset a scene to its config, the status of the room's devices (any logged-in user) |
+| `DeviceService`   | `devices/v1`   | Pair a device (server stream) and refresh its tokens without a login; confirm a pairing, list, revoke and bind devices as an admin |
+| `AssetService`    | `assets/v1`    | List, rename and delete scene and shared assets (any logged-in user). Uploads are plain HTTP, see [scene assets](./assets.md) |
+
+ConnectRPC is called from the browser using either the Connect protocol or gRPC-web over HTTP/2. A gRPC reflection endpoint and gRPC health endpoint are available for tooling and infrastructure probes.
+
+**Client:** `client/src/lib/api/client.ts` sets up the transport; service-specific files (`users_v1.ts`, `campaigns_v1.ts`, etc.) wrap the generated stubs.
+
+**Server:** `infrastructure/transport/routers` assembles the route table. gRPC interceptors (logging, auth, telemetry) are wired in `infrastructure/transport/grpc`. Security policies belong in the message handler rather than an interceptor, see [authentication.md](../authentication.md#where-security-checks-go).
+

@@ -106,7 +106,27 @@ export const sections = [
       { title: 'Architecture', slug: 'architecture', source: 'architecture/README.md' },
       { title: 'Server', slug: 'server', source: 'architecture/server.md' },
       { title: 'Client', slug: 'client', source: 'architecture/client.md' },
-      { title: 'Communication', slug: 'communication', source: 'architecture/communication.md' },
+      {
+        title: 'Communication',
+        slug: 'communication',
+        source: 'architecture/communication/README.md'
+      },
+      {
+        title: 'ConnectRPC',
+        slug: 'connectrpc',
+        source: 'architecture/communication/connectrpc.md'
+      },
+      {
+        title: 'Screen WebSocket protocol',
+        slug: 'screen-protocol',
+        source: 'architecture/communication/websocket.md'
+      },
+      {
+        title: 'Scene assets',
+        slug: 'scene-assets',
+        source: 'architecture/communication/assets.md'
+      },
+      { title: 'MQTT', slug: 'mqtt', source: 'architecture/communication/mqtt.md' },
       { title: 'Authentication', slug: 'authentication', source: 'architecture/authentication.md' },
       { title: 'Database schema', slug: 'database-schema', source: 'architecture/database.md' },
       { title: 'Observability', slug: 'observability', source: 'architecture/observability.md' },
