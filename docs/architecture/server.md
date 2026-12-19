@@ -67,7 +67,7 @@ All technical adapters. See dedicated sub-docs for detail:
 cmd/server.go
   └─► components.BuildServer(ctx)
         └─► cmpts.Components.AfterInitialize(ctx)   // DB migrations, key loading, …
-  └─► server.Listen()                                // non-blocking HTTP/2 listener
+  └─► server.Listen()                                // in the background, a failure (port in use, bad certificate) starts the shutdown and exits non-zero
   └─► <-ctx.Done()                                   // wait for SIGINT / SIGTERM
   └─► cmpts.Components.BeforeShutdown(ctx)           // drain / unregister
   └─► server.Shutdown(ctx)                           // graceful HTTP shutdown (1 min timeout)
