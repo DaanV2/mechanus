@@ -401,24 +401,24 @@ func toEntities(entities []application.ActiveEntity) []*scenesv1.Entity {
 
 // SetLayerGroupVisible implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) SetLayerGroupVisible(ctx context.Context, req *connect.Request[scenesv1.SetLayerGroupVisibleRequest]) (*connect.Response[scenesv1.SetLayerGroupVisibleResponse], error) {
-	jwt, err := requireRole(ctx, roles.User)
-	if err != nil {
+	if _, err := requireRole(ctx, roles.User); err != nil {
 		return nil, err
 	}
 
-	return s.setLayerGroupVisible(ctx, jwt.Claims.User.ID, req.Msg.GetGroup(), req.Msg.GetVisible())
+	return s.setLayerGroupVisible(ctx, req.Msg.GetGroup(), req.Msg.GetVisible())
 }
 
-// setLayerGroupVisible shows or hides the layer group on behalf of the user, the caller has done the checks.
-func (s *SceneServiceHandler) setLayerGroupVisible(ctx context.Context, userID, group string, visible bool) (*connect.Response[scenesv1.SetLayerGroupVisibleResponse], error) {
-	logger := SceneLogger.From(ctx, "userId", userID, "group", group, "visible", visible)
+// setLayerGroupVisible shows or hides the layer group, the caller has done the checks.
+func (s *SceneServiceHandler) setLayerGroupVisible(ctx context.Context, group string, visible bool) (*connect.Response[scenesv1.SetLayerGroupVisibleResponse], error) {
+	logger := SceneLogger.From(ctx, "group", group, "visible", visible)
 
 	t, err := s.scenes.SetLayerGroup(ctx, group, visible)
 	deviceErrs, err := splitDeviceErrors(t, err)
 	if err != nil {
-		logger.Warn("could not show / hide layer group", "error", err)
+		failed := sceneError(err)
+		logger.Log(failureLevel(failed), "could not show / hide layer group", "error", err)
 
-		return nil, sceneError(err)
+		return nil, failed
 	}
 	logger.Info("changed layer group visibility", "deviceErrors", len(deviceErrs))
 

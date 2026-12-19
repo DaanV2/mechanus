@@ -75,6 +75,19 @@ var _ = Describe("Logging a failed scene call", func() {
 		}),
 	)
 
+	It("adds the group to a refused layer change, at the level of its code", func(specCtx SpecContext) {
+		ctx, logs := util_test.CaptureLogs(asUser(specCtx))
+		req := connect.NewRequest(&scenesv1.SetLayerGroupVisibleRequest{Group: "roof"})
+
+		err := util_test.Call(ctx, handler.SetLayerGroupVisible, req, interceptor)
+
+		Expect(connect.CodeOf(err)).To(Equal(connect.CodeFailedPrecondition))
+		Expect(logs.Lines()).To(ConsistOf(
+			And(haveLevel("info"), HaveKeyWithValue("group", "roof")),
+			haveLevel("info"),
+		))
+	})
+
 	It("logs device statuses that can't be read once", func(specCtx SpecContext) {
 		ctx, logs := util_test.CaptureLogs(asUser(specCtx))
 
