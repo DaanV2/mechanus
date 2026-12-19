@@ -23,6 +23,8 @@ service SceneService {
   rpc RemoveEntity(RemoveEntityRequest) returns (RemoveEntityResponse) {}
   // Move an entity of the active scene on the battle map
   rpc MoveEntity(MoveEntityRequest) returns (MoveEntityResponse) {}
+  // Link an entity of the active scene to a character, whose player then controls it; an empty ID unlinks
+  rpc SetEntityCharacter(SetEntityCharacterRequest) returns (SetEntityCharacterResponse) {}
   // Throw away what happened in a scene during play, so it starts again from its configuration.
   // The active scene is reset in place and the room's devices follow; another scene starts fresh on its next activation
   rpc Reset(ResetSceneRequest) returns (ResetSceneResponse) {}
@@ -151,12 +153,23 @@ enum EntityKind {
 }
 
 // An entity present in the active scene
+message SetEntityCharacterRequest {
+  string entity_id = 1;
+  string character_id = 2; // Empty to unlink
+}
+
+message SetEntityCharacterResponse {
+  ActiveScene active = 1;
+  repeated string device_errors = 2;
+}
+
 message Entity {
   string id = 1;
   EntityKind kind = 2;
   string name = 3;
   bool hidden = 4; // Hidden from the screens
   optional Position position = 5; // Where it was moved to during play, unset when it stands where the battle map places it
+  string character_id = 6; // The character the entity is linked to, empty for none
 }
 
 // A position on a battle map, in grid units

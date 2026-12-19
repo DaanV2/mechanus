@@ -11,6 +11,7 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/screen"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
 	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
 	scenesv1 "github.com/DaanV2/mechanus/server/proto/scenes/v1"
@@ -63,7 +64,8 @@ var _ = Describe("SceneServiceHandler", func() {
 		sceneService := application.NewSceneService(configStore, stateStore, configStore,
 			monitor.Track(screen.NewDriver(screenManager, assetStore)),
 		)
-		handler = grpc.NewSceneServiceHandler(sceneService, monitor, configStore)
+		characters := application.NewCharacterService(repositories.NewCharacterRepository(db))
+		handler = grpc.NewSceneServiceHandler(sceneService, monitor, configStore, characters)
 		userContext = withUser(util_test.CreateGM())
 	})
 
@@ -116,6 +118,11 @@ var _ = Describe("SceneServiceHandler", func() {
 		}),
 		Entry("spawn entity", func(ctx context.Context) error {
 			_, err := handler.SpawnEntity(ctx, connect.NewRequest(&scenesv1.SpawnEntityRequest{EntityId: "goblin"}))
+
+			return err
+		}),
+		Entry("link entity to character", func(ctx context.Context) error {
+			_, err := handler.SetEntityCharacter(ctx, connect.NewRequest(&scenesv1.SetEntityCharacterRequest{EntityId: "goblin"}))
 
 			return err
 		}),

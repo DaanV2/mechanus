@@ -146,6 +146,7 @@ func (s *Scene) Entities() []Entity {
 			return
 		}
 		e.Hidden = es.Hidden
+		e.CharacterID = es.CharacterID
 		result = append(result, e)
 	}
 

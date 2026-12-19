@@ -38,6 +38,8 @@ type EntityState struct {
 	Hidden   bool              `json:"hidden"`             // Hidden from players
 	Removed  bool              `json:"removed"`            // Defeated, fled, or otherwise no longer present
 	Position *vectors.Vector2D `json:"position,omitempty"` // Where it was moved to during play, in grid units. Nil keeps the position from the battle map
+	// The character the GM linked the entity to, empty for none
+	CharacterID string `json:"character_id,omitempty"`
 }
 
 // Camera is the part of a battle map a screen shows.
@@ -99,6 +101,18 @@ func (s *State) SetHidden(entityID string, hidden bool) error {
 		return fmt.Errorf("%q: %w", entityID, ErrEntityNotFound)
 	}
 	es.Hidden = hidden
+	s.Entities[entityID] = es
+
+	return nil
+}
+
+// SetCharacter links an entity to a character, or unlinks it with an empty ID.
+func (s *State) SetCharacter(entityID, characterID string) error {
+	es, ok := s.Entities[entityID]
+	if !ok || es.Removed {
+		return fmt.Errorf("%q: %w", entityID, ErrEntityNotFound)
+	}
+	es.CharacterID = characterID
 	s.Entities[entityID] = es
 
 	return nil

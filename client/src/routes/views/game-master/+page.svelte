@@ -6,7 +6,11 @@
   import type { MechanusError } from '$lib/components/errors';
   import NavBar from '$lib/components/nav-bar.svelte';
   import { userHandler } from '$lib/handlers/user';
-  import { createSceneClient } from '$lib/stores/clients';
+  import {
+    createCampaignClient,
+    createCharacterClient,
+    createSceneClient
+  } from '$lib/stores/clients';
   import {
     Badge,
     Button,
@@ -69,6 +73,23 @@
     }
   }
 
+  // The characters entities can be linked to, from every campaign
+  let characterItems = $state<{ value: string; name: string }[]>([]);
+
+  async function loadCharacters() {
+    const [characters, campaigns] = await Promise.all([
+      createCharacterClient().list({}),
+      createCampaignClient().list({})
+    ]);
+    characterItems = [
+      { value: '', name: 'None' },
+      ...characters.characters.map((character) => ({
+        value: character.id,
+        name: `${character.name} (${campaigns.campaigns.find((c) => c.id === character.campaignId)?.name ?? '?'})`
+      }))
+    ];
+  }
+
   async function load() {
     const client = createSceneClient();
     const [list, current] = await Promise.all([client.list({}), client.getActive({})]);
@@ -97,6 +118,8 @@
     run(() => createSceneClient().setVariant({ variantId }));
   const setHidden = (entity: Entity, hidden: boolean) =>
     run(() => createSceneClient().setEntityHidden({ entityId: entity.id, hidden }));
+  const setCharacter = (entity: Entity, characterId: string) =>
+    run(() => createSceneClient().setEntityCharacter({ entityId: entity.id, characterId }));
   const remove = (entity: Entity) =>
     run(() => createSceneClient().removeEntity({ entityId: entity.id }));
 
@@ -146,7 +169,7 @@
     }
 
     try {
-      await load();
+      await Promise.all([load(), loadCharacters()]);
     } catch (err) {
       errorObj = err instanceof Error ? err : new Error('An unexpected error occurred.');
     }
@@ -234,6 +257,7 @@
           <TableHeadCell>Name</TableHeadCell>
           <TableHeadCell>Kind</TableHeadCell>
           <TableHeadCell>Status</TableHeadCell>
+          <TableHeadCell>Character</TableHeadCell>
           <TableHeadCell><span class="sr-only">Actions</span></TableHeadCell>
         </TableHead>
         <TableBody>
@@ -245,6 +269,17 @@
                 <Badge color={entity.hidden ? 'gray' : 'green'}>
                   {entity.hidden ? 'Hidden' : 'Visible'}
                 </Badge>
+              </TableBodyCell>
+              <TableBodyCell>
+                <Select
+                  size="sm"
+                  aria-label={`Character of ${entity.name || entity.id}`}
+                  items={characterItems}
+                  placeholder=""
+                  value={entity.characterId}
+                  disabled={busy}
+                  onchange={(event) => setCharacter(entity, event.currentTarget.value)}
+                />
               </TableBodyCell>
               <TableBodyCell class="space-x-1 text-right">
                 {#if entity.hidden}
@@ -266,7 +301,7 @@
             </TableBodyRow>
           {:else}
             <TableBodyRow>
-              <TableBodyCell colspan={4}>No entities in this scene</TableBodyCell>
+              <TableBodyCell colspan={5}>No entities in this scene</TableBodyCell>
             </TableBodyRow>
           {/each}
         </TableBody>

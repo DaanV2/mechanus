@@ -8,7 +8,6 @@ type User struct {
 	Username     string
 	Roles        pq.StringArray `gorm:"type:text[]"`
 	Campaigns    []*Campaign    `gorm:"many2many:user_campaigns"`
-	Characters   []*Character   `gorm:"many2many:user_characters"`
 	PasswordHash []byte
 }
 

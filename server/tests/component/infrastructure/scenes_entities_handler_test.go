@@ -11,6 +11,8 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/screen"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
 	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
 	scenesv1 "github.com/DaanV2/mechanus/server/proto/scenes/v1"
@@ -25,6 +27,7 @@ var _ = Describe("SceneServiceHandler entity controls", func() {
 		sceneService  *application.SceneService
 		screenManager *screens.ScreenManager
 		userContext   func(context.Context) context.Context
+		characters    *application.CharacterService
 	)
 
 	BeforeEach(func(setupCtx SpecContext) {
@@ -53,7 +56,8 @@ var _ = Describe("SceneServiceHandler entity controls", func() {
 
 		sceneService = application.NewSceneService(configStore, stateStore, configStore, driver)
 		sceneService.AddBattleMapDriver(driver)
-		handler = grpc.NewSceneServiceHandler(sceneService, application.NewDeviceMonitor(configStore, 0), configStore)
+		characters = application.NewCharacterService(repositories.NewCharacterRepository(db))
+		handler = grpc.NewSceneServiceHandler(sceneService, application.NewDeviceMonitor(configStore, 0), configStore, characters)
 		userContext = withUser(util_test.CreateGM())
 
 		_, err = handler.Activate(userContext(setupCtx), connect.NewRequest(&scenesv1.ActivateSceneRequest{SceneId: "cave"}))
@@ -238,5 +242,24 @@ var _ = Describe("SceneServiceHandler entity controls", func() {
 		Expect(connect.CodeOf(err)).To(Equal(connect.CodeUnauthenticated))
 		_, err = handler.Reset(ctx, connect.NewRequest(&scenesv1.ResetSceneRequest{SceneId: "cave"}))
 		Expect(connect.CodeOf(err)).To(Equal(connect.CodeUnauthenticated))
+	})
+	It("links an entity to a character and unlinks it", func(ctx SpecContext) {
+		character := &models.Character{Name: "Frodo", CampaignID: "campaign", OwnerID: "player"}
+		Expect(characters.Create(ctx, character)).To(Succeed())
+
+		link := func(characterID string) (string, error) {
+			resp, err := handler.SetEntityCharacter(userContext(ctx), connect.NewRequest(&scenesv1.SetEntityCharacterRequest{EntityId: "hero", CharacterId: characterID}))
+			if err != nil {
+				return "", err
+			}
+
+			return resp.Msg.GetActive().GetEntities()[0].GetCharacterId(), nil
+		}
+
+		Expect(link(character.ID)).To(Equal(character.ID))
+		Expect(link("")).To(BeEmpty())
+
+		_, err := link("nobody")
+		Expect(connect.CodeOf(err)).To(Equal(connect.CodeNotFound))
 	})
 })

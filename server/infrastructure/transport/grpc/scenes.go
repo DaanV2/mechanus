@@ -12,6 +12,7 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	scenesv1 "github.com/DaanV2/mechanus/server/proto/scenes/v1"
@@ -19,6 +20,11 @@ import (
 )
 
 var _ scenesv1connect.SceneServiceHandler = &SceneServiceHandler{}
+
+var (
+	// ErrCharacterNotFound is returned when an entity is linked to a character that does not exist.
+	ErrCharacterNotFound = errors.New("character not found")
+)
 
 const (
 	SceneLogger logging.Prefixed = "grpc-scenes"
@@ -39,14 +45,16 @@ type SceneServiceHandler struct {
 	scenes       *application.SceneService
 	devices      DeviceStatuses
 	configErrors ConfigErrors
+	characters   *application.CharacterService
 }
 
 // NewSceneServiceHandler creates a new SceneServiceHandler.
-func NewSceneServiceHandler(sceneService *application.SceneService, deviceStatuses DeviceStatuses, configErrors ConfigErrors) *SceneServiceHandler {
+func NewSceneServiceHandler(sceneService *application.SceneService, deviceStatuses DeviceStatuses, configErrors ConfigErrors, characters *application.CharacterService) *SceneServiceHandler {
 	return &SceneServiceHandler{
 		scenes:       sceneService,
 		devices:      deviceStatuses,
 		configErrors: configErrors,
+		characters:   characters,
 	}
 }
 
@@ -233,6 +241,45 @@ func (s *SceneServiceHandler) setEntityHidden(ctx context.Context, userID, entit
 	return connect.NewResponse(&scenesv1.SetEntityHiddenResponse{Active: s.active(), DeviceErrors: deviceErrs}), nil
 }
 
+// SetEntityCharacter implements scenesv1connect.SceneServiceHandler.
+func (s *SceneServiceHandler) SetEntityCharacter(ctx context.Context, req *connect.Request[scenesv1.SetEntityCharacterRequest]) (*connect.Response[scenesv1.SetEntityCharacterResponse], error) {
+	jwt, err := requireRole(ctx, roles.GM)
+	if err != nil {
+		return nil, err
+	}
+
+	characterID := req.Msg.GetCharacterId()
+	if characterID != "" {
+		if _, err := s.characters.Get(ctx, characterID); err != nil {
+			if persistence.IsNotExist(err) {
+				return nil, connect.NewError(connect.CodeNotFound, ErrCharacterNotFound)
+			}
+			SceneLogger.From(ctx, "characterId", characterID).Error("error retrieving character", "error", err)
+
+			return nil, connect.NewError(connect.CodeInternal, err)
+		}
+	}
+
+	return s.setEntityCharacter(ctx, jwt.Claims.User.ID, req.Msg.GetEntityId(), characterID)
+}
+
+// setEntityCharacter links the entity to the character on behalf of the user, the caller has done the checks.
+func (s *SceneServiceHandler) setEntityCharacter(ctx context.Context, userID, entityID, characterID string) (*connect.Response[scenesv1.SetEntityCharacterResponse], error) {
+	logger := SceneLogger.From(ctx, "userId", userID, "entityId", entityID, "characterId", characterID)
+
+	t, err := s.scenes.SetEntityCharacter(ctx, entityID, characterID)
+	deviceErrs, err := splitDeviceErrors(t, err)
+	if err != nil {
+		failed := sceneError(err)
+		logger.Log(failureLevel(failed), "could not link entity to character", "error", err)
+
+		return nil, failed
+	}
+	logger.Info("linked entity to character", "deviceErrors", len(deviceErrs))
+
+	return connect.NewResponse(&scenesv1.SetEntityCharacterResponse{Active: s.active(), DeviceErrors: deviceErrs}), nil
+}
+
 // SpawnEntity implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) SpawnEntity(ctx context.Context, req *connect.Request[scenesv1.SpawnEntityRequest]) (*connect.Response[scenesv1.SpawnEntityResponse], error) {
 	jwt, err := requireRole(ctx, roles.GM)
@@ -392,7 +439,7 @@ func fromEntityKind(kind scenesv1.EntityKind) scenes.EntityKind {
 func toEntities(entities []application.ActiveEntity) []*scenesv1.Entity {
 	result := make([]*scenesv1.Entity, 0, len(entities))
 	for _, e := range entities {
-		pe := &scenesv1.Entity{Id: e.ID, Kind: toEntityKind(e.Kind), Name: e.Name, Hidden: e.Hidden}
+		pe := &scenesv1.Entity{Id: e.ID, Kind: toEntityKind(e.Kind), Name: e.Name, Hidden: e.Hidden, CharacterId: e.CharacterID}
 		if e.Position != nil {
 			pe.Position = &scenesv1.Position{X: e.Position.X, Y: e.Position.Y}
 		}

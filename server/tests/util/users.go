@@ -22,7 +22,6 @@ func CreateUser() *models.User {
 		Username:     "username_" + id,
 		Roles:        []string{"user"},
 		Campaigns:    []*models.Campaign{},
-		Characters:   []*models.Character{},
 		PasswordHash: []byte("password12345"),
 	}
 }

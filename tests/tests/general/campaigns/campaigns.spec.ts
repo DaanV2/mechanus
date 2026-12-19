@@ -94,7 +94,9 @@ test.describe("campaigns", { tag: ["@campaigns"] }, () => {
       await page.getByRole("link", { name: campaignB.name }).click();
       await page.waitForURL(/\/campaigns\/view\/\?id=/);
       await expect(page).toHaveTitle("Campaign - " + campaignB.name);
-      await expect(page.getByText(userB.name, { exact: true })).toBeVisible();
+      await expect(
+        page.getByRole("list", { name: "Members" }).getByText(userB.name, { exact: true }),
+      ).toBeVisible();
     });
   });
 });

@@ -258,6 +258,18 @@ func (s *SceneService) SetEntityHidden(ctx context.Context, entityID string, hid
 	return s.change(ctx, func(sc *scenes.Scene) error { return sc.State.SetHidden(entityID, hidden) })
 }
 
+// SetEntityCharacter links an entity of the active scene to a character, or unlinks it with an empty ID.
+// The caller has checked that the character exists.
+func (s *SceneService) SetEntityCharacter(ctx context.Context, entityID, characterID string) (*scenes.Transition, error) {
+	ctx, span := startSpan(ctx, "scenes.SetEntityCharacter", attrEntityID.String(entityID))
+	defer span.End()
+
+	s.lock.Lock()
+	defer s.lock.Unlock()
+
+	return s.change(ctx, func(sc *scenes.Scene) error { return sc.State.SetCharacter(entityID, characterID) })
+}
+
 // SpawnEntity adds an entity to the active scene during play, at position when given. Without a
 // position, and not placed by the battle map, it isn't drawn on battle maps until it is moved.
 func (s *SceneService) SpawnEntity(ctx context.Context, entity scenes.Entity, position *vectors.Vector2D) (*scenes.Transition, error) {

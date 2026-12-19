@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { Campaign } from "../../lib/api/campaigns";
 import { callRPC, login as apiLogin } from "../../lib/api/client";
 import { User } from "../../lib/users/create";
 import { login } from "../../lib/users/login";
@@ -285,6 +286,36 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
         "the hero at the map's position": [heroPoint(4, 4), HERO],
         "the floor, where the hidden spy stands": [cell(5, 7), FLOOR],
       });
+    });
+  });
+  // Here rather than in general/, as the tests in this file are the ones that activate scenes
+  test("the GM links an entity to a character", async ({ page, request }) => {
+    const token = await apiLogin(request, User.createAdmin());
+    await callRPC(request, "scenes.v1.SceneService/Activate", { sceneId: SCENE }, token);
+    const campaign = await Campaign.create(request, token);
+    const { character } = await callRPC<{ character: { id: string } }>(
+      request,
+      "campaigns.v1.CharacterService/Create",
+      { campaignId: campaign.id, name: "Aragorn" },
+      token,
+    );
+
+    await login(page, User.createAdmin());
+    await page.goto("/views/game-master/");
+    const select = page.getByRole("combobox", { name: "Character of Hero" });
+
+    await test.step("by picking the character for the hero", async () => {
+      await select.selectOption({ label: `Aragorn (${campaign.name})` });
+      await expect(select).toBeEnabled();
+      await page.reload();
+      await expect(select).toHaveValue(character.id);
+    });
+
+    await test.step("by unlinking it again", async () => {
+      await select.selectOption({ label: "None" });
+      await expect(select).toBeEnabled();
+      await page.reload();
+      await expect(select).toHaveValue("");
     });
   });
 });

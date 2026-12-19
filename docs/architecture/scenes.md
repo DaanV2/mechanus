@@ -81,7 +81,7 @@ State only records what differs from or adds to the configuration. That keeps th
 | Concept          | Kind   | What it is                                                                                                                                        | Code                              |
 | ---------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
 | **Scene config** | config | A place or moment in the game. Starting entities, base instructions, variants, default variant. Not tied to a campaign: any campaign can use it, state is kept per campaign. | `engine/scenes.Config`            |
-| **Entity**       | config | Something present in the scene: `player`, `npc`, `enemy`, `object`. Can start hidden. Optionally links to a persisted character.                  | `engine/scenes.Entity`            |
+| **Entity**       | config | Something present in the scene: `player`, `npc`, `enemy`, `object`. Can start hidden. The GM can link it to a character during play (state).                  | `engine/scenes.Entity`            |
 | **Variant**      | config | An alternative state of a scene (night, rain, combat). Overrides base instructions per target. Has free-form tags (`time_of_day: night`).         | `engine/scenes.Variant`           |
 | **Instructions** | config | What every output should do, keyed by **target** per device kind (`Screens`, `Lights`, `Music`, `Custom`).                                        | `engine/scenes.Instructions`      |
 | **Target**       | config | A logical output name chosen by the GM (`table`, `wall`, `ambient`, `music`). Scenes only ever talk to targets, never to physical devices.        | map keys in `Instructions`        |
@@ -148,6 +148,7 @@ On battle maps, the state also holds where an entity was moved to during play (`
 | `Exit()`                       | Save state, deactivate. Intended for `BeforeShutdown`.                  |
 | `Active()`                     | Active scene + variant.                                                 |
 | `SetEntityHidden` / `SpawnEntity` / `RemoveEntity` | GM entity controls on the active scene; a transition, so only battle map screens are re-instructed and hidden entities are never sent. |
+| `SetEntityCharacter(entityID, characterID)` | Link an entity to a character, or unlink it, kept in the state. |
 | `MoveEntity(entityID, position)` | Store the position; screens showing a battle map get just the token through the `BattleMapDriver`. The first move of an entity re-instructs them instead, as the map may not draw it yet. Hidden entities are moved silently. |
 | `SetCamera(deviceID, camera)`  | Set the camera of the battle map targets the device shows; every device bound to those targets follows through the `BattleMapDriver`. |
 | `ActiveEntities()`             | Entities present in the active scene, hidden ones included, with their state position. |
