@@ -8,6 +8,8 @@ type Invite struct {
 	Model
 	CreatedBy string `gorm:"index"`
 	ExpiresAt time.Time
+	// The campaign the new account joins on sign-up, empty for none
+	CampaignID string
 	// Set once the invite is claimed, so it can't be used twice
 	UsedAt *time.Time
 	// The account created with the invite

@@ -24,7 +24,7 @@
   import type { User } from '../../proto/users/v1/users_pb';
 
   /** The roles an admin can hand out, from most to least permissions */
-  const ROLES = ['admin', 'operator', 'user', 'viewer'];
+  const ROLES = ['admin', 'operator', 'gm', 'user', 'viewer'];
 
   let users = $state<User[]>([]);
   let errorObj = $state<MechanusError>(null);

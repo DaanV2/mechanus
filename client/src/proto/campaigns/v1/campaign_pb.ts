@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file campaigns/v1/campaign.proto.
  */
 export const file_campaigns_v1_campaign: GenFile = /*@__PURE__*/
-  fileDesc("ChtjYW1wYWlnbnMvdjEvY2FtcGFpZ24ucHJvdG8SDGNhbXBhaWducy52MSI6ChVDcmVhdGVDYW1wYWlnblJlcXVlc3QSDAoEbmFtZRgBIAEoCRITCgtkZXNjcmlwdGlvbhgCIAEoCSJCChZDcmVhdGVDYW1wYWlnblJlc3BvbnNlEigKCGNhbXBhaWduGAEgASgLMhYuY2FtcGFpZ25zLnYxLkNhbXBhaWduIiAKEkdldENhbXBhaWduUmVxdWVzdBIKCgJpZBgBIAEoCSI/ChNHZXRDYW1wYWlnblJlc3BvbnNlEigKCGNhbXBhaWduGAEgASgLMhYuY2FtcGFpZ25zLnYxLkNhbXBhaWduIhYKFExpc3RDYW1wYWlnbnNSZXF1ZXN0IkIKFUxpc3RDYW1wYWlnbnNSZXNwb25zZRIpCgljYW1wYWlnbnMYASADKAsyFi5jYW1wYWlnbnMudjEuQ2FtcGFpZ24iRgoVVXBkYXRlQ2FtcGFpZ25SZXF1ZXN0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkiQgoWVXBkYXRlQ2FtcGFpZ25SZXNwb25zZRIoCghjYW1wYWlnbhgBIAEoCzIWLmNhbXBhaWducy52MS5DYW1wYWlnbiIjChVEZWxldGVDYW1wYWlnblJlcXVlc3QSCgoCaWQYASABKAkiGAoWRGVsZXRlQ2FtcGFpZ25SZXNwb25zZSIpChJMaXN0UGxheWVyc1JlcXVlc3QSEwoLY2FtcGFpZ25faWQYASABKAkiRAoTTGlzdFBsYXllcnNSZXNwb25zZRItCgdwbGF5ZXJzGAEgAygLMhwuY2FtcGFpZ25zLnYxLkNhbXBhaWduTWVtYmVyIjkKEEFkZFBsYXllclJlcXVlc3QSEwoLY2FtcGFpZ25faWQYASABKAkSEAoIdXNlcm5hbWUYAiABKAkiQQoRQWRkUGxheWVyUmVzcG9uc2USLAoGcGxheWVyGAEgASgLMhwuY2FtcGFpZ25zLnYxLkNhbXBhaWduTWVtYmVyIjsKE1JlbW92ZVBsYXllclJlcXVlc3QSEwoLY2FtcGFpZ25faWQYASABKAkSDwoHdXNlcl9pZBgCIAEoCSIWChRSZW1vdmVQbGF5ZXJSZXNwb25zZSK+AQoIQ2FtcGFpZ24SCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIuCgpjcmVhdGVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBItCgdtZW1iZXJzGAQgAygLMhwuY2FtcGFpZ25zLnYxLkNhbXBhaWduTWVtYmVyEhMKC2Rlc2NyaXB0aW9uGAUgASgJEhAKCG93bmVyX2lkGAYgASgJEhIKCmNhbl9tYW5hZ2UYByABKAgiKgoOQ2FtcGFpZ25NZW1iZXISCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCTK2BQoPQ2FtcGFpZ25TZXJ2aWNlElUKBkNyZWF0ZRIjLmNhbXBhaWducy52MS5DcmVhdGVDYW1wYWlnblJlcXVlc3QaJC5jYW1wYWlnbnMudjEuQ3JlYXRlQ2FtcGFpZ25SZXNwb25zZSIAEkwKA0dldBIgLmNhbXBhaWducy52MS5HZXRDYW1wYWlnblJlcXVlc3QaIS5jYW1wYWlnbnMudjEuR2V0Q2FtcGFpZ25SZXNwb25zZSIAElEKBExpc3QSIi5jYW1wYWlnbnMudjEuTGlzdENhbXBhaWduc1JlcXVlc3QaIy5jYW1wYWlnbnMudjEuTGlzdENhbXBhaWduc1Jlc3BvbnNlIgASVQoGVXBkYXRlEiMuY2FtcGFpZ25zLnYxLlVwZGF0ZUNhbXBhaWduUmVxdWVzdBokLmNhbXBhaWducy52MS5VcGRhdGVDYW1wYWlnblJlc3BvbnNlIgASVQoGRGVsZXRlEiMuY2FtcGFpZ25zLnYxLkRlbGV0ZUNhbXBhaWduUmVxdWVzdBokLmNhbXBhaWducy52MS5EZWxldGVDYW1wYWlnblJlc3BvbnNlIgASVAoLTGlzdFBsYXllcnMSIC5jYW1wYWlnbnMudjEuTGlzdFBsYXllcnNSZXF1ZXN0GiEuY2FtcGFpZ25zLnYxLkxpc3RQbGF5ZXJzUmVzcG9uc2UiABJOCglBZGRQbGF5ZXISHi5jYW1wYWlnbnMudjEuQWRkUGxheWVyUmVxdWVzdBofLmNhbXBhaWducy52MS5BZGRQbGF5ZXJSZXNwb25zZSIAElcKDFJlbW92ZVBsYXllchIhLmNhbXBhaWducy52MS5SZW1vdmVQbGF5ZXJSZXF1ZXN0GiIuY2FtcGFpZ25zLnYxLlJlbW92ZVBsYXllclJlc3BvbnNlIgBCQlpAZ2l0aHViLmNvbS9EYWFuVjIvbWVjaGFudXMvc2VydmVyL3Byb3RvL2NhbXBhaWducy92MTtjYW1wYWlnbnN2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("ChtjYW1wYWlnbnMvdjEvY2FtcGFpZ24ucHJvdG8SDGNhbXBhaWducy52MSI6ChVDcmVhdGVDYW1wYWlnblJlcXVlc3QSDAoEbmFtZRgBIAEoCRITCgtkZXNjcmlwdGlvbhgCIAEoCSJCChZDcmVhdGVDYW1wYWlnblJlc3BvbnNlEigKCGNhbXBhaWduGAEgASgLMhYuY2FtcGFpZ25zLnYxLkNhbXBhaWduIiAKEkdldENhbXBhaWduUmVxdWVzdBIKCgJpZBgBIAEoCSI/ChNHZXRDYW1wYWlnblJlc3BvbnNlEigKCGNhbXBhaWduGAEgASgLMhYuY2FtcGFpZ25zLnYxLkNhbXBhaWduIhYKFExpc3RDYW1wYWlnbnNSZXF1ZXN0IkIKFUxpc3RDYW1wYWlnbnNSZXNwb25zZRIpCgljYW1wYWlnbnMYASADKAsyFi5jYW1wYWlnbnMudjEuQ2FtcGFpZ24iRgoVVXBkYXRlQ2FtcGFpZ25SZXF1ZXN0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkiQgoWVXBkYXRlQ2FtcGFpZ25SZXNwb25zZRIoCghjYW1wYWlnbhgBIAEoCzIWLmNhbXBhaWducy52MS5DYW1wYWlnbiIjChVEZWxldGVDYW1wYWlnblJlcXVlc3QSCgoCaWQYASABKAkiGAoWRGVsZXRlQ2FtcGFpZ25SZXNwb25zZSIpChJMaXN0UGxheWVyc1JlcXVlc3QSEwoLY2FtcGFpZ25faWQYASABKAkiRAoTTGlzdFBsYXllcnNSZXNwb25zZRItCgdwbGF5ZXJzGAEgAygLMhwuY2FtcGFpZ25zLnYxLkNhbXBhaWduTWVtYmVyIjkKEEFkZFBsYXllclJlcXVlc3QSEwoLY2FtcGFpZ25faWQYASABKAkSEAoIdXNlcm5hbWUYAiABKAkiQQoRQWRkUGxheWVyUmVzcG9uc2USLAoGcGxheWVyGAEgASgLMhwuY2FtcGFpZ25zLnYxLkNhbXBhaWduTWVtYmVyIjsKE1JlbW92ZVBsYXllclJlcXVlc3QSEwoLY2FtcGFpZ25faWQYASABKAkSDwoHdXNlcl9pZBgCIAEoCSIWChRSZW1vdmVQbGF5ZXJSZXNwb25zZSLSAQoIQ2FtcGFpZ24SCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIuCgpjcmVhdGVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBItCgdtZW1iZXJzGAQgAygLMhwuY2FtcGFpZ25zLnYxLkNhbXBhaWduTWVtYmVyEhMKC2Rlc2NyaXB0aW9uGAUgASgJEhAKCG93bmVyX2lkGAYgASgJEhIKCmNhbl9tYW5hZ2UYByABKAgSEgoKY2FuX2RlbGV0ZRgIIAEoCCIqCg5DYW1wYWlnbk1lbWJlchIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJMrYFCg9DYW1wYWlnblNlcnZpY2USVQoGQ3JlYXRlEiMuY2FtcGFpZ25zLnYxLkNyZWF0ZUNhbXBhaWduUmVxdWVzdBokLmNhbXBhaWducy52MS5DcmVhdGVDYW1wYWlnblJlc3BvbnNlIgASTAoDR2V0EiAuY2FtcGFpZ25zLnYxLkdldENhbXBhaWduUmVxdWVzdBohLmNhbXBhaWducy52MS5HZXRDYW1wYWlnblJlc3BvbnNlIgASUQoETGlzdBIiLmNhbXBhaWducy52MS5MaXN0Q2FtcGFpZ25zUmVxdWVzdBojLmNhbXBhaWducy52MS5MaXN0Q2FtcGFpZ25zUmVzcG9uc2UiABJVCgZVcGRhdGUSIy5jYW1wYWlnbnMudjEuVXBkYXRlQ2FtcGFpZ25SZXF1ZXN0GiQuY2FtcGFpZ25zLnYxLlVwZGF0ZUNhbXBhaWduUmVzcG9uc2UiABJVCgZEZWxldGUSIy5jYW1wYWlnbnMudjEuRGVsZXRlQ2FtcGFpZ25SZXF1ZXN0GiQuY2FtcGFpZ25zLnYxLkRlbGV0ZUNhbXBhaWduUmVzcG9uc2UiABJUCgtMaXN0UGxheWVycxIgLmNhbXBhaWducy52MS5MaXN0UGxheWVyc1JlcXVlc3QaIS5jYW1wYWlnbnMudjEuTGlzdFBsYXllcnNSZXNwb25zZSIAEk4KCUFkZFBsYXllchIeLmNhbXBhaWducy52MS5BZGRQbGF5ZXJSZXF1ZXN0Gh8uY2FtcGFpZ25zLnYxLkFkZFBsYXllclJlc3BvbnNlIgASVwoMUmVtb3ZlUGxheWVyEiEuY2FtcGFpZ25zLnYxLlJlbW92ZVBsYXllclJlcXVlc3QaIi5jYW1wYWlnbnMudjEuUmVtb3ZlUGxheWVyUmVzcG9uc2UiAEJCWkBnaXRodWIuY29tL0RhYW5WMi9tZWNoYW51cy9zZXJ2ZXIvcHJvdG8vY2FtcGFpZ25zL3YxO2NhbXBhaWduc3YxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message campaigns.v1.CreateCampaignRequest
@@ -372,11 +372,18 @@ export type Campaign = Message<"campaigns.v1.Campaign"> & {
   ownerId: string;
 
   /**
-   * Whenever the calling user may edit, delete and manage the players of the campaign
+   * Whenever the calling user may edit and manage the players of the campaign
    *
    * @generated from field: bool can_manage = 7;
    */
   canManage: boolean;
+
+  /**
+   * Whenever the calling user may delete the campaign
+   *
+   * @generated from field: bool can_delete = 8;
+   */
+  canDelete: boolean;
 };
 
 /**
@@ -429,7 +436,7 @@ export const CampaignService: GenService<{
     output: typeof CreateCampaignResponseSchema;
   },
   /**
-   * Get a single campaign, only available to admins and members of the campaign
+   * Get a single campaign, only available to GMs, admins and members of the campaign
    *
    * @generated from rpc campaigns.v1.CampaignService.Get
    */
@@ -439,7 +446,7 @@ export const CampaignService: GenService<{
     output: typeof GetCampaignResponseSchema;
   },
   /**
-   * List the campaigns, admins see all campaigns, other users only the campaigns they are in
+   * List the campaigns, GMs and admins see all campaigns, other users only the campaigns they are in
    *
    * @generated from rpc campaigns.v1.CampaignService.List
    */
@@ -449,7 +456,7 @@ export const CampaignService: GenService<{
     output: typeof ListCampaignsResponseSchema;
   },
   /**
-   * Update the name and description of a campaign, only available to admins and the owner of the campaign
+   * Update the name and description of a campaign, only available to GMs, admins and the owner of the campaign
    *
    * @generated from rpc campaigns.v1.CampaignService.Update
    */
@@ -469,7 +476,7 @@ export const CampaignService: GenService<{
     output: typeof DeleteCampaignResponseSchema;
   },
   /**
-   * List the players of a campaign, only available to admins and members of the campaign
+   * List the players of a campaign, only available to GMs, admins and members of the campaign
    *
    * @generated from rpc campaigns.v1.CampaignService.ListPlayers
    */
@@ -479,7 +486,7 @@ export const CampaignService: GenService<{
     output: typeof ListPlayersResponseSchema;
   },
   /**
-   * Add an existing user to a campaign, only available to admins and the owner of the campaign
+   * Add an existing user to a campaign, only available to GMs, admins and the owner of the campaign
    *
    * @generated from rpc campaigns.v1.CampaignService.AddPlayer
    */
@@ -489,7 +496,7 @@ export const CampaignService: GenService<{
     output: typeof AddPlayerResponseSchema;
   },
   /**
-   * Remove a player from a campaign, available to admins and the owner of the campaign,
+   * Remove a player from a campaign, available to GMs, admins and the owner of the campaign,
    * and to players removing themselves. The owner can't be removed
    *
    * @generated from rpc campaigns.v1.CampaignService.RemovePlayer

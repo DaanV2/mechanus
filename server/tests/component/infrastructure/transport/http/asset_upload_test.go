@@ -46,15 +46,15 @@ var _ = Describe("AssetUploadHandler", func() {
 
 	token := func(ctx context.Context, userRole roles.Role) string {
 		GinkgoHelper()
-		user := util_test.CreateUser()
+		user := util_test.CreateGM()
 		user.Roles = []string{userRole.String()}
 		tokens, err := jwts.CreateSession(ctx, user, authentication.GrantPassword)
 		Expect(err).ShouldNot(HaveOccurred())
 
 		return tokens.Access
 	}
-	asUser := func(ctx context.Context) http.Header {
-		return http.Header{"Authorization": {"Bearer " + token(ctx, roles.User)}}
+	asGM := func(ctx context.Context) http.Header {
+		return http.Header{"Authorization": {"Bearer " + token(ctx, roles.GM)}}
 	}
 
 	call := func(ctx context.Context, method string, headers http.Header, sceneID, p, body string) *httptest.ResponseRecorder {
@@ -86,7 +86,7 @@ var _ = Describe("AssetUploadHandler", func() {
 	}
 
 	It("saves the body as an asset of the scene", func(ctx SpecContext) {
-		rec := upload(ctx, asUser(ctx), "cave", "maps/cave.webp", "a cave")
+		rec := upload(ctx, asGM(ctx), "cave", "maps/cave.webp", "a cave")
 		Expect(rec.Code).To(Equal(http.StatusCreated), rec.Body.String())
 		Expect(rec.Header().Get("Content-Type")).To(Equal("application/json"))
 
@@ -102,10 +102,10 @@ var _ = Describe("AssetUploadHandler", func() {
 
 	DescribeTable("refuses without writing anything",
 		func(ctx SpecContext, sceneID, p, body string, status int) {
-			Expect(upload(ctx, asUser(ctx), "", "taken.png", "taken").Code).To(Equal(http.StatusCreated))
+			Expect(upload(ctx, asGM(ctx), "", "taken.png", "taken").Code).To(Equal(http.StatusCreated))
 			before := files()
 
-			Expect(upload(ctx, asUser(ctx), sceneID, p, body).Code).To(Equal(status))
+			Expect(upload(ctx, asGM(ctx), sceneID, p, body).Code).To(Equal(status))
 			Expect(files()).To(Equal(before))
 		},
 		Entry("path traversal", "", "../rooms/room.png", "x", http.StatusBadRequest),
@@ -134,6 +134,9 @@ var _ = Describe("AssetUploadHandler", func() {
 		Entry("a viewer", func(ctx context.Context) http.Header {
 			return http.Header{"Authorization": {"Bearer " + token(ctx, roles.Viewer)}}
 		}, http.StatusForbidden),
+		Entry("a user without the gm role", func(ctx context.Context) http.Header {
+			return http.Header{"Authorization": {"Bearer " + token(ctx, roles.User)}}
+		}, http.StatusForbidden),
 		Entry("a paired device", func(ctx context.Context) http.Header {
 			tokens, err := jwts.CreateDeviceSession(ctx, "tv-1", "Table TV")
 			Expect(err).ShouldNot(HaveOccurred())
@@ -149,7 +152,7 @@ var _ = Describe("AssetUploadHandler", func() {
 	)
 
 	It("only accepts POST", func(ctx SpecContext) {
-		rec := call(ctx, http.MethodGet, asUser(ctx), "", "logo.png", "")
+		rec := call(ctx, http.MethodGet, asGM(ctx), "", "logo.png", "")
 		Expect(rec.Code).To(Equal(http.StatusMethodNotAllowed))
 		Expect(rec.Header().Get("Allow")).To(Equal(http.MethodPost))
 	})

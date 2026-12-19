@@ -36,7 +36,7 @@ func NewAssetServiceHandler(manager *assets.Manager) *AssetServiceHandler {
 
 // List implements assetsv1connect.AssetServiceHandler.
 func (a *AssetServiceHandler) List(ctx context.Context, req *connect.Request[assetsv1.ListAssetsRequest]) (*connect.Response[assetsv1.ListAssetsResponse], error) {
-	if _, err := requireRole(ctx, roles.User); err != nil {
+	if _, err := requireRole(ctx, roles.GM); err != nil {
 		return nil, err
 	}
 
@@ -60,7 +60,7 @@ func (a *AssetServiceHandler) list(ctx context.Context, sceneID string) (*connec
 
 // Rename implements assetsv1connect.AssetServiceHandler.
 func (a *AssetServiceHandler) Rename(ctx context.Context, req *connect.Request[assetsv1.RenameAssetRequest]) (*connect.Response[assetsv1.RenameAssetResponse], error) {
-	jwt, err := requireRole(ctx, roles.User)
+	jwt, err := requireRole(ctx, roles.GM)
 	if err != nil {
 		return nil, err
 	}
@@ -81,7 +81,7 @@ func (a *AssetServiceHandler) rename(ctx context.Context, userID, sceneID, from,
 
 // Delete implements assetsv1connect.AssetServiceHandler.
 func (a *AssetServiceHandler) Delete(ctx context.Context, req *connect.Request[assetsv1.DeleteAssetRequest]) (*connect.Response[assetsv1.DeleteAssetResponse], error) {
-	jwt, err := requireRole(ctx, roles.User)
+	jwt, err := requireRole(ctx, roles.GM)
 	if err != nil {
 		return nil, err
 	}

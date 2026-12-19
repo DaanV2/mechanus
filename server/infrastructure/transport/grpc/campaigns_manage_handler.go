@@ -17,13 +17,16 @@ import (
 )
 
 // Who may do what with a campaign:
-//   - admins and members can see a campaign and its players, everyone else gets "not found"
-//   - admins and the owner (the user who created it) can edit, delete and add / remove players
+//   - GMs, admins and members can see a campaign and its players, everyone else gets "not found"
+//   - GMs, admins and the owner (the user who created it) can edit it and add / remove players
+//   - admins and the owner can delete it
 //   - players can remove themselves (leave the campaign), except the owner, who can't be removed at all
 
 var (
 	// ErrNotCampaignOwner is returned when a member tries to manage a campaign they don't own.
-	ErrNotCampaignOwner = errors.New("only the owner of the campaign or an admin can do this")
+	ErrNotCampaignOwner = errors.New("only the owner of the campaign, a GM or an admin can do this")
+	// ErrNotCampaignDeleter is returned when someone who may not delete a campaign tries to.
+	ErrNotCampaignDeleter = errors.New("only the owner of the campaign or an admin can delete it")
 	// ErrInvalidPlayerUsername is returned when a player is added without a username.
 	ErrInvalidPlayerUsername = errors.New("username cannot be empty")
 	// ErrPlayerNotFound is returned when the user to add or remove doesn't exist or isn't a player.
@@ -68,7 +71,7 @@ func (c *CampaignServiceHandler) update(ctx context.Context, jwt authentication.
 
 	CampaignLogger.From(ctx, "campaignId", campaign.ID, "userId", jwt.Claims.User.ID).Info("campaign updated")
 
-	return connect.NewResponse(&campaignsv1.UpdateCampaignResponse{Campaign: toCampaign(campaign, canManage(jwt, campaign))}), nil
+	return connect.NewResponse(&campaignsv1.UpdateCampaignResponse{Campaign: toCampaign(jwt, campaign)}), nil
 }
 
 // Delete implements campaignsv1connect.CampaignServiceHandler.
@@ -78,9 +81,12 @@ func (c *CampaignServiceHandler) Delete(ctx context.Context, req *connect.Reques
 		return nil, err
 	}
 
-	campaign, err := c.manageableCampaign(ctx, jwt, req.Msg.GetId())
+	campaign, err := c.visibleCampaign(ctx, jwt, req.Msg.GetId())
 	if err != nil {
 		return nil, err
+	}
+	if !canDelete(jwt, campaign) {
+		return nil, connect.NewError(connect.CodePermissionDenied, ErrNotCampaignDeleter)
 	}
 
 	return c.delete(ctx, jwt, campaign)
@@ -212,7 +218,7 @@ func (c *CampaignServiceHandler) removePlayer(ctx context.Context, campaign *mod
 }
 
 // visibleCampaign looks up the campaign. It answers not found when the campaign doesn't exist, or when the caller is neither
-// an admin nor a member, so campaign ids can't be probed.
+// a GM, an admin nor a member, so campaign ids can't be probed.
 func (c *CampaignServiceHandler) visibleCampaign(ctx context.Context, jwt authentication.JWTContext, id string) (*models.Campaign, error) {
 	if id == "" {
 		return nil, connect.NewError(connect.CodeInvalidArgument, xerrors.ErrNotExist)
@@ -228,7 +234,7 @@ func (c *CampaignServiceHandler) visibleCampaign(ctx context.Context, jwt authen
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 
-	if !jwt.IsAuthenicatedWithRole(roles.Admin) && !isMember(campaign, jwt.Claims.User.ID) {
+	if !jwt.IsAuthenicatedWithRole(roles.GM) && !isMember(campaign, jwt.Claims.User.ID) {
 		return nil, connect.NewError(connect.CodeNotFound, xerrors.ErrNotExist)
 	}
 
@@ -248,11 +254,16 @@ func (c *CampaignServiceHandler) manageableCampaign(ctx context.Context, jwt aut
 	return campaign, nil
 }
 
-// canManage tells whenever the caller may edit, delete and manage the players of the campaign: admins and the campaign owner.
+// canManage tells whenever the caller may edit the campaign and manage its players: GMs, admins and the owner.
 func canManage(jwt authentication.JWTContext, campaign *models.Campaign) bool {
-	if jwt.IsAuthenicatedWithRole(roles.Admin) {
-		return true
-	}
+	return jwt.IsAuthenicatedWithRole(roles.GM) || isOwner(jwt, campaign)
+}
 
+// canDelete tells whenever the caller may delete the campaign: admins and the owner.
+func canDelete(jwt authentication.JWTContext, campaign *models.Campaign) bool {
+	return jwt.IsAuthenicatedWithRole(roles.Admin) || isOwner(jwt, campaign)
+}
+
+func isOwner(jwt authentication.JWTContext, campaign *models.Campaign) bool {
 	return campaign.OwnerID != "" && campaign.OwnerID == jwt.Claims.User.ID
 }

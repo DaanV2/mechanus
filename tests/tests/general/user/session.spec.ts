@@ -114,7 +114,7 @@ test.describe("screen websocket", { tag: ["@users", "@auth", "@screens"] }, () =
       await signup(page, user);
     });
 
-    await test.step("by opening the player view, whose screen only users may open", async () => {
+    await test.step("by opening the player view, whose screen the example room opens to players", async () => {
       const websocket = page.waitForEvent("websocket");
       await page.goto("/views/players/");
 

@@ -304,6 +304,19 @@ var _ = Describe("CampaignServiceHandler", func() {
 			Expect(list(withUser(carol)(ctx))).To(ConsistOf(campaign.GetId()))
 		})
 
+		It("lets a gm add players to a campaign they are not in", func(ctx SpecContext) {
+			gm := util_test.CreateGM()
+			Expect(userRepo.Create(ctx, gm)).To(Succeed())
+			campaign := create(aliceContext(ctx), "Fellowship")
+
+			Expect(add(withUser(gm)(ctx), campaign.GetId(), bob.Username)).To(Succeed())
+			Expect(list(withUser(gm)(ctx))).To(ConsistOf(campaign.GetId()))
+
+			By("not letting the gm delete it")
+			_, err := handler.Delete(withUser(gm)(ctx), connect.NewRequest(&campaignsv1.DeleteCampaignRequest{Id: campaign.GetId()}))
+			Expect(connect.CodeOf(err)).To(Equal(connect.CodePermissionDenied))
+		})
+
 		It("refuses players that aren't the owner", func(ctx SpecContext) {
 			carol := util_test.CreateUser()
 			Expect(userRepo.Create(ctx, carol)).To(Succeed())

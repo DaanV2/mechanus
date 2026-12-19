@@ -47,11 +47,11 @@ const (
 
 // InviteServiceClient is a client for the users.v1.InviteService service.
 type InviteServiceClient interface {
-	// Create a single use invite, requires the admin role
+	// Create a single use invite, requires the gm role
 	Create(context.Context, *connect.Request[v1.CreateInviteRequest]) (*connect.Response[v1.CreateInviteResponse], error)
-	// List the invites that can still be used, requires the admin role
+	// List the invites that can still be used, requires the gm role. Only admins see the invites of others
 	List(context.Context, *connect.Request[v1.ListInvitesRequest]) (*connect.Response[v1.ListInvitesResponse], error)
-	// Revoke an invite so it can't be used anymore, requires the admin role
+	// Revoke an invite so it can't be used anymore, requires the gm role. Only admins revoke the invites of others
 	Revoke(context.Context, *connect.Request[v1.RevokeInviteRequest]) (*connect.Response[v1.RevokeInviteResponse], error)
 	// Check whenever an invite can still be used, needs no login
 	Check(context.Context, *connect.Request[v1.CheckInviteRequest]) (*connect.Response[v1.CheckInviteResponse], error)
@@ -139,11 +139,11 @@ func (c *inviteServiceClient) Accept(ctx context.Context, req *connect.Request[v
 
 // InviteServiceHandler is an implementation of the users.v1.InviteService service.
 type InviteServiceHandler interface {
-	// Create a single use invite, requires the admin role
+	// Create a single use invite, requires the gm role
 	Create(context.Context, *connect.Request[v1.CreateInviteRequest]) (*connect.Response[v1.CreateInviteResponse], error)
-	// List the invites that can still be used, requires the admin role
+	// List the invites that can still be used, requires the gm role. Only admins see the invites of others
 	List(context.Context, *connect.Request[v1.ListInvitesRequest]) (*connect.Response[v1.ListInvitesResponse], error)
-	// Revoke an invite so it can't be used anymore, requires the admin role
+	// Revoke an invite so it can't be used anymore, requires the gm role. Only admins revoke the invites of others
 	Revoke(context.Context, *connect.Request[v1.RevokeInviteRequest]) (*connect.Response[v1.RevokeInviteResponse], error)
 	// Check whenever an invite can still be used, needs no login
 	Check(context.Context, *connect.Request[v1.CheckInviteRequest]) (*connect.Response[v1.CheckInviteResponse], error)

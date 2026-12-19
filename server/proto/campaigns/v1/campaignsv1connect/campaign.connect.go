@@ -58,19 +58,19 @@ const (
 type CampaignServiceClient interface {
 	// Create a new campaign, the calling user becomes its owner and a member of it
 	Create(context.Context, *connect.Request[v1.CreateCampaignRequest]) (*connect.Response[v1.CreateCampaignResponse], error)
-	// Get a single campaign, only available to admins and members of the campaign
+	// Get a single campaign, only available to GMs, admins and members of the campaign
 	Get(context.Context, *connect.Request[v1.GetCampaignRequest]) (*connect.Response[v1.GetCampaignResponse], error)
-	// List the campaigns, admins see all campaigns, other users only the campaigns they are in
+	// List the campaigns, GMs and admins see all campaigns, other users only the campaigns they are in
 	List(context.Context, *connect.Request[v1.ListCampaignsRequest]) (*connect.Response[v1.ListCampaignsResponse], error)
-	// Update the name and description of a campaign, only available to admins and the owner of the campaign
+	// Update the name and description of a campaign, only available to GMs, admins and the owner of the campaign
 	Update(context.Context, *connect.Request[v1.UpdateCampaignRequest]) (*connect.Response[v1.UpdateCampaignResponse], error)
 	// Delete a campaign, only available to admins and the owner of the campaign. The campaign is soft deleted
 	Delete(context.Context, *connect.Request[v1.DeleteCampaignRequest]) (*connect.Response[v1.DeleteCampaignResponse], error)
-	// List the players of a campaign, only available to admins and members of the campaign
+	// List the players of a campaign, only available to GMs, admins and members of the campaign
 	ListPlayers(context.Context, *connect.Request[v1.ListPlayersRequest]) (*connect.Response[v1.ListPlayersResponse], error)
-	// Add an existing user to a campaign, only available to admins and the owner of the campaign
+	// Add an existing user to a campaign, only available to GMs, admins and the owner of the campaign
 	AddPlayer(context.Context, *connect.Request[v1.AddPlayerRequest]) (*connect.Response[v1.AddPlayerResponse], error)
-	// Remove a player from a campaign, available to admins and the owner of the campaign,
+	// Remove a player from a campaign, available to GMs, admins and the owner of the campaign,
 	// and to players removing themselves. The owner can't be removed
 	RemovePlayer(context.Context, *connect.Request[v1.RemovePlayerRequest]) (*connect.Response[v1.RemovePlayerResponse], error)
 }
@@ -193,19 +193,19 @@ func (c *campaignServiceClient) RemovePlayer(ctx context.Context, req *connect.R
 type CampaignServiceHandler interface {
 	// Create a new campaign, the calling user becomes its owner and a member of it
 	Create(context.Context, *connect.Request[v1.CreateCampaignRequest]) (*connect.Response[v1.CreateCampaignResponse], error)
-	// Get a single campaign, only available to admins and members of the campaign
+	// Get a single campaign, only available to GMs, admins and members of the campaign
 	Get(context.Context, *connect.Request[v1.GetCampaignRequest]) (*connect.Response[v1.GetCampaignResponse], error)
-	// List the campaigns, admins see all campaigns, other users only the campaigns they are in
+	// List the campaigns, GMs and admins see all campaigns, other users only the campaigns they are in
 	List(context.Context, *connect.Request[v1.ListCampaignsRequest]) (*connect.Response[v1.ListCampaignsResponse], error)
-	// Update the name and description of a campaign, only available to admins and the owner of the campaign
+	// Update the name and description of a campaign, only available to GMs, admins and the owner of the campaign
 	Update(context.Context, *connect.Request[v1.UpdateCampaignRequest]) (*connect.Response[v1.UpdateCampaignResponse], error)
 	// Delete a campaign, only available to admins and the owner of the campaign. The campaign is soft deleted
 	Delete(context.Context, *connect.Request[v1.DeleteCampaignRequest]) (*connect.Response[v1.DeleteCampaignResponse], error)
-	// List the players of a campaign, only available to admins and members of the campaign
+	// List the players of a campaign, only available to GMs, admins and members of the campaign
 	ListPlayers(context.Context, *connect.Request[v1.ListPlayersRequest]) (*connect.Response[v1.ListPlayersResponse], error)
-	// Add an existing user to a campaign, only available to admins and the owner of the campaign
+	// Add an existing user to a campaign, only available to GMs, admins and the owner of the campaign
 	AddPlayer(context.Context, *connect.Request[v1.AddPlayerRequest]) (*connect.Response[v1.AddPlayerResponse], error)
-	// Remove a player from a campaign, available to admins and the owner of the campaign,
+	// Remove a player from a campaign, available to GMs, admins and the owner of the campaign,
 	// and to players removing themselves. The owner can't be removed
 	RemovePlayer(context.Context, *connect.Request[v1.RemovePlayerRequest]) (*connect.Response[v1.RemovePlayerResponse], error)
 }

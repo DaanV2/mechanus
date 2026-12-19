@@ -52,7 +52,7 @@ func NewSceneServiceHandler(sceneService *application.SceneService, deviceStatus
 
 // List implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) List(ctx context.Context, _ *connect.Request[scenesv1.ListScenesRequest]) (*connect.Response[scenesv1.ListScenesResponse], error) {
-	if _, err := requireRole(ctx, roles.User); err != nil {
+	if _, err := requireRole(ctx, roles.GM); err != nil {
 		return nil, err
 	}
 
@@ -83,7 +83,7 @@ func (s *SceneServiceHandler) list(ctx context.Context) (*connect.Response[scene
 
 // Activate implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) Activate(ctx context.Context, req *connect.Request[scenesv1.ActivateSceneRequest]) (*connect.Response[scenesv1.ActivateSceneResponse], error) {
-	jwt, err := requireRole(ctx, roles.User)
+	jwt, err := requireRole(ctx, roles.GM)
 	if err != nil {
 		return nil, err
 	}
@@ -110,7 +110,7 @@ func (s *SceneServiceHandler) activate(ctx context.Context, userID, sceneID, var
 
 // SetVariant implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) SetVariant(ctx context.Context, req *connect.Request[scenesv1.SetVariantRequest]) (*connect.Response[scenesv1.SetVariantResponse], error) {
-	jwt, err := requireRole(ctx, roles.User)
+	jwt, err := requireRole(ctx, roles.GM)
 	if err != nil {
 		return nil, err
 	}
@@ -137,7 +137,7 @@ func (s *SceneServiceHandler) setVariant(ctx context.Context, userID, variantID 
 
 // GetActive implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) GetActive(ctx context.Context, _ *connect.Request[scenesv1.GetActiveSceneRequest]) (*connect.Response[scenesv1.GetActiveSceneResponse], error) {
-	if _, err := requireRole(ctx, roles.User); err != nil {
+	if _, err := requireRole(ctx, roles.GM); err != nil {
 		return nil, err
 	}
 
@@ -209,7 +209,7 @@ func toScene(cfg *scenes.Config) *scenesv1.Scene {
 
 // SetEntityHidden implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) SetEntityHidden(ctx context.Context, req *connect.Request[scenesv1.SetEntityHiddenRequest]) (*connect.Response[scenesv1.SetEntityHiddenResponse], error) {
-	jwt, err := requireRole(ctx, roles.User)
+	jwt, err := requireRole(ctx, roles.GM)
 	if err != nil {
 		return nil, err
 	}
@@ -235,7 +235,7 @@ func (s *SceneServiceHandler) setEntityHidden(ctx context.Context, userID, entit
 
 // SpawnEntity implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) SpawnEntity(ctx context.Context, req *connect.Request[scenesv1.SpawnEntityRequest]) (*connect.Response[scenesv1.SpawnEntityResponse], error) {
-	jwt, err := requireRole(ctx, roles.User)
+	jwt, err := requireRole(ctx, roles.GM)
 	if err != nil {
 		return nil, err
 	}
@@ -272,7 +272,7 @@ func (s *SceneServiceHandler) spawnEntity(ctx context.Context, userID string, en
 
 // RemoveEntity implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) RemoveEntity(ctx context.Context, req *connect.Request[scenesv1.RemoveEntityRequest]) (*connect.Response[scenesv1.RemoveEntityResponse], error) {
-	jwt, err := requireRole(ctx, roles.User)
+	jwt, err := requireRole(ctx, roles.GM)
 	if err != nil {
 		return nil, err
 	}
@@ -298,7 +298,7 @@ func (s *SceneServiceHandler) removeEntity(ctx context.Context, userID, entityID
 
 // MoveEntity implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) MoveEntity(ctx context.Context, req *connect.Request[scenesv1.MoveEntityRequest]) (*connect.Response[scenesv1.MoveEntityResponse], error) {
-	jwt, err := requireRole(ctx, roles.User)
+	jwt, err := requireRole(ctx, roles.GM)
 	if err != nil {
 		return nil, err
 	}
@@ -332,7 +332,7 @@ func (s *SceneServiceHandler) moveEntity(ctx context.Context, userID, entityID s
 
 // Reset implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) Reset(ctx context.Context, req *connect.Request[scenesv1.ResetSceneRequest]) (*connect.Response[scenesv1.ResetSceneResponse], error) {
-	jwt, err := requireRole(ctx, roles.User)
+	jwt, err := requireRole(ctx, roles.GM)
 	if err != nil {
 		return nil, err
 	}

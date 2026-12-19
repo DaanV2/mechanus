@@ -26,4 +26,6 @@ type Device struct {
 	Kind        Kind              `json:"kind"`             // What kind of instructions the device accepts
 	Integration string            `json:"integration"`      // Driver used to reach the device, e.g. [IntegrationHue]
 	Config      map[string]string `json:"config,omitempty"` // Integration specific settings (address, entity id, topic, ...)
+	// PlayerAccess lets users without the gm role open the screen of this device
+	PlayerAccess bool `json:"player_access,omitempty"`
 }

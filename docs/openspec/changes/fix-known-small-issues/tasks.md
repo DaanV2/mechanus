@@ -8,6 +8,7 @@
 ## 2. Client
 
 - [ ] 2.1 Reproduce the nav bar showing "Login" on `/users/invites/`; fix it with a Playwright test, or note that it can't be reproduced
+- [ ] 2.3 Call the server the page was loaded from instead of port 8080, keeping `npm run dev` working; verify by running the server on another port
 - [ ] 2.2 Run `just client lint` and `npm run check` in client/ and fix every reported issue
 
 ## 3. Unused storage code

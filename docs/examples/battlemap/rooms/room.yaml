@@ -8,5 +8,12 @@ devices:
     name: Table TV
     kind: screen
     integration: screen
+  # The screen of the player view (/views/players/), which players may open
+  players:
+    id: players
+    name: Player view
+    kind: screen
+    integration: screen
+    player_access: true
 bindings:
   table: [example-tv]

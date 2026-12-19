@@ -26,7 +26,7 @@ var _ = Describe("AssetServiceHandler", func() {
 		configStore, dir := util_test.CreateConfigStore(setupCtx, nil, &scenes.Config{ID: "cave"})
 		manager = assets.NewManager(dir, assets.NewStore(os.DirFS(dir)), configStore, 1024)
 		handler = grpc.NewAssetServiceHandler(manager)
-		userContext = withUser(util_test.CreateUser())
+		userContext = withUser(util_test.CreateGM())
 	})
 
 	upload := func(ctx context.Context, sceneID, p string) {
@@ -108,6 +108,12 @@ var _ = Describe("AssetServiceHandler", func() {
 		_, err = handler.List(viewerCtx, connect.NewRequest(&assetsv1.ListAssetsRequest{}))
 		Expect(connect.CodeOf(err)).To(Equal(connect.CodePermissionDenied))
 		Expect(connect.CodeOf(remove(viewerCtx, "", "a.png"))).To(Equal(connect.CodePermissionDenied))
+
+		playerCtx := withUser(util_test.CreateUser())(ctx)
+		_, err = handler.List(playerCtx, connect.NewRequest(&assetsv1.ListAssetsRequest{}))
+		Expect(connect.CodeOf(err)).To(Equal(connect.CodePermissionDenied))
+		Expect(connect.CodeOf(rename(playerCtx, "", "a.png", "b.png"))).To(Equal(connect.CodePermissionDenied))
+		Expect(connect.CodeOf(remove(playerCtx, "", "a.png"))).To(Equal(connect.CodePermissionDenied))
 
 		Expect(list(userContext(ctx), "").GetAssets()).To(HaveLen(1))
 	})

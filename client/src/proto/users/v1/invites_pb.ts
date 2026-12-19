@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file users/v1/invites.proto.
  */
 export const file_users_v1_invites: GenFile = /*@__PURE__*/
-  fileDesc("ChZ1c2Vycy92MS9pbnZpdGVzLnByb3RvEgh1c2Vycy52MSIwChNDcmVhdGVJbnZpdGVSZXF1ZXN0EhkKEXZhbGlkX2Zvcl9zZWNvbmRzGAEgASgDIjgKFENyZWF0ZUludml0ZVJlc3BvbnNlEiAKBmludml0ZRgBIAEoCzIQLnVzZXJzLnYxLkludml0ZSIUChJMaXN0SW52aXRlc1JlcXVlc3QiOAoTTGlzdEludml0ZXNSZXNwb25zZRIhCgdpbnZpdGVzGAEgAygLMhAudXNlcnMudjEuSW52aXRlIiEKE1Jldm9rZUludml0ZVJlcXVlc3QSCgoCaWQYASABKAkiFgoUUmV2b2tlSW52aXRlUmVzcG9uc2UiIAoSQ2hlY2tJbnZpdGVSZXF1ZXN0EgoKAmlkGAEgASgJIlQKE0NoZWNrSW52aXRlUmVzcG9uc2USDQoFdmFsaWQYASABKAgSLgoKZXhwaXJlc19hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiRQoTQWNjZXB0SW52aXRlUmVxdWVzdBIKCgJpZBgBIAEoCRIQCgh1c2VybmFtZRgCIAEoCRIQCghwYXNzd29yZBgDIAEoCSI0ChRBY2NlcHRJbnZpdGVSZXNwb25zZRIcCgR1c2VyGAEgASgLMg4udXNlcnMudjEuVXNlciKIAQoGSW52aXRlEgoKAmlkGAEgASgJEhIKCmNyZWF0ZWRfYnkYAiABKAkSLgoKY3JlYXRlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKZXhwaXJlc19hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAy/wIKDUludml0ZVNlcnZpY2USSQoGQ3JlYXRlEh0udXNlcnMudjEuQ3JlYXRlSW52aXRlUmVxdWVzdBoeLnVzZXJzLnYxLkNyZWF0ZUludml0ZVJlc3BvbnNlIgASRQoETGlzdBIcLnVzZXJzLnYxLkxpc3RJbnZpdGVzUmVxdWVzdBodLnVzZXJzLnYxLkxpc3RJbnZpdGVzUmVzcG9uc2UiABJJCgZSZXZva2USHS51c2Vycy52MS5SZXZva2VJbnZpdGVSZXF1ZXN0Gh4udXNlcnMudjEuUmV2b2tlSW52aXRlUmVzcG9uc2UiABJGCgVDaGVjaxIcLnVzZXJzLnYxLkNoZWNrSW52aXRlUmVxdWVzdBodLnVzZXJzLnYxLkNoZWNrSW52aXRlUmVzcG9uc2UiABJJCgZBY2NlcHQSHS51c2Vycy52MS5BY2NlcHRJbnZpdGVSZXF1ZXN0Gh4udXNlcnMudjEuQWNjZXB0SW52aXRlUmVzcG9uc2UiAEI6WjhnaXRodWIuY29tL0RhYW5WMi9tZWNoYW51cy9zZXJ2ZXIvcHJvdG8vdXNlcnMvdjE7dXNlcnN2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_users_v1_users]);
+  fileDesc("ChZ1c2Vycy92MS9pbnZpdGVzLnByb3RvEgh1c2Vycy52MSJFChNDcmVhdGVJbnZpdGVSZXF1ZXN0EhkKEXZhbGlkX2Zvcl9zZWNvbmRzGAEgASgDEhMKC2NhbXBhaWduX2lkGAIgASgJIjgKFENyZWF0ZUludml0ZVJlc3BvbnNlEiAKBmludml0ZRgBIAEoCzIQLnVzZXJzLnYxLkludml0ZSIUChJMaXN0SW52aXRlc1JlcXVlc3QiOAoTTGlzdEludml0ZXNSZXNwb25zZRIhCgdpbnZpdGVzGAEgAygLMhAudXNlcnMudjEuSW52aXRlIiEKE1Jldm9rZUludml0ZVJlcXVlc3QSCgoCaWQYASABKAkiFgoUUmV2b2tlSW52aXRlUmVzcG9uc2UiIAoSQ2hlY2tJbnZpdGVSZXF1ZXN0EgoKAmlkGAEgASgJIlQKE0NoZWNrSW52aXRlUmVzcG9uc2USDQoFdmFsaWQYASABKAgSLgoKZXhwaXJlc19hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiRQoTQWNjZXB0SW52aXRlUmVxdWVzdBIKCgJpZBgBIAEoCRIQCgh1c2VybmFtZRgCIAEoCRIQCghwYXNzd29yZBgDIAEoCSI0ChRBY2NlcHRJbnZpdGVSZXNwb25zZRIcCgR1c2VyGAEgASgLMg4udXNlcnMudjEuVXNlciKdAQoGSW52aXRlEgoKAmlkGAEgASgJEhIKCmNyZWF0ZWRfYnkYAiABKAkSLgoKY3JlYXRlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKZXhwaXJlc19hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEwoLY2FtcGFpZ25faWQYBSABKAky/wIKDUludml0ZVNlcnZpY2USSQoGQ3JlYXRlEh0udXNlcnMudjEuQ3JlYXRlSW52aXRlUmVxdWVzdBoeLnVzZXJzLnYxLkNyZWF0ZUludml0ZVJlc3BvbnNlIgASRQoETGlzdBIcLnVzZXJzLnYxLkxpc3RJbnZpdGVzUmVxdWVzdBodLnVzZXJzLnYxLkxpc3RJbnZpdGVzUmVzcG9uc2UiABJJCgZSZXZva2USHS51c2Vycy52MS5SZXZva2VJbnZpdGVSZXF1ZXN0Gh4udXNlcnMudjEuUmV2b2tlSW52aXRlUmVzcG9uc2UiABJGCgVDaGVjaxIcLnVzZXJzLnYxLkNoZWNrSW52aXRlUmVxdWVzdBodLnVzZXJzLnYxLkNoZWNrSW52aXRlUmVzcG9uc2UiABJJCgZBY2NlcHQSHS51c2Vycy52MS5BY2NlcHRJbnZpdGVSZXF1ZXN0Gh4udXNlcnMudjEuQWNjZXB0SW52aXRlUmVzcG9uc2UiAEI6WjhnaXRodWIuY29tL0RhYW5WMi9tZWNoYW51cy9zZXJ2ZXIvcHJvdG8vdXNlcnMvdjE7dXNlcnN2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_users_v1_users]);
 
 /**
  * @generated from message users.v1.CreateInviteRequest
@@ -26,6 +26,13 @@ export type CreateInviteRequest = Message<"users.v1.CreateInviteRequest"> & {
    * @generated from field: int64 valid_for_seconds = 1;
    */
   validForSeconds: bigint;
+
+  /**
+   * The campaign the new account joins on sign-up, empty for none
+   *
+   * @generated from field: string campaign_id = 2;
+   */
+  campaignId: string;
 };
 
 /**
@@ -236,6 +243,13 @@ export type Invite = Message<"users.v1.Invite"> & {
    * @generated from field: google.protobuf.Timestamp expires_at = 4;
    */
   expiresAt?: Timestamp | undefined;
+
+  /**
+   * The campaign the new account joins on sign-up, empty for none
+   *
+   * @generated from field: string campaign_id = 5;
+   */
+  campaignId: string;
 };
 
 /**
@@ -252,7 +266,7 @@ export const InviteSchema: GenMessage<Invite> = /*@__PURE__*/
  */
 export const InviteService: GenService<{
   /**
-   * Create a single use invite, requires the admin role
+   * Create a single use invite, requires the gm role
    *
    * @generated from rpc users.v1.InviteService.Create
    */
@@ -262,7 +276,7 @@ export const InviteService: GenService<{
     output: typeof CreateInviteResponseSchema;
   },
   /**
-   * List the invites that can still be used, requires the admin role
+   * List the invites that can still be used, requires the gm role. Only admins see the invites of others
    *
    * @generated from rpc users.v1.InviteService.List
    */
@@ -272,7 +286,7 @@ export const InviteService: GenService<{
     output: typeof ListInvitesResponseSchema;
   },
   /**
-   * Revoke an invite so it can't be used anymore, requires the admin role
+   * Revoke an invite so it can't be used anymore, requires the gm role. Only admins revoke the invites of others
    *
    * @generated from rpc users.v1.InviteService.Revoke
    */

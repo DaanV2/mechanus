@@ -7,6 +7,7 @@
   import Footer from '$lib/components/footer.svelte';
   import NavBar from '$lib/components/nav-bar.svelte';
   import { inviteHandler } from '$lib/handlers/invites';
+  import { createCampaignClient } from '$lib/stores/clients';
   import { userHandler } from '$lib/handlers/user';
   import { timestampDate } from '@bufbuild/protobuf/wkt';
   import {
@@ -24,6 +25,7 @@
   } from 'flowbite-svelte';
   import QRCode from 'qrcode';
   import { onMount } from 'svelte';
+  import type { Campaign } from '../../../proto/campaigns/v1/campaign_pb';
   import type { Invite } from '../../../proto/users/v1/invites_pb';
 
   const HOUR = 60 * 60;
@@ -35,6 +37,12 @@
   ];
 
   let invites = $state<Invite[]>([]);
+  let campaigns = $state<Campaign[]>([]);
+  let campaignId = $state('');
+  let campaignItems = $derived([
+    { value: '', name: 'No campaign' },
+    ...campaigns.map((campaign) => ({ value: campaign.id, name: campaign.name }))
+  ]);
   let validFor = $state(7 * 24 * HOUR);
   let errorObj = $state<MechanusError>(null);
 
@@ -56,6 +64,7 @@
   async function load() {
     try {
       invites = await inviteHandler.list();
+      campaigns = (await createCampaignClient().list({})).campaigns;
     } catch (err) {
       errorObj = toError(err);
     }
@@ -73,7 +82,7 @@
     errorObj = null;
 
     try {
-      const invite = await inviteHandler.create(validFor);
+      const invite = await inviteHandler.create(validFor, campaignId);
       await load();
       if (invite) await show(invite);
     } catch (err) {
@@ -106,7 +115,7 @@
     if (!userHandler.current.loggedin) {
       return goto('/users/login');
     }
-    if (!userHandler.isAdmin) {
+    if (!userHandler.isGM) {
       return goto('/users/profile');
     }
 
@@ -132,6 +141,10 @@
         <span class="text-ink">Valid for</span>
         <Select items={DURATIONS} bind:value={validFor} />
       </Label>
+      <Label class="space-y-2">
+        <span class="text-ink">Joins campaign</span>
+        <Select items={campaignItems} bind:value={campaignId} data-testid="invite-campaign" />
+      </Label>
       <ActionButton intent="create" type="submit">Create invite</ActionButton>
     </form>
 
@@ -141,6 +154,7 @@
       <TableHead>
         <TableHeadCell>Created</TableHeadCell>
         <TableHeadCell>Expires</TableHeadCell>
+        <TableHeadCell>Campaign</TableHeadCell>
         <TableHeadCell><span class="sr-only">Actions</span></TableHeadCell>
       </TableHead>
       <TableBody>
@@ -152,6 +166,10 @@
                 : ''}</TableBodyCell
             >
             <TableBodyCell>{expiresAt(invite)}</TableBodyCell>
+            <TableBodyCell
+              >{campaigns.find((campaign) => campaign.id === invite.campaignId)?.name ??
+                ''}</TableBodyCell
+            >
             <TableBodyCell class="space-x-1 text-right">
               <Button size="xs" color="alternative" onclick={() => show(invite)}>Show</Button>
               <ActionButton intent="delete" size="xs" onclick={() => revoke(invite)}
@@ -161,7 +179,7 @@
           </TableBodyRow>
         {:else}
           <TableBodyRow>
-            <TableBodyCell colspan={3}>No open invites</TableBodyCell>
+            <TableBodyCell colspan={4}>No open invites</TableBodyCell>
           </TableBodyRow>
         {/each}
       </TableBody>

@@ -67,7 +67,7 @@ func (h *AssetUploadHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 		return
 	}
-	if err := authentication.PolicyRole(roles.User).Authorize(identity); err != nil {
+	if err := authentication.PolicyRole(roles.GM).Authorize(identity); err != nil {
 		status := http.StatusForbidden
 		if errors.Is(err, authentication.ErrIdentityRequired) {
 			status = http.StatusUnauthorized

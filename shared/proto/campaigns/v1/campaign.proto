@@ -9,19 +9,19 @@ option go_package = "github.com/DaanV2/mechanus/server/proto/campaigns/v1;campai
 service CampaignService {
   // Create a new campaign, the calling user becomes its owner and a member of it
   rpc Create(CreateCampaignRequest) returns (CreateCampaignResponse) {}
-  // Get a single campaign, only available to admins and members of the campaign
+  // Get a single campaign, only available to GMs, admins and members of the campaign
   rpc Get(GetCampaignRequest) returns (GetCampaignResponse) {}
-  // List the campaigns, admins see all campaigns, other users only the campaigns they are in
+  // List the campaigns, GMs and admins see all campaigns, other users only the campaigns they are in
   rpc List(ListCampaignsRequest) returns (ListCampaignsResponse) {}
-  // Update the name and description of a campaign, only available to admins and the owner of the campaign
+  // Update the name and description of a campaign, only available to GMs, admins and the owner of the campaign
   rpc Update(UpdateCampaignRequest) returns (UpdateCampaignResponse) {}
   // Delete a campaign, only available to admins and the owner of the campaign. The campaign is soft deleted
   rpc Delete(DeleteCampaignRequest) returns (DeleteCampaignResponse) {}
-  // List the players of a campaign, only available to admins and members of the campaign
+  // List the players of a campaign, only available to GMs, admins and members of the campaign
   rpc ListPlayers(ListPlayersRequest) returns (ListPlayersResponse) {}
-  // Add an existing user to a campaign, only available to admins and the owner of the campaign
+  // Add an existing user to a campaign, only available to GMs, admins and the owner of the campaign
   rpc AddPlayer(AddPlayerRequest) returns (AddPlayerResponse) {}
-  // Remove a player from a campaign, available to admins and the owner of the campaign,
+  // Remove a player from a campaign, available to GMs, admins and the owner of the campaign,
   // and to players removing themselves. The owner can't be removed
   rpc RemovePlayer(RemovePlayerRequest) returns (RemovePlayerResponse) {}
 }
@@ -98,7 +98,8 @@ message Campaign {
   repeated CampaignMember members = 4; // The users in the campaign
   string description = 5; // The campaign description
   string owner_id = 6; // The UUID of the user who owns (created) the campaign, empty when unknown
-  bool can_manage = 7; // Whenever the calling user may edit, delete and manage the players of the campaign
+  bool can_manage = 7; // Whenever the calling user may edit and manage the players of the campaign
+  bool can_delete = 8; // Whenever the calling user may delete the campaign
 }
 
 message CampaignMember {

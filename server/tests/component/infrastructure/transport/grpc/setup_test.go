@@ -18,10 +18,11 @@ import (
 
 // authEnv holds the services needed to test the authenticated gRPC handlers against a test database.
 type authEnv struct {
-	db    *persistence.DB
-	users *application.UserService
-	jtis  *authentication.JTIService
-	jwts  *authentication.JWTService
+	db        *persistence.DB
+	users     *application.UserService
+	jtis      *authentication.JTIService
+	jwts      *authentication.JWTService
+	campaigns *application.CampaignService
 }
 
 func newAuthEnv(ctx context.Context) *authEnv {
@@ -33,10 +34,11 @@ func newAuthEnv(ctx context.Context) *authEnv {
 	jtis := authentication.NewJTIService(db)
 
 	return &authEnv{
-		db:    db,
-		users: application.NewUserService(repositories.NewUserRepository(db)),
-		jtis:  jtis,
-		jwts:  authentication.NewJWTService(jtis, keys),
+		db:        db,
+		users:     application.NewUserService(repositories.NewUserRepository(db)),
+		jtis:      jtis,
+		jwts:      authentication.NewJWTService(jtis, keys),
+		campaigns: application.NewCampaignService(repositories.NewCampaignRepository(db)),
 	}
 }
 

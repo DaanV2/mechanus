@@ -28,11 +28,12 @@ var _ = Describe("WebsocketHandler", func() {
 		jwtService    *authentication.JWTService
 		screenManager *screens.ScreenManager
 		config        websocket.WebsocketConfig
+		rooms         *fakeRooms
 		router        http.Handler
 	)
 
 	setup := func() {
-		handler := websocket.NewWebsocketHandler(screenManager, jwtService, config)
+		handler := websocket.NewWebsocketHandler(screenManager, jwtService, rooms, config)
 		router = websocket.NewWebsocketRouter(handler)
 	}
 
@@ -44,11 +45,15 @@ var _ = Describe("WebsocketHandler", func() {
 		jwtService = authentication.NewJWTService(jtiService, keyManager)
 		screenManager = screens.NewScreenManager()
 		config = websocket.GetWebsocketConfig()
+		room := devices.NewRoom("room", "Room")
+		room.AddDevice(&devices.Device{ID: "table", Kind: devices.KindScreen, PlayerAccess: true})
+		room.AddDevice(&devices.Device{ID: "gm-screen", Kind: devices.KindScreen})
+		rooms = &fakeRooms{room: room}
 		setup()
 	})
 
 	createToken := func(ctx context.Context, scope string) string {
-		token, err := jwtService.Create(ctx, util_test.CreateUser(), authentication.GrantPassword, scope)
+		token, err := jwtService.Create(ctx, util_test.CreateGM(), authentication.GrantPassword, scope)
 		Expect(err).ShouldNot(HaveOccurred())
 
 		return token
@@ -172,7 +177,7 @@ var _ = Describe("WebsocketHandler", func() {
 		})
 
 		It("rejects a revoked session instead of treating it as a device", func(ctx SpecContext) {
-			tokens, err := jwtService.CreateSession(ctx, util_test.CreateUser(), authentication.GrantPassword)
+			tokens, err := jwtService.CreateSession(ctx, util_test.CreateGM(), authentication.GrantPassword)
 			Expect(err).ShouldNot(HaveOccurred())
 			revokeSession(ctx, jwtService, jtiService, tokens.Access)
 
@@ -183,9 +188,24 @@ var _ = Describe("WebsocketHandler", func() {
 			Expect(call(ctx, "/api/v1/screen/tv-1/conn", viaDeviceAuthorization(createDeviceTokens(ctx, "tv-2").Access))).To(Equal(http.StatusForbidden))
 		})
 
-		It("lets a user open any screen", func(ctx SpecContext) {
-			Expect(call(ctx, "/api/v1/screen/tv-1/conn?deviceId=tv-2", viaAuthorization(createToken(ctx, authentication.ScopeAll)))).To(Equal(http.StatusUpgradeRequired))
-		})
+		userToken := func(ctx context.Context, role string) string {
+			user := util_test.CreateUser()
+			user.Roles = []string{role}
+			token, err := jwtService.Create(ctx, user, authentication.GrantPassword, authentication.ScopeAll)
+			Expect(err).ShouldNot(HaveOccurred())
+
+			return token
+		}
+
+		DescribeTable("lets users open screens by their role and the room",
+			func(ctx SpecContext, role, screenID string, expected int) {
+				Expect(call(ctx, "/api/v1/screen/"+screenID+"/conn", viaAuthorization(userToken(ctx, role)))).To(Equal(expected))
+			},
+			Entry("a gm opens any screen", "gm", "gm-screen", http.StatusUpgradeRequired),
+			Entry("a player opens a screen open to players", "user", "table", http.StatusUpgradeRequired),
+			Entry("a player can't open the gm's screen", "user", "gm-screen", http.StatusForbidden),
+			Entry("a player can't open a screen the room doesn't know", "user", "unknown", http.StatusForbidden),
+		)
 
 		It("requires a screen and connection ID", func(ctx SpecContext) {
 			Expect(call(ctx, "/api/v1/screen/tv-1/", viaAuthorization(createToken(ctx, authentication.ScopeAll)))).To(Equal(http.StatusNotFound))
@@ -359,7 +379,7 @@ var _ = Describe("WebsocketHandler", func() {
 			setup()
 			server.Config.Handler = router
 
-			tokens, err := jwtService.CreateSession(ctx, util_test.CreateUser(), authentication.GrantPassword)
+			tokens, err := jwtService.CreateSession(ctx, util_test.CreateGM(), authentication.GrantPassword)
 			Expect(err).ShouldNot(HaveOccurred())
 			conn, err := dial(ctx, "/api/v1/screen/tv-1/conn", viaCookie(tokens.Access))
 			Expect(err).ShouldNot(HaveOccurred())
@@ -384,4 +404,13 @@ func revokeSession(ctx context.Context, jwts *authentication.JWTService, jtis *a
 	revoked, err := jtis.Revoke(ctx, claims.ID)
 	Expect(err).ShouldNot(HaveOccurred())
 	Expect(revoked).To(BeTrue())
+}
+
+// fakeRooms serves a fixed room.
+type fakeRooms struct {
+	room *devices.Room
+}
+
+func (f *fakeRooms) CurrentRoom(context.Context) (*devices.Room, error) {
+	return f.room, nil
 }

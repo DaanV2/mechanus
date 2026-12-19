@@ -26,7 +26,7 @@
   let campaign = $state<Campaign | undefined>(undefined);
   let errorObj = $state<MechanusError>(null);
   let currentUserId = $state('');
-  let isAdmin = $state(false);
+  let isGM = $state(false);
 
   // Edit form state
   let editName = $state('');
@@ -145,7 +145,7 @@
       return goto('/users/login');
     }
     currentUserId = current.data.user.id;
-    isAdmin = userHandler.isAdmin;
+    isGM = userHandler.isGM;
 
     // The page is prerendered, so the id is read client side from the query string
     const id = new URLSearchParams(window.location.search).get('id') ?? '';
@@ -242,12 +242,12 @@
             >
           </form>
           <p class="text-muted text-sm">
-            {#if isAdmin}
+            {#if isGM}
               New to Mechanus? <a href="/users/invites" class="link">Create an invite link</a>, then
               add them here once they have signed up.
             {:else}
-              New to Mechanus? Ask an admin for an invite link, then add them here once they have
-              signed up.
+              New to Mechanus? Ask a GM for an invite link, then add them here once they have signed
+              up.
             {/if}
           </p>
         {/if}
@@ -272,12 +272,17 @@
           <ErrorMessage title="Edit campaign" error={editError} />
         </form>
 
-        <section class="panel border-error-300 dark:border-error-900 space-y-2">
-          <Heading tag="h3" class="text-ink dark:text-ink text-lg">Danger zone</Heading>
-          <ActionButton intent="delete" onclick={() => ((deleteError = null), (deleteOpen = true))}>
-            Delete campaign
-          </ActionButton>
-        </section>
+        {#if campaign.canDelete}
+          <section class="panel border-error-300 dark:border-error-900 space-y-2">
+            <Heading tag="h3" class="text-ink dark:text-ink text-lg">Danger zone</Heading>
+            <ActionButton
+              intent="delete"
+              onclick={() => ((deleteError = null), (deleteOpen = true))}
+            >
+              Delete campaign
+            </ActionButton>
+          </section>
+        {/if}
       {/if}
     </div>
 

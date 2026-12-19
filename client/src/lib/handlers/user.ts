@@ -25,6 +25,11 @@ function updateCurrentUser(data: TokenResponse): UserState {
   return { loggedin: true, data: claims };
 }
 
+/** Whether the roles include the gm role: operators and admins can do everything a GM can */
+export function hasGMRole(roles: string[] | undefined): boolean {
+  return roles?.some((role) => ['gm', 'operator', 'admin'].includes(role)) ?? false;
+}
+
 export class UserHandler {
   constructor() {}
 
@@ -82,6 +87,11 @@ export class UserHandler {
   /** Whether the logged in user has the admin role */
   get isAdmin(): boolean {
     return this.current.data?.user.roles?.includes('admin') ?? false;
+  }
+
+  /** Whether the logged in user has the gm role, or one that includes it, like the server's role ranking */
+  get isGM(): boolean {
+    return hasGMRole(this.current.data?.user.roles);
   }
 
   /** Lists all users, requires the admin role */

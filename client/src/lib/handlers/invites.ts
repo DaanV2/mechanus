@@ -6,21 +6,27 @@ import { userHandler } from './user';
 export const INVITE_PARAM = 'invite';
 
 export class InviteHandler {
-  /** Creates an invite valid for the given number of seconds (0 uses the server default), requires the admin role */
-  async create(validForSeconds = 0) {
-    const resp = await createInviteClient().create({ validForSeconds: BigInt(validForSeconds) });
+  /**
+   * Creates an invite valid for the given number of seconds (0 uses the server default), requires the gm role.
+   * The new account joins the campaign, when one is given.
+   */
+  async create(validForSeconds = 0, campaignId = '') {
+    const resp = await createInviteClient().create({
+      validForSeconds: BigInt(validForSeconds),
+      campaignId
+    });
 
     return resp.invite;
   }
 
-  /** Lists the invites that can still be used, requires the admin role */
+  /** Lists the invites that can still be used, requires the gm role. Only admins see those of others */
   async list() {
     const resp = await createInviteClient().list({});
 
     return resp.invites;
   }
 
-  /** Revokes an invite so it can't be used anymore, requires the admin role */
+  /** Revokes an invite so it can't be used anymore, requires the gm role */
   async revoke(id: string) {
     await createInviteClient().revoke({ id });
   }

@@ -13,7 +13,7 @@
   import type { Campaign } from '../../proto/campaigns/v1/campaign_pb';
 
   let campaigns = $state<Campaign[] | undefined>(undefined);
-  let isAdmin = $state(false);
+  let isGM = $state(false);
   let name = $state('');
   let errorObj = $state<MechanusError>(null);
   let isFormValid = $derived(name.trim() !== '');
@@ -42,7 +42,7 @@
     if (!current.loggedin) {
       return goto('/users/login');
     }
-    isAdmin = current.data.user.roles?.includes('admin') ?? false;
+    isGM = userHandler.isGM;
 
     try {
       await load();
@@ -58,7 +58,7 @@
 
 <NavBar />
 
-<Page title={isAdmin ? 'All campaigns' : 'Your campaigns'}>
+<Page title={isGM ? 'All campaigns' : 'Your campaigns'}>
   <form class="panel mb-6 flex flex-wrap items-end gap-3" onsubmit={handleCreate}>
     <div class="min-w-48 grow space-y-2">
       <Label for="campaign-name" class="text-ink dark:text-ink font-bold">Campaign name</Label>

@@ -752,7 +752,8 @@ type Campaign struct {
 	Members       []*CampaignMember      `protobuf:"bytes,4,rep,name=members,proto3" json:"members,omitempty"`                       // The users in the campaign
 	Description   string                 `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`               // The campaign description
 	OwnerId       string                 `protobuf:"bytes,6,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`        // The UUID of the user who owns (created) the campaign, empty when unknown
-	CanManage     bool                   `protobuf:"varint,7,opt,name=can_manage,json=canManage,proto3" json:"can_manage,omitempty"` // Whenever the calling user may edit, delete and manage the players of the campaign
+	CanManage     bool                   `protobuf:"varint,7,opt,name=can_manage,json=canManage,proto3" json:"can_manage,omitempty"` // Whenever the calling user may edit and manage the players of the campaign
+	CanDelete     bool                   `protobuf:"varint,8,opt,name=can_delete,json=canDelete,proto3" json:"can_delete,omitempty"` // Whenever the calling user may delete the campaign
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -832,6 +833,13 @@ func (x *Campaign) GetOwnerId() string {
 func (x *Campaign) GetCanManage() bool {
 	if x != nil {
 		return x.CanManage
+	}
+	return false
+}
+
+func (x *Campaign) GetCanDelete() bool {
+	if x != nil {
+		return x.CanDelete
 	}
 	return false
 }
@@ -929,7 +937,7 @@ const file_campaigns_v1_campaign_proto_rawDesc = "" +
 	"\vcampaign_id\x18\x01 \x01(\tR\n" +
 	"campaignId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\"\x16\n" +
-	"\x14RemovePlayerResponse\"\xfd\x01\n" +
+	"\x14RemovePlayerResponse\"\x9c\x02\n" +
 	"\bCampaign\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x129\n" +
@@ -939,7 +947,9 @@ const file_campaigns_v1_campaign_proto_rawDesc = "" +
 	"\vdescription\x18\x05 \x01(\tR\vdescription\x12\x19\n" +
 	"\bowner_id\x18\x06 \x01(\tR\aownerId\x12\x1d\n" +
 	"\n" +
-	"can_manage\x18\a \x01(\bR\tcanManage\"4\n" +
+	"can_manage\x18\a \x01(\bR\tcanManage\x12\x1d\n" +
+	"\n" +
+	"can_delete\x18\b \x01(\bR\tcanDelete\"4\n" +
 	"\x0eCampaignMember\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name2\xb6\x05\n" +

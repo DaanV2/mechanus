@@ -13,7 +13,7 @@ import (
 
 // ListDeviceStatuses implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) ListDeviceStatuses(ctx context.Context, _ *connect.Request[scenesv1.ListDeviceStatusesRequest]) (*connect.Response[scenesv1.ListDeviceStatusesResponse], error) {
-	if _, err := requireRole(ctx, roles.User); err != nil {
+	if _, err := requireRole(ctx, roles.GM); err != nil {
 		return nil, err
 	}
 

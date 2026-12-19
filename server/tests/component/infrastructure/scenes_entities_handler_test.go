@@ -54,7 +54,7 @@ var _ = Describe("SceneServiceHandler entity controls", func() {
 		sceneService = application.NewSceneService(configStore, stateStore, configStore, driver)
 		sceneService.AddBattleMapDriver(driver)
 		handler = grpc.NewSceneServiceHandler(sceneService, application.NewDeviceMonitor(configStore, 0), configStore)
-		userContext = withUser(util_test.CreateUser())
+		userContext = withUser(util_test.CreateGM())
 
 		_, err = handler.Activate(userContext(setupCtx), connect.NewRequest(&scenesv1.ActivateSceneRequest{SceneId: "cave"}))
 		Expect(err).ToNot(HaveOccurred())

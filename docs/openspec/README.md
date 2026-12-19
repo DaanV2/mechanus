@@ -104,10 +104,6 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 - [`add-user-documentation`](./changes/add-user-documentation/)
 - [`docs-site`](./changes/docs-site/): GitHub Pages docs site (SvelteKit), docs reorganised by audience, `config schema` command and config builder
 
-### Cross-cutting
-
-- [`add-gm-role`](./changes/add-gm-role/): the GM role that several "until a GM role exists" decisions wait on (scene control, asset management, invites into a campaign, campaign management, per-screen access)
-
 ### Parking lot
 
 Changes that don't belong to a milestone yet.

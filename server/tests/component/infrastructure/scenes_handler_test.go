@@ -64,7 +64,7 @@ var _ = Describe("SceneServiceHandler", func() {
 			monitor.Track(screen.NewDriver(screenManager, assetStore)),
 		)
 		handler = grpc.NewSceneServiceHandler(sceneService, monitor, configStore)
-		userContext = withUser(util_test.CreateUser())
+		userContext = withUser(util_test.CreateGM())
 	})
 
 	screenView := func() *screensv1.View {
@@ -74,6 +74,57 @@ var _ = Describe("SceneServiceHandler", func() {
 
 		return h.State().GetView()
 	}
+
+	DescribeTable("refuses users without the gm role",
+		func(ctx SpecContext, call func(context.Context) error) {
+			Expect(connect.CodeOf(call(withUser(util_test.CreateUser())(ctx)))).To(Equal(connect.CodePermissionDenied))
+		},
+		Entry("list", func(ctx context.Context) error {
+			_, err := handler.List(ctx, connect.NewRequest(&scenesv1.ListScenesRequest{}))
+
+			return err
+		}),
+		Entry("get active", func(ctx context.Context) error {
+			_, err := handler.GetActive(ctx, connect.NewRequest(&scenesv1.GetActiveSceneRequest{}))
+
+			return err
+		}),
+		Entry("activate", func(ctx context.Context) error {
+			_, err := handler.Activate(ctx, connect.NewRequest(&scenesv1.ActivateSceneRequest{SceneId: "cave"}))
+
+			return err
+		}),
+		Entry("set variant", func(ctx context.Context) error {
+			_, err := handler.SetVariant(ctx, connect.NewRequest(&scenesv1.SetVariantRequest{VariantId: "dark"}))
+
+			return err
+		}),
+		Entry("reset", func(ctx context.Context) error {
+			_, err := handler.Reset(ctx, connect.NewRequest(&scenesv1.ResetSceneRequest{SceneId: "cave"}))
+
+			return err
+		}),
+		Entry("move entity", func(ctx context.Context) error {
+			_, err := handler.MoveEntity(ctx, connect.NewRequest(&scenesv1.MoveEntityRequest{EntityId: "goblin"}))
+
+			return err
+		}),
+		Entry("hide entity", func(ctx context.Context) error {
+			_, err := handler.SetEntityHidden(ctx, connect.NewRequest(&scenesv1.SetEntityHiddenRequest{EntityId: "goblin"}))
+
+			return err
+		}),
+		Entry("spawn entity", func(ctx context.Context) error {
+			_, err := handler.SpawnEntity(ctx, connect.NewRequest(&scenesv1.SpawnEntityRequest{EntityId: "goblin"}))
+
+			return err
+		}),
+		Entry("remove entity", func(ctx context.Context) error {
+			_, err := handler.RemoveEntity(ctx, connect.NewRequest(&scenesv1.RemoveEntityRequest{EntityId: "goblin"}))
+
+			return err
+		}),
+	)
 
 	It("lists config files that cannot be loaded, also ones added while running", func(ctx SpecContext) {
 		util_test.WriteRawFile(configDir, "scenes/broken.yaml", "version: 1\ninstructions: [")

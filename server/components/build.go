@@ -68,7 +68,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	keyManager.WithRotation(authCfg.KeyRotation, jwtService.MaxTokenLifetime())
 	userService := application.NewUserService(userRepo)
 	campaignService := application.NewCampaignService(campaignRepo)
-	inviteService := application.NewInviteService(repositories.NewInviteRepository(db), userService, authCfg.InviteDuration)
+	inviteService := application.NewInviteService(repositories.NewInviteRepository(db), userService, campaignService, authCfg.InviteDuration)
 	screenManager := screens.NewScreenManager()
 	deviceService := application.NewDeviceService(repositories.NewDeviceRepository(db), jwtService, jtiService, screenManager)
 
@@ -101,7 +101,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	screenManager.SetController(screen.NewController(sceneService))
 
 	// Servers
-	websocketHandler := websocket.NewWebsocketHandler(screenManager, jwtService, websocketCfg)
+	websocketHandler := websocket.NewWebsocketHandler(screenManager, jwtService, deviceService.Room(sceneConfigs), websocketCfg)
 
 	identities := authentication.NewIdentityResolver(jwtService)
 	routerConfig := RouterConfig{
