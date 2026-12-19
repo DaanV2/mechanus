@@ -118,3 +118,4 @@ Changes that don't belong to a milestone yet.
 - [`push-device-statuses`](./changes/push-device-statuses/): push device status changes to the GM view instead of polling
 - [`add-custom-overlay`](./changes/add-custom-overlay/): draw `custom` overlays on screens
 - [`add-hue-light-driver`](./changes/add-hue-light-driver/), [`add-home-assistant-light-driver`](./changes/add-home-assistant-light-driver/), [`add-matter-light-driver`](./changes/add-matter-light-driver/): native light integrations, moved out of M4 to be built later
+- [`update-vulnerable-dependencies`](./changes/update-vulnerable-dependencies/): open Dependabot alerts and pending `go fix` rewrites

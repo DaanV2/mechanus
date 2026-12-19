@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-19
+goal: Clear the open Dependabot alerts and apply the pending go fix rewrites
+skip_specs: true
