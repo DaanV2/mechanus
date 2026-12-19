@@ -59,6 +59,7 @@ var _ = Describe("Controller", func() {
 		controller *screen.Controller
 		user       *screens.ConnectionInfo
 		device     *screens.ConnectionInfo
+		svc        *application.SceneService
 	)
 
 	BeforeEach(func(ctx SpecContext) {
@@ -70,7 +71,7 @@ var _ = Describe("Controller", func() {
 
 		manager = screens.NewScreenManager()
 		driver := screen.NewDriver(manager, assets.NewStore(fstest.MapFS{"scenes/tavern/map.png": {Data: []byte("map")}}))
-		svc := application.NewSceneService(oneScene{&scenes.Config{
+		svc = application.NewSceneService(oneScene{&scenes.Config{
 			ID:       "tavern",
 			Entities: []scenes.Entity{{ID: "hero", Kind: scenes.EntityPlayer, Name: "Hero"}},
 			Instructions: scenes.Instructions{Screens: map[string]scenes.ScreenInstruction{
@@ -85,16 +86,40 @@ var _ = Describe("Controller", func() {
 		controller = screen.NewController(svc)
 		user = &screens.ConnectionInfo{ID: "user-1", Type: devices.DeviceTypeUser, Roles: []string{roles.User.String()}}
 		device = &screens.ConnectionInfo{ID: "tv", DeviceID: "tv", Type: devices.DeviceTypeDevice, Roles: []string{roles.Device.String()}}
+		_, err = svc.SetEntityControllers(ctx, "hero", []string{user.ID})
+		Expect(err).ToNot(HaveOccurred())
 	})
 
 	Describe("MoveEntity", func() {
-		It("moves the token for logged in users", func(ctx SpecContext) {
+		It("moves the token for the users who control it", func(ctx SpecContext) {
 			Expect(controller.MoveEntity(ctx, user, "tv", "hero", vectors.Vector2D{X: 2, Y: 3})).To(Succeed())
 
 			handler, _ := manager.Get("tv")
 			Expect(handler.State().GetLayer()).To(ContainElement(Satisfy(func(l *screensv1.Layer) bool {
 				return len(l.GetEntity()) == 1 && l.GetEntity()[0].GetPosition().GetX() == 2
 			})), "drawn at its new position")
+		})
+
+		It("refuses users who don't control the token, without telling whether it exists", func(ctx SpecContext) {
+			other := &screens.ConnectionInfo{ID: "user-2", Type: devices.DeviceTypeUser, Roles: []string{roles.User.String()}}
+			for _, entityID := range []string{"hero", "ghost"} {
+				err := controller.MoveEntity(ctx, other, "tv", entityID, vectors.Vector2D{X: 2, Y: 3})
+				Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED))
+			}
+		})
+
+		It("refuses players while movement is locked, but not the GM", func(ctx SpecContext) {
+			gm := &screens.ConnectionInfo{ID: "gm-1", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
+			_, err := svc.SetMovementLock(ctx, true)
+			Expect(err).ToNot(HaveOccurred())
+
+			err = controller.MoveEntity(ctx, user, "tv", "hero", vectors.Vector2D{X: 2, Y: 3})
+			Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_FAILED_PRECONDITION))
+			Expect(controller.MoveEntity(ctx, gm, "tv", "hero", vectors.Vector2D{X: 4, Y: 3})).To(Succeed())
+
+			_, err = svc.SetMovementLock(ctx, false)
+			Expect(err).ToNot(HaveOccurred())
+			Expect(controller.MoveEntity(ctx, user, "tv", "hero", vectors.Vector2D{X: 2, Y: 3})).To(Succeed())
 		})
 
 		It("refuses devices and users without the user role", func(ctx SpecContext) {
@@ -112,7 +137,8 @@ var _ = Describe("Controller", func() {
 		})
 
 		It("refuses unknown entities and invalid positions", func(ctx SpecContext) {
-			err := controller.MoveEntity(ctx, user, "tv", "ghost", vectors.Vector2D{})
+			gm := &screens.ConnectionInfo{ID: "gm-1", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
+			err := controller.MoveEntity(ctx, gm, "tv", "ghost", vectors.Vector2D{})
 			Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_NOT_FOUND))
 
 			err = controller.MoveEntity(ctx, user, "tv", "hero", vectors.Vector2D{X: -scenes.MaxCoordinate * 2})

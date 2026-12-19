@@ -148,7 +148,8 @@ On battle maps, the state also holds where an entity was moved to during play (`
 | `Exit()`                       | Save state, deactivate. Intended for `BeforeShutdown`.                  |
 | `Active()`                     | Active scene + variant.                                                 |
 | `SetEntityHidden` / `SpawnEntity` / `RemoveEntity` | GM entity controls on the active scene; a transition, so only battle map screens are re-instructed and hidden entities are never sent. |
-| `SetEntityCharacter(entityID, characterID)` | Link an entity to a character, or unlink it, kept in the state. |
+| `SetEntityCharacter(entityID, characterID, ownerID)` | Link an entity to a character, or unlink it, kept in the state. The character's player gets control of the entity. |
+| `SetEntityControllers` / `SetMovementLock` | Who besides the GM may move an entity, and freezing all player movement. `MoveControlledEntity` enforces both for players. |
 | `MoveEntity(entityID, position)` | Store the position; screens showing a battle map get just the token through the `BattleMapDriver`. The first move of an entity re-instructs them instead, as the map may not draw it yet. Hidden entities are moved silently. |
 | `SetCamera(deviceID, camera)`  | Set the camera of the battle map targets the device shows; every device bound to those targets follows through the `BattleMapDriver`. |
 | `ActiveEntities()`             | Entities present in the active scene, hidden ones included, with their state position. |
@@ -284,7 +285,7 @@ server/
 
 **Not implemented yet**:
 
-- Battle map play: token control (`controlled_by`), fog of war, walls and other layer kinds ([M3](../openspec/README.md#m3--live-play-on-the-battle-map)). Only a GM can use the scene API; any user can still move any token on a screen open to them until per entity control exists; paired devices can only pan and zoom. A spawned entity without a position isn't drawn until it is moved.
+- Battle map play: fog of war, walls and other layer kinds ([M3](../openspec/README.md#m3--live-play-on-the-battle-map)). Only a GM can use the scene API; other users move only the tokens they control; paired devices can only pan and zoom. A spawned entity without a position isn't drawn until it is moved.
 - The `initiative` and `custom` overlays, and the `entities` overlay on views other than the battle map.
 - Authoring: no tooling or API to create / edit scene and room configs (files have to be written by hand). Their images and videos can be managed in the app, and `mechanus maps import` adds battle maps from Universal VTT files (not yet from Dungeondraft's own map files).
 - Remembering which scene was active across a server restart.

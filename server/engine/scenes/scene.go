@@ -147,6 +147,7 @@ func (s *Scene) Entities() []Entity {
 		}
 		e.Hidden = es.Hidden
 		e.CharacterID = es.CharacterID
+		e.ControlledBy = slices.Clone(es.ControlledBy)
 		result = append(result, e)
 	}
 

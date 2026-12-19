@@ -260,19 +260,53 @@ func (s *SceneService) SetEntityHidden(ctx context.Context, entityID string, hid
 
 // SetEntityCharacter links an entity of the active scene to a character, or unlinks it with an empty ID.
 // The caller has checked that the character exists.
-func (s *SceneService) SetEntityCharacter(ctx context.Context, entityID, characterID string) (*scenes.Transition, error) {
+func (s *SceneService) SetEntityCharacter(ctx context.Context, entityID, characterID, ownerID string) (*scenes.Transition, error) {
 	ctx, span := startSpan(ctx, "scenes.SetEntityCharacter", attrEntityID.String(entityID))
 	defer span.End()
 
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
-	return s.change(ctx, func(sc *scenes.Scene) error { return sc.State.SetCharacter(entityID, characterID) })
+	return s.change(ctx, func(sc *scenes.Scene) error { return sc.State.SetCharacter(entityID, characterID, ownerID) })
+}
+
+// MovementLocked reports whether the GM froze token movement by players in the active scene.
+func (s *SceneService) MovementLocked() bool {
+	s.lock.Lock()
+	defer s.lock.Unlock()
+
+	return s.active != nil && s.active.State.MovementLocked
+}
+
+// SetEntityControllers replaces the users who may move an entity of the active scene.
+func (s *SceneService) SetEntityControllers(ctx context.Context, entityID string, userIDs []string) (*scenes.Transition, error) {
+	ctx, span := startSpan(ctx, "scenes.SetEntityControllers", attrEntityID.String(entityID))
+	defer span.End()
+
+	s.lock.Lock()
+	defer s.lock.Unlock()
+
+	return s.change(ctx, func(sc *scenes.Scene) error { return sc.State.SetControllers(entityID, userIDs) })
+}
+
+// SetMovementLock freezes or unfreezes token movement by players in the active scene.
+func (s *SceneService) SetMovementLock(ctx context.Context, locked bool) (*scenes.Transition, error) {
+	ctx, span := startSpan(ctx, "scenes.SetMovementLock")
+	defer span.End()
+
+	s.lock.Lock()
+	defer s.lock.Unlock()
+
+	return s.change(ctx, func(sc *scenes.Scene) error {
+		sc.State.MovementLocked = locked
+
+		return nil
+	})
 }
 
 // SpawnEntity adds an entity to the active scene during play, at position when given. Without a
 // position, and not placed by the battle map, it isn't drawn on battle maps until it is moved.
-func (s *SceneService) SpawnEntity(ctx context.Context, entity scenes.Entity, position *vectors.Vector2D) (*scenes.Transition, error) {
+func (s *SceneService) SpawnEntity(ctx context.Context, entity *scenes.Entity, position *vectors.Vector2D) (*scenes.Transition, error) {
 	ctx, span := startSpan(ctx, "scenes.SpawnEntity", attrEntityID.String(entity.ID))
 	defer span.End()
 
@@ -322,6 +356,30 @@ func (s *SceneService) MoveEntity(ctx context.Context, entityID string, position
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
+	return s.moveEntity(ctx, entityID, position)
+}
+
+// MoveControlledEntity is [SceneService.MoveEntity] on behalf of a player: it is refused when the GM
+// locked movement or the user doesn't control the entity.
+func (s *SceneService) MoveControlledEntity(ctx context.Context, userID, entityID string, position vectors.Vector2D) error {
+	ctx, span := startSpan(ctx, "scenes.MoveEntity", attrEntityID.String(entityID))
+	defer span.End()
+
+	s.lock.Lock()
+	defer s.lock.Unlock()
+
+	if s.active == nil {
+		return ErrNoActiveScene
+	}
+	if err := s.active.State.CheckControl(userID, entityID); err != nil {
+		return err
+	}
+
+	return s.moveEntity(ctx, entityID, position)
+}
+
+// moveEntity moves the entity, the caller holds the lock and has done the checks.
+func (s *SceneService) moveEntity(ctx context.Context, entityID string, position vectors.Vector2D) error {
 	if s.active == nil {
 		return ErrNoActiveScene
 	}

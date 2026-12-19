@@ -14,7 +14,7 @@ The system SHALL let campaign members create characters in a campaign, each owne
 - **THEN** the request is refused
 
 ### Requirement: Characters on scene entities
-The system SHALL let a GM link an entity of the active scene to a character, and unlink it, during play. The link SHALL be kept in the scene's state. It SHALL make that character's player the entity's default controller.
+The system SHALL let a GM link an entity of the active scene to a character, and unlink it, during play. The link SHALL be kept in the scene's state. It SHALL give that character's player control of the entity.
 
 #### Scenario: Link an entity
 - **WHEN** the GM links an entity to a character

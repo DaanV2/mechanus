@@ -16,7 +16,7 @@ Current services:
 | `UserService`     | `users/v1`     | User CRUD, admin list / password reset                                      |
 | `CampaignService` | `campaigns/v1` | Create, get, list, update and (soft) delete campaigns, and list / add / remove their players. Members and admins see a campaign; its owner (creator) and admins manage it; players can leave |
 | `CharacterService` | `campaigns/v1` | Characters of a campaign: create, list (of one campaign, or all for a GM), rename, delete |
-| `SceneService`    | `scenes/v1`    | GM scene control: list scenes, activate a scene, switch variant, get the active scene with its entities, reveal / hide / spawn / remove / move entities, link them to characters, reset a scene to its config, the status of the room's devices (GM) |
+| `SceneService`    | `scenes/v1`    | GM scene control: list scenes, activate a scene, switch variant, get the active scene with its entities, reveal / hide / spawn / remove / move entities, link them to characters, set who controls them, lock player movement, reset a scene to its config, the status of the room's devices (GM) |
 | `DeviceService`   | `devices/v1`   | Pair a device (server stream) and refresh its tokens without a login; confirm a pairing, list, revoke and bind devices as an admin |
 | `AssetService`    | `assets/v1`    | List, rename and delete scene and shared assets (GM). Uploads are plain HTTP, see [scene assets](#scene-assets) |
 
@@ -89,10 +89,10 @@ Request/response correlation: if a `ClientMessage` carries a non-empty `id` fiel
 | --------------------- | ---------------------------------------------------------- |
 | `Ping`                | Keep-alive / latency check                                 |
 | `InitialSetupRequest` | Sent on connect; server responds with initial screen state, plus the splash screen while the screen has not been instructed (view `blank`) |
-| `MoveEntity`          | Move a token on the battle map the screen shows (entity ID, top left corner in grid units). Logged in users only |
+| `MoveEntity`          | Move a token on the battle map the screen shows (entity ID, top left corner in grid units). Logged in users who control the entity, and GMs |
 | `SetCamera`           | Pan / zoom the battle map the screen shows (center in grid units, zoom between 0.1 and 10). Users and the screen's own device |
 
-Play actions (`MoveEntity`, `SetCamera`) are handed to the `screens.SceneController` set on the `ScreenManager` (`infrastructure/outputs/screen.Controller`), which validates them and applies them to the active scene through `SceneService`. They need the screen to show a battle map of the active scene. A refused action is answered with an `ActionError` carrying the request's `id`; the connection stays open. A move is sent to every screen showing a battle map of the scene as an `EntityUpdate`, a camera change as a `camera_update` to every screen bound to the same target; both are kept in the scene's state, see [scenes.md](./scenes.md#entities). A paired device can only pan and zoom: touch control per device is not built yet. The device view (`/views/devices/`) lets a logged in user drag tokens (snapped to the grid), drag the map to pan and use the wheel to zoom.
+Play actions (`MoveEntity`, `SetCamera`) are handed to the `screens.SceneController` set on the `ScreenManager` (`infrastructure/outputs/screen.Controller`), which validates them and applies them to the active scene through `SceneService`. They need the screen to show a battle map of the active scene. GMs may move every token; other users only the tokens in whose `controlled_by` they are, and none while the GM has locked movement (`SceneService.SetEntityControllers` / `SetMovementLock`). A refused action is answered with an `ActionError` carrying the request's `id`; the connection stays open. A move is sent to every screen showing a battle map of the scene as an `EntityUpdate`, a camera change as a `camera_update` to every screen bound to the same target; both are kept in the scene's state, see [scenes.md](./scenes.md#entities). A paired device can only pan and zoom: touch control per device is not built yet. The device view (`/views/devices/`) lets a logged in user drag tokens (snapped to the grid), drag the map to pan and use the wheel to zoom.
 
 ### Server messages
 

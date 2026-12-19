@@ -73,7 +73,7 @@ var _ = Describe("Scene", func() {
 
 			Expect(s.State.SetHidden("spy", false)).To(Succeed())
 			Expect(s.State.Remove("barkeep")).To(Succeed())
-			Expect(s.State.Spawn(scenes.Entity{ID: "wolf", Kind: scenes.EntityEnemy, Name: "Wolf"})).To(Succeed())
+			Expect(s.State.Spawn(&scenes.Entity{ID: "wolf", Kind: scenes.EntityEnemy, Name: "Wolf"})).To(Succeed())
 
 			visible := s.VisibleEntities()
 			ids := make([]string, 0, len(visible))
@@ -86,9 +86,9 @@ var _ = Describe("Scene", func() {
 		It("rejects unknown and duplicate entities", func() {
 			s := load(tavern(), nil)
 			Expect(s.State.SetHidden("ghost", true)).To(MatchError(scenes.ErrEntityNotFound))
-			Expect(s.State.Spawn(scenes.Entity{ID: "spy", Kind: scenes.EntityEnemy})).To(MatchError(scenes.ErrEntityExists))
-			Expect(s.State.Spawn(scenes.Entity{ID: " ", Kind: scenes.EntityEnemy})).To(MatchError(scenes.ErrInvalidEntity))
-			Expect(s.State.Spawn(scenes.Entity{ID: "imp", Kind: "demon"})).To(MatchError(scenes.ErrInvalidEntity))
+			Expect(s.State.Spawn(&scenes.Entity{ID: "spy", Kind: scenes.EntityEnemy})).To(MatchError(scenes.ErrEntityExists))
+			Expect(s.State.Spawn(&scenes.Entity{ID: " ", Kind: scenes.EntityEnemy})).To(MatchError(scenes.ErrInvalidEntity))
+			Expect(s.State.Spawn(&scenes.Entity{ID: "imp", Kind: "demon"})).To(MatchError(scenes.ErrInvalidEntity))
 		})
 	})
 

@@ -27,11 +27,12 @@ const (
 // Entity is something present in a scene. It is independent of how a screen renders it; views such
 // as the battle map decide position and appearance.
 type Entity struct {
-	ID          string     `json:"id"`     // Unique identifier within the scene
-	Kind        EntityKind `json:"kind"`   // Player, NPC, enemy, object
-	Name        string     `json:"name"`   // Display name
-	CharacterID string     `json:"-"`      // Set during play from [EntityState.CharacterID], not authored
-	Hidden      bool       `json:"hidden"` // In a [Config]: hidden when the scene is first loaded. Otherwise: currently hidden.
+	ID           string     `json:"id"`     // Unique identifier within the scene
+	Kind         EntityKind `json:"kind"`   // Player, NPC, enemy, object
+	Name         string     `json:"name"`   // Display name
+	CharacterID  string     `json:"-"`      // Set during play from [EntityState.CharacterID], not authored
+	ControlledBy []string   `json:"-"`      // Set during play from [EntityState.ControlledBy], not authored
+	Hidden       bool       `json:"hidden"` // In a [Config]: hidden when the scene is first loaded. Otherwise: currently hidden.
 }
 
 // validate checks the entity has an ID and a known kind.

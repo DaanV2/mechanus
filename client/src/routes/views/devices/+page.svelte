@@ -59,9 +59,10 @@
       conn.events.add('entityUpdate', (_, msg) => renderer.updateEntity(msg));
       conn.events.add('entityRemove', (_, msg) => renderer.removeEntity(msg));
       conn.events.add('cameraUpdate', (_, msg) => renderer.setCamera(msg));
-      conn.events.add('actionError', (id, msg) =>
-        console.warn('action refused', id, msg.code, msg.message)
-      );
+      conn.events.add('actionError', (id, msg) => {
+        console.warn('action refused', id, msg.code, msg.message);
+        renderer.redraw();
+      });
       conn.addEventListener('open', function () {
         opened = true;
         status = 'connected';

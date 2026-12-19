@@ -298,7 +298,7 @@ export const UserService: GenService<{
     output: typeof GetUserResponseSchema;
   },
   /**
-   * List all users, requires the admin role
+   * List all users, requires the gm role. Roles are only filled in for admins
    *
    * @generated from rpc users.v1.UserService.List
    */

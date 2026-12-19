@@ -57,7 +57,7 @@ var _ = Describe("SceneServiceHandler entity controls", func() {
 		sceneService = application.NewSceneService(configStore, stateStore, configStore, driver)
 		sceneService.AddBattleMapDriver(driver)
 		characters = application.NewCharacterService(repositories.NewCharacterRepository(db))
-		handler = grpc.NewSceneServiceHandler(sceneService, application.NewDeviceMonitor(configStore, 0), configStore, characters)
+		handler = grpc.NewSceneServiceHandler(sceneService, application.NewDeviceMonitor(configStore, 0), configStore, characters, application.NewUserService(repositories.NewUserRepository(db)))
 		userContext = withUser(util_test.CreateGM())
 
 		_, err = handler.Activate(userContext(setupCtx), connect.NewRequest(&scenesv1.ActivateSceneRequest{SceneId: "cave"}))
@@ -261,5 +261,15 @@ var _ = Describe("SceneServiceHandler entity controls", func() {
 
 		_, err := link("nobody")
 		Expect(connect.CodeOf(err)).To(Equal(connect.CodeNotFound))
+	})
+	It("lets the gm assign controllers and lock movement", func(ctx SpecContext) {
+		resp, err := handler.SetMovementLock(userContext(ctx), connect.NewRequest(&scenesv1.SetMovementLockRequest{Locked: true}))
+		Expect(err).ToNot(HaveOccurred())
+		Expect(resp.Msg.GetActive().GetMovementLocked()).To(BeTrue())
+
+		for _, unknown := range []string{"nobody", ""} {
+			_, err = handler.SetEntityControllers(userContext(ctx), connect.NewRequest(&scenesv1.SetEntityControllersRequest{EntityId: "hero", UserIds: []string{unknown}}))
+			Expect(err).To(HaveOccurred())
+		}
 	})
 })

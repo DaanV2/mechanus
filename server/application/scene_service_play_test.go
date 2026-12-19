@@ -133,7 +133,7 @@ var _ = Describe("SceneService during play", func() {
 		})
 
 		It("spawns entities, at a position when given", func(ctx SpecContext) {
-			_, err := svc.SpawnEntity(ctx, scenes.Entity{ID: "wolf", Kind: scenes.EntityEnemy, Name: "Wolf"}, &vectors.Vector2D{X: 2, Y: 3})
+			_, err := svc.SpawnEntity(ctx, &scenes.Entity{ID: "wolf", Kind: scenes.EntityEnemy, Name: "Wolf"}, &vectors.Vector2D{X: 2, Y: 3})
 			Expect(err).ToNot(HaveOccurred())
 			Expect(battleMapEntities()).To(ConsistOf("hero", "wolf"))
 
@@ -145,11 +145,11 @@ var _ = Describe("SceneService during play", func() {
 		})
 
 		It("spawns nothing when the entity or its position is invalid", func(ctx SpecContext) {
-			_, err := svc.SpawnEntity(ctx, scenes.Entity{ID: "wolf", Kind: scenes.EntityEnemy}, &vectors.Vector2D{X: scenes.MaxCoordinate * 2})
+			_, err := svc.SpawnEntity(ctx, &scenes.Entity{ID: "wolf", Kind: scenes.EntityEnemy}, &vectors.Vector2D{X: scenes.MaxCoordinate * 2})
 			Expect(err).To(MatchError(scenes.ErrInvalidPosition))
-			_, err = svc.SpawnEntity(ctx, scenes.Entity{ID: "hero", Kind: scenes.EntityPlayer}, nil)
+			_, err = svc.SpawnEntity(ctx, &scenes.Entity{ID: "hero", Kind: scenes.EntityPlayer}, nil)
 			Expect(err).To(MatchError(scenes.ErrEntityExists))
-			_, err = svc.SpawnEntity(ctx, scenes.Entity{ID: "imp"}, nil)
+			_, err = svc.SpawnEntity(ctx, &scenes.Entity{ID: "imp"}, nil)
 			Expect(err).To(MatchError(scenes.ErrInvalidEntity))
 
 			Expect(svc.ActiveEntities()).To(HaveLen(2))
@@ -272,7 +272,7 @@ var _ = Describe("SceneService during play", func() {
 			Expect(err).ToNot(HaveOccurred())
 			_, err = svc.RemoveEntity(ctx, "hero")
 			Expect(err).ToNot(HaveOccurred())
-			_, err = svc.SpawnEntity(ctx, scenes.Entity{ID: "wolf", Kind: scenes.EntityEnemy}, nil)
+			_, err = svc.SpawnEntity(ctx, &scenes.Entity{ID: "wolf", Kind: scenes.EntityEnemy}, nil)
 			Expect(err).ToNot(HaveOccurred())
 			Expect(svc.MoveEntity(ctx, "troll", vectors.Vector2D{X: 2, Y: 2})).To(Succeed())
 			Expect(svc.SetCamera(ctx, "tv", scenes.Camera{Center: vectors.Vector2D{X: 1, Y: 1}, Zoom: 2})).To(Succeed())

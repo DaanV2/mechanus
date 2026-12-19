@@ -6,7 +6,7 @@ Milestone M3 (Live play on the battle map). Any logged-in user can move any toke
 
 ## What Changes
 
-- Each entity gets a `controlled_by` list of users (a character defaults to its player)
+- Each entity gets a `controlled_by` list of users (linking a character adds its player)
 - GM assigns and shares control
 - GM can lock all player movement live
 - Token moves are checked against control server-side
@@ -20,6 +20,7 @@ None.
 ### Modified Capabilities
 
 - `battle-maps`: token moves are limited to controllers; adds GM control assignment and a movement lock
+- `user-management`: GMs can list account names
 
 ## Impact
 

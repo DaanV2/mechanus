@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { Campaign } from "../../lib/api/campaigns";
-import { callRPC, login as apiLogin } from "../../lib/api/client";
+import { callRPC, createUserAndLogin, login as apiLogin } from "../../lib/api/client";
 import { User } from "../../lib/users/create";
 import { login } from "../../lib/users/login";
 
@@ -164,6 +164,14 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
     return [cx - 28, cy];
   }
 
+  /** Drags the token in the one cell to the other. */
+  async function drag(page: Page, from: [number, number], to: [number, number]) {
+    await page.mouse.move(...cell(...from));
+    await page.mouse.down();
+    await page.mouse.move(...cell(...to), { steps: 10 });
+    await page.mouse.up();
+  }
+
   test.beforeEach(async ({ request }) => {
     token = await apiLogin(request, User.createAdmin());
     await resetScene(request);
@@ -317,5 +325,54 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
       await page.reload();
       await expect(select).toHaveValue("");
     });
+  });
+  test("the GM decides who may move a token and can freeze movement", async ({ browser, page, request }) => {
+    test.setTimeout(90000);
+    const player = User.createRandom();
+    await createUserAndLogin(request, player);
+    const context = await browser.newContext();
+    const playerPage = await context.newPage();
+
+    await login(page, User.createAdmin());
+    await page.goto("/views/game-master/");
+    const hero = page.getByTestId("entity-hero");
+
+    await test.step("by giving the player control of the hero", async () => {
+      await hero.getByRole("combobox", { name: "Give control of Hero" }).selectOption({ label: player.name });
+      await expect(hero.getByRole("button", { name: `Take control of Hero from ${player.name}` })).toBeVisible();
+    });
+
+    await test.step("by the player moving it", async () => {
+      await login(playerPage, player);
+      await playerPage.goto("/views/devices/?device=players");
+      await expect(playerPage.locator("canvas")).toBeVisible();
+      await expectColors(playerPage, { "the hero": [heroPoint(4, 4), HERO] });
+      await drag(playerPage, [4, 4], [6, 6]);
+      await expectColors(playerPage, { "the moved hero": [heroPoint(6, 6), HERO] });
+    });
+
+    await test.step("by the token going back when movement is locked", async () => {
+      await page.getByRole("button", { name: "Lock player movement" }).click();
+      await expect(page.getByRole("button", { name: "Unlock player movement" })).toBeEnabled();
+      await drag(playerPage, [6, 6], [8, 6]);
+      await expectColors(playerPage, {
+        "the hero where it was": [heroPoint(6, 6), HERO],
+        "the floor where it was dropped": [heroPoint(8, 6), FLOOR],
+      });
+      await page.getByRole("button", { name: "Unlock player movement" }).click();
+      await expect(page.getByRole("button", { name: "Lock player movement" })).toBeEnabled();
+    });
+
+    await test.step("by the token going back once control is taken away", async () => {
+      await hero.getByRole("button", { name: `Take control of Hero from ${player.name}` }).click();
+      await expect(hero.getByRole("button", { name: /Take control/ })).toHaveCount(0);
+      await drag(playerPage, [6, 6], [8, 6]);
+      await expectColors(playerPage, {
+        "the hero where it was": [heroPoint(6, 6), HERO],
+        "the floor where it was dropped": [heroPoint(8, 6), FLOOR],
+      });
+    });
+
+    await context.close();
   });
 });

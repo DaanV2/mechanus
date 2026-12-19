@@ -97,6 +97,49 @@ var _ = Describe("State during play", func() {
 		})
 	})
 
+	Describe("control", func() {
+		var state *scenes.State
+
+		BeforeEach(func() {
+			var err error
+			state, err = scenes.NewState(&scenes.Config{ID: "s", Entities: []scenes.Entity{{ID: "hero", Kind: scenes.EntityPlayer}}})
+			Expect(err).ToNot(HaveOccurred())
+		})
+
+		It("gives a linked character's player control, until the link changes", func() {
+			Expect(state.SetControllers("hero", []string{"helper"})).To(Succeed())
+			Expect(state.SetCharacter("hero", "aragorn", "alice")).To(Succeed())
+			Expect(state.Entities["hero"].ControlledBy).To(ConsistOf("helper", "alice"))
+
+			Expect(state.SetCharacter("hero", "boromir", "bob")).To(Succeed())
+			Expect(state.Entities["hero"].ControlledBy).To(ConsistOf("helper", "bob"))
+
+			Expect(state.SetCharacter("hero", "", "")).To(Succeed())
+			Expect(state.Entities["hero"].ControlledBy).To(ConsistOf("helper"))
+		})
+
+		It("lets the GM take control away from the player", func() {
+			Expect(state.SetCharacter("hero", "aragorn", "alice")).To(Succeed())
+			Expect(state.CheckControl("alice", "hero")).To(Succeed())
+
+			Expect(state.SetControllers("hero", nil)).To(Succeed())
+			Expect(state.CheckControl("alice", "hero")).To(MatchError(scenes.ErrNotController))
+		})
+
+		It("refuses everyone while movement is locked", func() {
+			Expect(state.SetControllers("hero", []string{"alice", "alice"})).To(Succeed())
+			Expect(state.Entities["hero"].ControlledBy).To(Equal([]string{"alice"}))
+
+			state.MovementLocked = true
+			Expect(state.CheckControl("alice", "hero")).To(MatchError(scenes.ErrMovementLocked))
+		})
+
+		It("has no controllers for unknown entities", func() {
+			Expect(state.SetControllers("ghost", nil)).To(MatchError(scenes.ErrEntityNotFound))
+			Expect(state.CheckControl("alice", "ghost")).To(MatchError(scenes.ErrNotController))
+		})
+	})
+
 	Describe("SetCamera", func() {
 		It("gives the battle map of the target its camera", func() {
 			s := load(tavern(), nil)

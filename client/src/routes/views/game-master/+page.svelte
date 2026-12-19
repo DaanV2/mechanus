@@ -9,7 +9,8 @@
   import {
     createCampaignClient,
     createCharacterClient,
-    createSceneClient
+    createSceneClient,
+    createUserClient
   } from '$lib/stores/clients';
   import {
     Badge,
@@ -90,6 +91,14 @@
     ];
   }
 
+  // The accounts that can be given control of an entity
+  let users = $state<{ id: string; name: string }[]>([]);
+  const userName = (id: string) => users.find((user) => user.id === id)?.name ?? 'Unknown user';
+
+  async function loadUsers() {
+    users = (await createUserClient().list({})).users;
+  }
+
   async function load() {
     const client = createSceneClient();
     const [list, current] = await Promise.all([client.list({}), client.getActive({})]);
@@ -120,6 +129,9 @@
     run(() => createSceneClient().setEntityHidden({ entityId: entity.id, hidden }));
   const setCharacter = (entity: Entity, characterId: string) =>
     run(() => createSceneClient().setEntityCharacter({ entityId: entity.id, characterId }));
+  const setControllers = (entity: Entity, userIds: string[]) =>
+    run(() => createSceneClient().setEntityControllers({ entityId: entity.id, userIds }));
+  const setLock = (locked: boolean) => run(() => createSceneClient().setMovementLock({ locked }));
   const remove = (entity: Entity) =>
     run(() => createSceneClient().removeEntity({ entityId: entity.id }));
 
@@ -169,7 +181,7 @@
     }
 
     try {
-      await Promise.all([load(), loadCharacters()]);
+      await Promise.all([load(), loadCharacters(), loadUsers()]);
     } catch (err) {
       errorObj = err instanceof Error ? err : new Error('An unexpected error occurred.');
     }
@@ -250,14 +262,25 @@
       </SimpleCard>
     </div>
 
-    <div class="w-full max-w-3xl px-5 py-3">
-      <Heading tag="h3" class="py-2 text-xl">Entities</Heading>
+    <div class="w-full max-w-5xl px-5 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 py-2">
+        <Heading tag="h3" class="w-auto text-xl">Entities</Heading>
+        <Button
+          size="sm"
+          color={active.movementLocked ? 'red' : 'alternative'}
+          disabled={busy}
+          aria-pressed={active.movementLocked}
+          onclick={() => setLock(!active?.movementLocked)}
+          >{active.movementLocked ? 'Unlock player movement' : 'Lock player movement'}</Button
+        >
+      </div>
       <Table>
         <TableHead>
           <TableHeadCell>Name</TableHeadCell>
           <TableHeadCell>Kind</TableHeadCell>
           <TableHeadCell>Status</TableHeadCell>
           <TableHeadCell>Character</TableHeadCell>
+          <TableHeadCell>Controlled by</TableHeadCell>
           <TableHeadCell><span class="sr-only">Actions</span></TableHeadCell>
         </TableHead>
         <TableBody>
@@ -281,6 +304,37 @@
                   onchange={(event) => setCharacter(entity, event.currentTarget.value)}
                 />
               </TableBodyCell>
+              <TableBodyCell class="space-y-1">
+                {#each entity.controlledBy as userId (userId)}
+                  <Button
+                    size="xs"
+                    color="alternative"
+                    class="me-1"
+                    disabled={busy}
+                    aria-label={`Take control of ${entity.name || entity.id} from ${userName(userId)}`}
+                    onclick={() =>
+                      setControllers(
+                        entity,
+                        entity.controlledBy.filter((id) => id !== userId)
+                      )}>{userName(userId)} ×</Button
+                  >
+                {/each}
+                <Select
+                  size="sm"
+                  aria-label={`Give control of ${entity.name || entity.id}`}
+                  items={users
+                    .filter((user) => !entity.controlledBy.includes(user.id))
+                    .map((user) => ({ value: user.id, name: user.name }))}
+                  placeholder="Add player"
+                  value=""
+                  disabled={busy}
+                  onchange={(event) => {
+                    const select = event.currentTarget;
+                    void setControllers(entity, [...entity.controlledBy, select.value]);
+                    select.value = '';
+                  }}
+                />
+              </TableBodyCell>
               <TableBodyCell class="space-x-1 text-right">
                 {#if entity.hidden}
                   <Button size="xs" disabled={busy} onclick={() => setHidden(entity, false)}
@@ -301,7 +355,7 @@
             </TableBodyRow>
           {:else}
             <TableBodyRow>
-              <TableBodyCell colspan={5}>No entities in this scene</TableBodyCell>
+              <TableBodyCell colspan={6}>No entities in this scene</TableBodyCell>
             </TableBodyRow>
           {/each}
         </TableBody>

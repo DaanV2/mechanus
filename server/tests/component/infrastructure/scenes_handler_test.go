@@ -65,7 +65,7 @@ var _ = Describe("SceneServiceHandler", func() {
 			monitor.Track(screen.NewDriver(screenManager, assetStore)),
 		)
 		characters := application.NewCharacterService(repositories.NewCharacterRepository(db))
-		handler = grpc.NewSceneServiceHandler(sceneService, monitor, configStore, characters)
+		handler = grpc.NewSceneServiceHandler(sceneService, monitor, configStore, characters, application.NewUserService(repositories.NewUserRepository(db)))
 		userContext = withUser(util_test.CreateGM())
 	})
 
@@ -123,6 +123,16 @@ var _ = Describe("SceneServiceHandler", func() {
 		}),
 		Entry("link entity to character", func(ctx context.Context) error {
 			_, err := handler.SetEntityCharacter(ctx, connect.NewRequest(&scenesv1.SetEntityCharacterRequest{EntityId: "goblin"}))
+
+			return err
+		}),
+		Entry("set entity controllers", func(ctx context.Context) error {
+			_, err := handler.SetEntityControllers(ctx, connect.NewRequest(&scenesv1.SetEntityControllersRequest{EntityId: "goblin"}))
+
+			return err
+		}),
+		Entry("set movement lock", func(ctx context.Context) error {
+			_, err := handler.SetMovementLock(ctx, connect.NewRequest(&scenesv1.SetMovementLockRequest{Locked: true}))
 
 			return err
 		}),

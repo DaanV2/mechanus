@@ -8,7 +8,7 @@ devices:
     name: Table TV
     kind: screen
     integration: screen
-  # The screen of the player view (/views/players/), which players may open
+  # A screen players may open (/views/devices/?device=players), to move the tokens they control
   players:
     id: players
     name: Player view
@@ -16,4 +16,4 @@ devices:
     integration: screen
     player_access: true
 bindings:
-  table: [example-tv]
+  table: [example-tv, players]

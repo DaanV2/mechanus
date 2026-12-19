@@ -129,7 +129,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		Campaign:  campaignHandler,
 		Character: grpc.NewCharacterServiceHandler(characterService, campaignHandler),
 		Login:     grpc.NewLoginServiceHandler(userService, jwtService, jtiService),
-		Scene:     grpc.NewSceneServiceHandler(sceneService, deviceMonitor, sceneConfigs, characterService),
+		Scene:     grpc.NewSceneServiceHandler(sceneService, deviceMonitor, sceneConfigs, characterService, userService),
 		User:      grpc.NewUserServiceHandler(userService, jtiService, grpc.UserServiceOptions{SignupEnabled: authCfg.SignupEnabled}),
 		Invite:    grpc.NewInviteServiceHandler(inviteService),
 		Device:    grpc.NewDeviceServiceHandler(identities, deviceService),

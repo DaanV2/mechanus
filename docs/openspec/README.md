@@ -69,7 +69,6 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 **Goal**: a full combat encounter can be run on the table: tokens move, fog is revealed, initiative is tracked, and players see only what they should.
 
-- [`add-token-control`](./changes/add-token-control/)
 - [`add-fog-of-war`](./changes/add-fog-of-war/)
 - [`add-game-primitives`](./changes/add-game-primitives/): resource bars, conditions, initiative, stats, initiative / portrait overlays
 - [`add-info-board-view`](./changes/add-info-board-view/)
@@ -93,7 +92,6 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 **Goal**: campaigns, players and sessions are managed in the app, and a campaign's session continues exactly where it left off. Campaign management is done.
 
-- [`link-characters-to-entities`](./changes/link-characters-to-entities/)
 - [`add-campaign-sessions`](./changes/add-campaign-sessions/): session per campaign, active scene survives restarts
 
 ### M6 — Polish & release

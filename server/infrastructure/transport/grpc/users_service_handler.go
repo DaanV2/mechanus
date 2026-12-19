@@ -132,11 +132,21 @@ func (u *UserServiceHandler) get(ctx context.Context, id string, full bool) (*co
 
 // List implements usersv1connect.UserServiceClient.
 func (u *UserServiceHandler) List(ctx context.Context, _ *connect.Request[usersv1.ListUsersRequest]) (*connect.Response[usersv1.ListUsersResponse], error) {
-	if _, err := requireRole(ctx, roles.Admin); err != nil {
+	jwt, err := requireRole(ctx, roles.GM)
+	if err != nil {
 		return nil, err
 	}
+	resp, err := u.list(ctx)
+	if err != nil || jwt.IsAuthenicatedWithRole(roles.Admin) {
+		return resp, err
+	}
 
-	return u.list(ctx)
+	// GMs pick users to control tokens with, roles are only for admins
+	for _, user := range resp.Msg.GetUsers() {
+		user.Roles = nil
+	}
+
+	return resp, nil
 }
 
 // list returns every user, the caller has done the checks.
