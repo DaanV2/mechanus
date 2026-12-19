@@ -193,7 +193,11 @@ func (h *InviteServiceHandler) accept(ctx context.Context, inviteID, username, p
 		}
 	}
 
-	InviteLogger.From(ctx).Info("account created with invite", "userId", user.ID)
+	campaignIDs := make([]string, 0, len(user.Campaigns))
+	for _, campaign := range user.Campaigns {
+		campaignIDs = append(campaignIDs, campaign.ID)
+	}
+	InviteLogger.From(ctx).Info("account created with invite", "userId", user.ID, "campaignIds", campaignIDs)
 
 	return connect.NewResponse(&usersv1.AcceptInviteResponse{User: &usersv1.User{Id: user.ID, Name: user.Username}}), nil
 }
