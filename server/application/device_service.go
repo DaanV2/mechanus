@@ -364,7 +364,7 @@ func (s *DeviceService) Confirm(ctx context.Context, code, name, confirmedBy str
 		return nil, ErrPairingCodeInvalid
 	}
 
-	DeviceLogger.From(ctx).Info("device paired", "deviceId", device.ID, "name", device.Name, "pairedBy", confirmedBy)
+	DeviceLogger.From(ctx).Info("device paired", "deviceId", device.ID, "name", device.Name)
 
 	return device, nil
 }

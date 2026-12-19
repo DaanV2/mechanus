@@ -4,6 +4,7 @@ import (
 	"connectrpc.com/connect"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
+	"go.opentelemetry.io/otel/attribute"
 
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
@@ -76,6 +77,21 @@ var _ = Describe("LoginServiceHandler", func() {
 
 			_, err := login(ctx, user.Username, password)
 			Expect(err).To(HaveConnectCode(connect.CodeResourceExhausted))
+		})
+
+		It("counts the refused logins by reason", func(ctx SpecContext) {
+			count := func(reason string) int64 {
+				return metrics.Sum(ctx, "mechanus.login.failures", attribute.String("reason", reason))
+			}
+			invalid, locked := count("invalid_credentials"), count("locked_out")
+
+			for range 6 {
+				_, err := login(ctx, user.Username, "wrong")
+				Expect(err).To(HaveOccurred())
+			}
+
+			Expect(count("invalid_credentials")).To(Equal(invalid + 5))
+			Expect(count("locked_out")).To(Equal(locked + 1))
 		})
 	})
 

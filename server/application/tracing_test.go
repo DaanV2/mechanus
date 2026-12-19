@@ -7,6 +7,7 @@ import (
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
+	util_test "github.com/DaanV2/mechanus/server/tests/util"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	"go.opentelemetry.io/otel"
@@ -19,8 +20,11 @@ import (
 // Set once for the suite: the tracer of the package keeps the first provider it is given
 var exporter = tracetest.NewInMemoryExporter()
 
+var metrics *util_test.Metrics
+
 var _ = BeforeSuite(func() {
 	otel.SetTracerProvider(sdktrace.NewTracerProvider(sdktrace.WithSyncer(exporter)))
+	metrics = util_test.InstallMetrics()
 })
 
 func spanNamed(name string) tracetest.SpanStub {

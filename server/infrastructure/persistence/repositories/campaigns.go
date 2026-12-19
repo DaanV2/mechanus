@@ -57,7 +57,7 @@ func (repo *CampaignRepository) List(ctx context.Context) ([]*models.Campaign, e
 
 // ListForUser returns all the campaigns the given user is in, including their users, ordered by creation date.
 func (repo *CampaignRepository) ListForUser(ctx context.Context, userId string) ([]*models.Campaign, error) {
-	logger := CampaignLogger.From(ctx, "userId", userId)
+	logger := CampaignLogger.From(ctx, "accountId", userId)
 	logger.Debug("Listing campaigns for user")
 
 	var campaigns []*models.Campaign
@@ -125,7 +125,7 @@ func (repo *CampaignRepository) Delete(ctx context.Context, campaignId string) e
 
 // LinkUser associates a user with a campaign.
 func (repo *CampaignRepository) LinkUser(ctx context.Context, campaign *models.Campaign, user *models.User) error {
-	logger := CampaignLogger.From(ctx, "campaignId", campaign.ID, "userId", user.ID)
+	logger := CampaignLogger.From(ctx, "campaignId", campaign.ID, "accountId", user.ID)
 	logger.Debug("add user to campaign")
 
 	// Omit "Users.*" so only the join row is written: upserting the user would run its BeforeCreate hook, giving it a new ID
@@ -134,7 +134,7 @@ func (repo *CampaignRepository) LinkUser(ctx context.Context, campaign *models.C
 
 // UnlinkUser removes a user's association with a campaign.
 func (repo *CampaignRepository) UnlinkUser(ctx context.Context, campaign *models.Campaign, user *models.User) error {
-	logger := CampaignLogger.From(ctx, "campaignId", campaign.ID, "userId", user.ID)
+	logger := CampaignLogger.From(ctx, "campaignId", campaign.ID, "accountId", user.ID)
 	logger.Debug("removing user to campaign")
 
 	return repo.db.WithContext(ctx).Model(campaign).Association("Users").Delete(user)
