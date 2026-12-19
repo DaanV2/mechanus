@@ -3,6 +3,7 @@ package grpc
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 
 	"connectrpc.com/connect"
@@ -75,13 +76,11 @@ func (h *CharacterServiceHandler) Create(ctx context.Context, req *connect.Reque
 // create stores the character, the caller has done the checks.
 func (h *CharacterServiceHandler) create(ctx context.Context, jwt authentication.JWTContext, character *models.Character) (*connect.Response[campaignsv1.CreateCharacterResponse], error) {
 	if err := h.characters.Create(ctx, character); err != nil {
-		CharacterLogger.From(ctx, "campaignId", character.CampaignID).Error("error creating character", "error", err)
-
-		return nil, connect.NewError(connect.CodeInternal, err)
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("creating character in campaign %q: %w", character.CampaignID, err))
 	}
 
 	CharacterLogger.From(ctx).Info("character created",
-		"characterId", character.ID, "campaignId", character.CampaignID, "ownerId", character.OwnerID, "userId", jwt.Claims.User.ID)
+		"characterId", character.ID, "campaignId", character.CampaignID, "ownerId", character.OwnerID)
 
 	return connect.NewResponse(&campaignsv1.CreateCharacterResponse{Character: toCharacter(jwt, character)}), nil
 }
@@ -109,9 +108,7 @@ func (h *CharacterServiceHandler) List(ctx context.Context, req *connect.Request
 func (h *CharacterServiceHandler) list(ctx context.Context, jwt authentication.JWTContext, campaignID string) (*connect.Response[campaignsv1.ListCharactersResponse], error) {
 	characters, err := h.characters.List(ctx, campaignID)
 	if err != nil {
-		CharacterLogger.From(ctx, "campaignId", campaignID).Error("error listing characters", "error", err)
-
-		return nil, connect.NewError(connect.CodeInternal, err)
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("listing characters of campaign %q: %w", campaignID, err))
 	}
 
 	result := make([]*campaignsv1.Character, 0, len(characters))
@@ -143,11 +140,9 @@ func (h *CharacterServiceHandler) Rename(ctx context.Context, req *connect.Reque
 
 // rename saves the new name, the caller has done the checks.
 func (h *CharacterServiceHandler) rename(ctx context.Context, jwt authentication.JWTContext, character *models.Character, name string) (*connect.Response[campaignsv1.RenameCharacterResponse], error) {
-	logger := CharacterLogger.From(ctx, "characterId", character.ID, "userId", jwt.Claims.User.ID)
+	logger := CharacterLogger.From(ctx, "characterId", character.ID)
 	if err := h.characters.Rename(ctx, character.ID, name); err != nil {
-		logger.Error("error renaming character", "error", err)
-
-		return nil, connect.NewError(connect.CodeInternal, err)
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("renaming character %q: %w", character.ID, err))
 	}
 	character.Name = name
 	logger.Info("character renamed")
@@ -172,11 +167,9 @@ func (h *CharacterServiceHandler) Delete(ctx context.Context, req *connect.Reque
 
 // delete removes the character, the caller has done the checks.
 func (h *CharacterServiceHandler) delete(ctx context.Context, jwt authentication.JWTContext, character *models.Character) (*connect.Response[campaignsv1.DeleteCharacterResponse], error) {
-	logger := CharacterLogger.From(ctx, "characterId", character.ID, "userId", jwt.Claims.User.ID)
+	logger := CharacterLogger.From(ctx, "characterId", character.ID)
 	if err := h.characters.Delete(ctx, character.ID); err != nil {
-		logger.Error("error deleting character", "error", err)
-
-		return nil, connect.NewError(connect.CodeInternal, err)
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("deleting character %q: %w", character.ID, err))
 	}
 	logger.Info("character deleted")
 
@@ -194,9 +187,8 @@ func (h *CharacterServiceHandler) manageableCharacter(ctx context.Context, jwt a
 		if persistence.IsNotExist(err) {
 			return nil, connect.NewError(connect.CodeNotFound, xerrors.ErrNotExist)
 		}
-		CharacterLogger.From(ctx, "characterId", id).Error("error retrieving character", "error", err)
 
-		return nil, connect.NewError(connect.CodeInternal, err)
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("retrieving character %q: %w", id, err))
 	}
 	if _, err := h.campaigns.visibleCampaign(ctx, jwt, character.CampaignID); err != nil {
 		return nil, err

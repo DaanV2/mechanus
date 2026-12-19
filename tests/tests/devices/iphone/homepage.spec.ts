@@ -1,7 +1,7 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "../../lib/fixtures";
 
 test("basic elements for mobile are visible", async ({ page }) => {
-  await page.goto("http://localhost:8080/");
+  await page.goto("/");
   await expect(
     page.getByRole("button", { name: "Open main menu" })
   ).toBeInViewport();

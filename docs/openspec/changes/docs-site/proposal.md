@@ -7,7 +7,7 @@ Milestone M6 (Polish & release). Someone else must be able to install Mechanus o
 ## What Changes
 
 - A docs site built with SvelteKit (`adapter-static`), rendering the Markdown in `docs/`, published to GitHub Pages by a new workflow on pushes to `main`. PRs build the site without deploying, to catch broken links.
-- Docs reordered by audience and kind: Get started, Guides, Reference, Concepts, Developer. Files that mix kinds are split, links and cross-references are fixed, and old paths keep working through redirects.
+- Docs reordered by audience and kind: Get started, Guides, Tools, Reference, Concepts, Developer. Files that mix kinds are split, links and cross-references are fixed, and old paths keep working through redirects.
 - `mechanus config schema` prints a JSON Schema of `config.yaml` (key, type, default, description, plus flag and environment variable names), generated from the Go config sets.
 - That schema is published at a stable URL (`<site>/schema.json`) so users can reference it from their own config file for editor validation and completion (`# yaml-language-server: $schema=...`, or `"$schema"` in JSON).
 - A config builder page: a form generated from that schema, with live YAML preview, copy and download, and the config file locations per OS.

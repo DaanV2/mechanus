@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('the home page links every section', async ({ page }) => {
   await page.goto('./');
-  for (const name of ['Get started', 'Guides', 'Reference', 'Concepts', 'Developer']) {
+  for (const name of ['Get started', 'Guides', 'Tools', 'Reference', 'Concepts', 'Developer']) {
     await expect(page.getByRole('heading', { name })).toBeVisible();
   }
 });
@@ -15,8 +15,8 @@ test('a page renders with its navigation and rewritten links', async ({ page }) 
     'page'
   );
 
-  await page.getByRole('link', { name: 'release binary', exact: false }).first().click();
-  await expect(page).toHaveURL(/\/get-started\/binaries\//);
+  await page.getByRole('link', { name: 'run the app directly', exact: false }).first().click();
+  await expect(page).toHaveURL(/\/get-started\/run-directly\//);
 });
 
 test('search finds a page by what is written in it', async ({ page }) => {

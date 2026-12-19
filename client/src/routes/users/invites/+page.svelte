@@ -111,8 +111,8 @@
     }
   }
 
-  onMount(() => {
-    if (!userHandler.current.loggedin) {
+  onMount(async () => {
+    if (!(await userHandler.restore()).loggedin) {
       return goto('/users/login');
     }
     if (!userHandler.isGM) {

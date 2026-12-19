@@ -10,7 +10,7 @@ func newRootCmd() *cobra.Command {
 		Use:   "maps",
 		Short: "manage maps",
 	}
-	cmd.AddCommand(newImportCmd())
+	cmd.AddCommand(newImportCmd(), newImportAssetsCmd())
 
 	return cmd
 }

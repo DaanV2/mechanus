@@ -44,6 +44,9 @@ const (
 	// SceneServiceSetEntityHiddenProcedure is the fully-qualified name of the SceneService's
 	// SetEntityHidden RPC.
 	SceneServiceSetEntityHiddenProcedure = "/scenes.v1.SceneService/SetEntityHidden"
+	// SceneServiceSetLayerGroupVisibleProcedure is the fully-qualified name of the SceneService's
+	// SetLayerGroupVisible RPC.
+	SceneServiceSetLayerGroupVisibleProcedure = "/scenes.v1.SceneService/SetLayerGroupVisible"
 	// SceneServiceSpawnEntityProcedure is the fully-qualified name of the SceneService's SpawnEntity
 	// RPC.
 	SceneServiceSpawnEntityProcedure = "/scenes.v1.SceneService/SpawnEntity"
@@ -63,6 +66,11 @@ const (
 	SceneServiceSetEntityCharacterProcedure = "/scenes.v1.SceneService/SetEntityCharacter"
 	// SceneServiceResetProcedure is the fully-qualified name of the SceneService's Reset RPC.
 	SceneServiceResetProcedure = "/scenes.v1.SceneService/Reset"
+	// SceneServiceAdjustProcedure is the fully-qualified name of the SceneService's Adjust RPC.
+	SceneServiceAdjustProcedure = "/scenes.v1.SceneService/Adjust"
+	// SceneServiceClearAdjustmentProcedure is the fully-qualified name of the SceneService's
+	// ClearAdjustment RPC.
+	SceneServiceClearAdjustmentProcedure = "/scenes.v1.SceneService/ClearAdjustment"
 	// SceneServiceListDeviceStatusesProcedure is the fully-qualified name of the SceneService's
 	// ListDeviceStatuses RPC.
 	SceneServiceListDeviceStatusesProcedure = "/scenes.v1.SceneService/ListDeviceStatuses"
@@ -80,6 +88,8 @@ type SceneServiceClient interface {
 	GetActive(context.Context, *connect.Request[v1.GetActiveSceneRequest]) (*connect.Response[v1.GetActiveSceneResponse], error)
 	// Hide an entity of the active scene from the screens, or reveal it
 	SetEntityHidden(context.Context, *connect.Request[v1.SetEntityHiddenRequest]) (*connect.Response[v1.SetEntityHiddenResponse], error)
+	// Show or hide a group of layers of the active scene's battle map, such as its roofs
+	SetLayerGroupVisible(context.Context, *connect.Request[v1.SetLayerGroupVisibleRequest]) (*connect.Response[v1.SetLayerGroupVisibleResponse], error)
 	// Add an entity to the active scene during play
 	SpawnEntity(context.Context, *connect.Request[v1.SpawnEntityRequest]) (*connect.Response[v1.SpawnEntityResponse], error)
 	// Remove an entity from the active scene (defeated, fled, ...)
@@ -95,6 +105,11 @@ type SceneServiceClient interface {
 	// Throw away what happened in a scene during play, so it starts again from its configuration.
 	// The active scene is reset in place and the room's devices follow; another scene starts fresh on its next activation
 	Reset(context.Context, *connect.Request[v1.ResetSceneRequest]) (*connect.Response[v1.ResetSceneResponse], error)
+	// Change a light or music target of the active scene, or activate a preset of a custom target.
+	// Only the sent fields change; the adjustment is dropped by a variant switch or a reset
+	Adjust(context.Context, *connect.Request[v1.AdjustRequest]) (*connect.Response[v1.AdjustResponse], error)
+	// Drop the live adjustment of one target, so it follows the active variant again
+	ClearAdjustment(context.Context, *connect.Request[v1.ClearAdjustmentRequest]) (*connect.Response[v1.ClearAdjustmentResponse], error)
 	// List the devices of the room with whether they can be reached and how their last instruction went
 	ListDeviceStatuses(context.Context, *connect.Request[v1.ListDeviceStatusesRequest]) (*connect.Response[v1.ListDeviceStatusesResponse], error)
 }
@@ -140,6 +155,12 @@ func NewSceneServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			connect.WithSchema(sceneServiceMethods.ByName("SetEntityHidden")),
 			connect.WithClientOptions(opts...),
 		),
+		setLayerGroupVisible: connect.NewClient[v1.SetLayerGroupVisibleRequest, v1.SetLayerGroupVisibleResponse](
+			httpClient,
+			baseURL+SceneServiceSetLayerGroupVisibleProcedure,
+			connect.WithSchema(sceneServiceMethods.ByName("SetLayerGroupVisible")),
+			connect.WithClientOptions(opts...),
+		),
 		spawnEntity: connect.NewClient[v1.SpawnEntityRequest, v1.SpawnEntityResponse](
 			httpClient,
 			baseURL+SceneServiceSpawnEntityProcedure,
@@ -182,6 +203,18 @@ func NewSceneServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			connect.WithSchema(sceneServiceMethods.ByName("Reset")),
 			connect.WithClientOptions(opts...),
 		),
+		adjust: connect.NewClient[v1.AdjustRequest, v1.AdjustResponse](
+			httpClient,
+			baseURL+SceneServiceAdjustProcedure,
+			connect.WithSchema(sceneServiceMethods.ByName("Adjust")),
+			connect.WithClientOptions(opts...),
+		),
+		clearAdjustment: connect.NewClient[v1.ClearAdjustmentRequest, v1.ClearAdjustmentResponse](
+			httpClient,
+			baseURL+SceneServiceClearAdjustmentProcedure,
+			connect.WithSchema(sceneServiceMethods.ByName("ClearAdjustment")),
+			connect.WithClientOptions(opts...),
+		),
 		listDeviceStatuses: connect.NewClient[v1.ListDeviceStatusesRequest, v1.ListDeviceStatusesResponse](
 			httpClient,
 			baseURL+SceneServiceListDeviceStatusesProcedure,
@@ -198,6 +231,7 @@ type sceneServiceClient struct {
 	setVariant           *connect.Client[v1.SetVariantRequest, v1.SetVariantResponse]
 	getActive            *connect.Client[v1.GetActiveSceneRequest, v1.GetActiveSceneResponse]
 	setEntityHidden      *connect.Client[v1.SetEntityHiddenRequest, v1.SetEntityHiddenResponse]
+	setLayerGroupVisible *connect.Client[v1.SetLayerGroupVisibleRequest, v1.SetLayerGroupVisibleResponse]
 	spawnEntity          *connect.Client[v1.SpawnEntityRequest, v1.SpawnEntityResponse]
 	removeEntity         *connect.Client[v1.RemoveEntityRequest, v1.RemoveEntityResponse]
 	moveEntity           *connect.Client[v1.MoveEntityRequest, v1.MoveEntityResponse]
@@ -205,6 +239,8 @@ type sceneServiceClient struct {
 	setMovementLock      *connect.Client[v1.SetMovementLockRequest, v1.SetMovementLockResponse]
 	setEntityCharacter   *connect.Client[v1.SetEntityCharacterRequest, v1.SetEntityCharacterResponse]
 	reset                *connect.Client[v1.ResetSceneRequest, v1.ResetSceneResponse]
+	adjust               *connect.Client[v1.AdjustRequest, v1.AdjustResponse]
+	clearAdjustment      *connect.Client[v1.ClearAdjustmentRequest, v1.ClearAdjustmentResponse]
 	listDeviceStatuses   *connect.Client[v1.ListDeviceStatusesRequest, v1.ListDeviceStatusesResponse]
 }
 
@@ -231,6 +267,11 @@ func (c *sceneServiceClient) GetActive(ctx context.Context, req *connect.Request
 // SetEntityHidden calls scenes.v1.SceneService.SetEntityHidden.
 func (c *sceneServiceClient) SetEntityHidden(ctx context.Context, req *connect.Request[v1.SetEntityHiddenRequest]) (*connect.Response[v1.SetEntityHiddenResponse], error) {
 	return c.setEntityHidden.CallUnary(ctx, req)
+}
+
+// SetLayerGroupVisible calls scenes.v1.SceneService.SetLayerGroupVisible.
+func (c *sceneServiceClient) SetLayerGroupVisible(ctx context.Context, req *connect.Request[v1.SetLayerGroupVisibleRequest]) (*connect.Response[v1.SetLayerGroupVisibleResponse], error) {
+	return c.setLayerGroupVisible.CallUnary(ctx, req)
 }
 
 // SpawnEntity calls scenes.v1.SceneService.SpawnEntity.
@@ -268,6 +309,16 @@ func (c *sceneServiceClient) Reset(ctx context.Context, req *connect.Request[v1.
 	return c.reset.CallUnary(ctx, req)
 }
 
+// Adjust calls scenes.v1.SceneService.Adjust.
+func (c *sceneServiceClient) Adjust(ctx context.Context, req *connect.Request[v1.AdjustRequest]) (*connect.Response[v1.AdjustResponse], error) {
+	return c.adjust.CallUnary(ctx, req)
+}
+
+// ClearAdjustment calls scenes.v1.SceneService.ClearAdjustment.
+func (c *sceneServiceClient) ClearAdjustment(ctx context.Context, req *connect.Request[v1.ClearAdjustmentRequest]) (*connect.Response[v1.ClearAdjustmentResponse], error) {
+	return c.clearAdjustment.CallUnary(ctx, req)
+}
+
 // ListDeviceStatuses calls scenes.v1.SceneService.ListDeviceStatuses.
 func (c *sceneServiceClient) ListDeviceStatuses(ctx context.Context, req *connect.Request[v1.ListDeviceStatusesRequest]) (*connect.Response[v1.ListDeviceStatusesResponse], error) {
 	return c.listDeviceStatuses.CallUnary(ctx, req)
@@ -285,6 +336,8 @@ type SceneServiceHandler interface {
 	GetActive(context.Context, *connect.Request[v1.GetActiveSceneRequest]) (*connect.Response[v1.GetActiveSceneResponse], error)
 	// Hide an entity of the active scene from the screens, or reveal it
 	SetEntityHidden(context.Context, *connect.Request[v1.SetEntityHiddenRequest]) (*connect.Response[v1.SetEntityHiddenResponse], error)
+	// Show or hide a group of layers of the active scene's battle map, such as its roofs
+	SetLayerGroupVisible(context.Context, *connect.Request[v1.SetLayerGroupVisibleRequest]) (*connect.Response[v1.SetLayerGroupVisibleResponse], error)
 	// Add an entity to the active scene during play
 	SpawnEntity(context.Context, *connect.Request[v1.SpawnEntityRequest]) (*connect.Response[v1.SpawnEntityResponse], error)
 	// Remove an entity from the active scene (defeated, fled, ...)
@@ -300,6 +353,11 @@ type SceneServiceHandler interface {
 	// Throw away what happened in a scene during play, so it starts again from its configuration.
 	// The active scene is reset in place and the room's devices follow; another scene starts fresh on its next activation
 	Reset(context.Context, *connect.Request[v1.ResetSceneRequest]) (*connect.Response[v1.ResetSceneResponse], error)
+	// Change a light or music target of the active scene, or activate a preset of a custom target.
+	// Only the sent fields change; the adjustment is dropped by a variant switch or a reset
+	Adjust(context.Context, *connect.Request[v1.AdjustRequest]) (*connect.Response[v1.AdjustResponse], error)
+	// Drop the live adjustment of one target, so it follows the active variant again
+	ClearAdjustment(context.Context, *connect.Request[v1.ClearAdjustmentRequest]) (*connect.Response[v1.ClearAdjustmentResponse], error)
 	// List the devices of the room with whether they can be reached and how their last instruction went
 	ListDeviceStatuses(context.Context, *connect.Request[v1.ListDeviceStatusesRequest]) (*connect.Response[v1.ListDeviceStatusesResponse], error)
 }
@@ -339,6 +397,12 @@ func NewSceneServiceHandler(svc SceneServiceHandler, opts ...connect.HandlerOpti
 		SceneServiceSetEntityHiddenProcedure,
 		svc.SetEntityHidden,
 		connect.WithSchema(sceneServiceMethods.ByName("SetEntityHidden")),
+		connect.WithHandlerOptions(opts...),
+	)
+	sceneServiceSetLayerGroupVisibleHandler := connect.NewUnaryHandler(
+		SceneServiceSetLayerGroupVisibleProcedure,
+		svc.SetLayerGroupVisible,
+		connect.WithSchema(sceneServiceMethods.ByName("SetLayerGroupVisible")),
 		connect.WithHandlerOptions(opts...),
 	)
 	sceneServiceSpawnEntityHandler := connect.NewUnaryHandler(
@@ -383,6 +447,18 @@ func NewSceneServiceHandler(svc SceneServiceHandler, opts ...connect.HandlerOpti
 		connect.WithSchema(sceneServiceMethods.ByName("Reset")),
 		connect.WithHandlerOptions(opts...),
 	)
+	sceneServiceAdjustHandler := connect.NewUnaryHandler(
+		SceneServiceAdjustProcedure,
+		svc.Adjust,
+		connect.WithSchema(sceneServiceMethods.ByName("Adjust")),
+		connect.WithHandlerOptions(opts...),
+	)
+	sceneServiceClearAdjustmentHandler := connect.NewUnaryHandler(
+		SceneServiceClearAdjustmentProcedure,
+		svc.ClearAdjustment,
+		connect.WithSchema(sceneServiceMethods.ByName("ClearAdjustment")),
+		connect.WithHandlerOptions(opts...),
+	)
 	sceneServiceListDeviceStatusesHandler := connect.NewUnaryHandler(
 		SceneServiceListDeviceStatusesProcedure,
 		svc.ListDeviceStatuses,
@@ -401,6 +477,8 @@ func NewSceneServiceHandler(svc SceneServiceHandler, opts ...connect.HandlerOpti
 			sceneServiceGetActiveHandler.ServeHTTP(w, r)
 		case SceneServiceSetEntityHiddenProcedure:
 			sceneServiceSetEntityHiddenHandler.ServeHTTP(w, r)
+		case SceneServiceSetLayerGroupVisibleProcedure:
+			sceneServiceSetLayerGroupVisibleHandler.ServeHTTP(w, r)
 		case SceneServiceSpawnEntityProcedure:
 			sceneServiceSpawnEntityHandler.ServeHTTP(w, r)
 		case SceneServiceRemoveEntityProcedure:
@@ -415,6 +493,10 @@ func NewSceneServiceHandler(svc SceneServiceHandler, opts ...connect.HandlerOpti
 			sceneServiceSetEntityCharacterHandler.ServeHTTP(w, r)
 		case SceneServiceResetProcedure:
 			sceneServiceResetHandler.ServeHTTP(w, r)
+		case SceneServiceAdjustProcedure:
+			sceneServiceAdjustHandler.ServeHTTP(w, r)
+		case SceneServiceClearAdjustmentProcedure:
+			sceneServiceClearAdjustmentHandler.ServeHTTP(w, r)
 		case SceneServiceListDeviceStatusesProcedure:
 			sceneServiceListDeviceStatusesHandler.ServeHTTP(w, r)
 		default:
@@ -446,6 +528,10 @@ func (UnimplementedSceneServiceHandler) SetEntityHidden(context.Context, *connec
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scenes.v1.SceneService.SetEntityHidden is not implemented"))
 }
 
+func (UnimplementedSceneServiceHandler) SetLayerGroupVisible(context.Context, *connect.Request[v1.SetLayerGroupVisibleRequest]) (*connect.Response[v1.SetLayerGroupVisibleResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scenes.v1.SceneService.SetLayerGroupVisible is not implemented"))
+}
+
 func (UnimplementedSceneServiceHandler) SpawnEntity(context.Context, *connect.Request[v1.SpawnEntityRequest]) (*connect.Response[v1.SpawnEntityResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scenes.v1.SceneService.SpawnEntity is not implemented"))
 }
@@ -472,6 +558,14 @@ func (UnimplementedSceneServiceHandler) SetEntityCharacter(context.Context, *con
 
 func (UnimplementedSceneServiceHandler) Reset(context.Context, *connect.Request[v1.ResetSceneRequest]) (*connect.Response[v1.ResetSceneResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scenes.v1.SceneService.Reset is not implemented"))
+}
+
+func (UnimplementedSceneServiceHandler) Adjust(context.Context, *connect.Request[v1.AdjustRequest]) (*connect.Response[v1.AdjustResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scenes.v1.SceneService.Adjust is not implemented"))
+}
+
+func (UnimplementedSceneServiceHandler) ClearAdjustment(context.Context, *connect.Request[v1.ClearAdjustmentRequest]) (*connect.Response[v1.ClearAdjustmentResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scenes.v1.SceneService.ClearAdjustment is not implemented"))
 }
 
 func (UnimplementedSceneServiceHandler) ListDeviceStatuses(context.Context, *connect.Request[v1.ListDeviceStatusesRequest]) (*connect.Response[v1.ListDeviceStatusesResponse], error) {

@@ -136,6 +136,21 @@ var _ = Describe("SceneServiceHandler", func() {
 
 			return err
 		}),
+		Entry("adjust", func(ctx context.Context) error {
+			_, err := handler.Adjust(ctx, connect.NewRequest(&scenesv1.AdjustRequest{}))
+
+			return err
+		}),
+		Entry("clear adjustment", func(ctx context.Context) error {
+			_, err := handler.ClearAdjustment(ctx, connect.NewRequest(&scenesv1.ClearAdjustmentRequest{}))
+
+			return err
+		}),
+		Entry("set layer group visible", func(ctx context.Context) error {
+			_, err := handler.SetLayerGroupVisible(ctx, connect.NewRequest(&scenesv1.SetLayerGroupVisibleRequest{Group: "roof"}))
+
+			return err
+		}),
 		Entry("remove entity", func(ctx context.Context) error {
 			_, err := handler.RemoveEntity(ctx, connect.NewRequest(&scenesv1.RemoveEntityRequest{EntityId: "goblin"}))
 
@@ -152,6 +167,16 @@ var _ = Describe("SceneServiceHandler", func() {
 		Expect(resp.Msg.GetConfigErrors()).To(HaveLen(1))
 		Expect(resp.Msg.GetConfigErrors()[0].GetFile()).To(Equal("scenes/broken.yaml"))
 		Expect(resp.Msg.GetConfigErrors()[0].GetMessage()).To(ContainSubstring("YAML"))
+	})
+
+	It("reports a scene file with presets for an unknown target", func(ctx SpecContext) {
+		util_test.WriteRawFile(configDir, "scenes/smoky.yaml", "version: 1\npresets:\n  smoke:\n    - { id: puff, payload: 1 }\n")
+
+		resp, err := handler.List(userContext(ctx), connect.NewRequest(&scenesv1.ListScenesRequest{}))
+		Expect(err).ToNot(HaveOccurred())
+		Expect(resp.Msg.GetScenes()).To(HaveLen(1), "the invalid scene is not listed")
+		Expect(resp.Msg.GetConfigErrors()).To(HaveLen(1))
+		Expect(resp.Msg.GetConfigErrors()[0].GetMessage()).To(ContainSubstring("invalid preset"))
 	})
 
 	It("activates a scene as its file is now", func(ctx SpecContext) {
@@ -264,6 +289,115 @@ instructions:
 		Expect(connect.CodeOf(err)).To(Equal(connect.CodeUnauthenticated))
 
 		_, err = handler.ListDeviceStatuses(ctx, connect.NewRequest(&scenesv1.ListDeviceStatusesRequest{}))
+		Expect(connect.CodeOf(err)).To(Equal(connect.CodeUnauthenticated))
+	})
+})
+
+var _ = Describe("SceneServiceHandler adjustments", func() {
+	var (
+		handler     *grpc.SceneServiceHandler
+		userContext func(context.Context) context.Context
+	)
+
+	BeforeEach(func(setupCtx SpecContext) {
+		db := util_test.CreateDatabase(setupCtx)
+		stateStore, err := scenestore.NewDBStateStore(db)
+		Expect(err).ToNot(HaveOccurred())
+		room := devices.NewRoom(scenestore.RoomID, "Living room")
+		configStore, configDir := util_test.CreateConfigStore(setupCtx, room)
+		util_test.WriteRawFile(configDir, "scenes/ritual.yaml", `
+version: 1
+instructions:
+  lights:
+    ambient: { on: true, color: "#ffaa55", brightness: 0.6 }
+  music:
+    music: { action: play, source: "playlist", volume: 0.4 }
+  custom:
+    fog: { payload: { on: false } }
+presets:
+  fog:
+    - { id: burst, name: Fog burst, payload: { on: true } }
+`)
+		monitor := application.NewDeviceMonitor(configStore, 0)
+		sceneService := application.NewSceneService(configStore, stateStore, configStore)
+		handler = grpc.NewSceneServiceHandler(sceneService, monitor, configStore,
+			application.NewCharacterService(repositories.NewCharacterRepository(db)), application.NewUserService(repositories.NewUserRepository(db)))
+		userContext = withUser(util_test.CreateGM())
+	})
+
+	activate := func(ctx context.Context) {
+		GinkgoHelper()
+		_, err := handler.Activate(userContext(ctx), connect.NewRequest(&scenesv1.ActivateSceneRequest{SceneId: "ritual"}))
+		Expect(err).ToNot(HaveOccurred())
+	}
+	adjust := func(ctx context.Context, req *scenesv1.AdjustRequest) (*scenesv1.ActiveScene, error) {
+		resp, err := handler.Adjust(userContext(ctx), connect.NewRequest(req))
+		if err != nil {
+			return nil, err
+		}
+
+		return resp.Msg.GetActive(), nil
+	}
+
+	It("adjusts lights, music and presets, and drops one of them", func(ctx SpecContext) {
+		activate(ctx)
+
+		_, err := adjust(ctx, &scenesv1.AdjustRequest{Adjustment: &scenesv1.AdjustRequest_Light{
+			Light: &scenesv1.LightAdjustment{Target: "ambient", Brightness: new(0.1)},
+		}})
+		Expect(err).ToNot(HaveOccurred())
+		_, err = adjust(ctx, &scenesv1.AdjustRequest{Adjustment: &scenesv1.AdjustRequest_Music{
+			Music: &scenesv1.MusicAdjustment{Target: "music", Action: new(scenesv1.MusicAction_MUSIC_ACTION_PAUSE)},
+		}})
+		Expect(err).ToNot(HaveOccurred())
+		active, err := adjust(ctx, &scenesv1.AdjustRequest{Adjustment: &scenesv1.AdjustRequest_PresetId{PresetId: "burst"}})
+		Expect(err).ToNot(HaveOccurred())
+
+		light := active.GetLights()[0]
+		Expect(light.GetBrightness()).To(Equal(0.1))
+		Expect(light.GetOn()).To(BeTrue())
+		Expect(light.GetColor()).To(Equal("#ffaa55"))
+		Expect(light.GetAdjusted()).To(BeTrue())
+		Expect(active.GetMusic()[0].GetAction()).To(Equal(scenesv1.MusicAction_MUSIC_ACTION_PAUSE))
+		Expect(active.GetMusic()[0].GetVolume()).To(Equal(0.4))
+		Expect(active.GetCustom()[0].GetPresets()[0].GetActive()).To(BeTrue())
+
+		resp, err := handler.ClearAdjustment(userContext(ctx), connect.NewRequest(&scenesv1.ClearAdjustmentRequest{
+			Kind: scenesv1.TargetKind_TARGET_KIND_LIGHT, Target: "ambient",
+		}))
+		Expect(err).ToNot(HaveOccurred())
+		Expect(resp.Msg.GetActive().GetLights()[0].GetBrightness()).To(Equal(0.6))
+		Expect(resp.Msg.GetActive().GetLights()[0].GetAdjusted()).To(BeFalse())
+		Expect(resp.Msg.GetActive().GetMusic()[0].GetAdjusted()).To(BeTrue())
+	})
+
+	DescribeTable("refuses",
+		func(ctx SpecContext, req *scenesv1.AdjustRequest, code connect.Code) {
+			activate(ctx)
+
+			_, err := adjust(ctx, req)
+			Expect(connect.CodeOf(err)).To(Equal(code))
+		},
+		Entry("an empty request", &scenesv1.AdjustRequest{}, connect.CodeInvalidArgument),
+		Entry("an unknown music action", &scenesv1.AdjustRequest{Adjustment: &scenesv1.AdjustRequest_Music{
+			Music: &scenesv1.MusicAdjustment{Target: "music", Action: new(scenesv1.MusicAction_MUSIC_ACTION_UNSPECIFIED)},
+		}}, connect.CodeInvalidArgument),
+		Entry("an unknown target", &scenesv1.AdjustRequest{Adjustment: &scenesv1.AdjustRequest_Light{
+			Light: &scenesv1.LightAdjustment{Target: "cellar", On: new(true)},
+		}}, connect.CodeNotFound),
+		Entry("an unknown preset", &scenesv1.AdjustRequest{Adjustment: &scenesv1.AdjustRequest_PresetId{PresetId: "nope"}}, connect.CodeNotFound),
+	)
+
+	It("needs an active scene", func(ctx SpecContext) {
+		_, err := adjust(ctx, &scenesv1.AdjustRequest{Adjustment: &scenesv1.AdjustRequest_PresetId{PresetId: "burst"}})
+		Expect(connect.CodeOf(err)).To(Equal(connect.CodeFailedPrecondition))
+	})
+
+	It("needs a user", func(ctx SpecContext) {
+		_, err := handler.Adjust(ctx, connect.NewRequest(&scenesv1.AdjustRequest{}))
+		Expect(connect.CodeOf(err)).To(Equal(connect.CodeUnauthenticated))
+
+		_, err = handler.ClearAdjustment(ctx, connect.NewRequest(&scenesv1.ClearAdjustmentRequest{}))
 		Expect(connect.CodeOf(err)).To(Equal(connect.CodeUnauthenticated))
 	})
 })

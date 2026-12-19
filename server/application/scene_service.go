@@ -4,7 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
+	"slices"
 	"sync"
+	"time"
 
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -209,6 +212,41 @@ func (s *SceneService) Adjust(ctx context.Context, overrides scenes.Instructions
 
 		return nil
 	})
+}
+
+// ApplyAdjustment changes one target of the active scene, keeping the rest of its instruction. The change is
+// made on the instructions as they are now, so two quick changes don't undo each other.
+func (s *SceneService) ApplyAdjustment(ctx context.Context, adjustment scenes.Adjustment) (*scenes.Transition, error) {
+	ctx, span := startSpan(ctx, "scenes.ApplyAdjustment")
+	defer span.End()
+
+	s.lock.Lock()
+	defer s.lock.Unlock()
+
+	return s.change(ctx, func(sc *scenes.Scene) error { return sc.Apply(adjustment) })
+}
+
+// ClearAdjustment drops the live adjustment of one target of the active scene.
+func (s *SceneService) ClearAdjustment(ctx context.Context, kind devices.Kind, target string) (*scenes.Transition, error) {
+	ctx, span := startSpan(ctx, "scenes.ClearAdjustment", attrDeviceKind.String(string(kind)), attrSceneTarget.String(target))
+	defer span.End()
+
+	s.lock.Lock()
+	defer s.lock.Unlock()
+
+	return s.change(ctx, func(sc *scenes.Scene) error { return sc.ClearAdjustment(kind, target) })
+}
+
+// ActiveTargets returns what can be adjusted in the active scene, zero when no scene is active.
+func (s *SceneService) ActiveTargets() (scenes.Targets, error) {
+	s.lock.Lock()
+	defer s.lock.Unlock()
+
+	if s.active == nil {
+		return scenes.Targets{}, nil
+	}
+
+	return s.active.Targets()
 }
 
 // Reset throws away what happened in a scene during play, so it starts again from its
@@ -555,7 +593,9 @@ func updateDevice(ctx context.Context, driver BattleMapDriver, device *devices.D
 	)
 	defer span.End()
 
+	started := time.Now()
 	err := update(ctx, driver, device)
+	recordInstruction(ctx, operationUpdate, device.Kind, device.Integration, started, err)
 	xtrace.Fail(span, err)
 
 	return err
@@ -755,6 +795,10 @@ func (s *SceneService) applyQueue(ctx context.Context, scene scenes.Ref, queue d
 		// Instructions of a driver are logged by the DeviceMonitor, without one nobody else does
 		SceneLogger.From(ctx, "deviceId", queue.device.ID, "integration", queue.device.Integration, "sceneId", scene.SceneID).
 			Warn("could not instruct device", "error", ErrNoDriver)
+		// Never sent, so these are failures without a duration
+		for _, ti := range queue.instructions {
+			instructionFailures.Add(ctx, 1, deviceAttributes(operationApply, ti.Instruction.Kind(), queue.device.Integration))
+		}
 
 		return fmt.Errorf("device %q (%s): %w", queue.device.ID, queue.device.Integration, ErrNoDriver)
 	}
@@ -792,4 +836,71 @@ func deviceQueues(room *devices.Room, ins scenes.Instructions) []deviceQueue {
 	}
 
 	return queues
+}
+
+// LayerGrouper is implemented by a [BattleMapDriver] that can read the layer groups of a battle map file.
+type LayerGrouper interface {
+	// LayerGroups returns the groups of the battle map file ref of a scene.
+	LayerGroups(sceneID, ref string) ([]scenes.LayerGroup, error)
+}
+
+// ActiveLayerGroup is a group of layers of the battle map of the active scene, with whether it is drawn now.
+type ActiveLayerGroup struct {
+	Name    string
+	Visible bool
+}
+
+// SetLayerGroup shows or hides a group of layers of the battle maps of the active scene on the screens.
+func (s *SceneService) SetLayerGroup(ctx context.Context, group string, visible bool) (*scenes.Transition, error) {
+	ctx, span := startSpan(ctx, "scenes.SetLayerGroup")
+	defer span.End()
+
+	s.lock.Lock()
+	defer s.lock.Unlock()
+
+	return s.change(ctx, func(sc *scenes.Scene) error { return sc.State.SetLayerGroup(group, visible) })
+}
+
+// ActiveLayerGroups returns the layer groups of the battle map of the active scene and whether each is drawn: what
+// the GM chose, or else what the map starts with. Nil when no battle map file is shown, or its groups can't be read.
+func (s *SceneService) ActiveLayerGroups(ctx context.Context) []ActiveLayerGroup {
+	s.lock.Lock()
+	defer s.lock.Unlock()
+
+	if s.active == nil {
+		return nil
+	}
+	ins, err := s.active.Instructions()
+	if err != nil {
+		return nil
+	}
+
+	logger := SceneLogger.From(ctx, "sceneId", s.active.ID())
+	for _, target := range slices.Sorted(maps.Keys(ins.Screens)) {
+		screen := ins.Screens[target]
+		if screen.View != scenes.ViewBattleMap || !scenes.IsBattleMapFile(screen.Asset) {
+			continue
+		}
+		for _, driver := range s.battleMaps {
+			grouper, ok := driver.(LayerGrouper)
+			if !ok {
+				continue
+			}
+			groups, err := grouper.LayerGroups(s.active.ID(), screen.Asset)
+			if err != nil {
+				logger.Warn("could not read the layer groups of the battle map", "asset", screen.Asset, "error", err)
+
+				continue
+			}
+			result := make([]ActiveLayerGroup, 0, len(groups))
+			for _, g := range groups {
+				visible, chosen := s.active.State.LayerGroups[g.Name]
+				result = append(result, ActiveLayerGroup{Name: g.Name, Visible: visible || (!chosen && !g.Hidden)})
+			}
+
+			return result
+		}
+	}
+
+	return nil
 }

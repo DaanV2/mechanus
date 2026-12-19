@@ -2,9 +2,12 @@ package cmd_maps_test
 
 import (
 	"bytes"
+	"image"
+	"image/png"
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"github.com/DaanV2/mechanus/server/application"
@@ -25,11 +28,15 @@ var _ = Describe("maps import", func() {
 		work    string // The working directory of the command, with a local config folder
 		config  string
 		fixture []byte
+		tavern  []byte // The Dungeondraft map
 	)
 
 	BeforeEach(func() {
 		var err error
 		fixture, err = os.ReadFile(filepath.Join("..", "..", "infrastructure", "vttrpg", "uvtt", "testdata", "cave.dd2vtt"))
+		Expect(err).ToNot(HaveOccurred())
+
+		tavern, err = os.ReadFile(filepath.Join("..", "..", "..", "tests", "test-data", "maps", "tavern.dungeondraft_map"))
 		Expect(err).ToNot(HaveOccurred())
 
 		work = GinkgoT().TempDir()
@@ -220,12 +227,74 @@ var _ = Describe("maps import", func() {
 		Expect(written()).To(BeEmpty())
 	})
 
-	It("says that Dungeondraft maps can't be imported yet", func(ctx SpecContext) {
-		add("cave.dungeondraft_map", []byte(`{"header": {}, "world": {}}`))
+	Describe("Dungeondraft maps", func() {
+		BeforeEach(func() {
+			add("tavern.dungeondraft_map", tavern)
+		})
 
-		_, err := run(ctx, "cave.dungeondraft_map", "--clean-all")
-		Expect(err).To(MatchError(dungeondraft.ErrNotSupported))
-		Expect(written()).To(BeEmpty())
+		// port writes a texture for every one the map refers to, as the port of Dungeondraft's textures would
+		port := func() {
+			GinkgoHelper()
+			img := image.NewRGBA(image.Rect(0, 0, 256, 64))
+			var encoded bytes.Buffer
+			Expect(png.Encode(&encoded, img)).To(Succeed())
+
+			for _, resource := range regexp.MustCompile(`res://textures/[^"]+`).FindAllString(string(tavern), -1) {
+				name, ok := dungeondraft.SharedName(resource)
+				Expect(ok).To(BeTrue(), resource)
+				file := filepath.Join(config, "shared", filepath.FromSlash(name))
+				Expect(os.MkdirAll(filepath.Dir(file), 0o750)).To(Succeed())
+				Expect(os.WriteFile(file, encoded.Bytes(), 0o600)).To(Succeed())
+			}
+		}
+
+		It("imports the map but ends with an error saying how to get the textures", func(ctx SpecContext) {
+			out, err := run(ctx, "tavern.dungeondraft_map")
+			Expect(err).To(MatchError(And(
+				ContainSubstring("maps import-assets"),
+				ContainSubstring("--force"),
+				ContainSubstring("shared:/dungeondraft/walls/wood.png"),
+			)))
+
+			// Only the map is written, there is no image
+			Expect(written()).To(ConsistOf("scenes/tavern/maps/tavern.map.json"))
+			Expect(out).To(And(
+				ContainSubstring(`Imported a 35 x 20 map into scene "tavern"`),
+				ContainSubstring("lights: 9"),
+			))
+		})
+
+		It("draws the map from the ported textures, also when it is imported again", func(ctx SpecContext) {
+			_, err := run(ctx, "tavern.dungeondraft_map")
+			Expect(err).To(HaveOccurred())
+
+			port()
+			_, err = run(ctx, "tavern.dungeondraft_map", "--force")
+			Expect(err).ToNot(HaveOccurred())
+
+			driver := screen.NewDriver(&screens.ScreenManager{}, assets.NewStore(os.DirFS(config)))
+			st, err := driver.State(scenes.Ref{SceneID: "tavern"}, &scenes.ScreenInstruction{
+				View:  scenes.ViewBattleMap,
+				Asset: "maps/tavern.map.json",
+			})
+			Expect(err).ToNot(HaveOccurred())
+			Expect(st.Grid.Columns).To(Equal(35))
+			Expect(st.Grid.Rows).To(Equal(20))
+			Expect(st.Layers).ToNot(BeEmpty())
+			for _, l := range st.Layers {
+				if l.Asset != nil {
+					Expect(l.Asset.Url).To(HavePrefix("/assets/shared/dungeondraft/"))
+				}
+			}
+		})
+
+		It("refuses a map it can't read before writing anything", func(ctx SpecContext) {
+			add("broken.dungeondraft_map", []byte(`{"header": {}, "world": {}}`))
+
+			_, err := run(ctx, "broken.dungeondraft_map", "--clean-all")
+			Expect(err).To(MatchError(dungeondraft.ErrInvalidMap))
+			Expect(written()).To(BeEmpty())
+		})
 	})
 
 	DescribeTable("refuses to write elsewhere", func(ctx SpecContext, flag, value string) {

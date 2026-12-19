@@ -1,6 +1,6 @@
 # Run the Docker image
 
-Part of [Getting started](./README.md). Prefer no Docker? See [Run a release binary](./binaries.md).
+Part of [Install](./README.md). Prefer no Docker? See [Run the app directly](./binaries.md).
 
 Every release publishes a multi-arch image for `linux/amd64` and `linux/arm64`:
 
@@ -63,11 +63,11 @@ In `cmd.exe`, put it on one line or end each line with `^` instead of `` ` ``.
 What each part does:
 
 - `-p 8080:8080` publishes the web app on port 8080 of the host. Use `-p 80:8080` to serve it on the default HTTP port instead.
-- `-v mechanus-data:/app/.local` keeps the SQLite database and screen state in a named volume, so it survives updates. Without it, everything is lost when the container is removed.
+- `-v mechanus-data:/app/.local` keeps the SQLite database in a named volume, so it survives updates. Without it, everything is lost when the container is removed.
 - `INITIALIZE_ADMIN_*` creates the first admin account when the database has none. Leave them out and the server creates `admin` with a random password, printed once in `docker logs mechanus`. Once the account exists these variables are ignored.
 - `--restart unless-stopped` starts the container again after a reboot (as long as Docker itself starts on boot, the default on Linux; enable _Start Docker Desktop when you sign in_ on Windows/macOS).
 
-Then open `http://localhost:8080` and continue with [Getting started → Log in](./README.md#2-log-in).
+Then open `http://localhost:8080` and continue with [Log in and connect](./connect.md#log-in).
 
 Day-to-day commands:
 
@@ -112,7 +112,7 @@ Inside the container the server runs from `/app`:
 
 | Path | Holds | Mount it? |
 | --- | --- | --- |
-| `/app/.local` | State: the SQLite database (`db.sqlite`) and screen state | Yes, as a volume, or you lose your data on every update |
+| `/app/.local` | State: the SQLite database (`db.sqlite`) | Yes, as a volume, or you lose your data on every update |
 | `/app/.config` | Configuration you author: `scenes/`, `rooms/`, `shared/` and an optional `config.yaml` | Yes, as a bind mount to a folder you edit |
 | `/web` | The web app, part of the image | No |
 
@@ -178,7 +178,7 @@ docker run -d --name mechanus --network host \
 
 In Compose: `network_mode: host` instead of `ports:`.
 
-On **Windows and macOS**, Docker Desktop's VM sits between the container and the LAN, so mDNS won't reach other devices even with host networking. Everything else works; devices just connect by IP. Use the [release binary](./binaries.md) if you need discovery on those OSes.
+On **Windows and macOS**, Docker Desktop's VM sits between the container and the LAN, so mDNS won't reach other devices even with host networking. Everything else works; devices just connect by IP. Use the [direct download](./binaries.md) if you need discovery on those OSes.
 
 ## Update
 
@@ -214,7 +214,7 @@ On Windows PowerShell, use `-v "${PWD}:/backup"`. Your `config` folder is a norm
 
 ## Troubleshooting
 
-- **The page doesn't load from other devices**: check the host firewall allows the published port, see [Getting started → Connect the other devices](./README.md#3-connect-the-other-devices).
+- **The page doesn't load from other devices**: check the host firewall allows the published port, see [Log in and connect → Connect the other devices](./connect.md#connect-the-other-devices).
 - **`port is already allocated`**: something else uses 8080 on the host. Publish another port, e.g. `-p 8081:8080`, and open `http://<host>:8081`.
 - **Lost the generated admin password**: it is only printed on the start that created the account. Search the log with `docker logs mechanus 2>&1 | grep -A2 "admin account"`; if the container was recreated since, the log is gone.
 - **Scenes don't show up**: check the mount with `docker exec mechanus ls /app/.config/scenes`. An empty listing means the host path is wrong (or, on Docker Desktop, not shared).

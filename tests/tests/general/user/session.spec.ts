@@ -1,7 +1,11 @@
-import { expect, test, type BrowserContext } from "@playwright/test";
+import { type BrowserContext } from "@playwright/test";
+import { expect, test } from "../../lib/fixtures";
 import { callRPC } from "../../lib/api/client";
 import { User } from "../../lib/users/create";
 import { login, signup } from "../../lib/users/login";
+
+// Sessions are revoked on purpose here
+test.use({ allowedErrors: /could not refresh the session/ });
 
 async function cookie(context: BrowserContext, name: string) {
   return (await context.cookies()).find((c) => c.name === name);

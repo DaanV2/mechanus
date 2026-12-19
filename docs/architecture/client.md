@@ -12,7 +12,7 @@ There are three distinct views a browser client can render, determined server-si
 | Player view | `/views/players`     | Player perspective with limited visibility             |
 | Device view | `/views/devices`     | Fullscreen Pixi.js battle map for a TV or table screen |
 
-View assignment: when a client connects over WebSocket it sends an `InitialSetupRequest`; the server responds with the screen state for that screen ID. See [communication.md](./communication.md).
+View assignment: when a client connects over WebSocket it sends an `InitialSetupRequest`; the server responds with the screen state for that screen ID. See [communication.md](./communication/README.md).
 
 ## Rendering
 
@@ -24,7 +24,7 @@ Every page is prerendered (`adapter-static`), so dynamic route segments like `/c
 
 ## Server communication
 
-See [communication.md](./communication.md) for the full protocol details. From the client side:
+See [communication.md](./communication/README.md) for the full protocol details. From the client side:
 
 - `lib/api/` — ConnectRPC transport and generated service clients (login, user management)
 - `lib/networking/websocket.ts` — WebSocket connection lifecycle

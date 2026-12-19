@@ -24,8 +24,6 @@ func (s *SceneServiceHandler) ListDeviceStatuses(ctx context.Context, _ *connect
 func (s *SceneServiceHandler) listDeviceStatuses(ctx context.Context) (*connect.Response[scenesv1.ListDeviceStatusesResponse], error) {
 	statuses, err := s.devices.Statuses(ctx)
 	if err != nil {
-		SceneLogger.From(ctx).Error("could not read the device statuses", "error", err)
-
 		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("reading device statuses: %w", err))
 	}
 

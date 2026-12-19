@@ -72,7 +72,23 @@ Nothing is overwritten or removed before the new map has been read and checked. 
 - The image fills the map's size in squares. A map that ends in part of a square gets a whole grid cell there.
 - Files up to 512 MiB are read, and the image must fit the upload limit `assets.max-upload-size-mb` (see the [settings](../../server/docs/settings.md)). A square can be up to 4096 pixels, and a map up to 10000 squares wide or high.
 
-Dungeondraft's own map files (`.dungeondraft_map`) can't be imported yet: export the map as Universal VTT instead.
+### Importing Dungeondraft maps
+
+Dungeondraft's own map files (`.dungeondraft_map`) hold the drawing as shapes, and refer to Dungeondraft's built-in textures instead of containing an image. Import them in two steps:
+
+```bash
+mechanus maps import-assets
+mechanus maps import tavern.dungeondraft_map
+```
+
+`import-assets` copies the textures from your installation of Dungeondraft (its `Dungeondraft.pck`) into the shared folder, as `shared/dungeondraft/<path of the texture>.png`. It looks in the usual places of your operating system; pass the folder Dungeondraft is installed in when it isn't found there: `mechanus maps import-assets "D:\Games\Dungeondraft"`. Run it once. **The textures belong to Dungeondraft**: they are copied for your own use, don't share or publish the `shared/dungeondraft` folder.
+
+The import writes one battle map file, `scenes/tavern/maps/tavern.map.json`, without an image. It is built of [polygon](#polygon-layer-kind-polygon) layers (terrain and floors), [path](#path-layer-kind-path) layers (walls) and [instance groups](#entities-layer-kind-entities) (furniture, props and doors) that draw those shared textures. The flags are the same as for Universal VTT files. The grid is 256 pixels per cell, as in Dungeondraft.
+
+- A texture that isn't in the shared folder (the textures weren't copied yet, or the map uses a custom asset pack) is drawn as a flat colour, or left out for props and doors. The map is still written, but the command **ends with an error** listing the missing textures. Run `import-assets`, then import the map again with `--force`.
+- Roofs are drawn above everything, in the layer group `roofs` that starts hidden (see [Layer groups](#layer-groups)): the GM shows them from the scene controls. Set `"hidden": false` on the roof layers in the map file to start with them shown. A roof is drawn as a rectangle along its ridge, its texture is not rotated with it.
+- Left out, and listed by the command: lights, texts, paths, cave drawings and tiles, shadows, building wear, the blending between terrain textures, levels other than the ground level, and the rotation and outline of floors.
+- Dungeondraft's file format is not documented by its maker. Files of format version 3 are read, others are refused.
 
 ## Format
 
@@ -122,6 +138,17 @@ Unknown fields and invalid values are an error, so a typo doesn't silently do no
 | `grid`             | yes      | See [Grid](#grid)                                              |
 | `layers`           |          | Drawn in order, the first layer at the bottom                  |
 
+### Layer groups
+
+Every layer can have a `group`: a name (letters, digits, spaces, `-` and `_`, at most 64) that the GM shows or hides with all the other layers of that group, from the scene controls of the GM view. Use it for what covers the map, such as roofs or a secret room. A layer without a group is always drawn.
+
+| Field    | Required | Description                                                                                                                  |
+| -------- | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `group`  |          | The group the layer is in                                                                                                    |
+| `hidden` |          | `true` when the group starts hidden. Needs a `group`, and all layers of a group have to say the same                         |
+
+The GM sees every group with whether it is drawn now. That is what the GM chose, and when nothing was chosen yet, how the map starts it. The choice is kept in the scene's state, so it survives a restart and goes away with a reset of the scene.
+
 ### Grid
 
 Positions and sizes in a map are in grid units: 1 is one cell. One map pixel is one pixel of an image at its natural size. A screen scales the whole map to fit.
@@ -146,6 +173,38 @@ The grid lines are drawn above the image layers and below the first entities lay
 | `size`     |          | Size in grid units. Default the image's natural size                  |
 | `opacity`  |          | Between `0` and `1`. Default `1`                                      |
 
+### Polygon layer (`"kind": "polygon"`)
+
+Fills a polygon with a texture repeated over it, or with a flat colour. The texture is anchored to the map, so neighbouring polygons with the same texture line up.
+
+| Field             | Required | Description                                                                                                         |
+| ----------------- | -------- | ------------------------------------------------------------------------------------------------------------------- |
+| `id`              | yes      | Unique within the map                                                                                               |
+| `points`          | yes      | The corners, at least 3, each with `x` and `y` in grid units from the map's top left                                |
+| `holes`           |          | Areas cut out of the polygon: a list of lists of at least 3 points                                                  |
+| `asset`           | \*       | The texture, repeated                                                                                               |
+| `color`           | \*       | `#rrggbb`: the fill without an `asset`, else a tint over the texture                                                |
+| `texels_per_cell` |          | Texture pixels per grid cell: 256 draws a 256 pixel texture one cell wide. Default: one texture pixel per map pixel |
+| `opacity`         |          | Between `0` and `1`. Default `1`                                                                                    |
+
+\* An `asset` or a `color` is required.
+
+### Path layer (`"kind": "path"`)
+
+Draws a texture along a line, such as a wall. The texture is as wide as the line and repeats along its length.
+
+| Field     | Required | Description                                                                |
+| --------- | -------- | -------------------------------------------------------------------------- |
+| `id`      | yes      | Unique within the map                                                      |
+| `points`  | yes      | The points of the line, at least 2, in grid units from the map's top left  |
+| `width`   | yes      | Thickness of the line in grid units                                        |
+| `loop`    |          | `true` to connect the last point to the first                              |
+| `asset`   | \*       | The texture                                                                |
+| `color`   | \*       | `#rrggbb`: the colour of the line without an `asset`, else a tint          |
+| `opacity` |          | Between `0` and `1`. Default `1`                                           |
+
+\* An `asset` or a `color` is required.
+
 ### Entities layer (`"kind": "entities"`)
 
 Holds `instance_groups` and, on top of them, `entities`. An `id` is required, unique within the map.
@@ -169,13 +228,13 @@ The position is where the entity starts. Moving tokens during play is not built 
 | `id`        | yes      | Unique within the layer                                             |
 | `asset`     | yes      | Image of every instance                                             |
 | `size`      |          | Size of every instance in grid units. Default one cell              |
-| `instances` |          | Each with `x`, `y` (top left, in grid units) and optional `rotation` |
+| `instances` |          | Each with `x`, `y` (top left, in grid units) and optional `rotation`, `scale` (`x` and `y`, around the center), `mirror` (flip horizontally) and `color` (`#rrggbb` tint) |
 
 ## Example scene
 
 [`docs/examples/battlemap`](../examples/battlemap) is a small scene to develop against: a tavern with image layers, barrels as an instance group, an NPC with a token, a player with a placeholder token, a hidden enemy, and a `night` variant with another map. It comes with a room binding the `table` target to the devices `example-tv` and `players`, a screen players may open to move the tokens they control.
 
-`docker compose watch` mounts it into the server. Running the server yourself, copy the folders into a `.config` folder in the directory you start the server from, which then becomes the app config folder (or into your [app config folder](./config-file.md)):
+`docker compose watch` copies it into the server each time the container starts, so after editing it run `docker compose restart mechanus`; uploads and other changes made there are lost when the container is rebuilt. Running the server yourself, copy the folders into a `.config` folder in the directory you start the server from, which then becomes the app config folder (or into your [app config folder](./config-file.md)):
 
 ```bash
 cp -r docs/examples/battlemap/. server/.config/
@@ -191,4 +250,4 @@ Then:
 2. In another tab, open the GM view at `/views/game-master/`.
 3. Activate **Example tavern**, and switch to **Night**.
 
-To use a real screen, pair it at `/devices` and bind it to the `table` target. Set it up [not to lock](../getting-started/screen-sleep.md).
+To use a real screen, [set it up and pair it](../getting-started/screen.md) and bind it to the `table` target.

@@ -30,7 +30,7 @@ Read `docs/architecture/README.md` for a full overview. Short version:
 Key architecture docs:
 - `docs/architecture/scenes.md` — scene / variant / target / room / driver model (the core domain)
 - `docs/architecture/server.md` — layers, lifecycle, HTTP handler stack
-- `docs/architecture/communication.md` — ConnectRPC services, WebSocket screen protocol
+- `docs/architecture/communication/` — ConnectRPC services, WebSocket screen protocol, scene assets, MQTT
 - `docs/architecture/authentication.md` — JWT / JTI / RSA key flow
 - `docs/architecture/database.md` — schema, backends, config
 - `docs/architecture/mdns.md` — LAN discovery
@@ -151,7 +151,7 @@ In the PR body, say what logs and spans the change adds, or why it needs none.
   - Run `just spec validate`, commit the result, and link the change from the PR body.
 - **Lint before every commit and PR** — CI fails on lint, so run the checks for each part you touched and fix every reported issue first:
   - Server: `just server lint` (runs `go tool golangci-lint`, the version pinned in `server/go.mod` — don't use a globally installed `golangci-lint`, which may not match CI or may crash on this Go version) plus `just server test`, `just server vet` and `just server vulncheck`.
-  - Client: `just client lint` and `npm run check` in `client/`. CI runs the check-only variants (`prettier --check`, `eslint` without `--fix`), so commit whatever `just client lint` rewrites — except in the generated `client/src/proto/`, where its `--fix` strips the `/* eslint-disable */` header: keep those files as `just proto` generates them.
+  - Client: `just client lint` and `npm run check` in `client/`. CI runs the check-only variants (`prettier --check`, `eslint` without `--fix`), so commit whatever `just client lint` rewrites; the generated `client/src/proto/` is left alone.
   - CI layout: lint, type check and govulncheck run once on Linux; build, `go vet` and tests run on Linux, Windows and macOS. A govulncheck hit in the standard library means bumping the `go` directive in `server/go.mod` and `go.work`.
   - Proto: `just proto-lint`.
   - Linter rules worth knowing: Go tests must live in an external `<pkg>_test` package (`testpackage`); expose unexported identifiers to tests through an `export_test.go` in the package itself.

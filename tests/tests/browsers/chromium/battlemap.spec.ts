@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test } from "../../lib/fixtures";
 import { Campaign } from "../../lib/api/campaigns";
 import { callRPC, createUserAndLogin, login as apiLogin } from "../../lib/api/client";
 import { User } from "../../lib/users/create";
@@ -374,5 +375,48 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
     });
 
     await context.close();
+  });
+
+  test("the GM adjusts the lights, music and presets from the GM view", async ({ page, request }) => {
+    test.setTimeout(90000);
+    await login(page, User.createAdmin());
+    await page.goto("/views/game-master/");
+    const light = page.getByTestId("light-ambient");
+    const music = page.getByTestId("music-music");
+    const fog = page.getByTestId("custom-fog-machine");
+    await expect(light).toContainText("60%");
+
+    await test.step("by dimming the light, pausing the music and pressing a preset", async () => {
+      await light.getByLabel("Brightness").fill("0.25");
+      await expect(light).toContainText("25%");
+      await music.getByRole("button", { name: "Pause" }).click();
+      await expect(music.getByRole("button", { name: "Play" })).toBeVisible();
+      await fog.getByRole("button", { name: "Fog burst" }).click();
+      await expect(fog.getByRole("button", { name: "Fog burst" })).toHaveAttribute("aria-pressed", "true");
+    });
+
+    await test.step("which is still so after a reload", async () => {
+      await page.reload();
+      await expect(light).toContainText("25%");
+      await expect(light).toContainText("Adjusted");
+      await expect(music.getByRole("button", { name: "Play" })).toBeVisible();
+      await expect(fog.getByRole("button", { name: "Fog burst" })).toHaveAttribute("aria-pressed", "true");
+    });
+
+    await test.step("dropping one adjustment leaves the others", async () => {
+      await light.getByRole("button", { name: "Drop" }).click();
+      await expect(light).toContainText("60%");
+      await expect(light).not.toContainText("Adjusted");
+      await expect(music).toContainText("Adjusted");
+    });
+
+    await test.step("and switching the variant drops the rest", async () => {
+      await callRPC(request, "scenes.v1.SceneService/SetVariant", { variantId: "night" }, token);
+      await page.reload();
+      await expect(light).toContainText("20%");
+      await expect(music).not.toContainText("Adjusted");
+      await expect(fog.getByRole("button", { name: "Fog off" })).toBeVisible();
+      await expect(fog).not.toContainText("Adjusted");
+    });
   });
 });

@@ -18,7 +18,7 @@ An integration without its settings is disabled. A room that uses a device of a 
 
 ## MQTT
 
-Drives custom devices, such as fog machines, rumble packs and Arduino props, through an MQTT broker you run yourself.
+Drives custom devices, such as fog machines, rumble packs and Arduino props, through an MQTT broker you run yourself. The topics, payloads and reconnect behaviour are described in [architecture/communication/mqtt.md](../architecture/communication/mqtt.md).
 
 | Flag                           | Env var                      | Default    | Description                                                                                                                 |
 | ------------------------------ | ---------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------- |

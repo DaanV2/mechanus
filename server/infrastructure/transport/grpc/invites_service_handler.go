@@ -3,6 +3,7 @@ package grpc
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"connectrpc.com/connect"
@@ -58,13 +59,12 @@ func (h *InviteServiceHandler) create(ctx context.Context, userID string, validF
 		if persistence.IsNotExist(err) {
 			return nil, connect.NewError(connect.CodeNotFound, ErrCampaignNotFound)
 		}
-		InviteLogger.From(ctx).Error("error creating invite", "error", err)
 
-		return nil, connect.NewError(connect.CodeInternal, err)
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("creating invite for campaign %q: %w", campaignID, err))
 	}
 
 	// Without the invite ID: holding it is enough to create an account
-	InviteLogger.From(ctx).Info("invite created", "createdBy", userID, "expiresAt", invite.ExpiresAt, "campaignId", campaignID)
+	InviteLogger.From(ctx).Info("invite created", "expiresAt", invite.ExpiresAt, "campaignId", campaignID)
 
 	return connect.NewResponse(&usersv1.CreateInviteResponse{Invite: toInvite(invite)}), nil
 }
@@ -83,8 +83,6 @@ func (h *InviteServiceHandler) List(ctx context.Context, _ *connect.Request[user
 func (h *InviteServiceHandler) list(ctx context.Context, createdBy string) (*connect.Response[usersv1.ListInvitesResponse], error) {
 	invites, err := h.invites.ListUsable(ctx)
 	if err != nil {
-		InviteLogger.From(ctx).Error("error listing invites", "error", err)
-
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 
@@ -112,9 +110,7 @@ func (h *InviteServiceHandler) Revoke(ctx context.Context, req *connect.Request[
 			return nil, connect.NewError(connect.CodeNotFound, application.ErrInviteInvalid)
 		}
 		if err != nil {
-			InviteLogger.From(ctx).Error("error retrieving invite", "error", err)
-
-			return nil, connect.NewError(connect.CodeInternal, err)
+			return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("retrieving invite: %w", err))
 		}
 	}
 
@@ -127,7 +123,6 @@ func (h *InviteServiceHandler) revoke(ctx context.Context, userID, id string) (*
 		if errors.Is(err, application.ErrInviteInvalid) {
 			return nil, connect.NewError(connect.CodeNotFound, err)
 		}
-		InviteLogger.From(ctx).Error("error revoking invite", "error", err)
 
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
@@ -153,7 +148,6 @@ func (h *InviteServiceHandler) Check(ctx context.Context, req *connect.Request[u
 		if errors.Is(err, application.ErrInviteInvalid) {
 			return connect.NewResponse(&usersv1.CheckInviteResponse{Valid: false}), nil
 		}
-		InviteLogger.From(ctx).Error("error checking invite", "error", err)
 
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
@@ -185,7 +179,7 @@ func (h *InviteServiceHandler) accept(ctx context.Context, inviteID, username, p
 			return nil, connect.NewError(connect.CodeAlreadyExists, application.ErrUserAlreadyExists)
 		case user != nil:
 			// The account exists, only recording who used the invite or joining its campaign failed
-			InviteLogger.From(ctx).Warn("account created, but not everything of the invite was applied", "userId", user.ID, "error", err)
+			InviteLogger.From(ctx).Warn("account created, but not everything of the invite was applied", "accountId", user.ID, "error", err)
 		default:
 			InviteLogger.From(ctx).Error("error accepting invite", "error", err)
 
@@ -197,7 +191,7 @@ func (h *InviteServiceHandler) accept(ctx context.Context, inviteID, username, p
 	for _, campaign := range user.Campaigns {
 		campaignIDs = append(campaignIDs, campaign.ID)
 	}
-	InviteLogger.From(ctx).Info("account created with invite", "userId", user.ID, "campaignIds", campaignIDs)
+	InviteLogger.From(ctx).Info("account created with invite", "accountId", user.ID, "campaignIds", campaignIDs)
 
 	return connect.NewResponse(&usersv1.AcceptInviteResponse{User: &usersv1.User{Id: user.ID, Name: user.Username}}), nil
 }

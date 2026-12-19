@@ -5,6 +5,7 @@
   import ErrorMessage from '$lib/components/error-message.svelte';
   import type { MechanusError } from '$lib/components/errors';
   import NavBar from '$lib/components/nav-bar.svelte';
+  import Adjustments from '$lib/components/scenes/adjustments.svelte';
   import { userHandler } from '$lib/handlers/user';
   import {
     createCampaignClient,
@@ -29,10 +30,13 @@
     TableHead,
     TableHeadCell
   } from 'flowbite-svelte';
+  import type { MessageInitShape } from '@bufbuild/protobuf';
   import { onDestroy, onMount } from 'svelte';
   import {
     DeviceState,
     EntityKind,
+    TargetKind,
+    type AdjustRequestSchema,
     type ConfigFileError,
     type DeviceStatus,
     type ActiveScene,
@@ -132,8 +136,15 @@
   const setControllers = (entity: Entity, userIds: string[]) =>
     run(() => createSceneClient().setEntityControllers({ entityId: entity.id, userIds }));
   const setLock = (locked: boolean) => run(() => createSceneClient().setMovementLock({ locked }));
+  const setLayerGroup = (group: string, visible: boolean) =>
+    run(() => createSceneClient().setLayerGroupVisible({ group, visible }));
   const remove = (entity: Entity) =>
     run(() => createSceneClient().removeEntity({ entityId: entity.id }));
+
+  const adjust = (request: MessageInitShape<typeof AdjustRequestSchema>) =>
+    run(() => createSceneClient().adjust(request));
+  const clearAdjustment = (kind: TargetKind, target: string) =>
+    run(() => createSceneClient().clearAdjustment({ kind, target }));
 
   // Reset: throws away what happened in a scene during play, asked for in a modal first
   let resetScene = $state<Scene | undefined>(undefined);
@@ -173,7 +184,7 @@
   }
 
   onMount(async () => {
-    if (!userHandler.current.loggedin) {
+    if (!(await userHandler.restore()).loggedin) {
       return goto('/users/login');
     }
     if (!userHandler.isGM) {
@@ -261,6 +272,29 @@
         {/if}
       </SimpleCard>
     </div>
+
+    <div class="w-full max-w-3xl px-5 pt-3">
+      <Adjustments {active} {busy} onadjust={adjust} onclear={clearAdjustment} />
+    </div>
+
+    {#if active.layerGroups.length > 0}
+      <div class="w-full max-w-3xl px-5 py-3">
+        <Heading tag="h3" class="py-2 text-xl">Map layers</Heading>
+        <div class="flex flex-wrap gap-2" data-testid="layer-groups">
+          {#each active.layerGroups as group (group.name)}
+            <Button
+              size="sm"
+              color={group.visible ? 'primary' : 'alternative'}
+              disabled={busy}
+              aria-pressed={group.visible}
+              data-testid={`layer-group-${group.name}`}
+              onclick={() => setLayerGroup(group.name, !group.visible)}
+              >{group.name}: {group.visible ? 'shown' : 'hidden'}</Button
+            >
+          {/each}
+        </div>
+      </div>
+    {/if}
 
     <div class="w-full max-w-5xl px-5 py-3">
       <div class="flex flex-wrap items-center justify-between gap-2 py-2">

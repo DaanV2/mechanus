@@ -73,7 +73,11 @@ func (m *Manager) WriteBattleMap(sceneID string, add scenes.BattleMapFiles) (*sc
 	if !validName(sceneID) || strings.Contains(sceneID, "/") {
 		return nil, fmt.Errorf("scene %q: %w", sceneID, ErrInvalidAsset)
 	}
-	if err := errors.Join(validateMapPath(add.MapPath), validatePath(add.ImagePath)); err != nil {
+	errs := []error{validateMapPath(add.MapPath)}
+	if add.ImagePath != "" {
+		errs = append(errs, validatePath(add.ImagePath))
+	}
+	if err := errors.Join(errs...); err != nil {
 		return nil, err
 	}
 	if err := add.Map.Validate(); err != nil {
@@ -95,10 +99,11 @@ func (m *Manager) WriteBattleMap(sceneID string, add scenes.BattleMapFiles) (*sc
 	defer func() { _ = root.Close() }()
 
 	// The image goes first, so there is never a map without its image
-	files := []pendingFile{
-		{path: add.ImagePath, content: add.Image, temp: uploadPrefix + rand.Text()},
-		{path: add.MapPath, content: append(data, '\n'), temp: uploadPrefix + rand.Text()},
+	var files []pendingFile
+	if add.ImagePath != "" {
+		files = append(files, pendingFile{path: add.ImagePath, content: add.Image, temp: uploadPrefix + rand.Text()})
 	}
+	files = append(files, pendingFile{path: add.MapPath, content: append(data, '\n'), temp: uploadPrefix + rand.Text()})
 
 	// Checked before the content is written, and again when it is all there
 	if err := checkWritable(root, files, add.Mode); err != nil {

@@ -62,7 +62,7 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 **Goal**: a GM can create and edit scenes, variants and the room setup from the app, and import existing maps, without touching JSON files.
 
 - [`add-scene-editor`](./changes/add-scene-editor/): scene and room editors, preview
-- [`add-map-import`](./changes/add-map-import/): Universal VTT and Dungeondraft
+- [`add-map-import`](./changes/add-map-import/): Universal VTT and Dungeondraft (texture port, layers over shared textures)
 - Scene state keyed by campaign + scene: part of [`add-campaign-sessions`](./changes/add-campaign-sessions/) (M5)
 
 ### M3 — Live play on the battle map
@@ -74,19 +74,17 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 - [`add-info-board-view`](./changes/add-info-board-view/)
 - [`add-player-view`](./changes/add-player-view/)
 - [`add-screen-touch-input`](./changes/add-screen-touch-input/)
+- [`add-character-portraits`](./changes/add-character-portraits/): GM-chosen character art over any view
+- [`add-token-art`](./changes/add-token-art/): change a token's art during play
 
 ### M4 — The room comes alive
 
-**Goal**: activating or switching a scene also sets the lights, starts the right music, and triggers custom devices. The driver framework, device statuses and MQTT are done. No fixed order between integrations.
+**Goal**: activating or switching a scene also sets the lights, starts the right music, and triggers custom devices. The driver framework, device statuses and MQTT are done. No fixed order between integrations. Native light drivers (Hue, Home Assistant, Matter) come later, see the [Parking lot](#parking-lot).
 
-- [`add-hue-light-driver`](./changes/add-hue-light-driver/)
-- [`add-home-assistant-light-driver`](./changes/add-home-assistant-light-driver/)
-- [`add-matter-light-driver`](./changes/add-matter-light-driver/)
 - [`add-spotify-music-driver`](./changes/add-spotify-music-driver/): open question on OAuth without a public callback URL
 - [`add-apple-music-driver`](./changes/add-apple-music-driver/)
 - [`add-event-api`](./changes/add-event-api/): open question on token scopes
 - [`handle-released-targets`](./changes/handle-released-targets/): open question on reset, stop or keep
-- [`add-live-scene-adjust`](./changes/add-live-scene-adjust/)
 
 ### M5 — Sessions & campaigns
 
@@ -107,9 +105,13 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 Changes that don't belong to a milestone yet.
 
 - [`add-map-walls-and-lights`](./changes/add-map-walls-and-lights/): wall, door and light layers, kept when importing maps; waits on a feature that uses them
-- [`fix-known-small-issues`](./changes/fix-known-small-issues/): development compose uploads, eslint on generated code, nav bar login button, unused storage code, server keeps running when it can't listen
-- [`extend-observability`](./changes/extend-observability/): own metrics and a dashboard, browser errors, one user key in the logs
+- [`add-terrain-blending`](./changes/add-terrain-blending/): blend the edges between terrain textures of imported Dungeondraft maps
+- [`improve-dungeondraft-render`](./changes/improve-dungeondraft-render/): cave, tiles, paths, water, texts and shadows when importing Dungeondraft maps
+- [`fix-client-startup-races`](./changes/fix-client-startup-races/): input lost before the client has started, login pages ignore the refresh token
+- [`fix-known-small-issues`](./changes/fix-known-small-issues/): concurrent writes on SQLite fail, the client only works on port 8080
+- [`extend-observability`](./changes/extend-observability/): own metrics and a dashboard, tests that fail on browser errors, one user key in the logs
 - [`speed-up-ci`](./changes/speed-up-ci/): Playwright and arm64 image build times
 - [`push-device-statuses`](./changes/push-device-statuses/): push device status changes to the GM view instead of polling
 - [`add-custom-overlay`](./changes/add-custom-overlay/): draw `custom` overlays on screens
+- [`add-hue-light-driver`](./changes/add-hue-light-driver/), [`add-home-assistant-light-driver`](./changes/add-home-assistant-light-driver/), [`add-matter-light-driver`](./changes/add-matter-light-driver/): native light integrations, moved out of M4 to be built later
 - [`update-vulnerable-dependencies`](./changes/update-vulnerable-dependencies/): open Dependabot alerts and pending `go fix` rewrites

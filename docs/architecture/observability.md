@@ -53,7 +53,10 @@ A client asking for something it may not have, or sending nonsense, is not an `E
 ### Messages and fields
 
 - A short, constant message in lower case. Values go in key / value pairs, not in the message (no `Infof` with ids).
-- Keys are camelCase: `sceneId`, `variantId`, `deviceId`, `userId`, `screenId`, `entityId`. The error is `error`.
+- Keys are camelCase: `sceneId`, `variantId`, `deviceId`, `accountId`, `screenId`, `entityId`. The error is `error`.
+- `userId` and `userName` are who made the request. The authenticator adds them to every line of it, so don't add
+  them again. The account that is acted on is `accountId`. A request with a refused token has no `userId`, but
+  `tokenUserId`.
 - Include the ids needed to find the thing again.
 - Log a failure once, where it is handled. Code that returns it wraps it with `fmt.Errorf("context: %w", err)`.
   `grpc.LoggingInterceptor` already logs every failed RPC: a handler only adds a line of its own for ids or detail

@@ -11,6 +11,7 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xerrors"
 	campaignsv1 "github.com/DaanV2/mechanus/server/proto/campaigns/v1"
@@ -57,7 +58,10 @@ func (c *CampaignServiceHandler) Create(ctx context.Context, req *connect.Reques
 
 	user, err := c.users.Get(ctx, jwt.Claims.User.ID)
 	if err != nil {
-		CampaignLogger.From(ctx, "userId", jwt.Claims.User.ID, "campaignName", name).Error("error during retrieve of user", "error", err)
+		// The caller is told something else, so this is the only trace of a failure to look them up
+		if !persistence.IsNotExist(err) {
+			CampaignLogger.From(ctx).Error("error during retrieve of user", "error", err)
+		}
 
 		return nil, connect.NewError(connect.CodePermissionDenied, xerrors.ErrNotExist)
 	}
@@ -69,13 +73,10 @@ func (c *CampaignServiceHandler) Create(ctx context.Context, req *connect.Reques
 func (c *CampaignServiceHandler) create(ctx context.Context, jwt authentication.JWTContext, user *models.User, name, description string) (*connect.Response[campaignsv1.CreateCampaignResponse], error) {
 	campaign := &models.Campaign{Name: name, Description: description}
 	if err := c.campaigns.CreateWithUser(ctx, campaign, user); err != nil {
-		logger := CampaignLogger.From(ctx, "userId", user.ID, "campaignName", name)
-		logger.Error("error during creation of campaign", "error", err)
-
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 
-	CampaignLogger.From(ctx, "campaignId", campaign.ID, "userId", user.ID).Info("campaign created")
+	CampaignLogger.From(ctx, "campaignId", campaign.ID).Info("campaign created")
 
 	return connect.NewResponse(&campaignsv1.CreateCampaignResponse{Campaign: toCampaign(jwt, campaign)}), nil
 }
@@ -118,8 +119,6 @@ func (c *CampaignServiceHandler) list(ctx context.Context, jwt authentication.JW
 		campaigns, err = c.campaigns.ListForUser(ctx, jwt.Claims.User.ID)
 	}
 	if err != nil {
-		CampaignLogger.From(ctx, "userId", jwt.Claims.User.ID).Error("error during listing of campaigns", "error", err)
-
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 

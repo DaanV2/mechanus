@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 // The page is prerendered, so input typed before it hydrates would be lost.
 async function openBuilder(page: Page) {
-  await page.goto('guides/config-builder/');
+  await page.goto('tools/config-builder/');
   await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
 }
 

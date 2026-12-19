@@ -81,6 +81,9 @@ type State struct {
 	Cameras   map[string]Camera      `json:"cameras,omitempty"`    // Camera per screen target, a target without one shows the whole map
 	// The GM froze token movement by players
 	MovementLocked bool `json:"movement_locked,omitempty"`
+	// LayerGroups is whether the GM shows (true) or hides (false) a group of battle map layers. A group without an entry
+	// is shown, or hidden when the map says it starts hidden.
+	LayerGroups map[string]bool `json:"layer_groups,omitempty"`
 }
 
 // NewState creates the initial state for a scene from its configuration.
@@ -187,6 +190,22 @@ func (s *State) Move(entityID string, position vectors.Vector2D) error {
 	}
 	es.Position = &position
 	s.Entities[entityID] = es
+
+	return nil
+}
+
+// ErrInvalidLayerGroup is returned for a layer group name that a battle map can not have.
+var ErrInvalidLayerGroup = errors.New("invalid layer group")
+
+// SetLayerGroup shows or hides a group of battle map layers.
+func (s *State) SetLayerGroup(group string, visible bool) error {
+	if !layerGroupName.MatchString(group) {
+		return fmt.Errorf("%w: %q", ErrInvalidLayerGroup, group)
+	}
+	if s.LayerGroups == nil {
+		s.LayerGroups = map[string]bool{}
+	}
+	s.LayerGroups[group] = visible
 
 	return nil
 }

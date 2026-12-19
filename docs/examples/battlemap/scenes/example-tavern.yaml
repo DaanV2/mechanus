@@ -14,6 +14,16 @@ instructions:
       view: battlemap
       asset: maps/tavern.map.json
       overlays: [{ kind: entities }]
+  lights:
+    ambient: { on: true, color: "#ffaa55", brightness: 0.6 }
+  music:
+    music: { action: play, source: "spotify:playlist:tavern", volume: 0.4 }
+  custom:
+    fog-machine: { payload: { on: false } }
+presets:
+  fog-machine:
+    - { id: fog-burst, name: Fog burst, payload: { on: true, seconds: 5 } }
+    - { id: fog-off, name: Fog off, payload: { on: false } }
 variants:
   - id: night
     name: Night
@@ -24,3 +34,5 @@ variants:
           view: battlemap
           asset: maps/tavern-night.map.json
           overlays: [{ kind: entities }]
+      lights:
+        ambient: { on: true, color: "#3344aa", brightness: 0.2 }

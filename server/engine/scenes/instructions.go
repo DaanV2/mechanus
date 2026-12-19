@@ -63,6 +63,9 @@ type ScreenInstruction struct {
 	// Camera is the part of the battle map the screen shows, nil for the whole map. Filled in by
 	// [Scene.Instructions] for battle map views, never stored.
 	Camera *Camera `json:"-"`
+	// LayerGroups is what the GM chose to show or hide of the battle map's layer groups. Filled in by [Scene.Instructions]
+	// for battle map views, never stored.
+	LayerGroups map[string]bool `json:"-"`
 }
 
 // Kind implements [Instruction].

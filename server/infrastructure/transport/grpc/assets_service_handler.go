@@ -60,41 +60,39 @@ func (a *AssetServiceHandler) list(ctx context.Context, sceneID string) (*connec
 
 // Rename implements assetsv1connect.AssetServiceHandler.
 func (a *AssetServiceHandler) Rename(ctx context.Context, req *connect.Request[assetsv1.RenameAssetRequest]) (*connect.Response[assetsv1.RenameAssetResponse], error) {
-	jwt, err := requireRole(ctx, roles.GM)
-	if err != nil {
+	if _, err := requireRole(ctx, roles.GM); err != nil {
 		return nil, err
 	}
 
-	return a.rename(ctx, jwt.Claims.User.ID, req.Msg.GetSceneId(), req.Msg.GetPath(), req.Msg.GetNewPath())
+	return a.rename(ctx, req.Msg.GetSceneId(), req.Msg.GetPath(), req.Msg.GetNewPath())
 }
 
-// rename moves the asset on behalf of the user, the caller has done the checks.
-func (a *AssetServiceHandler) rename(ctx context.Context, userID, sceneID, from, to string) (*connect.Response[assetsv1.RenameAssetResponse], error) {
+// rename moves the asset, the caller has done the checks.
+func (a *AssetServiceHandler) rename(ctx context.Context, sceneID, from, to string) (*connect.Response[assetsv1.RenameAssetResponse], error) {
 	asset, err := a.assets.Rename(ctx, sceneID, from, to)
 	if err != nil {
 		return nil, assetError(ctx, err)
 	}
-	AssetLogger.From(ctx).Info("renamed asset", "userId", userID, "sceneId", sceneID, "from", from, "to", to)
+	AssetLogger.From(ctx).Info("renamed asset", "sceneId", sceneID, "from", from, "to", to)
 
 	return connect.NewResponse(&assetsv1.RenameAssetResponse{Asset: asset.Proto()}), nil
 }
 
 // Delete implements assetsv1connect.AssetServiceHandler.
 func (a *AssetServiceHandler) Delete(ctx context.Context, req *connect.Request[assetsv1.DeleteAssetRequest]) (*connect.Response[assetsv1.DeleteAssetResponse], error) {
-	jwt, err := requireRole(ctx, roles.GM)
-	if err != nil {
+	if _, err := requireRole(ctx, roles.GM); err != nil {
 		return nil, err
 	}
 
-	return a.delete(ctx, jwt.Claims.User.ID, req.Msg.GetSceneId(), req.Msg.GetPath())
+	return a.delete(ctx, req.Msg.GetSceneId(), req.Msg.GetPath())
 }
 
-// delete removes the asset on behalf of the user, the caller has done the checks.
-func (a *AssetServiceHandler) delete(ctx context.Context, userID, sceneID, p string) (*connect.Response[assetsv1.DeleteAssetResponse], error) {
+// delete removes the asset, the caller has done the checks.
+func (a *AssetServiceHandler) delete(ctx context.Context, sceneID, p string) (*connect.Response[assetsv1.DeleteAssetResponse], error) {
 	if err := a.assets.Delete(ctx, sceneID, p); err != nil {
 		return nil, assetError(ctx, err)
 	}
-	AssetLogger.From(ctx).Info("deleted asset", "userId", userID, "sceneId", sceneID, "path", p)
+	AssetLogger.From(ctx).Info("deleted asset", "sceneId", sceneID, "path", p)
 
 	return connect.NewResponse(&assetsv1.DeleteAssetResponse{}), nil
 }

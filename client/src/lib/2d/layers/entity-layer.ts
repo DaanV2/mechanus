@@ -65,9 +65,10 @@ async function createInstanceGroup(
           y: space.y(i.y) + height / 2,
           anchorX: 0.5,
           anchorY: 0.5,
-          scaleX: width / texture.width,
-          scaleY: height / texture.height,
-          rotation: degreesToRadians(i.rotation)
+          scaleX: ((i.mirror ? -1 : 1) * (i.scaleX || 1) * width) / texture.width,
+          scaleY: ((i.scaleY || 1) * height) / texture.height,
+          rotation: degreesToRadians(i.rotation),
+          tint: i.color ? parseInt(i.color.slice(1), 16) : 0xffffff
         })
     )
   });

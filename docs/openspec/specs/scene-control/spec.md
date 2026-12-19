@@ -14,21 +14,21 @@ The system SHALL serve exactly one room per running instance, read from the room
 - **THEN** it runs with an empty room and no device receives instructions
 
 ### Requirement: List scenes
-The system SHALL let any logged-in user list the available scenes with their variants, including in the GM view at `/views/game-master/`.
+The system SHALL let the GM list the available scenes with their variants, including in the GM view at `/views/game-master/`.
 
 #### Scenario: GM opens the GM view
-- **WHEN** a logged-in user opens the GM view
+- **WHEN** a GM opens the GM view
 - **THEN** the available scenes and their variants are listed
 
 ### Requirement: Activate a scene
-The system SHALL let any logged-in user activate a scene, which saves the state of the previously active scene and instructs every bound device with the new scene's effective instructions.
+The system SHALL let the GM activate a scene, which saves the state of the previously active scene and instructs every bound device with the new scene's effective instructions.
 
 #### Scenario: Activate
 - **WHEN** the GM activates the `cave` scene
 - **THEN** each device bound to a target of `cave` receives its instruction for the scene's current variant
 
 ### Requirement: Switch variant
-The system SHALL let any logged-in user switch the active scene's variant, re-instructing only the targets whose effective instruction changed.
+The system SHALL let the GM switch the active scene's variant, re-instructing only the targets whose effective instruction changed.
 
 #### Scenario: Night falls
 - **WHEN** the GM switches the active scene from `day` to `night`
@@ -61,3 +61,43 @@ The system SHALL let the GM reset a scene's state back to its configuration, dis
 #### Scenario: Reset button
 - **WHEN** the GM presses reset on a scene in the GM view
 - **THEN** that scene returns to its authored configuration and any bound devices are re-instructed if it is active
+
+### Requirement: Live adjustments
+The system SHALL let the GM change an instructed light target (on / off, brightness, colour) or music target (play / pause, volume) of the active scene during play, keeping every other field of the instruction, and SHALL store the result as a scene state override until it is dropped, the variant is switched or the scene is reset.
+
+#### Scenario: Dim the lights
+- **WHEN** the GM lowers the brightness of the `ceiling` target
+- **THEN** only the devices of that target are instructed, and the adjustment is still there when the scene is activated again after another one
+
+#### Scenario: Variant switch
+- **WHEN** the GM switches to another variant
+- **THEN** the adjustments are dropped
+
+#### Scenario: Choosing the active variant
+- **WHEN** the GM chooses the variant that is already active
+- **THEN** the adjustments are kept
+
+#### Scenario: Unknown target
+- **WHEN** a light or music target without an instruction is adjusted
+- **THEN** the request is refused and nothing changes
+
+### Requirement: Custom presets
+The system SHALL let the GM activate a preset of the active scene, making its payload the instruction of its custom target.
+
+#### Scenario: Fog burst
+- **WHEN** the GM presses the `Fog burst` preset
+- **THEN** the devices of its target receive the payload and the preset is shown as active
+
+### Requirement: Drop an adjustment
+The system SHALL let the GM drop the adjustment of one target.
+
+#### Scenario: Back to the scene's setting
+- **WHEN** the GM drops the adjustment of the `ceiling` light
+- **THEN** the light gets the active variant's instruction again and other adjustments stay
+
+### Requirement: Scene control requires the GM role
+The system SHALL only let users with the `gm` or `admin` role activate scenes, switch variants, reset scenes, adjust targets live and use the GM entity controls.
+
+#### Scenario: Player tries to switch variant
+- **WHEN** a user without the `gm` or `admin` role switches the active scene's variant
+- **THEN** the system responds `PermissionDenied`

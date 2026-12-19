@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../../../lib/fixtures";
 import { User } from "../../../lib/users/create";
 
 test.describe("admin account", { tag: ["@users", "@admin"] }, () => {

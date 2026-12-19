@@ -17,7 +17,7 @@
     All {total} settings, generated from the server's code with <code>mechanus config schema</code>.
     Each can be set in <code>config.yaml</code>, with a command line flag (<code>--key</code>) or
     with an environment variable. The
-    <a class="text-primary hover:underline" href={`${site.base}/guides/config-builder/`}>
+    <a class="text-primary hover:underline" href={`${site.base}/tools/config-builder/`}>
       config builder
     </a>
     writes the file for you, and the

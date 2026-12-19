@@ -62,8 +62,8 @@ The system SHALL refuse a scene ID or asset path that could reach a file outside
 - **WHEN** a request names `../rooms/room.png` or `..\..\rooms\room.png` as the path of an asset
 - **THEN** it is refused and no file is read, written or removed
 
-### Requirement: Only users manage assets
-The system SHALL require a logged in user with at least the `user` role to list, upload, rename and delete assets. Paired devices SHALL NOT be allowed to, and an upload SHALL NOT be authenticated by a cookie alone.
+### Requirement: Only GMs manage assets
+The system SHALL require a logged in user with at least the `gm` role to list, upload, rename and delete assets. Paired devices SHALL NOT be allowed to, and an upload SHALL NOT be authenticated by a cookie alone.
 
 #### Scenario: Paired device
 - **WHEN** a paired device tries to upload a file

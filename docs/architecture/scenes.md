@@ -112,7 +112,9 @@ Replacement is per target and kind, not per field: an override for `lights.ambie
 
 `Config.Resolve(variantID)` gives layers 1–2 only. Empty `variantID` → `Config.DefaultVariant`; unknown variant → `ErrVariantNotFound`.
 
-Switching variant (`Scene.SetVariant`) **clears the live overrides**: a variant is a deliberate change of the whole scene's look.
+Switching variant (`Scene.SetVariant`) **clears the live overrides**: a variant is a deliberate change of the whole scene's look. Choosing the variant that is already active keeps them.
+
+During play a GM doesn't send whole instructions but an `Adjustment` (`Scene.Apply`): a light's on / off, brightness or colour, music's play / pause or volume, or a preset of a custom target. Only the changed fields are sent; they are laid over the target's effective instruction, and the result becomes the override. A light or music target must already be instructed. `Scene.ClearAdjustment` drops one target's override. An override is a copy of the whole instruction, so later edits of the other fields in the scene file only show once it is dropped. A preset stays the target's instruction like any adjustment, so an MQTT device gets it again when it reconnects.
 
 ### Entities
 
@@ -144,12 +146,15 @@ On battle maps, the state also holds where an entity was moved to during play (`
 | ------------------------------ | ----------------------------------------------------------------------- |
 | `Activate(sceneID, variantID)` | Load (see [Lifecycle](#lifecycle)). Same scene → only switches variant. |
 | `SetVariant(variantID)`        | Switch variant of the active scene, clears live overrides.              |
-| `Adjust(overrides)`            | Apply live overrides to the active scene.                               |
+| `Adjust(overrides)`            | Apply whole instructions as live overrides to the active scene.                               |
+| `ApplyAdjustment(adjustment)` | Change one target of the active scene, keeping the rest of its instruction. |
+| `ClearAdjustment(kind, target)` | Drop one target's live override. |
 | `Exit()`                       | Save state, deactivate. Intended for `BeforeShutdown`.                  |
 | `Active()`                     | Active scene + variant.                                                 |
 | `SetEntityHidden` / `SpawnEntity` / `RemoveEntity` | GM entity controls on the active scene; a transition, so only battle map screens are re-instructed and hidden entities are never sent. |
 | `SetEntityCharacter(entityID, characterID, ownerID)` | Link an entity to a character, or unlink it, kept in the state. The character's player gets control of the entity. |
 | `SetEntityControllers` / `SetMovementLock` | Who besides the GM may move an entity, and freezing all player movement. `MoveControlledEntity` enforces both for players. |
+| `SetLayerGroup(group, visible)` / `ActiveLayerGroups()` | Show or hide a group of battle map layers (`State.LayerGroups`, handed to the screen as `ScreenInstruction.LayerGroups`); the groups and whether each is drawn come from the map file, read through the optional `LayerGrouper` of the battle map driver. |
 | `MoveEntity(entityID, position)` | Store the position; screens showing a battle map get just the token through the `BattleMapDriver`. The first move of an entity re-instructs them instead, as the map may not draw it yet. Hidden entities are moved silently. |
 | `SetCamera(deviceID, camera)`  | Set the camera of the battle map targets the device shows; every device bound to those targets follows through the `BattleMapDriver`. |
 | `ActiveEntities()`             | Entities present in the active scene, hidden ones included, with their state position. |
@@ -202,7 +207,7 @@ Config files are YAML or JSON (by extension) with a `version` field; older versi
 
 ### Screens — views
 
-A `ScreenInstruction` selects a view; the client renders it. Screens are browser clients connected over the screen WebSocket (see [communication.md](./communication.md)).
+A `ScreenInstruction` selects a view; the client renders it. Screens are browser clients connected over the screen WebSocket (see [communication.md](./communication/README.md)).
 
 | View        | Purpose                                                        | Typical `Asset`                 |
 | ----------- | -------------------------------------------------------------- | ------------------------------- |
@@ -243,15 +248,7 @@ The `engine/screens` package (`ScreenHandler`, `ScreenManager`, `state.ScreenSta
 
 `CustomInstruction`: an opaque JSON `Payload` per target, passed through untouched. Intended for MQTT first (fog machines, rumble packs, Arduino props), but any event bus can implement a driver.
 
-The MQTT driver (`infrastructure/outputs/mqtt`, set up in [configuration/integrations.md](../configuration/integrations.md)) uses these topics:
-
-| Topic                              | Retained | Content                                                                                       |
-| ---------------------------------- | -------- | --------------------------------------------------------------------------------------------- |
-| `mechanus/devices/<device-id>/set` | yes      | `{scene, variant, target, payload}`. The device config key `topic` replaces the default topic |
-| `mechanus/events/scene`            | no       | `{scene, variant, from: {scene, variant}}` on a scene or variant switch, no `from` for the first scene |
-| `mechanus/status`                  | yes      | `online` / `offline`. `offline` is also the last will, so the broker publishes it if the server disappears |
-
-Everything is published with QoS 1. Retained messages mean a device that (re)connects finds the current instruction. A broker that is down does not stop the server: it keeps reconnecting, instructions fail right away and show up as device errors, and the latest undelivered instruction per topic is published once the broker is back. Scene events are not kept for later. The retained message of a released target stays on the broker until `Transition.Released` is handled.
+The MQTT driver (`infrastructure/outputs/mqtt`, set up in [configuration/integrations.md](../configuration/integrations.md)) publishes each custom instruction, retained, to the device's topic (default `mechanus/devices/<device-id>/set`), announces scene changes on `mechanus/events/scene` and its availability on `mechanus/status`. Topics, payloads and reconnect behaviour are in [communication/mqtt.md](./communication/mqtt.md). The retained message of a released target stays on the broker until `Transition.Released` is handled.
 
 ## Code map
 
@@ -262,6 +259,7 @@ server/
 │   ├── scenes/
 │   │   ├── config.go       Config, Entity, Variant                                                    [config]
 │   │   ├── battlemap.go    BattleMap: grid + ordered image / entity layers, parsing, validation       [config]
+│   │   ├── adjust.go       Adjustment (live changes), Preset, Targets                                   [both]
 │   │   ├── state.go        State, EntityState (hidden / removed / position), Camera                  [state]
 │   │   ├── scene.go        Scene = Config + State, Load                                               [both]
 │   │   ├── instructions.go Instructions and the per-kind instruction types
@@ -281,17 +279,16 @@ server/
 
 ## Status
 
-**Implemented**: the domain model above with the config / state split, variant resolution, live overrides, entity status tracking, transition change detection, `SceneService` with load / exit persistence, `scenestore` adapters for file storage and the database, and tests for each. `SceneService` is wired in `components` with the instance's single room (`rooms/room.yaml`, `scenestore.RoomID`; a missing room file is an empty room) and saves the active scene on `BeforeShutdown`. Paired devices (`application.DeviceService`) are registered in the database and can be bound to a target, those bindings are merged into the room when it is read. Battle map format v0 (`scenes.BattleMap`, [battle-maps.md](../configuration/battle-maps.md)) with an example scene in `docs/examples/battlemap`. The screen driver (`infrastructure/outputs/screen`) turns a `ScreenInstruction` into screen state (view, asset URL, and for battle maps the grid settings, layers, visible entities and instance groups) and pushes it to the device's screen; screens are keyed by device ID. The client draws it with the layer system in `client/src/lib/2d/layers`. `scenes/v1.SceneService` (ConnectRPC) lists scenes, activates them, switches variant, returns the active scene with its entities, and reveals / hides / spawns / removes / moves entities and resets a scene to its config; the GM view (`/views/game-master/`) has the entity controls and a reset button per scene. Token positions and a camera per target are kept in the scene state, and screens send token moves, pans and zooms over the screen WebSocket ([communication.md](./communication.md#supported-client-messages)), which are validated and sent to the screens of the scene without reloading the map. Scene and shared assets are served under `/assets/` with a content hash (`infrastructure/assets`), and the images and videos among them can be uploaded, listed, renamed and deleted (`assets/v1.AssetService` and an HTTP upload, see [communication.md](./communication.md#scene-assets)) in the asset browser (`/views/game-master/assets/`). The [driver framework](#driver-framework) is in place with integration config sets and `DeviceMonitor` (device statuses in the GM view), and the MQTT driver (`infrastructure/outputs/mqtt`) delivers custom instructions, scene events and availability.
+**Implemented**: the domain model above with the config / state split, variant resolution, live overrides, entity status tracking, transition change detection, `SceneService` with load / exit persistence, `scenestore` adapters for file storage and the database, and tests for each. `SceneService` is wired in `components` with the instance's single room (`rooms/room.yaml`, `scenestore.RoomID`; a missing room file is an empty room) and saves the active scene on `BeforeShutdown`. Paired devices (`application.DeviceService`) are registered in the database and can be bound to a target, those bindings are merged into the room when it is read. Battle map format v0 (`scenes.BattleMap`, [battle-maps.md](../configuration/battle-maps.md)) with an example scene in `docs/examples/battlemap`. The screen driver (`infrastructure/outputs/screen`) turns a `ScreenInstruction` into screen state (view, asset URL, and for battle maps the grid settings, layers, visible entities and instance groups) and pushes it to the device's screen; screens are keyed by device ID. The client draws it with the layer system in `client/src/lib/2d/layers`. `scenes/v1.SceneService` (ConnectRPC) lists scenes, activates them, switches variant, returns the active scene with its entities, and reveals / hides / spawns / removes / moves entities resets a scene to its config, and adjusts lights, music and custom presets live (`Adjust`, `ClearAdjustment`); the GM view (`/views/game-master/`) has the light, music and preset controls, the entity controls and a reset button per scene. Token positions and a camera per target are kept in the scene state, and screens send token moves, pans and zooms over the screen WebSocket ([communication.md](./communication/websocket.md#supported-client-messages)), which are validated and sent to the screens of the scene without reloading the map. Scene and shared assets are served under `/assets/` with a content hash (`infrastructure/assets`), and the images and videos among them can be uploaded, listed, renamed and deleted (`assets/v1.AssetService` and an HTTP upload, see [communication.md](./communication/assets.md)) in the asset browser (`/views/game-master/assets/`). The [driver framework](#driver-framework) is in place with integration config sets and `DeviceMonitor` (device statuses in the GM view), and the MQTT driver (`infrastructure/outputs/mqtt`) delivers custom instructions, scene events and availability.
 
 **Not implemented yet**:
 
 - Battle map play: fog of war, walls and other layer kinds ([M3](../openspec/README.md#m3--live-play-on-the-battle-map)). Only a GM can use the scene API; other users move only the tokens they control; paired devices can only pan and zoom. A spawned entity without a position isn't drawn until it is moved.
 - The `initiative` and `custom` overlays, and the `entities` overlay on views other than the battle map.
-- Authoring: no tooling or API to create / edit scene and room configs (files have to be written by hand). Their images and videos can be managed in the app, and `mechanus maps import` adds battle maps from Universal VTT files (not yet from Dungeondraft's own map files).
+- Authoring: no tooling or API to create / edit scene and room configs (files have to be written by hand). Their images and videos can be managed in the app, and `mechanus maps import` adds battle maps from Universal VTT files and from Dungeondraft's own map files, the latter drawn with textures that `mechanus maps import-assets` copies from an installed Dungeondraft.
 - Remembering which scene was active across a server restart.
 - No drivers other than the screen and MQTT drivers: Hue, Matter, Home Assistant, Spotify, iTunes.
 - Device statuses are polled by the GM view, not pushed when a device drops out.
-- The scene control API has no `Adjust` call yet.
 - Handling of `Transition.Released`.
 
 ## Extending

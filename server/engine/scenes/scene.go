@@ -67,7 +67,8 @@ func (s *Scene) Instructions() (Instructions, error) {
 	}
 
 	ins = ins.Merge(s.State.Overrides)
-	for target, screen := range ins.Screens {
+	for target := range ins.Screens {
+		screen := ins.Screens[target]
 		if screen.View != ViewBattleMap {
 			continue
 		}
@@ -79,6 +80,9 @@ func (s *Scene) Instructions() (Instructions, error) {
 				}
 				screen.Positions[e.ID] = pos
 			}
+		}
+		if len(s.State.LayerGroups) > 0 {
+			screen.LayerGroups = maps.Clone(s.State.LayerGroups)
 		}
 		if camera, ok := s.State.Cameras[target]; ok {
 			screen.Camera = &camera
@@ -118,11 +122,15 @@ func (s *Scene) Position(entityID string) (vectors.Vector2D, bool) {
 }
 
 // SetVariant switches the active variant (empty for the default). Live overrides are cleared, as
-// switching variants is a deliberate change of the whole scene's look.
+// switching variants is a deliberate change of the whole scene's look. Choosing the variant that is
+// already active is no switch and keeps them.
 func (s *Scene) SetVariant(variantID string) error {
 	id, err := s.Config.ResolveVariantID(variantID)
 	if err != nil {
 		return err
+	}
+	if id == s.State.VariantID {
+		return nil
 	}
 	s.State.VariantID = id
 	s.State.Overrides = Instructions{}

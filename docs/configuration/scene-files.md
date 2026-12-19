@@ -68,6 +68,11 @@ instructions:                       # Base instructions per target
   custom:
     fog-machine: { payload: { on: true } }    # Any JSON / YAML, passed through untouched
 
+presets:                            # Optional, named payloads per custom target, see below
+  fog-machine:
+    - { id: fog-burst, name: Fog burst, payload: { on: true, seconds: 5 } }
+    - { id: fog-off, name: Fog off, payload: { on: false } }
+
 variants:                           # Override the base instructions per target
   - id: day
     name: Day
@@ -84,6 +89,13 @@ variants:                           # Override the base instructions per target
 ```
 
 Durations (`fade` on lights, `cross_fade` on music) are in nanoseconds: `fade: 2000000000` is two seconds.
+
+## Presets
+
+A preset is a payload for a custom target that the GM can send during play, shown as a button in the GM view. Pressing it makes the payload the target's instruction until another preset is pressed, the adjustment is dropped, the variant is switched or the scene is reset, so give a device that acts once an "off" preset too.
+
+- `id` is required and unique within the scene, `name` is optional.
+- The target needs a custom instruction in the base `instructions` or in a variant. Put it in the base: dropping the adjustment of a target that no variant or base instructs sends the device nothing.
 
 ## Room file
 
@@ -115,4 +127,4 @@ Battle map files (`*.map.json`) are read every time a screen is instructed.
 
 ## Example
 
-[`docs/examples/battlemap`](../examples/battlemap) holds a working room and scene, mounted by `docker compose watch`.
+[`docs/examples/battlemap`](../examples/battlemap) holds a working room and scene, which `docker compose watch` copies into the server.
