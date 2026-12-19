@@ -75,6 +75,8 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 - [`add-info-board-view`](./changes/add-info-board-view/)
 - [`add-player-view`](./changes/add-player-view/)
 - [`add-screen-touch-input`](./changes/add-screen-touch-input/)
+- [`add-character-portraits`](./changes/add-character-portraits/): GM-chosen character art over any view
+- [`add-token-art`](./changes/add-token-art/): change a token's art during play
 
 ### M4 — The room comes alive
 
