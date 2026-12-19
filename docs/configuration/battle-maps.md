@@ -173,7 +173,7 @@ The position is where the entity starts. Moving tokens during play is not built 
 
 ## Example scene
 
-[`docs/examples/battlemap`](../examples/battlemap) is a small scene to develop against: a tavern with image layers, barrels as an instance group, an NPC with a token, a player with a placeholder token, a hidden enemy, and a `night` variant with another map. It comes with a room binding the `table` target to the device `example-tv`.
+[`docs/examples/battlemap`](../examples/battlemap) is a small scene to develop against: a tavern with image layers, barrels as an instance group, an NPC with a token, a player with a placeholder token, a hidden enemy, and a `night` variant with another map. It comes with a room binding the `table` target to the devices `example-tv` and `players`, a screen players may open to move the tokens they control.
 
 `docker compose watch` mounts it into the server. Running the server yourself, copy the folders into a `.config` folder in the directory you start the server from, which then becomes the app config folder (or into your [app config folder](./config-file.md)):
 
