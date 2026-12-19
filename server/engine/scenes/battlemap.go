@@ -24,7 +24,8 @@ var (
 	// ErrInvalidBattleMap is returned for battle map files that do not follow the format.
 	ErrInvalidBattleMap = errors.New("invalid battle map")
 
-	hexColor = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
+	hexColor       = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
+	layerGroupName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9 _-]{0,63}$`)
 )
 
 // MapLayerKind is the type of a battle map layer.
@@ -34,6 +35,8 @@ type MapLayerKind string
 const (
 	MapLayerImage    MapLayerKind = "image"    // MapLayerImage draws a single image.
 	MapLayerEntities MapLayerKind = "entities" // MapLayerEntities draws entity tokens and instance groups.
+	MapLayerPolygon  MapLayerKind = "polygon"  // MapLayerPolygon fills a polygon with a tiled texture or a colour.
+	MapLayerPath     MapLayerKind = "path"     // MapLayerPath draws a texture along a line.
 )
 
 // BattleMap is the Mechanus battle map format: grid settings and an ordered list of typed layers.
@@ -63,11 +66,24 @@ type MapLayer struct {
 	ID   string       `json:"id"` // Unique within the map
 	Kind MapLayerKind `json:"kind"`
 
+	// Group names layers the GM can show or hide together, such as the roofs of a building. A layer without a group is always shown.
+	Group string `json:"group,omitempty"`
+	// Hidden starts the layer hidden: the state of its group when the scene is first loaded. The GM can change it during play.
+	Hidden bool `json:"hidden,omitempty"`
+
 	// [MapLayerImage]
 	Asset    string            `json:"asset,omitempty"`   // Image: scene relative or shared:/ reference
 	Position vectors.Vector2D  `json:"position,omitzero"` // Top left corner in grid units, from the map's origin, not moved by the grid offset
 	Size     *vectors.Vector2D `json:"size,omitempty"`    // Size in grid units, nil for the image's natural size
 	Opacity  *float64          `json:"opacity,omitempty"` // Between 0.0 and 1.0, nil is fully opaque
+
+	// [MapLayerPolygon] and [MapLayerPath]
+	Points        []vectors.Vector2D   `json:"points,omitempty"`          // Corners of the polygon, or the points of the line, in grid units from the map's origin
+	Holes         [][]vectors.Vector2D `json:"holes,omitempty"`           // Polygon: areas cut out of it
+	Color         string               `json:"color,omitempty"`           // Hex color code: the fill without an asset, else a tint
+	TexelsPerCell float64              `json:"texels_per_cell,omitempty"` // Texture pixels per grid cell, zero draws the texture at one pixel per map pixel
+	Width         float64              `json:"width,omitempty"`           // Path: thickness of the line in grid units
+	Loop          bool                 `json:"loop,omitempty"`            // Path: the last point connects to the first
 
 	// [MapLayerEntities]
 	Entities       []MapEntity     `json:"entities,omitempty"`        // Tokens of the scene's entities
@@ -99,6 +115,10 @@ type Instance struct {
 	X        float64 `json:"x"`                  // Left in grid units
 	Y        float64 `json:"y"`                  // Top in grid units
 	Rotation float64 `json:"rotation,omitempty"` // Rotation in degrees, around the center
+
+	Scale  *vectors.Vector2D `json:"scale,omitempty"`  // Scale on the group's size, nil for 1
+	Mirror bool              `json:"mirror,omitempty"` // Flip horizontally
+	Color  string            `json:"color,omitempty"`  // Hex color code to tint the instance with
 }
 
 // IsBattleMapFile reports whether an asset reference points to a battle map file.
@@ -145,6 +165,7 @@ func (m *BattleMap) Validate() error {
 
 	layerIDs := map[string]bool{}
 	entities := map[string]bool{}
+	groupHidden := map[string]bool{}
 	for i := range m.Layers {
 		l := &m.Layers[i]
 		if l.ID == "" {
@@ -155,6 +176,15 @@ func (m *BattleMap) Validate() error {
 		}
 		layerIDs[l.ID] = true
 
+		if err := l.validateGroup(); err != nil {
+			fail("layer %q: %w", l.ID, err)
+		}
+		if first, ok := groupHidden[l.Group]; l.Group != "" && ok && first != l.Hidden {
+			fail("layer %q: group %q starts hidden in one layer and shown in another, set hidden the same on all of them", l.ID, l.Group)
+		}
+		if l.Group != "" {
+			groupHidden[l.Group] = l.Hidden
+		}
 		for _, err := range l.validate(entities) {
 			fail("layer %q: %w", l.ID, err)
 		}
@@ -188,6 +218,10 @@ func (l *MapLayer) validate(entities map[string]bool) []error {
 		return l.validateImage()
 	case MapLayerEntities:
 		return l.validateEntities(entities)
+	case MapLayerPolygon:
+		return l.validatePolygon()
+	case MapLayerPath:
+		return l.validatePath()
 	default:
 		return []error{fmt.Errorf("unknown kind %q", l.Kind)}
 	}
@@ -207,6 +241,62 @@ func (l *MapLayer) validateImage() []error {
 	if len(l.Entities) > 0 || len(l.InstanceGroups) > 0 {
 		errs = append(errs, errors.New("image layer with entities or instance groups"))
 	}
+	if len(l.Points) > 0 || len(l.Holes) > 0 || l.Color != "" || l.TexelsPerCell != 0 || l.Width != 0 || l.Loop {
+		errs = append(errs, errors.New("image layer with polygon or path fields"))
+	}
+
+	return errs
+}
+
+func (l *MapLayer) validateShape(minPoints int) []error {
+	var errs []error
+	if len(l.Points) < minPoints {
+		errs = append(errs, fmt.Errorf("needs at least %d points, got %d", minPoints, len(l.Points)))
+	}
+	if l.Color != "" && !hexColor.MatchString(l.Color) {
+		errs = append(errs, fmt.Errorf("color %q is not a hex color", l.Color))
+	}
+	if l.TexelsPerCell < 0 {
+		errs = append(errs, fmt.Errorf("texels_per_cell must not be negative, got %v", l.TexelsPerCell))
+	}
+	if l.Opacity != nil && (*l.Opacity < 0 || *l.Opacity > 1) {
+		errs = append(errs, fmt.Errorf("opacity must be between 0 and 1, got %v", *l.Opacity))
+	}
+	if l.Size != nil || len(l.Entities) > 0 || len(l.InstanceGroups) > 0 {
+		errs = append(errs, errors.New("shape layer with size, entities or instance groups"))
+	}
+
+	return errs
+}
+
+func (l *MapLayer) validatePolygon() []error {
+	errs := l.validateShape(3)
+	if l.Asset == "" && l.Color == "" {
+		errs = append(errs, errors.New("polygon layer needs an asset or a color"))
+	}
+	if l.Width != 0 || l.Loop {
+		errs = append(errs, errors.New("polygon layer with path fields"))
+	}
+	for i, hole := range l.Holes {
+		if len(hole) < 3 {
+			errs = append(errs, fmt.Errorf("hole %d: needs at least 3 points, got %d", i, len(hole)))
+		}
+	}
+
+	return errs
+}
+
+func (l *MapLayer) validatePath() []error {
+	errs := l.validateShape(2)
+	if l.Asset == "" && l.Color == "" {
+		errs = append(errs, errors.New("path layer needs an asset or a color"))
+	}
+	if l.Width <= 0 {
+		errs = append(errs, fmt.Errorf("path layer: width must be positive, got %v", l.Width))
+	}
+	if len(l.Holes) > 0 {
+		errs = append(errs, errors.New("path layer with holes"))
+	}
 
 	return errs
 }
@@ -215,6 +305,9 @@ func (l *MapLayer) validateEntities(seen map[string]bool) []error {
 	var errs []error
 	if l.Asset != "" || l.Size != nil || l.Opacity != nil {
 		errs = append(errs, errors.New("entities layer with image fields"))
+	}
+	if len(l.Points) > 0 || len(l.Holes) > 0 || l.Color != "" || l.TexelsPerCell != 0 || l.Width != 0 || l.Loop {
+		errs = append(errs, errors.New("entities layer with polygon or path fields"))
 	}
 
 	for i := range l.Entities {
@@ -249,6 +342,7 @@ func (l *MapLayer) validateEntities(seen map[string]bool) []error {
 		if err := validateSize(g.Size); err != nil {
 			errs = append(errs, fmt.Errorf("instance group %q: %w", g.ID, err))
 		}
+		errs = append(errs, g.validateInstances()...)
 	}
 
 	return errs
@@ -257,6 +351,54 @@ func (l *MapLayer) validateEntities(seen map[string]bool) []error {
 func validateSize(size *vectors.Vector2D) error {
 	if size != nil && (size.X <= 0 || size.Y <= 0) {
 		return fmt.Errorf("size must be positive, got %v x %v", size.X, size.Y)
+	}
+
+	return nil
+}
+
+func (g *InstanceGroup) validateInstances() []error {
+	var errs []error
+	for j := range g.Instances {
+		in := &g.Instances[j]
+		if in.Color != "" && !hexColor.MatchString(in.Color) {
+			errs = append(errs, fmt.Errorf("instance group %q: instance %d: color %q is not a hex color", g.ID, j, in.Color))
+		}
+		if in.Scale != nil && (in.Scale.X <= 0 || in.Scale.Y <= 0) {
+			errs = append(errs, fmt.Errorf("instance group %q: instance %d: scale must be positive", g.ID, j))
+		}
+	}
+
+	return errs
+}
+
+// LayerGroup is a set of layers of a battle map that the GM shows or hides together.
+type LayerGroup struct {
+	Name   string
+	Hidden bool // Whether it starts hidden, from the first layer of the group
+}
+
+// Groups returns the layer groups of the map, in the order they first appear.
+func (m *BattleMap) Groups() []LayerGroup {
+	var result []LayerGroup
+	seen := map[string]bool{}
+	for i := range m.Layers {
+		l := &m.Layers[i]
+		if l.Group == "" || seen[l.Group] {
+			continue
+		}
+		seen[l.Group] = true
+		result = append(result, LayerGroup{Name: l.Group, Hidden: l.Hidden})
+	}
+
+	return result
+}
+
+func (l *MapLayer) validateGroup() error {
+	if l.Group != "" && !layerGroupName.MatchString(l.Group) {
+		return fmt.Errorf("group %q: use letters, digits, spaces, - and _, at most 64", l.Group)
+	}
+	if l.Hidden && l.Group == "" {
+		return errors.New("hidden layer without a group, the GM could not show it")
 	}
 
 	return nil

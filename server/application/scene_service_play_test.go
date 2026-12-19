@@ -340,3 +340,66 @@ var _ = Describe("SceneService during play", func() {
 		})
 	})
 })
+
+func (d *recordingBattleMaps) LayerGroups(_, ref string) ([]scenes.LayerGroup, error) {
+	if ref != "maps/vault.map.json" {
+		return nil, errors.New("no such map")
+	}
+
+	return []scenes.LayerGroup{{Name: "roofs", Hidden: true}, {Name: "secret"}}, nil
+}
+
+var _ = Describe("SceneService layer groups", func() {
+	var (
+		screen *recordingDriver
+		svc    *application.SceneService
+	)
+
+	BeforeEach(func(ctx SpecContext) {
+		room := devices.NewRoom("room", "Living room")
+		room.AddDevice(&devices.Device{ID: "tv", Kind: devices.KindScreen, Integration: devices.IntegrationScreen})
+		Expect(room.Bind("table", "tv")).To(Succeed())
+
+		configs := configStore{"vault": {
+			ID: "vault",
+			Instructions: scenes.Instructions{Screens: map[string]scenes.ScreenInstruction{
+				"table": {View: scenes.ViewBattleMap, Asset: "maps/vault.map.json"},
+			}},
+		}}
+		screen = &recordingDriver{integration: devices.IntegrationScreen}
+		svc = application.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, staticRoom{room}, screen)
+		svc.AddBattleMapDriver(&recordingBattleMaps{})
+
+		_, err := svc.Activate(ctx, "vault", "")
+		Expect(err).ToNot(HaveOccurred())
+	})
+
+	It("lists the groups the way the map starts them", func(ctx SpecContext) {
+		Expect(svc.ActiveLayerGroups(ctx)).To(Equal([]application.ActiveLayerGroup{
+			{Name: "roofs", Visible: false}, {Name: "secret", Visible: true},
+		}))
+	})
+
+	It("shows a group the GM chose, instructing the screen with the choice", func(ctx SpecContext) {
+		screen.applied = nil
+		_, err := svc.SetLayerGroup(ctx, "roofs", true)
+		Expect(err).ToNot(HaveOccurred())
+
+		Expect(svc.ActiveLayerGroups(ctx)).To(ContainElement(application.ActiveLayerGroup{Name: "roofs", Visible: true}))
+		Expect(screen.applied).To(HaveLen(1))
+		Expect(screen.applied[0].instruction.(scenes.ScreenInstruction).LayerGroups).To(Equal(map[string]bool{"roofs": true}))
+
+		_, err = svc.SetLayerGroup(ctx, "secret", false)
+		Expect(err).ToNot(HaveOccurred())
+		Expect(svc.ActiveLayerGroups(ctx)).To(ContainElement(application.ActiveLayerGroup{Name: "secret", Visible: false}))
+	})
+
+	It("refuses an invalid name and with no scene active", func(ctx SpecContext) {
+		_, err := svc.SetLayerGroup(ctx, "a/b", true)
+		Expect(err).To(MatchError(scenes.ErrInvalidLayerGroup))
+
+		Expect(svc.Exit(ctx)).To(Succeed())
+		_, err = svc.SetLayerGroup(ctx, "roofs", true)
+		Expect(err).To(MatchError(application.ErrNoActiveScene))
+	})
+})

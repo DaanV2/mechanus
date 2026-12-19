@@ -10,6 +10,33 @@ import (
 	. "github.com/onsi/gomega"
 )
 
+var _ = Describe("Layer groups during play", func() {
+	It("gives the battle map what the GM chose, and only that", func() {
+		s := load(tavern(), nil)
+		Expect(instructions(s).Screens["table"].LayerGroups).To(BeEmpty())
+
+		Expect(s.State.SetLayerGroup("roofs", true)).To(Succeed())
+		Expect(instructions(s).Screens["table"].LayerGroups).To(Equal(map[string]bool{"roofs": true}))
+		Expect(instructions(s).Screens["wall"].LayerGroups).To(BeEmpty(), "not a battle map")
+	})
+
+	It("re-instructs only the battle map", func() {
+		s := load(tavern(), nil)
+		prev := instructions(s)
+		Expect(s.State.SetLayerGroup("roofs", false)).To(Succeed())
+
+		t := scenes.NewTransition(s.Ref(), prev, s.Ref(), instructions(s))
+		Expect(t.Changes.All()).To(HaveLen(1))
+		Expect(t.Changes.Screens).To(HaveKey("table"))
+	})
+
+	It("refuses a name a map can't have", func() {
+		s := load(tavern(), nil)
+		Expect(s.State.SetLayerGroup("", true)).To(MatchError(scenes.ErrInvalidLayerGroup))
+		Expect(s.State.SetLayerGroup("a/b", true)).To(MatchError(scenes.ErrInvalidLayerGroup))
+	})
+})
+
 var _ = Describe("State during play", func() {
 	Describe("Move", func() {
 		It("stores the position in the state, leaving the config's position the default", func() {

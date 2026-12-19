@@ -149,7 +149,7 @@ Authentication on the WebSocket (and on device-facing ConnectRPC routes) is **op
 
 | Identity         | Resolved from                                              | Roles            |
 | ---------------- | ---------------------------------------------------------- | ---------------- |
-| User             | `Authorization: Bearer <jwt>` (user JWT, `scope: "*"`); browsers use the `mechanus.bearer.<jwt>` subprotocol or the `access-token` cookie, see [communication.md](./communication.md#browser-credentials) | the user's roles |
+| User             | `Authorization: Bearer <jwt>` (user JWT, `scope: "*"`); browsers use the `mechanus.bearer.<jwt>` subprotocol or the `access-token` cookie, see [communication.md](./communication/websocket.md#browser-credentials) | the user's roles |
 | Paired device    | `Authorization: Device <device token>` (issued by pairing); browsers use the `mechanus.device.<jwt>` subprotocol. Takes precedence over a user JWT | `device`         |
 | Anonymous device | no credential, only the device identity headers            | none             |
 

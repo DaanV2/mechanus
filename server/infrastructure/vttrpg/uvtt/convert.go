@@ -90,6 +90,10 @@ func (d *MapData) BattleMap(name, imageRef string) (*scenes.BattleMap, error) {
 	return m, nil
 }
 
+// MissingAssets lists the shared assets the map needs that are not there, none for a Universal VTT map as it holds
+// its image.
+func (d *MapData) MissingAssets() []string { return nil }
+
 // Dropped describes the parts of the map that a battle map can't hold, empty when nothing is lost.
 func (d *MapData) Dropped() []string {
 	var result []string

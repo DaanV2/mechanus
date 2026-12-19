@@ -30,7 +30,7 @@ Read `docs/architecture/README.md` for a full overview. Short version:
 Key architecture docs:
 - `docs/architecture/scenes.md` — scene / variant / target / room / driver model (the core domain)
 - `docs/architecture/server.md` — layers, lifecycle, HTTP handler stack
-- `docs/architecture/communication.md` — ConnectRPC services, WebSocket screen protocol
+- `docs/architecture/communication/` — ConnectRPC services, WebSocket screen protocol, scene assets, MQTT
 - `docs/architecture/authentication.md` — JWT / JTI / RSA key flow
 - `docs/architecture/database.md` — schema, backends, config
 - `docs/architecture/mdns.md` — LAN discovery

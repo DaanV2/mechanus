@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file screens/v1/state.proto.
  */
 export const file_screens_v1_state: GenFile = /*@__PURE__*/
-  fileDesc("ChZzY3JlZW5zL3YxL3N0YXRlLnByb3RvEgpzY3JlZW5zLnYxIpECCgtTY3JlZW5TdGF0ZRIsCgtlbnZpcm9ubWVudBgBIAEoCzIXLnNjcmVlbnMudjEuRW52aXJvbm1lbnQSJgoEZ3JpZBgCIAEoCzIYLnNjcmVlbnMudjEuR3JpZFNldHRpbmdzEiAKBWxheWVyGAMgAygLMhEuc2NyZWVucy52MS5MYXllchIeCgR2aWV3GAQgASgLMhAuc2NyZWVucy52MS5WaWV3EiIKBmNhbWVyYRgFIAEoCzISLnNjcmVlbnMudjEuQ2FtZXJhEjQKDXNwbGFzaF9zY3JlZW4YFCABKAsyGC5zY3JlZW5zLnYxLlNwbGFzaFNjcmVlbkgAiAEBQhAKDl9zcGxhc2hfc2NyZWVuInIKC0Vudmlyb25tZW50EjAKDGN1cnJlbnRfdGltZRgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGAoQYmFja2dyb3VuZF9jb2xvchgCIAEoCRIXCg9saWdodF9pbnRlbnNpdHkYAyABKAEiqAEKDEdyaWRTZXR0aW5ncxIQCgh4X29mZnNldBgBIAEoBRIQCgh5X29mZnNldBgCIAEoBRIPCgd4X3JhdGlvGAMgASgFEg8KB3lfcmF0aW8YBCABKAUSDAoEc2hvdxgFIAEoCBIRCgljZWxsX3NpemUYBiABKAESEgoKbGluZV9jb2xvchgHIAEoCRIPCgdjb2x1bW5zGAggASgFEgwKBHJvd3MYCSABKAUihAIKBFZpZXcSIgoEa2luZBgBIAEoDjIULnNjcmVlbnMudjEuVmlld0tpbmQSJQoFYXNzZXQYAiABKAsyES5zY3JlZW5zLnYxLkFzc2V0SACIAQESFgoJY29tcG9uZW50GAMgASgJSAGIAQESLAoGcGFyYW1zGAQgAygLMhwuc2NyZWVucy52MS5WaWV3LlBhcmFtc0VudHJ5EiQKB292ZXJsYXkYBSADKAsyEy5zY3JlZW5zLnYxLk92ZXJsYXkaLQoLUGFyYW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIICgZfYXNzZXRCDAoKX2NvbXBvbmVudCK2AQoHT3ZlcmxheRIlCgRraW5kGAEgASgOMhcuc2NyZWVucy52MS5PdmVybGF5S2luZBIWCgljb21wb25lbnQYAiABKAlIAIgBARIvCgZwYXJhbXMYAyADKAsyHy5zY3JlZW5zLnYxLk92ZXJsYXkuUGFyYW1zRW50cnkaLQoLUGFyYW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIMCgpfY29tcG9uZW50IjsKBkNhbWVyYRIjCgZjZW50ZXIYASABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISDAoEem9vbRgCIAEoASKpAgoFTGF5ZXISIgoGZW50aXR5GAEgAygLMhIuc2NyZWVucy52MS5FbnRpdHkSCgoCaWQYAiABKAkSIwoEa2luZBgDIAEoDjIVLnNjcmVlbnMudjEuTGF5ZXJLaW5kEiUKBWFzc2V0GAQgASgLMhEuc2NyZWVucy52MS5Bc3NldEgAiAEBEiUKCHBvc2l0aW9uGAUgASgLMhMuc2NyZWVucy52MS5WZWN0b3IyEiYKBHNpemUYBiABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjJIAYgBARIPCgdvcGFjaXR5GAcgASgBEjEKDmluc3RhbmNlX2dyb3VwGAggAygLMhkuc2NyZWVucy52MS5JbnN0YW5jZUdyb3VwQggKBl9hc3NldEIHCgVfc2l6ZSKIAQoNSW5zdGFuY2VHcm91cBIKCgJpZBgBIAEoCRIgCgVhc3NldBgCIAEoCzIRLnNjcmVlbnMudjEuQXNzZXQSIQoEc2l6ZRgDIAEoCzITLnNjcmVlbnMudjEuVmVjdG9yMhImCghpbnN0YW5jZRgEIAMoCzIULnNjcmVlbnMudjEuSW5zdGFuY2UiMgoISW5zdGFuY2USCQoBeBgBIAEoARIJCgF5GAIgASgBEhAKCHJvdGF0aW9uGAMgASgBItYBCgZFbnRpdHkSCgoCaWQYASABKAkSIAoFYXNzZXQYAiABKAsyES5zY3JlZW5zLnYxLkFzc2V0EiUKCHBvc2l0aW9uGAMgASgLMhMuc2NyZWVucy52MS5WZWN0b3IyEiEKBHNpemUYBCABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISEAoIcm90YXRpb24YBSABKAESDAoEbmFtZRgGIAEoCRIkCgRraW5kGAcgASgOMhYuc2NyZWVucy52MS5FbnRpdHlLaW5kEg4KBmhpZGRlbhgIIAEoCCJCCgVBc3NldBIMCgRuYW1lGAEgASgJEgsKA3VybBgCIAEoCRIKCgJpZBgDIAEoCRISCgptZWRpYV90eXBlGAQgASgJIh8KB1ZlY3RvcjISCQoBeBgBIAEoARIJCgF5GAIgASgBKq8BCghWaWV3S2luZBIZChVWSUVXX0tJTkRfVU5TUEVDSUZJRUQQABIXChNWSUVXX0tJTkRfQkFUVExFTUFQEAESFQoRVklFV19LSU5EX1NDRU5FUlkQAhIXChNWSUVXX0tJTkRfSU5GT0JPQVJEEAMSFAoQVklFV19LSU5EX0NVU1RPTRAEEhQKEFZJRVdfS0lORF9TUExBU0gQBRITCg9WSUVXX0tJTkRfQkxBTksQBip8CgtPdmVybGF5S2luZBIcChhPVkVSTEFZX0tJTkRfVU5TUEVDSUZJRUQQABIbChdPVkVSTEFZX0tJTkRfSU5JVElBVElWRRABEhkKFU9WRVJMQVlfS0lORF9FTlRJVElFUxACEhcKE09WRVJMQVlfS0lORF9DVVNUT00QAypWCglMYXllcktpbmQSGgoWTEFZRVJfS0lORF9VTlNQRUNJRklFRBAAEhQKEExBWUVSX0tJTkRfSU1BR0UQARIXChNMQVlFUl9LSU5EX0VOVElUSUVTEAIqhQEKCkVudGl0eUtpbmQSGwoXRU5USVRZX0tJTkRfVU5TUEVDSUZJRUQQABIWChJFTlRJVFlfS0lORF9QTEFZRVIQARITCg9FTlRJVFlfS0lORF9OUEMQAhIVChFFTlRJVFlfS0lORF9FTkVNWRADEhYKEkVOVElUWV9LSU5EX09CSkVDVBAEQj5aPGdpdGh1Yi5jb20vRGFhblYyL21lY2hhbnVzL3NlcnZlci9wcm90by9zY3JlZW5zL3YxO3NjcmVlbnN2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_screens_v1_splash_screen]);
+  fileDesc("ChZzY3JlZW5zL3YxL3N0YXRlLnByb3RvEgpzY3JlZW5zLnYxIpECCgtTY3JlZW5TdGF0ZRIsCgtlbnZpcm9ubWVudBgBIAEoCzIXLnNjcmVlbnMudjEuRW52aXJvbm1lbnQSJgoEZ3JpZBgCIAEoCzIYLnNjcmVlbnMudjEuR3JpZFNldHRpbmdzEiAKBWxheWVyGAMgAygLMhEuc2NyZWVucy52MS5MYXllchIeCgR2aWV3GAQgASgLMhAuc2NyZWVucy52MS5WaWV3EiIKBmNhbWVyYRgFIAEoCzISLnNjcmVlbnMudjEuQ2FtZXJhEjQKDXNwbGFzaF9zY3JlZW4YFCABKAsyGC5zY3JlZW5zLnYxLlNwbGFzaFNjcmVlbkgAiAEBQhAKDl9zcGxhc2hfc2NyZWVuInIKC0Vudmlyb25tZW50EjAKDGN1cnJlbnRfdGltZRgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGAoQYmFja2dyb3VuZF9jb2xvchgCIAEoCRIXCg9saWdodF9pbnRlbnNpdHkYAyABKAEiqAEKDEdyaWRTZXR0aW5ncxIQCgh4X29mZnNldBgBIAEoBRIQCgh5X29mZnNldBgCIAEoBRIPCgd4X3JhdGlvGAMgASgFEg8KB3lfcmF0aW8YBCABKAUSDAoEc2hvdxgFIAEoCBIRCgljZWxsX3NpemUYBiABKAESEgoKbGluZV9jb2xvchgHIAEoCRIPCgdjb2x1bW5zGAggASgFEgwKBHJvd3MYCSABKAUihAIKBFZpZXcSIgoEa2luZBgBIAEoDjIULnNjcmVlbnMudjEuVmlld0tpbmQSJQoFYXNzZXQYAiABKAsyES5zY3JlZW5zLnYxLkFzc2V0SACIAQESFgoJY29tcG9uZW50GAMgASgJSAGIAQESLAoGcGFyYW1zGAQgAygLMhwuc2NyZWVucy52MS5WaWV3LlBhcmFtc0VudHJ5EiQKB292ZXJsYXkYBSADKAsyEy5zY3JlZW5zLnYxLk92ZXJsYXkaLQoLUGFyYW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIICgZfYXNzZXRCDAoKX2NvbXBvbmVudCK2AQoHT3ZlcmxheRIlCgRraW5kGAEgASgOMhcuc2NyZWVucy52MS5PdmVybGF5S2luZBIWCgljb21wb25lbnQYAiABKAlIAIgBARIvCgZwYXJhbXMYAyADKAsyHy5zY3JlZW5zLnYxLk92ZXJsYXkuUGFyYW1zRW50cnkaLQoLUGFyYW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIMCgpfY29tcG9uZW50IjsKBkNhbWVyYRIjCgZjZW50ZXIYASABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISDAoEem9vbRgCIAEoASK1AwoFTGF5ZXISIgoGZW50aXR5GAEgAygLMhIuc2NyZWVucy52MS5FbnRpdHkSCgoCaWQYAiABKAkSIwoEa2luZBgDIAEoDjIVLnNjcmVlbnMudjEuTGF5ZXJLaW5kEiUKBWFzc2V0GAQgASgLMhEuc2NyZWVucy52MS5Bc3NldEgAiAEBEiUKCHBvc2l0aW9uGAUgASgLMhMuc2NyZWVucy52MS5WZWN0b3IyEiYKBHNpemUYBiABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjJIAYgBARIPCgdvcGFjaXR5GAcgASgBEjEKDmluc3RhbmNlX2dyb3VwGAggAygLMhkuc2NyZWVucy52MS5JbnN0YW5jZUdyb3VwEiIKBXBvaW50GAkgAygLMhMuc2NyZWVucy52MS5WZWN0b3IyEiEKBGhvbGUYCiADKAsyEy5zY3JlZW5zLnYxLlBvbHlnb24SDQoFY29sb3IYCyABKAkSFwoPdGV4ZWxzX3Blcl9jZWxsGAwgASgBEg0KBXdpZHRoGA0gASgBEgwKBGxvb3AYDiABKAhCCAoGX2Fzc2V0QgcKBV9zaXplIi0KB1BvbHlnb24SIgoFcG9pbnQYASADKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjIiiAEKDUluc3RhbmNlR3JvdXASCgoCaWQYASABKAkSIAoFYXNzZXQYAiABKAsyES5zY3JlZW5zLnYxLkFzc2V0EiEKBHNpemUYAyABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISJgoIaW5zdGFuY2UYBCADKAsyFC5zY3JlZW5zLnYxLkluc3RhbmNlInMKCEluc3RhbmNlEgkKAXgYASABKAESCQoBeRgCIAEoARIQCghyb3RhdGlvbhgDIAEoARIPCgdzY2FsZV94GAQgASgBEg8KB3NjYWxlX3kYBSABKAESDgoGbWlycm9yGAYgASgIEg0KBWNvbG9yGAcgASgJItYBCgZFbnRpdHkSCgoCaWQYASABKAkSIAoFYXNzZXQYAiABKAsyES5zY3JlZW5zLnYxLkFzc2V0EiUKCHBvc2l0aW9uGAMgASgLMhMuc2NyZWVucy52MS5WZWN0b3IyEiEKBHNpemUYBCABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISEAoIcm90YXRpb24YBSABKAESDAoEbmFtZRgGIAEoCRIkCgRraW5kGAcgASgOMhYuc2NyZWVucy52MS5FbnRpdHlLaW5kEg4KBmhpZGRlbhgIIAEoCCJCCgVBc3NldBIMCgRuYW1lGAEgASgJEgsKA3VybBgCIAEoCRIKCgJpZBgDIAEoCRISCgptZWRpYV90eXBlGAQgASgJIh8KB1ZlY3RvcjISCQoBeBgBIAEoARIJCgF5GAIgASgBKq8BCghWaWV3S2luZBIZChVWSUVXX0tJTkRfVU5TUEVDSUZJRUQQABIXChNWSUVXX0tJTkRfQkFUVExFTUFQEAESFQoRVklFV19LSU5EX1NDRU5FUlkQAhIXChNWSUVXX0tJTkRfSU5GT0JPQVJEEAMSFAoQVklFV19LSU5EX0NVU1RPTRAEEhQKEFZJRVdfS0lORF9TUExBU0gQBRITCg9WSUVXX0tJTkRfQkxBTksQBip8CgtPdmVybGF5S2luZBIcChhPVkVSTEFZX0tJTkRfVU5TUEVDSUZJRUQQABIbChdPVkVSTEFZX0tJTkRfSU5JVElBVElWRRABEhkKFU9WRVJMQVlfS0lORF9FTlRJVElFUxACEhcKE09WRVJMQVlfS0lORF9DVVNUT00QAyqDAQoJTGF5ZXJLaW5kEhoKFkxBWUVSX0tJTkRfVU5TUEVDSUZJRUQQABIUChBMQVlFUl9LSU5EX0lNQUdFEAESFwoTTEFZRVJfS0lORF9FTlRJVElFUxACEhYKEkxBWUVSX0tJTkRfUE9MWUdPThADEhMKD0xBWUVSX0tJTkRfUEFUSBAEKoUBCgpFbnRpdHlLaW5kEhsKF0VOVElUWV9LSU5EX1VOU1BFQ0lGSUVEEAASFgoSRU5USVRZX0tJTkRfUExBWUVSEAESEwoPRU5USVRZX0tJTkRfTlBDEAISFQoRRU5USVRZX0tJTkRfRU5FTVkQAxIWChJFTlRJVFlfS0lORF9PQkpFQ1QQBEI+WjxnaXRodWIuY29tL0RhYW5WMi9tZWNoYW51cy9zZXJ2ZXIvcHJvdG8vc2NyZWVucy92MTtzY3JlZW5zdjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_screens_v1_splash_screen]);
 
 /**
  * ScreenState is everything a screen renders. It is sent as a full snapshot that replaces whatever
@@ -336,6 +336,48 @@ export type Layer = Message<"screens.v1.Layer"> & {
    * @generated from field: repeated screens.v1.InstanceGroup instance_group = 8;
    */
   instanceGroup: InstanceGroup[];
+
+  /**
+   * LAYER_KIND_POLYGON and LAYER_KIND_PATH: the corners or the line, in grid units from the map's origin
+   *
+   * @generated from field: repeated screens.v1.Vector2 point = 9;
+   */
+  point: Vector2[];
+
+  /**
+   * LAYER_KIND_POLYGON: areas cut out of the polygon
+   *
+   * @generated from field: repeated screens.v1.Polygon hole = 10;
+   */
+  hole: Polygon[];
+
+  /**
+   * LAYER_KIND_POLYGON and LAYER_KIND_PATH: #rrggbb, the fill without an asset, else a tint
+   *
+   * @generated from field: string color = 11;
+   */
+  color: string;
+
+  /**
+   * LAYER_KIND_POLYGON and LAYER_KIND_PATH: texture pixels per grid cell, 0 for the cell size of the map
+   *
+   * @generated from field: double texels_per_cell = 12;
+   */
+  texelsPerCell: number;
+
+  /**
+   * LAYER_KIND_PATH: thickness of the line in grid units
+   *
+   * @generated from field: double width = 13;
+   */
+  width: number;
+
+  /**
+   * LAYER_KIND_PATH: the last point connects to the first
+   *
+   * @generated from field: bool loop = 14;
+   */
+  loop: boolean;
 };
 
 /**
@@ -344,6 +386,27 @@ export type Layer = Message<"screens.v1.Layer"> & {
  */
 export const LayerSchema: GenMessage<Layer> = /*@__PURE__*/
   messageDesc(file_screens_v1_state, 6);
+
+/**
+ * Polygon is a closed outline.
+ *
+ * @generated from message screens.v1.Polygon
+ */
+export type Polygon = Message<"screens.v1.Polygon"> & {
+  /**
+   * In grid units, from the map's origin
+   *
+   * @generated from field: repeated screens.v1.Vector2 point = 1;
+   */
+  point: Vector2[];
+};
+
+/**
+ * Describes the message screens.v1.Polygon.
+ * Use `create(PolygonSchema)` to create a new message.
+ */
+export const PolygonSchema: GenMessage<Polygon> = /*@__PURE__*/
+  messageDesc(file_screens_v1_state, 7);
 
 /**
  * InstanceGroup is one asset drawn at many positions.
@@ -383,7 +446,7 @@ export type InstanceGroup = Message<"screens.v1.InstanceGroup"> & {
  * Use `create(InstanceGroupSchema)` to create a new message.
  */
 export const InstanceGroupSchema: GenMessage<InstanceGroup> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 7);
+  messageDesc(file_screens_v1_state, 8);
 
 /**
  * Instance is one position of an instance group.
@@ -411,6 +474,34 @@ export type Instance = Message<"screens.v1.Instance"> & {
    * @generated from field: double rotation = 3;
    */
   rotation: number;
+
+  /**
+   * Horizontal scale on the group's size, 0 for 1
+   *
+   * @generated from field: double scale_x = 4;
+   */
+  scaleX: number;
+
+  /**
+   * Vertical scale on the group's size, 0 for 1
+   *
+   * @generated from field: double scale_y = 5;
+   */
+  scaleY: number;
+
+  /**
+   * Flipped horizontally
+   *
+   * @generated from field: bool mirror = 6;
+   */
+  mirror: boolean;
+
+  /**
+   * #rrggbb tint, empty for none
+   *
+   * @generated from field: string color = 7;
+   */
+  color: string;
 };
 
 /**
@@ -418,7 +509,7 @@ export type Instance = Message<"screens.v1.Instance"> & {
  * Use `create(InstanceSchema)` to create a new message.
  */
 export const InstanceSchema: GenMessage<Instance> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 8);
+  messageDesc(file_screens_v1_state, 9);
 
 /**
  * @generated from message screens.v1.Entity
@@ -484,7 +575,7 @@ export type Entity = Message<"screens.v1.Entity"> & {
  * Use `create(EntitySchema)` to create a new message.
  */
 export const EntitySchema: GenMessage<Entity> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 9);
+  messageDesc(file_screens_v1_state, 10);
 
 /**
  * @generated from message screens.v1.Asset
@@ -524,7 +615,7 @@ export type Asset = Message<"screens.v1.Asset"> & {
  * Use `create(AssetSchema)` to create a new message.
  */
 export const AssetSchema: GenMessage<Asset> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 10);
+  messageDesc(file_screens_v1_state, 11);
 
 /**
  * @generated from message screens.v1.Vector2
@@ -546,7 +637,7 @@ export type Vector2 = Message<"screens.v1.Vector2"> & {
  * Use `create(Vector2Schema)` to create a new message.
  */
 export const Vector2Schema: GenMessage<Vector2> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 11);
+  messageDesc(file_screens_v1_state, 12);
 
 /**
  * ViewKind is the type of view a screen shows.
@@ -671,6 +762,20 @@ export enum LayerKind {
    * @generated from enum value: LAYER_KIND_ENTITIES = 2;
    */
   ENTITIES = 2,
+
+  /**
+   * A tiled texture or colour inside a polygon
+   *
+   * @generated from enum value: LAYER_KIND_POLYGON = 3;
+   */
+  POLYGON = 3,
+
+  /**
+   * A texture along a line
+   *
+   * @generated from enum value: LAYER_KIND_PATH = 4;
+   */
+  PATH = 4,
 }
 
 /**

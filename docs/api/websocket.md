@@ -1,6 +1,6 @@
 # Websockets
 
-The screen WebSocket is the continuous, bidirectional channel each client (GM, player, device/TV) uses to receive server-pushed screen state. For the full protocol — message framing, supported client messages, and the server-side flow — see [architecture/communication.md](../architecture/communication.md#websocket--screen-protocol).
+The screen WebSocket is the continuous, bidirectional channel each client (GM, player, device/TV) uses to receive server-pushed screen state. For the full protocol — message framing, supported client messages, and the server-side flow — see [architecture/communication.md](../architecture/communication/websocket.md).
 
 ## Path
 

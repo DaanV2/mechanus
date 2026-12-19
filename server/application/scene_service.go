@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
+	"slices"
 	"sync"
 
 	"github.com/DaanV2/mechanus/server/engine/devices"
@@ -722,4 +724,71 @@ func deviceQueues(room *devices.Room, ins scenes.Instructions) []deviceQueue {
 	}
 
 	return queues
+}
+
+// LayerGrouper is implemented by a [BattleMapDriver] that can read the layer groups of a battle map file.
+type LayerGrouper interface {
+	// LayerGroups returns the groups of the battle map file ref of a scene.
+	LayerGroups(sceneID, ref string) ([]scenes.LayerGroup, error)
+}
+
+// ActiveLayerGroup is a group of layers of the battle map of the active scene, with whether it is drawn now.
+type ActiveLayerGroup struct {
+	Name    string
+	Visible bool
+}
+
+// SetLayerGroup shows or hides a group of layers of the battle maps of the active scene on the screens.
+func (s *SceneService) SetLayerGroup(ctx context.Context, group string, visible bool) (*scenes.Transition, error) {
+	ctx, span := startSpan(ctx, "scenes.SetLayerGroup")
+	defer span.End()
+
+	s.lock.Lock()
+	defer s.lock.Unlock()
+
+	return s.change(ctx, func(sc *scenes.Scene) error { return sc.State.SetLayerGroup(group, visible) })
+}
+
+// ActiveLayerGroups returns the layer groups of the battle map of the active scene and whether each is drawn: what
+// the GM chose, or else what the map starts with. Nil when no battle map file is shown, or its groups can't be read.
+func (s *SceneService) ActiveLayerGroups(ctx context.Context) []ActiveLayerGroup {
+	s.lock.Lock()
+	defer s.lock.Unlock()
+
+	if s.active == nil {
+		return nil
+	}
+	ins, err := s.active.Instructions()
+	if err != nil {
+		return nil
+	}
+
+	logger := SceneLogger.From(ctx, "sceneId", s.active.ID())
+	for _, target := range slices.Sorted(maps.Keys(ins.Screens)) {
+		screen := ins.Screens[target]
+		if screen.View != scenes.ViewBattleMap || !scenes.IsBattleMapFile(screen.Asset) {
+			continue
+		}
+		for _, driver := range s.battleMaps {
+			grouper, ok := driver.(LayerGrouper)
+			if !ok {
+				continue
+			}
+			groups, err := grouper.LayerGroups(s.active.ID(), screen.Asset)
+			if err != nil {
+				logger.Warn("could not read the layer groups of the battle map", "asset", screen.Asset, "error", err)
+
+				continue
+			}
+			result := make([]ActiveLayerGroup, 0, len(groups))
+			for _, g := range groups {
+				visible, chosen := s.active.State.LayerGroups[g.Name]
+				result = append(result, ActiveLayerGroup{Name: g.Name, Visible: visible || (!chosen && !g.Hidden)})
+			}
+
+			return result
+		}
+	}
+
+	return nil
 }

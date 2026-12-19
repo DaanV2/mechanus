@@ -20,7 +20,7 @@ const (
 type BattleMapFiles struct {
 	MapPath   string // Where the map file goes, ending in [BattleMapExtension]
 	Map       *BattleMap
-	ImagePath string
+	ImagePath string // Empty for a map that shows shared textures instead of an image of its own
 	Image     []byte
 	Mode      WriteMode
 }

@@ -55,5 +55,5 @@ server:
 The comment is all it takes in **VS Code** (with the Red Hat YAML extension), **JetBrains IDEs** and **Neovim** (with `yaml-language-server`). The server ignores the line, and also loads a file that has a `$schema:` key instead, which is how JSON-based tools expect to be pointed at a schema.
 
 - The schema describes the latest release. A setting from an older release is not flagged as unknown, so an older config file still validates.
-- Prefer a form? The [config builder](https://daanv2.github.io/mechanus/guides/config-builder/) writes a `config.yaml` with this line on top, and the [settings reference](https://daanv2.github.io/mechanus/reference/settings/) lists every setting with its flag and environment variable.
+- Prefer a form? The [config builder](https://daanv2.github.io/mechanus/tools/config-builder/) writes a `config.yaml` with this line on top, and the [settings reference](https://daanv2.github.io/mechanus/reference/settings/) lists every setting with its flag and environment variable.
 - `mechanus config schema` prints the schema of the version you run, to point an editor at a local copy.

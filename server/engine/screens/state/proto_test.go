@@ -106,3 +106,33 @@ var _ = Describe("ScreenState.ToProto", func() {
 		Expect(s.ToProto()).To(BeNil())
 	})
 })
+
+var _ = Describe("Layer.ToProto for shapes", func() {
+	It("converts polygons, paths and instance appearance", func() {
+		pts := []vectors.Vector2D{{X: 0, Y: 0}, {X: 2, Y: 0}, {X: 2, Y: 3}}
+		msg := (&state.Layer{
+			ID: "floor", Kind: scenes.MapLayerPolygon, Points: pts, Color: "#ff0000", TexelsPerCell: 256, Opacity: 1,
+			Holes: [][]vectors.Vector2D{pts},
+		}).ToProto()
+		Expect(msg.GetKind()).To(Equal(screensv1.LayerKind_LAYER_KIND_POLYGON))
+		Expect(msg.GetPoint()).To(HaveLen(3))
+		Expect(msg.GetPoint()[2].GetY()).To(Equal(3.0))
+		Expect(msg.GetHole()).To(HaveLen(1))
+		Expect(msg.GetColor()).To(Equal("#ff0000"))
+		Expect(msg.GetTexelsPerCell()).To(Equal(256.0))
+
+		path := (&state.Layer{ID: "wall", Kind: scenes.MapLayerPath, Points: pts, Width: 0.2, Loop: true}).ToProto()
+		Expect(path.GetKind()).To(Equal(screensv1.LayerKind_LAYER_KIND_PATH))
+		Expect(path.GetWidth()).To(Equal(0.2))
+		Expect(path.GetLoop()).To(BeTrue())
+
+		group := (&state.InstanceGroup{ID: "g", Instances: []scenes.Instance{
+			{X: 1, Y: 2, Scale: &vectors.Vector2D{X: 2, Y: 3}, Mirror: true, Color: "#00ff00"},
+		}}).ToProto()
+		in := group.GetInstance()[0]
+		Expect(in.GetScaleX()).To(Equal(2.0))
+		Expect(in.GetScaleY()).To(Equal(3.0))
+		Expect(in.GetMirror()).To(BeTrue())
+		Expect(in.GetColor()).To(Equal("#00ff00"))
+	})
+})

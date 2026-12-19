@@ -67,7 +67,8 @@ func (s *Scene) Instructions() (Instructions, error) {
 	}
 
 	ins = ins.Merge(s.State.Overrides)
-	for target, screen := range ins.Screens {
+	for target := range ins.Screens {
+		screen := ins.Screens[target]
 		if screen.View != ViewBattleMap {
 			continue
 		}
@@ -79,6 +80,9 @@ func (s *Scene) Instructions() (Instructions, error) {
 				}
 				screen.Positions[e.ID] = pos
 			}
+		}
+		if len(s.State.LayerGroups) > 0 {
+			screen.LayerGroups = maps.Clone(s.State.LayerGroups)
 		}
 		if camera, ok := s.State.Cameras[target]; ok {
 			screen.Camera = &camera

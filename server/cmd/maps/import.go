@@ -26,19 +26,23 @@ var errEmptyFlag = errors.New("flag needs a value")
 func newImportCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "import [filepath]",
-		Short: "Imports the given universal vtt map",
+		Short: "Imports a Universal VTT or Dungeondraft map",
 		Long: `Converts a Universal VTT map (.dd2vtt) into a battle map file and its image, and
 writes them to the folder of a scene in the app config folder:
 
   scenes/<scene>/maps/<name>.map.json
   scenes/<scene>/images/<name>.png (or .jpg, .webp)
 
-Walls, doors, windows and lights are not part of a battle map and are left out.
-Existing files are only overwritten with --force. --clean-all removes everything
-in the folder of the scene before writing.
+A Dungeondraft map (.dungeondraft_map) becomes a battle map file alone, which draws with
+the textures of Dungeondraft. Copy those first with 'maps import-assets'. When textures
+are missing the map is still written and the command ends with an error saying what to
+run, after which importing the map again with --force uses them.
 
-Dungeondraft maps (.dungeondraft_map) can't be imported yet.`,
+What a battle map can't hold (walls, doors, windows, lights, ...) is left out, and the
+command lists it. Existing files are only overwritten with --force. --clean-all removes
+everything in the folder of the scene before writing.`,
 		Example: `mechanus maps import cave.dd2vtt
+mechanus maps import tavern.dungeondraft_map
 mechanus maps import cave.dd2vtt --force
 mechanus maps import "./The Cave.dd2vtt" --scene dungeon --name cave`,
 		RunE: importCmdWorkload,
@@ -80,6 +84,11 @@ func importCmdWorkload(cmd *cobra.Command, args []string) error {
 	}
 	if result.SceneProblem != nil {
 		cmd.PrintErrf("Scene %q has no config that can be loaded yet: %v\n", result.SceneID, result.SceneProblem)
+	}
+	if len(result.Missing) > 0 {
+		return fmt.Errorf("the map is imported, but %d textures it needs are not available, they are drawn as flat colours or left out:\n  %s\n"+
+			"Run 'mechanus maps import-assets' to copy them from Dungeondraft, then import the map again with --%s",
+			len(result.Missing), strings.Join(result.Missing, "\n  "), forceFlag)
 	}
 
 	return nil
@@ -133,7 +142,9 @@ func report(result *application.ImportedMap) string {
 	list("Removed from the folder first", result.Removed)
 	fmt.Fprintf(b, "Imported a %d x %d map into scene %q:\n", result.Columns, result.Rows, result.SceneID)
 	for _, p := range []string{result.MapPath, result.ImagePath} {
-		fmt.Fprintf(b, "  %s\n", filepath.Join(result.Folder, filepath.FromSlash(p)))
+		if p != "" {
+			fmt.Fprintf(b, "  %s\n", filepath.Join(result.Folder, filepath.FromSlash(p)))
+		}
 	}
 	list("Overwritten", result.Replaced)
 	list("Left out, as a battle map can't hold it", result.Dropped)

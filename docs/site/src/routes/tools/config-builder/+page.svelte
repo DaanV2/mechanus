@@ -66,10 +66,10 @@
 </script>
 
 <svelte:head>
-  <title>Config builder · Guides · {site.title}</title>
+  <title>Config builder · Tools · {site.title}</title>
 </svelte:head>
 
-<p class="text-primary mb-1 text-sm font-medium tracking-wide uppercase">Guides</p>
+<p class="text-primary mb-1 text-sm font-medium tracking-wide uppercase">Tools</p>
 <h1 class="text-3xl font-bold tracking-tight">Config builder</h1>
 <p class="mt-2 max-w-3xl text-stone-600 dark:text-stone-400">
   Change the settings you care about and copy the <code>config.yaml</code>. Only settings that

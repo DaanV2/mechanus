@@ -105,7 +105,7 @@ func (s *SceneServiceHandler) activate(ctx context.Context, userID, sceneID, var
 	}
 	logger.Info("activated scene", "deviceErrors", len(deviceErrs))
 
-	return connect.NewResponse(&scenesv1.ActivateSceneResponse{Active: s.active(), DeviceErrors: deviceErrs}), nil
+	return connect.NewResponse(&scenesv1.ActivateSceneResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
 }
 
 // SetVariant implements scenesv1connect.SceneServiceHandler.
@@ -132,7 +132,7 @@ func (s *SceneServiceHandler) setVariant(ctx context.Context, userID, variantID 
 	}
 	logger.Info("switched variant", "deviceErrors", len(deviceErrs))
 
-	return connect.NewResponse(&scenesv1.SetVariantResponse{Active: s.active(), DeviceErrors: deviceErrs}), nil
+	return connect.NewResponse(&scenesv1.SetVariantResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
 }
 
 // GetActive implements scenesv1connect.SceneServiceHandler.
@@ -141,16 +141,16 @@ func (s *SceneServiceHandler) GetActive(ctx context.Context, _ *connect.Request[
 		return nil, err
 	}
 
-	return connect.NewResponse(&scenesv1.GetActiveSceneResponse{Active: s.active()}), nil
+	return connect.NewResponse(&scenesv1.GetActiveSceneResponse{Active: s.active(ctx)}), nil
 }
 
-func (s *SceneServiceHandler) active() *scenesv1.ActiveScene {
+func (s *SceneServiceHandler) active(ctx context.Context) *scenesv1.ActiveScene {
 	cfg, ref := s.scenes.ActiveConfig()
 	if cfg == nil {
 		return nil
 	}
 
-	return &scenesv1.ActiveScene{Scene: toScene(cfg), VariantId: ref.VariantID, Entities: toEntities(s.scenes.ActiveEntities())}
+	return &scenesv1.ActiveScene{Scene: toScene(cfg), VariantId: ref.VariantID, Entities: toEntities(s.scenes.ActiveEntities()), LayerGroups: toLayerGroups(s.scenes.ActiveLayerGroups(ctx))}
 }
 
 // splitDeviceErrors separates device errors from failures of the change itself: when a transition is
@@ -183,7 +183,7 @@ func sceneError(err error) error {
 		return connect.NewError(connect.CodeNotFound, err)
 	case errors.Is(err, scenes.ErrEntityExists):
 		return connect.NewError(connect.CodeAlreadyExists, err)
-	case errors.Is(err, scenestore.ErrInvalidID), errors.Is(err, scenes.ErrInvalidEntity), errors.Is(err, scenes.ErrInvalidPosition):
+	case errors.Is(err, scenestore.ErrInvalidID), errors.Is(err, scenes.ErrInvalidEntity), errors.Is(err, scenes.ErrInvalidPosition), errors.Is(err, scenes.ErrInvalidLayerGroup):
 		return connect.NewError(connect.CodeInvalidArgument, err)
 	case errors.Is(err, application.ErrNoActiveScene):
 		return connect.NewError(connect.CodeFailedPrecondition, err)
@@ -230,7 +230,7 @@ func (s *SceneServiceHandler) setEntityHidden(ctx context.Context, userID, entit
 	}
 	logger.Info("changed entity visibility", "deviceErrors", len(deviceErrs))
 
-	return connect.NewResponse(&scenesv1.SetEntityHiddenResponse{Active: s.active(), DeviceErrors: deviceErrs}), nil
+	return connect.NewResponse(&scenesv1.SetEntityHiddenResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
 }
 
 // SpawnEntity implements scenesv1connect.SceneServiceHandler.
@@ -267,7 +267,7 @@ func (s *SceneServiceHandler) spawnEntity(ctx context.Context, userID string, en
 	}
 	logger.Info("spawned entity", "deviceErrors", len(deviceErrs))
 
-	return connect.NewResponse(&scenesv1.SpawnEntityResponse{Active: s.active(), DeviceErrors: deviceErrs}), nil
+	return connect.NewResponse(&scenesv1.SpawnEntityResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
 }
 
 // RemoveEntity implements scenesv1connect.SceneServiceHandler.
@@ -293,7 +293,7 @@ func (s *SceneServiceHandler) removeEntity(ctx context.Context, userID, entityID
 	}
 	logger.Info("removed entity", "deviceErrors", len(deviceErrs))
 
-	return connect.NewResponse(&scenesv1.RemoveEntityResponse{Active: s.active(), DeviceErrors: deviceErrs}), nil
+	return connect.NewResponse(&scenesv1.RemoveEntityResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
 }
 
 // MoveEntity implements scenesv1connect.SceneServiceHandler.
@@ -327,7 +327,7 @@ func (s *SceneServiceHandler) moveEntity(ctx context.Context, userID, entityID s
 	}
 	logger.Debug("moved entity", "x", position.X, "y", position.Y)
 
-	return connect.NewResponse(&scenesv1.MoveEntityResponse{Active: s.active(), DeviceErrors: deviceErrs}), nil
+	return connect.NewResponse(&scenesv1.MoveEntityResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
 }
 
 // Reset implements scenesv1connect.SceneServiceHandler.
@@ -354,7 +354,7 @@ func (s *SceneServiceHandler) reset(ctx context.Context, userID, sceneID string)
 	}
 	logger.Info("reset scene", "active", t != nil, "deviceErrors", len(deviceErrs))
 
-	return connect.NewResponse(&scenesv1.ResetSceneResponse{Active: s.active(), DeviceErrors: deviceErrs}), nil
+	return connect.NewResponse(&scenesv1.ResetSceneResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
 }
 
 func toEntityKind(kind scenes.EntityKind) scenesv1.EntityKind {
@@ -397,6 +397,41 @@ func toEntities(entities []application.ActiveEntity) []*scenesv1.Entity {
 			pe.Position = &scenesv1.Position{X: e.Position.X, Y: e.Position.Y}
 		}
 		result = append(result, pe)
+	}
+
+	return result
+}
+
+// SetLayerGroupVisible implements scenesv1connect.SceneServiceHandler.
+func (s *SceneServiceHandler) SetLayerGroupVisible(ctx context.Context, req *connect.Request[scenesv1.SetLayerGroupVisibleRequest]) (*connect.Response[scenesv1.SetLayerGroupVisibleResponse], error) {
+	jwt, err := requireRole(ctx, roles.User)
+	if err != nil {
+		return nil, err
+	}
+
+	return s.setLayerGroupVisible(ctx, jwt.Claims.User.ID, req.Msg.GetGroup(), req.Msg.GetVisible())
+}
+
+// setLayerGroupVisible shows or hides the layer group on behalf of the user, the caller has done the checks.
+func (s *SceneServiceHandler) setLayerGroupVisible(ctx context.Context, userID, group string, visible bool) (*connect.Response[scenesv1.SetLayerGroupVisibleResponse], error) {
+	logger := SceneLogger.From(ctx, "userId", userID, "group", group, "visible", visible)
+
+	t, err := s.scenes.SetLayerGroup(ctx, group, visible)
+	deviceErrs, err := splitDeviceErrors(t, err)
+	if err != nil {
+		logger.Warn("could not show / hide layer group", "error", err)
+
+		return nil, sceneError(err)
+	}
+	logger.Info("changed layer group visibility", "deviceErrors", len(deviceErrs))
+
+	return connect.NewResponse(&scenesv1.SetLayerGroupVisibleResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
+}
+
+func toLayerGroups(groups []application.ActiveLayerGroup) []*scenesv1.LayerGroup {
+	result := make([]*scenesv1.LayerGroup, 0, len(groups))
+	for _, g := range groups {
+		result = append(result, &scenesv1.LayerGroup{Name: g.Name, Visible: g.Visible})
 	}
 
 	return result

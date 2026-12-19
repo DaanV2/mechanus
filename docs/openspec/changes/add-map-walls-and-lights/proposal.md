@@ -8,6 +8,7 @@ No milestone yet (parking lot). Universal VTT files describe walls, doors, windo
 
 - Battle map layers for walls (including doors and windows) and lights
 - The Universal VTT import keeps that data instead of dropping it
+- The Dungeondraft import keeps its lights (`lights` of a level) the same way; its walls and portals are drawn by `add-map-import`, but their line-of-sight use belongs here
 
 ## Capabilities
 

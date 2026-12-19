@@ -1,5 +1,7 @@
 # Keep screens from locking
 
+Part of [Set up a screen](./screen.md).
+
 Mechanus doesn't keep a screen awake. A TV or tablet that shows a battle map or scenery gets no input for hours, so set up every such device not to dim, sleep or lock, or it will go dark in the middle of a session.
 
 Menu names differ between models and versions. If a setting below isn't where described, search the device's settings for _sleep_, _timeout_, _screen saver_ or _power saving_.
