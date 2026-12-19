@@ -120,3 +120,4 @@ Changes that don't belong to a milestone yet.
 - [`speed-up-ci`](./changes/speed-up-ci/): Playwright and arm64 image build times
 - [`push-device-statuses`](./changes/push-device-statuses/): push device status changes to the GM view instead of polling
 - [`add-custom-overlay`](./changes/add-custom-overlay/): draw `custom` overlays on screens
+- [`update-vulnerable-dependencies`](./changes/update-vulnerable-dependencies/): open Dependabot alerts and pending `go fix` rewrites
