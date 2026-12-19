@@ -10,7 +10,7 @@ context: |
   Scene / room configuration is authored and read-only at runtime; everything that changes
   during play is scene state, saved per scene when a scene is loaded or exited.
   There is no rules engine and no dice: only generic game primitives.
-  Until a GM role exists, "GM" actions are allowed for any logged-in user unless a spec says
+  "GM" means a user with the `gm` role or a higher one (operator, admin) unless a spec says
   otherwise; admin-only actions need the `admin` role.
   Architecture docs in docs/architecture/ describe the how; specs describe observable behaviour.
   Server work includes its logs and traces (CLAUDE.md, Observability).

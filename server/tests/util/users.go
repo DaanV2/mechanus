@@ -3,6 +3,7 @@ package util_test
 import (
 	"time"
 
+	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xrand"
 )
@@ -21,7 +22,14 @@ func CreateUser() *models.User {
 		Username:     "username_" + id,
 		Roles:        []string{"user"},
 		Campaigns:    []*models.Campaign{},
-		Characters:   []*models.Character{},
 		PasswordHash: []byte("password12345"),
 	}
+}
+
+// CreateGM returns a new user with the gm role.
+func CreateGM() *models.User {
+	user := CreateUser()
+	user.Roles = []string{roles.GM.String()}
+
+	return user
 }

@@ -25,6 +25,7 @@
 
 - [ ] 5.1 Make concurrent writes on SQLite wait instead of failing with `SQLITE_BUSY`; verify with an integration test that writes in parallel on the sqlite backend
 - [ ] 5.2 Let the client call the server on the port it was served from, keeping `vite dev` working; verify by running the server on another port and logging in
+- [ ] 5.3 Log a failed campaign update / delete / player change, password reset and role change once: the handlers log the error that the logging interceptor logs again; verify like `failed_calls_test.go`
 
 ## Workflow follow-up
 

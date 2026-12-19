@@ -232,7 +232,7 @@ The position is where the entity starts. Moving tokens during play is not built 
 
 ## Example scene
 
-[`docs/examples/battlemap`](../examples/battlemap) is a small scene to develop against: a tavern with image layers, barrels as an instance group, an NPC with a token, a player with a placeholder token, a hidden enemy, and a `night` variant with another map. It comes with a room binding the `table` target to the device `example-tv`.
+[`docs/examples/battlemap`](../examples/battlemap) is a small scene to develop against: a tavern with image layers, barrels as an instance group, an NPC with a token, a player with a placeholder token, a hidden enemy, and a `night` variant with another map. It comes with a room binding the `table` target to the devices `example-tv` and `players`, a screen players may open to move the tokens they control.
 
 `docker compose watch` copies it into the server each time the container starts, so after editing it run `docker compose restart mechanus`; uploads and other changes made there are lost when the container is rebuilt. Running the server yourself, copy the folders into a `.config` folder in the directory you start the server from, which then becomes the app config folder (or into your [app config folder](./config-file.md)):
 
@@ -246,7 +246,7 @@ just server start-server
 
 Then:
 
-1. Log in, and open the TV view at `/views/devices/?device=example-tv`. Looking at a device's screen takes a logged in user. A screen without credentials goes to the pairing page instead.
+1. Log in as a GM or admin, and open the TV view at `/views/devices/?device=example-tv`. Looking at a device's screen takes a logged in user. A screen without credentials goes to the pairing page instead.
 2. In another tab, open the GM view at `/views/game-master/`.
 3. Activate **Example tavern**, and switch to **Night**.
 

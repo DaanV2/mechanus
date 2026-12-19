@@ -12,6 +12,7 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	scenesv1 "github.com/DaanV2/mechanus/server/proto/scenes/v1"
@@ -19,6 +20,11 @@ import (
 )
 
 var _ scenesv1connect.SceneServiceHandler = &SceneServiceHandler{}
+
+var (
+	// ErrCharacterNotFound is returned when an entity is linked to a character that does not exist.
+	ErrCharacterNotFound = errors.New("character not found")
+)
 
 const (
 	SceneLogger logging.Prefixed = "grpc-scenes"
@@ -39,20 +45,24 @@ type SceneServiceHandler struct {
 	scenes       *application.SceneService
 	devices      DeviceStatuses
 	configErrors ConfigErrors
+	characters   *application.CharacterService
+	users        *application.UserService
 }
 
 // NewSceneServiceHandler creates a new SceneServiceHandler.
-func NewSceneServiceHandler(sceneService *application.SceneService, deviceStatuses DeviceStatuses, configErrors ConfigErrors) *SceneServiceHandler {
+func NewSceneServiceHandler(sceneService *application.SceneService, deviceStatuses DeviceStatuses, configErrors ConfigErrors, characters *application.CharacterService, users *application.UserService) *SceneServiceHandler {
 	return &SceneServiceHandler{
 		scenes:       sceneService,
 		devices:      deviceStatuses,
 		configErrors: configErrors,
+		characters:   characters,
+		users:        users,
 	}
 }
 
 // List implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) List(ctx context.Context, _ *connect.Request[scenesv1.ListScenesRequest]) (*connect.Response[scenesv1.ListScenesResponse], error) {
-	if _, err := requireRole(ctx, roles.User); err != nil {
+	if _, err := requireRole(ctx, roles.GM); err != nil {
 		return nil, err
 	}
 
@@ -83,7 +93,7 @@ func (s *SceneServiceHandler) list(ctx context.Context) (*connect.Response[scene
 
 // Activate implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) Activate(ctx context.Context, req *connect.Request[scenesv1.ActivateSceneRequest]) (*connect.Response[scenesv1.ActivateSceneResponse], error) {
-	if _, err := requireRole(ctx, roles.User); err != nil {
+	if _, err := requireRole(ctx, roles.GM); err != nil {
 		return nil, err
 	}
 
@@ -109,7 +119,7 @@ func (s *SceneServiceHandler) activate(ctx context.Context, sceneID, variantID s
 
 // SetVariant implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) SetVariant(ctx context.Context, req *connect.Request[scenesv1.SetVariantRequest]) (*connect.Response[scenesv1.SetVariantResponse], error) {
-	if _, err := requireRole(ctx, roles.User); err != nil {
+	if _, err := requireRole(ctx, roles.GM); err != nil {
 		return nil, err
 	}
 
@@ -135,7 +145,7 @@ func (s *SceneServiceHandler) setVariant(ctx context.Context, variantID string) 
 
 // GetActive implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) GetActive(ctx context.Context, _ *connect.Request[scenesv1.GetActiveSceneRequest]) (*connect.Response[scenesv1.GetActiveSceneResponse], error) {
-	if _, err := requireRole(ctx, roles.User); err != nil {
+	if _, err := requireRole(ctx, roles.GM); err != nil {
 		return nil, err
 	}
 
@@ -149,7 +159,7 @@ func (s *SceneServiceHandler) active(ctx context.Context) *scenesv1.ActiveScene 
 		return nil
 	}
 
-	active := &scenesv1.ActiveScene{Scene: toScene(cfg), VariantId: ref.VariantID, Entities: toEntities(s.scenes.ActiveEntities()), LayerGroups: toLayerGroups(s.scenes.ActiveLayerGroups(ctx))}
+	active := &scenesv1.ActiveScene{Scene: toScene(cfg), VariantId: ref.VariantID, Entities: toEntities(s.scenes.ActiveEntities()), LayerGroups: toLayerGroups(s.scenes.ActiveLayerGroups(ctx)), MovementLocked: s.scenes.MovementLocked()}
 	targets, err := s.scenes.ActiveTargets()
 	if err != nil {
 		SceneLogger.From(ctx, "sceneId", ref.SceneID).Error("could not read the targets of the active scene", "error", err)
@@ -215,7 +225,7 @@ func toScene(cfg *scenes.Config) *scenesv1.Scene {
 
 // SetEntityHidden implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) SetEntityHidden(ctx context.Context, req *connect.Request[scenesv1.SetEntityHiddenRequest]) (*connect.Response[scenesv1.SetEntityHiddenResponse], error) {
-	if _, err := requireRole(ctx, roles.User); err != nil {
+	if _, err := requireRole(ctx, roles.GM); err != nil {
 		return nil, err
 	}
 
@@ -239,13 +249,119 @@ func (s *SceneServiceHandler) setEntityHidden(ctx context.Context, entityID stri
 	return connect.NewResponse(&scenesv1.SetEntityHiddenResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
 }
 
-// SpawnEntity implements scenesv1connect.SceneServiceHandler.
-func (s *SceneServiceHandler) SpawnEntity(ctx context.Context, req *connect.Request[scenesv1.SpawnEntityRequest]) (*connect.Response[scenesv1.SpawnEntityResponse], error) {
-	if _, err := requireRole(ctx, roles.User); err != nil {
+// SetEntityCharacter implements scenesv1connect.SceneServiceHandler.
+func (s *SceneServiceHandler) SetEntityCharacter(ctx context.Context, req *connect.Request[scenesv1.SetEntityCharacterRequest]) (*connect.Response[scenesv1.SetEntityCharacterResponse], error) {
+	if _, err := requireRole(ctx, roles.GM); err != nil {
 		return nil, err
 	}
 
-	entity := scenes.Entity{
+	characterID := req.Msg.GetCharacterId()
+	ownerID := ""
+	if characterID != "" {
+		character, err := s.characters.Get(ctx, characterID)
+		if err != nil {
+			if persistence.IsNotExist(err) {
+				return nil, connect.NewError(connect.CodeNotFound, ErrCharacterNotFound)
+			}
+
+			return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("retrieving character %q: %w", characterID, err))
+		}
+		ownerID = character.OwnerID
+	}
+
+	return s.setEntityCharacter(ctx, req.Msg.GetEntityId(), characterID, ownerID)
+}
+
+// setEntityCharacter links the entity to the character, the caller has done the checks.
+func (s *SceneServiceHandler) setEntityCharacter(ctx context.Context, entityID, characterID, ownerID string) (*connect.Response[scenesv1.SetEntityCharacterResponse], error) {
+	logger := SceneLogger.From(ctx, "entityId", entityID, "characterId", characterID)
+
+	t, err := s.scenes.SetEntityCharacter(ctx, entityID, characterID, ownerID)
+	deviceErrs, err := splitDeviceErrors(t, err)
+	if err != nil {
+		failed := sceneError(err)
+		logger.Log(failureLevel(failed), "could not link entity to character", "error", err)
+
+		return nil, failed
+	}
+	logger.Info("linked entity to character", "deviceErrors", len(deviceErrs))
+
+	return connect.NewResponse(&scenesv1.SetEntityCharacterResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
+}
+
+// SetEntityControllers implements scenesv1connect.SceneServiceHandler.
+func (s *SceneServiceHandler) SetEntityControllers(ctx context.Context, req *connect.Request[scenesv1.SetEntityControllersRequest]) (*connect.Response[scenesv1.SetEntityControllersResponse], error) {
+	if _, err := requireRole(ctx, roles.GM); err != nil {
+		return nil, err
+	}
+
+	for _, id := range req.Msg.GetUserIds() {
+		// An empty ID would match any user in a lookup by primary key
+		if id == "" {
+			return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("empty user id"))
+		}
+		if _, err := s.users.Get(ctx, id); err != nil {
+			if persistence.IsNotExist(err) {
+				return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("unknown user %q", id))
+			}
+
+			return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("retrieving user %q: %w", id, err))
+		}
+	}
+
+	return s.setEntityControllers(ctx, req.Msg.GetEntityId(), req.Msg.GetUserIds())
+}
+
+// setEntityControllers replaces the controllers, the caller has done the checks.
+func (s *SceneServiceHandler) setEntityControllers(ctx context.Context, entityID string, controllerIDs []string) (*connect.Response[scenesv1.SetEntityControllersResponse], error) {
+	logger := SceneLogger.From(ctx, "entityId", entityID, "controllerIds", controllerIDs)
+
+	t, err := s.scenes.SetEntityControllers(ctx, entityID, controllerIDs)
+	deviceErrs, err := splitDeviceErrors(t, err)
+	if err != nil {
+		failed := sceneError(err)
+		logger.Log(failureLevel(failed), "could not set entity controllers", "error", err)
+
+		return nil, failed
+	}
+	logger.Info("set entity controllers", "deviceErrors", len(deviceErrs))
+
+	return connect.NewResponse(&scenesv1.SetEntityControllersResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
+}
+
+// SetMovementLock implements scenesv1connect.SceneServiceHandler.
+func (s *SceneServiceHandler) SetMovementLock(ctx context.Context, req *connect.Request[scenesv1.SetMovementLockRequest]) (*connect.Response[scenesv1.SetMovementLockResponse], error) {
+	if _, err := requireRole(ctx, roles.GM); err != nil {
+		return nil, err
+	}
+
+	return s.setMovementLock(ctx, req.Msg.GetLocked())
+}
+
+// setMovementLock locks or unlocks movement, the caller has done the checks.
+func (s *SceneServiceHandler) setMovementLock(ctx context.Context, locked bool) (*connect.Response[scenesv1.SetMovementLockResponse], error) {
+	logger := SceneLogger.From(ctx, "locked", locked)
+
+	t, err := s.scenes.SetMovementLock(ctx, locked)
+	deviceErrs, err := splitDeviceErrors(t, err)
+	if err != nil {
+		failed := sceneError(err)
+		logger.Log(failureLevel(failed), "could not set movement lock", "error", err)
+
+		return nil, failed
+	}
+	logger.Info("set movement lock", "deviceErrors", len(deviceErrs))
+
+	return connect.NewResponse(&scenesv1.SetMovementLockResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
+}
+
+// SpawnEntity implements scenesv1connect.SceneServiceHandler.
+func (s *SceneServiceHandler) SpawnEntity(ctx context.Context, req *connect.Request[scenesv1.SpawnEntityRequest]) (*connect.Response[scenesv1.SpawnEntityResponse], error) {
+	if _, err := requireRole(ctx, roles.GM); err != nil {
+		return nil, err
+	}
+
+	entity := &scenes.Entity{
 		ID:     strings.TrimSpace(req.Msg.GetEntityId()),
 		Kind:   fromEntityKind(req.Msg.GetKind()),
 		Name:   strings.TrimSpace(req.Msg.GetName()),
@@ -260,7 +376,7 @@ func (s *SceneServiceHandler) SpawnEntity(ctx context.Context, req *connect.Requ
 }
 
 // spawnEntity adds the entity to the active scene, the caller has done the checks.
-func (s *SceneServiceHandler) spawnEntity(ctx context.Context, entity scenes.Entity, position *vectors.Vector2D) (*connect.Response[scenesv1.SpawnEntityResponse], error) {
+func (s *SceneServiceHandler) spawnEntity(ctx context.Context, entity *scenes.Entity, position *vectors.Vector2D) (*connect.Response[scenesv1.SpawnEntityResponse], error) {
 	logger := SceneLogger.From(ctx, "entityId", entity.ID)
 
 	t, err := s.scenes.SpawnEntity(ctx, entity, position)
@@ -278,7 +394,7 @@ func (s *SceneServiceHandler) spawnEntity(ctx context.Context, entity scenes.Ent
 
 // RemoveEntity implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) RemoveEntity(ctx context.Context, req *connect.Request[scenesv1.RemoveEntityRequest]) (*connect.Response[scenesv1.RemoveEntityResponse], error) {
-	if _, err := requireRole(ctx, roles.User); err != nil {
+	if _, err := requireRole(ctx, roles.GM); err != nil {
 		return nil, err
 	}
 
@@ -304,7 +420,7 @@ func (s *SceneServiceHandler) removeEntity(ctx context.Context, entityID string)
 
 // MoveEntity implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) MoveEntity(ctx context.Context, req *connect.Request[scenesv1.MoveEntityRequest]) (*connect.Response[scenesv1.MoveEntityResponse], error) {
-	if _, err := requireRole(ctx, roles.User); err != nil {
+	if _, err := requireRole(ctx, roles.GM); err != nil {
 		return nil, err
 	}
 
@@ -338,7 +454,7 @@ func (s *SceneServiceHandler) moveEntity(ctx context.Context, entityID string, p
 
 // Reset implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) Reset(ctx context.Context, req *connect.Request[scenesv1.ResetSceneRequest]) (*connect.Response[scenesv1.ResetSceneResponse], error) {
-	if _, err := requireRole(ctx, roles.User); err != nil {
+	if _, err := requireRole(ctx, roles.GM); err != nil {
 		return nil, err
 	}
 
@@ -397,7 +513,7 @@ func fromEntityKind(kind scenesv1.EntityKind) scenes.EntityKind {
 func toEntities(entities []application.ActiveEntity) []*scenesv1.Entity {
 	result := make([]*scenesv1.Entity, 0, len(entities))
 	for _, e := range entities {
-		pe := &scenesv1.Entity{Id: e.ID, Kind: toEntityKind(e.Kind), Name: e.Name, Hidden: e.Hidden}
+		pe := &scenesv1.Entity{Id: e.ID, Kind: toEntityKind(e.Kind), Name: e.Name, Hidden: e.Hidden, CharacterId: e.CharacterID, ControlledBy: e.ControlledBy}
 		if e.Position != nil {
 			pe.Position = &scenesv1.Position{X: e.Position.X, Y: e.Position.Y}
 		}
@@ -409,7 +525,7 @@ func toEntities(entities []application.ActiveEntity) []*scenesv1.Entity {
 
 // SetLayerGroupVisible implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) SetLayerGroupVisible(ctx context.Context, req *connect.Request[scenesv1.SetLayerGroupVisibleRequest]) (*connect.Response[scenesv1.SetLayerGroupVisibleResponse], error) {
-	if _, err := requireRole(ctx, roles.User); err != nil {
+	if _, err := requireRole(ctx, roles.GM); err != nil {
 		return nil, err
 	}
 

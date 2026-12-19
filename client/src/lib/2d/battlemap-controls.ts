@@ -15,7 +15,7 @@ const WHEEL_ZOOM_STEP = 1.1;
 
 /**
  * Lets a pointer move tokens (snapped to the grid) and pan / zoom the battle map. Moves are shown right
- * away and then sent; the server answers with the same move, or the old state when it refuses it.
+ * away and then sent; the server answers with the same move, or an error on which the screen is redrawn.
  * Returns a function that removes the controls again.
  */
 export function attachBattleMapControls(

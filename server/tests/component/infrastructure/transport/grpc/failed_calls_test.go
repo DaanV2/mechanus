@@ -117,7 +117,8 @@ var _ = Describe("Logging a failed call", func() {
 	})
 
 	It("logs a failed invite call once", func(ctx SpecContext) {
-		handler := grpc.NewInviteServiceHandler(application.NewInviteService(repositories.NewInviteRepository(env.db), env.users, time.Hour))
+		handler := grpc.NewInviteServiceHandler(application.NewInviteService(repositories.NewInviteRepository(env.db), env.users,
+			application.NewCampaignService(repositories.NewCampaignRepository(env.db)), time.Hour))
 		adminCtx, _ := env.loginAs(ctx, admin)
 		dropTable(ctx, &models.Invite{})
 		interceptor := &grpc.LoggingInterceptor{}

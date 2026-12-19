@@ -89,6 +89,11 @@ export class ScreenRenderer {
     this.stateChanged = true;
   }
 
+  /** Draws the state again, which undoes what the controls showed for an action the server refused. */
+  redraw() {
+    this.stateChanged = true;
+  }
+
   setCamera(camera: Camera) {
     if (this.state) this.state.camera = camera;
     if (this.current instanceof BattleMapView) this.current.setCamera(camera);

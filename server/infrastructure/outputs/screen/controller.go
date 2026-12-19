@@ -28,8 +28,8 @@ var (
 
 // Controller carries out the play actions screens send on the active scene.
 //
-// Until a GM role and per entity control exist, a token may be moved by any logged in user, the same
-// as the scene control API. Paired devices can only move the camera: touch control is not built yet.
+// GMs may move every token, other users only the tokens they control and only while the GM hasn't
+// locked movement. Paired devices can only move the camera: touch control is not built yet.
 // Every action needs the screen to show a battle map of the active scene.
 type Controller struct {
 	scenes *application.SceneService
@@ -50,7 +50,12 @@ func (c *Controller) MoveEntity(ctx context.Context, conn *screens.ConnectionInf
 		return err
 	}
 
-	err := c.scenes.MoveEntity(ctx, entityID, position)
+	var err error
+	if conn.IsGM() {
+		err = c.scenes.MoveEntity(ctx, entityID, position)
+	} else {
+		err = c.scenes.MoveControlledEntity(ctx, conn.ID, entityID, position)
+	}
 	if err == nil || errors.Is(err, application.ErrDeviceUpdate) {
 		ControllerLogger.From(ctx, "userId", conn.ID, "entityId", entityID).
 			Debug("moved entity", "x", position.X, "y", position.Y, "deviceErrors", err)
@@ -93,6 +98,10 @@ func refusal(err error) error {
 	switch {
 	case errors.Is(err, scenes.ErrInvalidPosition), errors.Is(err, scenes.ErrInvalidCamera):
 		return screens.Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_INVALID_ARGUMENT, err)
+	case errors.Is(err, scenes.ErrNotController):
+		return screens.Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED, err)
+	case errors.Is(err, scenes.ErrMovementLocked):
+		return screens.Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_FAILED_PRECONDITION, err)
 	case errors.Is(err, scenes.ErrEntityNotFound):
 		return screens.Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_NOT_FOUND, err)
 	case errors.Is(err, application.ErrNoBattleMap), errors.Is(err, application.ErrNoActiveScene):

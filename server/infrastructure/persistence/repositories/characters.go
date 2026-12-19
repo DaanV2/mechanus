@@ -1,0 +1,85 @@
+package repositories
+
+import (
+	"context"
+
+	"github.com/DaanV2/mechanus/server/infrastructure/logging"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
+	"gorm.io/gorm"
+)
+
+const (
+	CharacterLogger logging.Prefixed = "characters"
+)
+
+// CharacterRepository provides database operations for characters.
+type CharacterRepository struct {
+	db *persistence.DB
+}
+
+// NewCharacterRepository creates a new character repository with the provided database.
+func NewCharacterRepository(db *persistence.DB) *CharacterRepository {
+	return &CharacterRepository{db: db}
+}
+
+// Get looks up the character by the given id.
+func (repo *CharacterRepository) Get(ctx context.Context, id string) (*models.Character, error) {
+	CharacterLogger.From(ctx, "characterId", id).Debug("getting character")
+
+	var character models.Character
+	if err := repo.db.WithContext(ctx).First(&character, "id = ?", id).Error; err != nil {
+		return nil, err
+	}
+
+	return &character, nil
+}
+
+// List returns the characters of a campaign, or of every campaign when campaignID is empty, ordered by name.
+// Characters of deleted campaigns are left out.
+func (repo *CharacterRepository) List(ctx context.Context, campaignID string) ([]*models.Character, error) {
+	CharacterLogger.From(ctx, "campaignId", campaignID).Debug("listing characters")
+
+	tx := repo.db.WithContext(ctx).
+		Joins("JOIN campaigns ON campaigns.id = characters.campaign_id AND campaigns.deleted_at IS NULL").
+		Order("characters.name, characters.created_at")
+	if campaignID != "" {
+		tx = tx.Where("characters.campaign_id = ?", campaignID)
+	}
+
+	var characters []*models.Character
+	err := tx.Find(&characters).Error
+
+	return characters, err
+}
+
+// Create stores a new character, setting its ID.
+func (repo *CharacterRepository) Create(ctx context.Context, character *models.Character) error {
+	CharacterLogger.From(ctx, "campaignId", character.CampaignID).Debug("creating character")
+
+	return repo.db.WithContext(ctx).Create(character).Error
+}
+
+// Rename changes the name of a character.
+func (repo *CharacterRepository) Rename(ctx context.Context, id, name string) error {
+	CharacterLogger.From(ctx, "characterId", id).Debug("renaming character")
+
+	tx := repo.db.WithContext(ctx).Model(&models.Character{}).Where("id = ?", id).Update("name", name)
+	if tx.Error == nil && tx.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+
+	return tx.Error
+}
+
+// Delete soft deletes the character.
+func (repo *CharacterRepository) Delete(ctx context.Context, id string) error {
+	CharacterLogger.From(ctx, "characterId", id).Debug("deleting character")
+
+	tx := repo.db.WithContext(ctx).Delete(&models.Character{}, "id = ?", id)
+	if tx.Error == nil && tx.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+
+	return tx.Error
+}

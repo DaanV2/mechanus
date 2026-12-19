@@ -40,14 +40,21 @@ type WebsocketHandler struct {
 	screenManager     *screens.ScreenManager
 	jwt_authenticator *authentication.JWTService
 	identities        *authentication.IdentityResolver
+	rooms             RoomStore
 }
 
-func NewWebsocketHandler(handler *screens.ScreenManager, jwt_authenticator *authentication.JWTService, config WebsocketConfig) *WebsocketHandler {
+// RoomStore reads the room, which says what screens are open to players.
+type RoomStore interface {
+	CurrentRoom(ctx context.Context) (*devices.Room, error)
+}
+
+func NewWebsocketHandler(handler *screens.ScreenManager, jwt_authenticator *authentication.JWTService, rooms RoomStore, config WebsocketConfig) *WebsocketHandler {
 	return &WebsocketHandler{
 		config:            config,
 		screenManager:     handler,
 		jwt_authenticator: jwt_authenticator,
 		identities:        authentication.NewIdentityResolver(jwt_authenticator),
+		rooms:             rooms,
 	}
 }
 
@@ -100,7 +107,21 @@ func (handler *WebsocketHandler) ServeHTTP(w http.ResponseWriter, r *http.Reques
 	auth := connectionInfo(identity)
 	auth.DeviceID, auth.Hardware = deviceID, hardware
 
-	if !auth.CanAccess(screenid) {
+	// Only users without the gm role depend on what the room says
+	openToPlayers := false
+	if auth.Type == devices.DeviceTypeUser && !auth.IsGM() {
+		room, err := handler.rooms.CurrentRoom(connCtx)
+		if err != nil {
+			logger.Error("could not load the room to check screen access", "error", err)
+			http.Error(w, "Could not check access to this screen", http.StatusInternalServerError)
+
+			return
+		}
+		device, ok := room.Devices[screenid]
+		openToPlayers = ok && device.Kind == devices.KindScreen && device.PlayerAccess
+	}
+
+	if !auth.CanAccess(screenid, openToPlayers) {
 		logger.Warn("screen access denied", "connectionType", auth.Type)
 		http.Error(w, "Not allowed to access this screen", http.StatusForbidden)
 

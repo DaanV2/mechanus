@@ -4,9 +4,11 @@ const (
 	// Admin is the administrator role with full permissions.
 	Admin    Role = "admin"
 	Operator Role = "operator"
-	User     Role = "user"
-	Viewer   Role = "viewer"
-	Device   Role = "device"
+	// GM runs the game: scenes, assets, campaigns and invites.
+	GM     Role = "gm"
+	User   Role = "user"
+	Viewer Role = "viewer"
+	Device Role = "device"
 )
 
 // Role represents a user role in the system.
@@ -24,8 +26,10 @@ func (r Role) Inherits(other Role) bool {
 func (r Role) value() int {
 	switch r {
 	case Admin:
-		return 3
+		return 4
 	case Operator:
+		return 3
+	case GM:
 		return 2
 	case User:
 		return 1

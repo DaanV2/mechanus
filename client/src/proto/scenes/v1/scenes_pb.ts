@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file scenes/v1/scenes.proto.
  */
 export const file_scenes_v1_scenes: GenFile = /*@__PURE__*/
-  fileDesc("ChZzY2VuZXMvdjEvc2NlbmVzLnByb3RvEglzY2VuZXMudjEiEwoRTGlzdFNjZW5lc1JlcXVlc3QiaQoSTGlzdFNjZW5lc1Jlc3BvbnNlEiAKBnNjZW5lcxgBIAMoCzIQLnNjZW5lcy52MS5TY2VuZRIxCg1jb25maWdfZXJyb3JzGAIgAygLMhouc2NlbmVzLnYxLkNvbmZpZ0ZpbGVFcnJvciIwCg9Db25maWdGaWxlRXJyb3ISDAoEZmlsZRgBIAEoCRIPCgdtZXNzYWdlGAIgASgJIjwKFEFjdGl2YXRlU2NlbmVSZXF1ZXN0EhAKCHNjZW5lX2lkGAEgASgJEhIKCnZhcmlhbnRfaWQYAiABKAkiVgoVQWN0aXZhdGVTY2VuZVJlc3BvbnNlEiYKBmFjdGl2ZRgBIAEoCzIWLnNjZW5lcy52MS5BY3RpdmVTY2VuZRIVCg1kZXZpY2VfZXJyb3JzGAIgAygJIicKEVNldFZhcmlhbnRSZXF1ZXN0EhIKCnZhcmlhbnRfaWQYASABKAkiUwoSU2V0VmFyaWFudFJlc3BvbnNlEiYKBmFjdGl2ZRgBIAEoCzIWLnNjZW5lcy52MS5BY3RpdmVTY2VuZRIVCg1kZXZpY2VfZXJyb3JzGAIgAygJIhcKFUdldEFjdGl2ZVNjZW5lUmVxdWVzdCJQChZHZXRBY3RpdmVTY2VuZVJlc3BvbnNlEisKBmFjdGl2ZRgBIAEoCzIWLnNjZW5lcy52MS5BY3RpdmVTY2VuZUgAiAEBQgkKB19hY3RpdmUidQoFU2NlbmUSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIkCgh2YXJpYW50cxgEIAMoCzISLnNjZW5lcy52MS5WYXJpYW50EhcKD2RlZmF1bHRfdmFyaWFudBgFIAEoCSJ8CgdWYXJpYW50EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSKgoEdGFncxgDIAMoCzIcLnNjZW5lcy52MS5WYXJpYW50LlRhZ3NFbnRyeRorCglUYWdzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKMAgoLQWN0aXZlU2NlbmUSHwoFc2NlbmUYASABKAsyEC5zY2VuZXMudjEuU2NlbmUSEgoKdmFyaWFudF9pZBgCIAEoCRIjCghlbnRpdGllcxgDIAMoCzIRLnNjZW5lcy52MS5FbnRpdHkSKwoMbGF5ZXJfZ3JvdXBzGAQgAygLMhUuc2NlbmVzLnYxLkxheWVyR3JvdXASJgoGbGlnaHRzGAUgAygLMhYuc2NlbmVzLnYxLkxpZ2h0VGFyZ2V0EiUKBW11c2ljGAYgAygLMhYuc2NlbmVzLnYxLk11c2ljVGFyZ2V0EicKBmN1c3RvbRgHIAMoCzIXLnNjZW5lcy52MS5DdXN0b21UYXJnZXQiKwoKTGF5ZXJHcm91cBIMCgRuYW1lGAEgASgJEg8KB3Zpc2libGUYAiABKAgiPQobU2V0TGF5ZXJHcm91cFZpc2libGVSZXF1ZXN0Eg0KBWdyb3VwGAEgASgJEg8KB3Zpc2libGUYAiABKAgiXQocU2V0TGF5ZXJHcm91cFZpc2libGVSZXNwb25zZRImCgZhY3RpdmUYASABKAsyFi5zY2VuZXMudjEuQWN0aXZlU2NlbmUSFQoNZGV2aWNlX2Vycm9ycxgCIAMoCSI7ChZTZXRFbnRpdHlIaWRkZW5SZXF1ZXN0EhEKCWVudGl0eV9pZBgBIAEoCRIOCgZoaWRkZW4YAiABKAgiWAoXU2V0RW50aXR5SGlkZGVuUmVzcG9uc2USJgoGYWN0aXZlGAEgASgLMhYuc2NlbmVzLnYxLkFjdGl2ZVNjZW5lEhUKDWRldmljZV9lcnJvcnMYAiADKAkiowEKElNwYXduRW50aXR5UmVxdWVzdBIRCgllbnRpdHlfaWQYASABKAkSIwoEa2luZBgCIAEoDjIVLnNjZW5lcy52MS5FbnRpdHlLaW5kEgwKBG5hbWUYAyABKAkSDgoGaGlkZGVuGAQgASgIEioKCHBvc2l0aW9uGAUgASgLMhMuc2NlbmVzLnYxLlBvc2l0aW9uSACIAQFCCwoJX3Bvc2l0aW9uIlQKE1NwYXduRW50aXR5UmVzcG9uc2USJgoGYWN0aXZlGAEgASgLMhYuc2NlbmVzLnYxLkFjdGl2ZVNjZW5lEhUKDWRldmljZV9lcnJvcnMYAiADKAkiKAoTUmVtb3ZlRW50aXR5UmVxdWVzdBIRCgllbnRpdHlfaWQYASABKAkiVQoUUmVtb3ZlRW50aXR5UmVzcG9uc2USJgoGYWN0aXZlGAEgASgLMhYuc2NlbmVzLnYxLkFjdGl2ZVNjZW5lEhUKDWRldmljZV9lcnJvcnMYAiADKAkiTQoRTW92ZUVudGl0eVJlcXVlc3QSEQoJZW50aXR5X2lkGAEgASgJEiUKCHBvc2l0aW9uGAIgASgLMhMuc2NlbmVzLnYxLlBvc2l0aW9uIlMKEk1vdmVFbnRpdHlSZXNwb25zZRImCgZhY3RpdmUYASABKAsyFi5zY2VuZXMudjEuQWN0aXZlU2NlbmUSFQoNZGV2aWNlX2Vycm9ycxgCIAMoCSIlChFSZXNldFNjZW5lUmVxdWVzdBIQCghzY2VuZV9pZBgBIAEoCSJjChJSZXNldFNjZW5lUmVzcG9uc2USKwoGYWN0aXZlGAEgASgLMhYuc2NlbmVzLnYxLkFjdGl2ZVNjZW5lSACIAQESFQoNZGV2aWNlX2Vycm9ycxgCIAMoCUIJCgdfYWN0aXZlIpABCgZFbnRpdHkSCgoCaWQYASABKAkSIwoEa2luZBgCIAEoDjIVLnNjZW5lcy52MS5FbnRpdHlLaW5kEgwKBG5hbWUYAyABKAkSDgoGaGlkZGVuGAQgASgIEioKCHBvc2l0aW9uGAUgASgLMhMuc2NlbmVzLnYxLlBvc2l0aW9uSACIAQFCCwoJX3Bvc2l0aW9uIiAKCFBvc2l0aW9uEgkKAXgYASABKAESCQoBeRgCIAEoASIbChlMaXN0RGV2aWNlU3RhdHVzZXNSZXF1ZXN0IkYKGkxpc3REZXZpY2VTdGF0dXNlc1Jlc3BvbnNlEigKB2RldmljZXMYASADKAsyFy5zY2VuZXMudjEuRGV2aWNlU3RhdHVzIuMBCgxEZXZpY2VTdGF0dXMSEQoJZGV2aWNlX2lkGAEgASgJEgwKBG5hbWUYAiABKAkSDAoEa2luZBgDIAEoCRITCgtpbnRlZ3JhdGlvbhgEIAEoCRIPCgd0YXJnZXRzGAUgAygJEiUKBXN0YXRlGAYgASgOMhYuc2NlbmVzLnYxLkRldmljZVN0YXRlEg0KBWVycm9yGAcgASgJEi4KCmxhc3RfYXBwbHkYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhgKEGxhc3RfYXBwbHlfZXJyb3IYCSABKAkiXgoLTGlnaHRUYXJnZXQSDgoGdGFyZ2V0GAEgASgJEgoKAm9uGAIgASgIEg0KBWNvbG9yGAMgASgJEhIKCmJyaWdodG5lc3MYBCABKAESEAoIYWRqdXN0ZWQYBSABKAgidwoLTXVzaWNUYXJnZXQSDgoGdGFyZ2V0GAEgASgJEiYKBmFjdGlvbhgCIAEoDjIWLnNjZW5lcy52MS5NdXNpY0FjdGlvbhIOCgZzb3VyY2UYAyABKAkSDgoGdm9sdW1lGAQgASgBEhAKCGFkanVzdGVkGAUgASgIIlQKDEN1c3RvbVRhcmdldBIOCgZ0YXJnZXQYASABKAkSIgoHcHJlc2V0cxgCIAMoCzIRLnNjZW5lcy52MS5QcmVzZXQSEAoIYWRqdXN0ZWQYAyABKAgiMgoGUHJlc2V0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDgoGYWN0aXZlGAMgASgIIn8KD0xpZ2h0QWRqdXN0bWVudBIOCgZ0YXJnZXQYASABKAkSDwoCb24YAiABKAhIAIgBARIXCgpicmlnaHRuZXNzGAMgASgBSAGIAQESEgoFY29sb3IYBCABKAlIAogBAUIFCgNfb25CDQoLX2JyaWdodG5lc3NCCAoGX2NvbG9yInkKD011c2ljQWRqdXN0bWVudBIOCgZ0YXJnZXQYASABKAkSKwoGYWN0aW9uGAIgASgOMhYuc2NlbmVzLnYxLk11c2ljQWN0aW9uSACIAQESEwoGdm9sdW1lGAMgASgBSAGIAQFCCQoHX2FjdGlvbkIJCgdfdm9sdW1lIowBCg1BZGp1c3RSZXF1ZXN0EisKBWxpZ2h0GAEgASgLMhouc2NlbmVzLnYxLkxpZ2h0QWRqdXN0bWVudEgAEisKBW11c2ljGAIgASgLMhouc2NlbmVzLnYxLk11c2ljQWRqdXN0bWVudEgAEhMKCXByZXNldF9pZBgDIAEoCUgAQgwKCmFkanVzdG1lbnQiTwoOQWRqdXN0UmVzcG9uc2USJgoGYWN0aXZlGAEgASgLMhYuc2NlbmVzLnYxLkFjdGl2ZVNjZW5lEhUKDWRldmljZV9lcnJvcnMYAiADKAkiTQoWQ2xlYXJBZGp1c3RtZW50UmVxdWVzdBIjCgRraW5kGAEgASgOMhUuc2NlbmVzLnYxLlRhcmdldEtpbmQSDgoGdGFyZ2V0GAIgASgJIlgKF0NsZWFyQWRqdXN0bWVudFJlc3BvbnNlEiYKBmFjdGl2ZRgBIAEoCzIWLnNjZW5lcy52MS5BY3RpdmVTY2VuZRIVCg1kZXZpY2VfZXJyb3JzGAIgAygJKoUBCgpFbnRpdHlLaW5kEhsKF0VOVElUWV9LSU5EX1VOU1BFQ0lGSUVEEAASFgoSRU5USVRZX0tJTkRfUExBWUVSEAESEwoPRU5USVRZX0tJTkRfTlBDEAISFQoRRU5USVRZX0tJTkRfRU5FTVkQAxIWChJFTlRJVFlfS0lORF9PQkpFQ1QQBCpeCgtEZXZpY2VTdGF0ZRIcChhERVZJQ0VfU1RBVEVfVU5TUEVDSUZJRUQQABIXChNERVZJQ0VfU1RBVEVfT05MSU5FEAESGAoUREVWSUNFX1NUQVRFX09GRkxJTkUQAipxCgtNdXNpY0FjdGlvbhIcChhNVVNJQ19BQ1RJT05fVU5TUEVDSUZJRUQQABIVChFNVVNJQ19BQ1RJT05fUExBWRABEhYKEk1VU0lDX0FDVElPTl9QQVVTRRACEhUKEU1VU0lDX0FDVElPTl9TVE9QEAMqbwoKVGFyZ2V0S2luZBIbChdUQVJHRVRfS0lORF9VTlNQRUNJRklFRBAAEhUKEVRBUkdFVF9LSU5EX0xJR0hUEAESFQoRVEFSR0VUX0tJTkRfTVVTSUMQAhIWChJUQVJHRVRfS0lORF9DVVNUT00QAzLICAoMU2NlbmVTZXJ2aWNlEkUKBExpc3QSHC5zY2VuZXMudjEuTGlzdFNjZW5lc1JlcXVlc3QaHS5zY2VuZXMudjEuTGlzdFNjZW5lc1Jlc3BvbnNlIgASTwoIQWN0aXZhdGUSHy5zY2VuZXMudjEuQWN0aXZhdGVTY2VuZVJlcXVlc3QaIC5zY2VuZXMudjEuQWN0aXZhdGVTY2VuZVJlc3BvbnNlIgASSwoKU2V0VmFyaWFudBIcLnNjZW5lcy52MS5TZXRWYXJpYW50UmVxdWVzdBodLnNjZW5lcy52MS5TZXRWYXJpYW50UmVzcG9uc2UiABJSCglHZXRBY3RpdmUSIC5zY2VuZXMudjEuR2V0QWN0aXZlU2NlbmVSZXF1ZXN0GiEuc2NlbmVzLnYxLkdldEFjdGl2ZVNjZW5lUmVzcG9uc2UiABJaCg9TZXRFbnRpdHlIaWRkZW4SIS5zY2VuZXMudjEuU2V0RW50aXR5SGlkZGVuUmVxdWVzdBoiLnNjZW5lcy52MS5TZXRFbnRpdHlIaWRkZW5SZXNwb25zZSIAEmkKFFNldExheWVyR3JvdXBWaXNpYmxlEiYuc2NlbmVzLnYxLlNldExheWVyR3JvdXBWaXNpYmxlUmVxdWVzdBonLnNjZW5lcy52MS5TZXRMYXllckdyb3VwVmlzaWJsZVJlc3BvbnNlIgASTgoLU3Bhd25FbnRpdHkSHS5zY2VuZXMudjEuU3Bhd25FbnRpdHlSZXF1ZXN0Gh4uc2NlbmVzLnYxLlNwYXduRW50aXR5UmVzcG9uc2UiABJRCgxSZW1vdmVFbnRpdHkSHi5zY2VuZXMudjEuUmVtb3ZlRW50aXR5UmVxdWVzdBofLnNjZW5lcy52MS5SZW1vdmVFbnRpdHlSZXNwb25zZSIAEksKCk1vdmVFbnRpdHkSHC5zY2VuZXMudjEuTW92ZUVudGl0eVJlcXVlc3QaHS5zY2VuZXMudjEuTW92ZUVudGl0eVJlc3BvbnNlIgASRgoFUmVzZXQSHC5zY2VuZXMudjEuUmVzZXRTY2VuZVJlcXVlc3QaHS5zY2VuZXMudjEuUmVzZXRTY2VuZVJlc3BvbnNlIgASPwoGQWRqdXN0Ehguc2NlbmVzLnYxLkFkanVzdFJlcXVlc3QaGS5zY2VuZXMudjEuQWRqdXN0UmVzcG9uc2UiABJaCg9DbGVhckFkanVzdG1lbnQSIS5zY2VuZXMudjEuQ2xlYXJBZGp1c3RtZW50UmVxdWVzdBoiLnNjZW5lcy52MS5DbGVhckFkanVzdG1lbnRSZXNwb25zZSIAEmMKEkxpc3REZXZpY2VTdGF0dXNlcxIkLnNjZW5lcy52MS5MaXN0RGV2aWNlU3RhdHVzZXNSZXF1ZXN0GiUuc2NlbmVzLnYxLkxpc3REZXZpY2VTdGF0dXNlc1Jlc3BvbnNlIgBCPFo6Z2l0aHViLmNvbS9EYWFuVjIvbWVjaGFudXMvc2VydmVyL3Byb3RvL3NjZW5lcy92MTtzY2VuZXN2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("ChZzY2VuZXMvdjEvc2NlbmVzLnByb3RvEglzY2VuZXMudjEiEwoRTGlzdFNjZW5lc1JlcXVlc3QiaQoSTGlzdFNjZW5lc1Jlc3BvbnNlEiAKBnNjZW5lcxgBIAMoCzIQLnNjZW5lcy52MS5TY2VuZRIxCg1jb25maWdfZXJyb3JzGAIgAygLMhouc2NlbmVzLnYxLkNvbmZpZ0ZpbGVFcnJvciIwCg9Db25maWdGaWxlRXJyb3ISDAoEZmlsZRgBIAEoCRIPCgdtZXNzYWdlGAIgASgJIjwKFEFjdGl2YXRlU2NlbmVSZXF1ZXN0EhAKCHNjZW5lX2lkGAEgASgJEhIKCnZhcmlhbnRfaWQYAiABKAkiVgoVQWN0aXZhdGVTY2VuZVJlc3BvbnNlEiYKBmFjdGl2ZRgBIAEoCzIWLnNjZW5lcy52MS5BY3RpdmVTY2VuZRIVCg1kZXZpY2VfZXJyb3JzGAIgAygJIicKEVNldFZhcmlhbnRSZXF1ZXN0EhIKCnZhcmlhbnRfaWQYASABKAkiUwoSU2V0VmFyaWFudFJlc3BvbnNlEiYKBmFjdGl2ZRgBIAEoCzIWLnNjZW5lcy52MS5BY3RpdmVTY2VuZRIVCg1kZXZpY2VfZXJyb3JzGAIgAygJIhcKFUdldEFjdGl2ZVNjZW5lUmVxdWVzdCJQChZHZXRBY3RpdmVTY2VuZVJlc3BvbnNlEisKBmFjdGl2ZRgBIAEoCzIWLnNjZW5lcy52MS5BY3RpdmVTY2VuZUgAiAEBQgkKB19hY3RpdmUidQoFU2NlbmUSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIkCgh2YXJpYW50cxgEIAMoCzISLnNjZW5lcy52MS5WYXJpYW50EhcKD2RlZmF1bHRfdmFyaWFudBgFIAEoCSJ8CgdWYXJpYW50EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSKgoEdGFncxgDIAMoCzIcLnNjZW5lcy52MS5WYXJpYW50LlRhZ3NFbnRyeRorCglUYWdzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKlAgoLQWN0aXZlU2NlbmUSHwoFc2NlbmUYASABKAsyEC5zY2VuZXMudjEuU2NlbmUSEgoKdmFyaWFudF9pZBgCIAEoCRIjCghlbnRpdGllcxgDIAMoCzIRLnNjZW5lcy52MS5FbnRpdHkSFwoPbW92ZW1lbnRfbG9ja2VkGAggASgIEisKDGxheWVyX2dyb3VwcxgEIAMoCzIVLnNjZW5lcy52MS5MYXllckdyb3VwEiYKBmxpZ2h0cxgFIAMoCzIWLnNjZW5lcy52MS5MaWdodFRhcmdldBIlCgVtdXNpYxgGIAMoCzIWLnNjZW5lcy52MS5NdXNpY1RhcmdldBInCgZjdXN0b20YByADKAsyFy5zY2VuZXMudjEuQ3VzdG9tVGFyZ2V0IisKCkxheWVyR3JvdXASDAoEbmFtZRgBIAEoCRIPCgd2aXNpYmxlGAIgASgIIj0KG1NldExheWVyR3JvdXBWaXNpYmxlUmVxdWVzdBINCgVncm91cBgBIAEoCRIPCgd2aXNpYmxlGAIgASgIIl0KHFNldExheWVyR3JvdXBWaXNpYmxlUmVzcG9uc2USJgoGYWN0aXZlGAEgASgLMhYuc2NlbmVzLnYxLkFjdGl2ZVNjZW5lEhUKDWRldmljZV9lcnJvcnMYAiADKAkiOwoWU2V0RW50aXR5SGlkZGVuUmVxdWVzdBIRCgllbnRpdHlfaWQYASABKAkSDgoGaGlkZGVuGAIgASgIIlgKF1NldEVudGl0eUhpZGRlblJlc3BvbnNlEiYKBmFjdGl2ZRgBIAEoCzIWLnNjZW5lcy52MS5BY3RpdmVTY2VuZRIVCg1kZXZpY2VfZXJyb3JzGAIgAygJIqMBChJTcGF3bkVudGl0eVJlcXVlc3QSEQoJZW50aXR5X2lkGAEgASgJEiMKBGtpbmQYAiABKA4yFS5zY2VuZXMudjEuRW50aXR5S2luZBIMCgRuYW1lGAMgASgJEg4KBmhpZGRlbhgEIAEoCBIqCghwb3NpdGlvbhgFIAEoCzITLnNjZW5lcy52MS5Qb3NpdGlvbkgAiAEBQgsKCV9wb3NpdGlvbiJUChNTcGF3bkVudGl0eVJlc3BvbnNlEiYKBmFjdGl2ZRgBIAEoCzIWLnNjZW5lcy52MS5BY3RpdmVTY2VuZRIVCg1kZXZpY2VfZXJyb3JzGAIgAygJIigKE1JlbW92ZUVudGl0eVJlcXVlc3QSEQoJZW50aXR5X2lkGAEgASgJIlUKFFJlbW92ZUVudGl0eVJlc3BvbnNlEiYKBmFjdGl2ZRgBIAEoCzIWLnNjZW5lcy52MS5BY3RpdmVTY2VuZRIVCg1kZXZpY2VfZXJyb3JzGAIgAygJIk0KEU1vdmVFbnRpdHlSZXF1ZXN0EhEKCWVudGl0eV9pZBgBIAEoCRIlCghwb3NpdGlvbhgCIAEoCzITLnNjZW5lcy52MS5Qb3NpdGlvbiJTChJNb3ZlRW50aXR5UmVzcG9uc2USJgoGYWN0aXZlGAEgASgLMhYuc2NlbmVzLnYxLkFjdGl2ZVNjZW5lEhUKDWRldmljZV9lcnJvcnMYAiADKAkiJQoRUmVzZXRTY2VuZVJlcXVlc3QSEAoIc2NlbmVfaWQYASABKAkiYwoSUmVzZXRTY2VuZVJlc3BvbnNlEisKBmFjdGl2ZRgBIAEoCzIWLnNjZW5lcy52MS5BY3RpdmVTY2VuZUgAiAEBEhUKDWRldmljZV9lcnJvcnMYAiADKAlCCQoHX2FjdGl2ZSJEChlTZXRFbnRpdHlDaGFyYWN0ZXJSZXF1ZXN0EhEKCWVudGl0eV9pZBgBIAEoCRIUCgxjaGFyYWN0ZXJfaWQYAiABKAkiWwoaU2V0RW50aXR5Q2hhcmFjdGVyUmVzcG9uc2USJgoGYWN0aXZlGAEgASgLMhYuc2NlbmVzLnYxLkFjdGl2ZVNjZW5lEhUKDWRldmljZV9lcnJvcnMYAiADKAkivQEKBkVudGl0eRIKCgJpZBgBIAEoCRIjCgRraW5kGAIgASgOMhUuc2NlbmVzLnYxLkVudGl0eUtpbmQSDAoEbmFtZRgDIAEoCRIOCgZoaWRkZW4YBCABKAgSKgoIcG9zaXRpb24YBSABKAsyEy5zY2VuZXMudjEuUG9zaXRpb25IAIgBARIUCgxjaGFyYWN0ZXJfaWQYBiABKAkSFQoNY29udHJvbGxlZF9ieRgHIAMoCUILCglfcG9zaXRpb24iIAoIUG9zaXRpb24SCQoBeBgBIAEoARIJCgF5GAIgASgBIhsKGUxpc3REZXZpY2VTdGF0dXNlc1JlcXVlc3QiRgoaTGlzdERldmljZVN0YXR1c2VzUmVzcG9uc2USKAoHZGV2aWNlcxgBIAMoCzIXLnNjZW5lcy52MS5EZXZpY2VTdGF0dXMi4wEKDERldmljZVN0YXR1cxIRCglkZXZpY2VfaWQYASABKAkSDAoEbmFtZRgCIAEoCRIMCgRraW5kGAMgASgJEhMKC2ludGVncmF0aW9uGAQgASgJEg8KB3RhcmdldHMYBSADKAkSJQoFc3RhdGUYBiABKA4yFi5zY2VuZXMudjEuRGV2aWNlU3RhdGUSDQoFZXJyb3IYByABKAkSLgoKbGFzdF9hcHBseRgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGAoQbGFzdF9hcHBseV9lcnJvchgJIAEoCSJCChtTZXRFbnRpdHlDb250cm9sbGVyc1JlcXVlc3QSEQoJZW50aXR5X2lkGAEgASgJEhAKCHVzZXJfaWRzGAIgAygJIl0KHFNldEVudGl0eUNvbnRyb2xsZXJzUmVzcG9uc2USJgoGYWN0aXZlGAEgASgLMhYuc2NlbmVzLnYxLkFjdGl2ZVNjZW5lEhUKDWRldmljZV9lcnJvcnMYAiADKAkiKAoWU2V0TW92ZW1lbnRMb2NrUmVxdWVzdBIOCgZsb2NrZWQYASABKAgiWAoXU2V0TW92ZW1lbnRMb2NrUmVzcG9uc2USJgoGYWN0aXZlGAEgASgLMhYuc2NlbmVzLnYxLkFjdGl2ZVNjZW5lEhUKDWRldmljZV9lcnJvcnMYAiADKAkiXgoLTGlnaHRUYXJnZXQSDgoGdGFyZ2V0GAEgASgJEgoKAm9uGAIgASgIEg0KBWNvbG9yGAMgASgJEhIKCmJyaWdodG5lc3MYBCABKAESEAoIYWRqdXN0ZWQYBSABKAgidwoLTXVzaWNUYXJnZXQSDgoGdGFyZ2V0GAEgASgJEiYKBmFjdGlvbhgCIAEoDjIWLnNjZW5lcy52MS5NdXNpY0FjdGlvbhIOCgZzb3VyY2UYAyABKAkSDgoGdm9sdW1lGAQgASgBEhAKCGFkanVzdGVkGAUgASgIIlQKDEN1c3RvbVRhcmdldBIOCgZ0YXJnZXQYASABKAkSIgoHcHJlc2V0cxgCIAMoCzIRLnNjZW5lcy52MS5QcmVzZXQSEAoIYWRqdXN0ZWQYAyABKAgiMgoGUHJlc2V0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDgoGYWN0aXZlGAMgASgIIn8KD0xpZ2h0QWRqdXN0bWVudBIOCgZ0YXJnZXQYASABKAkSDwoCb24YAiABKAhIAIgBARIXCgpicmlnaHRuZXNzGAMgASgBSAGIAQESEgoFY29sb3IYBCABKAlIAogBAUIFCgNfb25CDQoLX2JyaWdodG5lc3NCCAoGX2NvbG9yInkKD011c2ljQWRqdXN0bWVudBIOCgZ0YXJnZXQYASABKAkSKwoGYWN0aW9uGAIgASgOMhYuc2NlbmVzLnYxLk11c2ljQWN0aW9uSACIAQESEwoGdm9sdW1lGAMgASgBSAGIAQFCCQoHX2FjdGlvbkIJCgdfdm9sdW1lIowBCg1BZGp1c3RSZXF1ZXN0EisKBWxpZ2h0GAEgASgLMhouc2NlbmVzLnYxLkxpZ2h0QWRqdXN0bWVudEgAEisKBW11c2ljGAIgASgLMhouc2NlbmVzLnYxLk11c2ljQWRqdXN0bWVudEgAEhMKCXByZXNldF9pZBgDIAEoCUgAQgwKCmFkanVzdG1lbnQiTwoOQWRqdXN0UmVzcG9uc2USJgoGYWN0aXZlGAEgASgLMhYuc2NlbmVzLnYxLkFjdGl2ZVNjZW5lEhUKDWRldmljZV9lcnJvcnMYAiADKAkiTQoWQ2xlYXJBZGp1c3RtZW50UmVxdWVzdBIjCgRraW5kGAEgASgOMhUuc2NlbmVzLnYxLlRhcmdldEtpbmQSDgoGdGFyZ2V0GAIgASgJIlgKF0NsZWFyQWRqdXN0bWVudFJlc3BvbnNlEiYKBmFjdGl2ZRgBIAEoCzIWLnNjZW5lcy52MS5BY3RpdmVTY2VuZRIVCg1kZXZpY2VfZXJyb3JzGAIgAygJKoUBCgpFbnRpdHlLaW5kEhsKF0VOVElUWV9LSU5EX1VOU1BFQ0lGSUVEEAASFgoSRU5USVRZX0tJTkRfUExBWUVSEAESEwoPRU5USVRZX0tJTkRfTlBDEAISFQoRRU5USVRZX0tJTkRfRU5FTVkQAxIWChJFTlRJVFlfS0lORF9PQkpFQ1QQBCpeCgtEZXZpY2VTdGF0ZRIcChhERVZJQ0VfU1RBVEVfVU5TUEVDSUZJRUQQABIXChNERVZJQ0VfU1RBVEVfT05MSU5FEAESGAoUREVWSUNFX1NUQVRFX09GRkxJTkUQAipxCgtNdXNpY0FjdGlvbhIcChhNVVNJQ19BQ1RJT05fVU5TUEVDSUZJRUQQABIVChFNVVNJQ19BQ1RJT05fUExBWRABEhYKEk1VU0lDX0FDVElPTl9QQVVTRRACEhUKEU1VU0lDX0FDVElPTl9TVE9QEAMqbwoKVGFyZ2V0S2luZBIbChdUQVJHRVRfS0lORF9VTlNQRUNJRklFRBAAEhUKEVRBUkdFVF9LSU5EX0xJR0hUEAESFQoRVEFSR0VUX0tJTkRfTVVTSUMQAhIWChJUQVJHRVRfS0lORF9DVVNUT00QAzL0CgoMU2NlbmVTZXJ2aWNlEkUKBExpc3QSHC5zY2VuZXMudjEuTGlzdFNjZW5lc1JlcXVlc3QaHS5zY2VuZXMudjEuTGlzdFNjZW5lc1Jlc3BvbnNlIgASTwoIQWN0aXZhdGUSHy5zY2VuZXMudjEuQWN0aXZhdGVTY2VuZVJlcXVlc3QaIC5zY2VuZXMudjEuQWN0aXZhdGVTY2VuZVJlc3BvbnNlIgASSwoKU2V0VmFyaWFudBIcLnNjZW5lcy52MS5TZXRWYXJpYW50UmVxdWVzdBodLnNjZW5lcy52MS5TZXRWYXJpYW50UmVzcG9uc2UiABJSCglHZXRBY3RpdmUSIC5zY2VuZXMudjEuR2V0QWN0aXZlU2NlbmVSZXF1ZXN0GiEuc2NlbmVzLnYxLkdldEFjdGl2ZVNjZW5lUmVzcG9uc2UiABJaCg9TZXRFbnRpdHlIaWRkZW4SIS5zY2VuZXMudjEuU2V0RW50aXR5SGlkZGVuUmVxdWVzdBoiLnNjZW5lcy52MS5TZXRFbnRpdHlIaWRkZW5SZXNwb25zZSIAEmkKFFNldExheWVyR3JvdXBWaXNpYmxlEiYuc2NlbmVzLnYxLlNldExheWVyR3JvdXBWaXNpYmxlUmVxdWVzdBonLnNjZW5lcy52MS5TZXRMYXllckdyb3VwVmlzaWJsZVJlc3BvbnNlIgASTgoLU3Bhd25FbnRpdHkSHS5zY2VuZXMudjEuU3Bhd25FbnRpdHlSZXF1ZXN0Gh4uc2NlbmVzLnYxLlNwYXduRW50aXR5UmVzcG9uc2UiABJRCgxSZW1vdmVFbnRpdHkSHi5zY2VuZXMudjEuUmVtb3ZlRW50aXR5UmVxdWVzdBofLnNjZW5lcy52MS5SZW1vdmVFbnRpdHlSZXNwb25zZSIAEksKCk1vdmVFbnRpdHkSHC5zY2VuZXMudjEuTW92ZUVudGl0eVJlcXVlc3QaHS5zY2VuZXMudjEuTW92ZUVudGl0eVJlc3BvbnNlIgASaQoUU2V0RW50aXR5Q29udHJvbGxlcnMSJi5zY2VuZXMudjEuU2V0RW50aXR5Q29udHJvbGxlcnNSZXF1ZXN0Gicuc2NlbmVzLnYxLlNldEVudGl0eUNvbnRyb2xsZXJzUmVzcG9uc2UiABJaCg9TZXRNb3ZlbWVudExvY2sSIS5zY2VuZXMudjEuU2V0TW92ZW1lbnRMb2NrUmVxdWVzdBoiLnNjZW5lcy52MS5TZXRNb3ZlbWVudExvY2tSZXNwb25zZSIAEmMKElNldEVudGl0eUNoYXJhY3RlchIkLnNjZW5lcy52MS5TZXRFbnRpdHlDaGFyYWN0ZXJSZXF1ZXN0GiUuc2NlbmVzLnYxLlNldEVudGl0eUNoYXJhY3RlclJlc3BvbnNlIgASRgoFUmVzZXQSHC5zY2VuZXMudjEuUmVzZXRTY2VuZVJlcXVlc3QaHS5zY2VuZXMudjEuUmVzZXRTY2VuZVJlc3BvbnNlIgASPwoGQWRqdXN0Ehguc2NlbmVzLnYxLkFkanVzdFJlcXVlc3QaGS5zY2VuZXMudjEuQWRqdXN0UmVzcG9uc2UiABJaCg9DbGVhckFkanVzdG1lbnQSIS5zY2VuZXMudjEuQ2xlYXJBZGp1c3RtZW50UmVxdWVzdBoiLnNjZW5lcy52MS5DbGVhckFkanVzdG1lbnRSZXNwb25zZSIAEmMKEkxpc3REZXZpY2VTdGF0dXNlcxIkLnNjZW5lcy52MS5MaXN0RGV2aWNlU3RhdHVzZXNSZXF1ZXN0GiUuc2NlbmVzLnYxLkxpc3REZXZpY2VTdGF0dXNlc1Jlc3BvbnNlIgBCPFo6Z2l0aHViLmNvbS9EYWFuVjIvbWVjaGFudXMvc2VydmVyL3Byb3RvL3NjZW5lcy92MTtzY2VuZXN2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message scenes.v1.ListScenesRequest
@@ -298,6 +298,13 @@ export type ActiveScene = Message<"scenes.v1.ActiveScene"> & {
    * @generated from field: repeated scenes.v1.Entity entities = 3;
    */
   entities: Entity[];
+
+  /**
+   * The GM froze token movement by players
+   *
+   * @generated from field: bool movement_locked = 8;
+   */
+  movementLocked: boolean;
 
   /**
    * Layer groups of the battle map, with whether they are drawn now
@@ -657,6 +664,52 @@ export const ResetSceneResponseSchema: GenMessage<ResetSceneResponse> = /*@__PUR
 /**
  * An entity present in the active scene
  *
+ * @generated from message scenes.v1.SetEntityCharacterRequest
+ */
+export type SetEntityCharacterRequest = Message<"scenes.v1.SetEntityCharacterRequest"> & {
+  /**
+   * @generated from field: string entity_id = 1;
+   */
+  entityId: string;
+
+  /**
+   * Empty to unlink
+   *
+   * @generated from field: string character_id = 2;
+   */
+  characterId: string;
+};
+
+/**
+ * Describes the message scenes.v1.SetEntityCharacterRequest.
+ * Use `create(SetEntityCharacterRequestSchema)` to create a new message.
+ */
+export const SetEntityCharacterRequestSchema: GenMessage<SetEntityCharacterRequest> = /*@__PURE__*/
+  messageDesc(file_scenes_v1_scenes, 25);
+
+/**
+ * @generated from message scenes.v1.SetEntityCharacterResponse
+ */
+export type SetEntityCharacterResponse = Message<"scenes.v1.SetEntityCharacterResponse"> & {
+  /**
+   * @generated from field: scenes.v1.ActiveScene active = 1;
+   */
+  active?: ActiveScene | undefined;
+
+  /**
+   * @generated from field: repeated string device_errors = 2;
+   */
+  deviceErrors: string[];
+};
+
+/**
+ * Describes the message scenes.v1.SetEntityCharacterResponse.
+ * Use `create(SetEntityCharacterResponseSchema)` to create a new message.
+ */
+export const SetEntityCharacterResponseSchema: GenMessage<SetEntityCharacterResponse> = /*@__PURE__*/
+  messageDesc(file_scenes_v1_scenes, 26);
+
+/**
  * @generated from message scenes.v1.Entity
  */
 export type Entity = Message<"scenes.v1.Entity"> & {
@@ -688,6 +741,20 @@ export type Entity = Message<"scenes.v1.Entity"> & {
    * @generated from field: optional scenes.v1.Position position = 5;
    */
   position?: Position | undefined;
+
+  /**
+   * @generated from field: string character_id = 6;
+   */
+  characterId: string;
+
+  /**
+   * The users besides the GM who may move the entity
+   *
+   * The character the entity is linked to, empty for none
+   *
+   * @generated from field: repeated string controlled_by = 7;
+   */
+  controlledBy: string[];
 };
 
 /**
@@ -695,7 +762,7 @@ export type Entity = Message<"scenes.v1.Entity"> & {
  * Use `create(EntitySchema)` to create a new message.
  */
 export const EntitySchema: GenMessage<Entity> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_scenes, 25);
+  messageDesc(file_scenes_v1_scenes, 27);
 
 /**
  * A position on a battle map, in grid units
@@ -719,7 +786,7 @@ export type Position = Message<"scenes.v1.Position"> & {
  * Use `create(PositionSchema)` to create a new message.
  */
 export const PositionSchema: GenMessage<Position> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_scenes, 26);
+  messageDesc(file_scenes_v1_scenes, 28);
 
 /**
  * @generated from message scenes.v1.ListDeviceStatusesRequest
@@ -732,7 +799,7 @@ export type ListDeviceStatusesRequest = Message<"scenes.v1.ListDeviceStatusesReq
  * Use `create(ListDeviceStatusesRequestSchema)` to create a new message.
  */
 export const ListDeviceStatusesRequestSchema: GenMessage<ListDeviceStatusesRequest> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_scenes, 27);
+  messageDesc(file_scenes_v1_scenes, 29);
 
 /**
  * @generated from message scenes.v1.ListDeviceStatusesResponse
@@ -751,7 +818,7 @@ export type ListDeviceStatusesResponse = Message<"scenes.v1.ListDeviceStatusesRe
  * Use `create(ListDeviceStatusesResponseSchema)` to create a new message.
  */
 export const ListDeviceStatusesResponseSchema: GenMessage<ListDeviceStatusesResponse> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_scenes, 28);
+  messageDesc(file_scenes_v1_scenes, 30);
 
 /**
  * The health / connection status of a device of the room
@@ -824,7 +891,90 @@ export type DeviceStatus = Message<"scenes.v1.DeviceStatus"> & {
  * Use `create(DeviceStatusSchema)` to create a new message.
  */
 export const DeviceStatusSchema: GenMessage<DeviceStatus> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_scenes, 29);
+  messageDesc(file_scenes_v1_scenes, 31);
+
+/**
+ * @generated from message scenes.v1.SetEntityControllersRequest
+ */
+export type SetEntityControllersRequest = Message<"scenes.v1.SetEntityControllersRequest"> & {
+  /**
+   * @generated from field: string entity_id = 1;
+   */
+  entityId: string;
+
+  /**
+   * @generated from field: repeated string user_ids = 2;
+   */
+  userIds: string[];
+};
+
+/**
+ * Describes the message scenes.v1.SetEntityControllersRequest.
+ * Use `create(SetEntityControllersRequestSchema)` to create a new message.
+ */
+export const SetEntityControllersRequestSchema: GenMessage<SetEntityControllersRequest> = /*@__PURE__*/
+  messageDesc(file_scenes_v1_scenes, 32);
+
+/**
+ * @generated from message scenes.v1.SetEntityControllersResponse
+ */
+export type SetEntityControllersResponse = Message<"scenes.v1.SetEntityControllersResponse"> & {
+  /**
+   * @generated from field: scenes.v1.ActiveScene active = 1;
+   */
+  active?: ActiveScene | undefined;
+
+  /**
+   * @generated from field: repeated string device_errors = 2;
+   */
+  deviceErrors: string[];
+};
+
+/**
+ * Describes the message scenes.v1.SetEntityControllersResponse.
+ * Use `create(SetEntityControllersResponseSchema)` to create a new message.
+ */
+export const SetEntityControllersResponseSchema: GenMessage<SetEntityControllersResponse> = /*@__PURE__*/
+  messageDesc(file_scenes_v1_scenes, 33);
+
+/**
+ * @generated from message scenes.v1.SetMovementLockRequest
+ */
+export type SetMovementLockRequest = Message<"scenes.v1.SetMovementLockRequest"> & {
+  /**
+   * @generated from field: bool locked = 1;
+   */
+  locked: boolean;
+};
+
+/**
+ * Describes the message scenes.v1.SetMovementLockRequest.
+ * Use `create(SetMovementLockRequestSchema)` to create a new message.
+ */
+export const SetMovementLockRequestSchema: GenMessage<SetMovementLockRequest> = /*@__PURE__*/
+  messageDesc(file_scenes_v1_scenes, 34);
+
+/**
+ * @generated from message scenes.v1.SetMovementLockResponse
+ */
+export type SetMovementLockResponse = Message<"scenes.v1.SetMovementLockResponse"> & {
+  /**
+   * @generated from field: scenes.v1.ActiveScene active = 1;
+   */
+  active?: ActiveScene | undefined;
+
+  /**
+   * @generated from field: repeated string device_errors = 2;
+   */
+  deviceErrors: string[];
+};
+
+/**
+ * Describes the message scenes.v1.SetMovementLockResponse.
+ * Use `create(SetMovementLockResponseSchema)` to create a new message.
+ */
+export const SetMovementLockResponseSchema: GenMessage<SetMovementLockResponse> = /*@__PURE__*/
+  messageDesc(file_scenes_v1_scenes, 35);
 
 /**
  * A light target of the active scene and what it is instructed to do
@@ -869,7 +1019,7 @@ export type LightTarget = Message<"scenes.v1.LightTarget"> & {
  * Use `create(LightTargetSchema)` to create a new message.
  */
 export const LightTargetSchema: GenMessage<LightTarget> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_scenes, 30);
+  messageDesc(file_scenes_v1_scenes, 36);
 
 /**
  * A music target of the active scene and what it is instructed to do
@@ -912,7 +1062,7 @@ export type MusicTarget = Message<"scenes.v1.MusicTarget"> & {
  * Use `create(MusicTargetSchema)` to create a new message.
  */
 export const MusicTargetSchema: GenMessage<MusicTarget> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_scenes, 31);
+  messageDesc(file_scenes_v1_scenes, 37);
 
 /**
  * A custom target of the active scene with its presets
@@ -943,7 +1093,7 @@ export type CustomTarget = Message<"scenes.v1.CustomTarget"> & {
  * Use `create(CustomTargetSchema)` to create a new message.
  */
 export const CustomTargetSchema: GenMessage<CustomTarget> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_scenes, 32);
+  messageDesc(file_scenes_v1_scenes, 38);
 
 /**
  * A named payload from the scene file for a custom target
@@ -976,7 +1126,7 @@ export type Preset = Message<"scenes.v1.Preset"> & {
  * Use `create(PresetSchema)` to create a new message.
  */
 export const PresetSchema: GenMessage<Preset> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_scenes, 33);
+  messageDesc(file_scenes_v1_scenes, 39);
 
 /**
  * Changes to a light target, unset fields are kept as they are
@@ -1014,7 +1164,7 @@ export type LightAdjustment = Message<"scenes.v1.LightAdjustment"> & {
  * Use `create(LightAdjustmentSchema)` to create a new message.
  */
 export const LightAdjustmentSchema: GenMessage<LightAdjustment> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_scenes, 34);
+  messageDesc(file_scenes_v1_scenes, 40);
 
 /**
  * Changes to a music target, unset fields are kept as they are
@@ -1047,7 +1197,7 @@ export type MusicAdjustment = Message<"scenes.v1.MusicAdjustment"> & {
  * Use `create(MusicAdjustmentSchema)` to create a new message.
  */
 export const MusicAdjustmentSchema: GenMessage<MusicAdjustment> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_scenes, 35);
+  messageDesc(file_scenes_v1_scenes, 41);
 
 /**
  * @generated from message scenes.v1.AdjustRequest
@@ -1084,7 +1234,7 @@ export type AdjustRequest = Message<"scenes.v1.AdjustRequest"> & {
  * Use `create(AdjustRequestSchema)` to create a new message.
  */
 export const AdjustRequestSchema: GenMessage<AdjustRequest> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_scenes, 36);
+  messageDesc(file_scenes_v1_scenes, 42);
 
 /**
  * @generated from message scenes.v1.AdjustResponse
@@ -1108,7 +1258,7 @@ export type AdjustResponse = Message<"scenes.v1.AdjustResponse"> & {
  * Use `create(AdjustResponseSchema)` to create a new message.
  */
 export const AdjustResponseSchema: GenMessage<AdjustResponse> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_scenes, 37);
+  messageDesc(file_scenes_v1_scenes, 43);
 
 /**
  * @generated from message scenes.v1.ClearAdjustmentRequest
@@ -1130,7 +1280,7 @@ export type ClearAdjustmentRequest = Message<"scenes.v1.ClearAdjustmentRequest">
  * Use `create(ClearAdjustmentRequestSchema)` to create a new message.
  */
 export const ClearAdjustmentRequestSchema: GenMessage<ClearAdjustmentRequest> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_scenes, 38);
+  messageDesc(file_scenes_v1_scenes, 44);
 
 /**
  * @generated from message scenes.v1.ClearAdjustmentResponse
@@ -1154,7 +1304,7 @@ export type ClearAdjustmentResponse = Message<"scenes.v1.ClearAdjustmentResponse
  * Use `create(ClearAdjustmentResponseSchema)` to create a new message.
  */
 export const ClearAdjustmentResponseSchema: GenMessage<ClearAdjustmentResponse> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_scenes, 39);
+  messageDesc(file_scenes_v1_scenes, 45);
 
 /**
  * EntityKind is the role an entity plays in a scene.
@@ -1387,6 +1537,36 @@ export const SceneService: GenService<{
     methodKind: "unary";
     input: typeof MoveEntityRequestSchema;
     output: typeof MoveEntityResponseSchema;
+  },
+  /**
+   * Replace the users who may move an entity, requires the gm role
+   *
+   * @generated from rpc scenes.v1.SceneService.SetEntityControllers
+   */
+  setEntityControllers: {
+    methodKind: "unary";
+    input: typeof SetEntityControllersRequestSchema;
+    output: typeof SetEntityControllersResponseSchema;
+  },
+  /**
+   * Freeze or unfreeze token movement by players, requires the gm role
+   *
+   * @generated from rpc scenes.v1.SceneService.SetMovementLock
+   */
+  setMovementLock: {
+    methodKind: "unary";
+    input: typeof SetMovementLockRequestSchema;
+    output: typeof SetMovementLockResponseSchema;
+  },
+  /**
+   * Link an entity of the active scene to a character, whose player then controls it; an empty ID unlinks
+   *
+   * @generated from rpc scenes.v1.SceneService.SetEntityCharacter
+   */
+  setEntityCharacter: {
+    methodKind: "unary";
+    input: typeof SetEntityCharacterRequestSchema;
+    output: typeof SetEntityCharacterResponseSchema;
   },
   /**
    * Throw away what happened in a scene during play, so it starts again from its configuration.

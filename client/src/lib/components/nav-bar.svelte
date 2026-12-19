@@ -1,7 +1,7 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
-  import { userHandler, UserState } from '$lib/handlers/user';
+  import { hasGMRole, userHandler, UserState } from '$lib/handlers/user';
   import {
     Avatar,
     Button,
@@ -62,6 +62,9 @@
         </DropdownHeader>
         <DropdownGroup>
           <DropdownItem href="/users/login">Profile</DropdownItem>
+          {#if hasGMRole(userData.user.roles)}
+            <DropdownItem href="/users/invites">Invites</DropdownItem>
+          {/if}
           {#if userData.user.roles?.includes('admin')}
             <DropdownItem href="/users">Users</DropdownItem>
             <DropdownItem href="/devices">Devices</DropdownItem>

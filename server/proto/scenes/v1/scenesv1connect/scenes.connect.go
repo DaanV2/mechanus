@@ -55,6 +55,15 @@ const (
 	SceneServiceRemoveEntityProcedure = "/scenes.v1.SceneService/RemoveEntity"
 	// SceneServiceMoveEntityProcedure is the fully-qualified name of the SceneService's MoveEntity RPC.
 	SceneServiceMoveEntityProcedure = "/scenes.v1.SceneService/MoveEntity"
+	// SceneServiceSetEntityControllersProcedure is the fully-qualified name of the SceneService's
+	// SetEntityControllers RPC.
+	SceneServiceSetEntityControllersProcedure = "/scenes.v1.SceneService/SetEntityControllers"
+	// SceneServiceSetMovementLockProcedure is the fully-qualified name of the SceneService's
+	// SetMovementLock RPC.
+	SceneServiceSetMovementLockProcedure = "/scenes.v1.SceneService/SetMovementLock"
+	// SceneServiceSetEntityCharacterProcedure is the fully-qualified name of the SceneService's
+	// SetEntityCharacter RPC.
+	SceneServiceSetEntityCharacterProcedure = "/scenes.v1.SceneService/SetEntityCharacter"
 	// SceneServiceResetProcedure is the fully-qualified name of the SceneService's Reset RPC.
 	SceneServiceResetProcedure = "/scenes.v1.SceneService/Reset"
 	// SceneServiceAdjustProcedure is the fully-qualified name of the SceneService's Adjust RPC.
@@ -87,6 +96,12 @@ type SceneServiceClient interface {
 	RemoveEntity(context.Context, *connect.Request[v1.RemoveEntityRequest]) (*connect.Response[v1.RemoveEntityResponse], error)
 	// Move an entity of the active scene on the battle map
 	MoveEntity(context.Context, *connect.Request[v1.MoveEntityRequest]) (*connect.Response[v1.MoveEntityResponse], error)
+	// Replace the users who may move an entity, requires the gm role
+	SetEntityControllers(context.Context, *connect.Request[v1.SetEntityControllersRequest]) (*connect.Response[v1.SetEntityControllersResponse], error)
+	// Freeze or unfreeze token movement by players, requires the gm role
+	SetMovementLock(context.Context, *connect.Request[v1.SetMovementLockRequest]) (*connect.Response[v1.SetMovementLockResponse], error)
+	// Link an entity of the active scene to a character, whose player then controls it; an empty ID unlinks
+	SetEntityCharacter(context.Context, *connect.Request[v1.SetEntityCharacterRequest]) (*connect.Response[v1.SetEntityCharacterResponse], error)
 	// Throw away what happened in a scene during play, so it starts again from its configuration.
 	// The active scene is reset in place and the room's devices follow; another scene starts fresh on its next activation
 	Reset(context.Context, *connect.Request[v1.ResetSceneRequest]) (*connect.Response[v1.ResetSceneResponse], error)
@@ -164,6 +179,24 @@ func NewSceneServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			connect.WithSchema(sceneServiceMethods.ByName("MoveEntity")),
 			connect.WithClientOptions(opts...),
 		),
+		setEntityControllers: connect.NewClient[v1.SetEntityControllersRequest, v1.SetEntityControllersResponse](
+			httpClient,
+			baseURL+SceneServiceSetEntityControllersProcedure,
+			connect.WithSchema(sceneServiceMethods.ByName("SetEntityControllers")),
+			connect.WithClientOptions(opts...),
+		),
+		setMovementLock: connect.NewClient[v1.SetMovementLockRequest, v1.SetMovementLockResponse](
+			httpClient,
+			baseURL+SceneServiceSetMovementLockProcedure,
+			connect.WithSchema(sceneServiceMethods.ByName("SetMovementLock")),
+			connect.WithClientOptions(opts...),
+		),
+		setEntityCharacter: connect.NewClient[v1.SetEntityCharacterRequest, v1.SetEntityCharacterResponse](
+			httpClient,
+			baseURL+SceneServiceSetEntityCharacterProcedure,
+			connect.WithSchema(sceneServiceMethods.ByName("SetEntityCharacter")),
+			connect.WithClientOptions(opts...),
+		),
 		reset: connect.NewClient[v1.ResetSceneRequest, v1.ResetSceneResponse](
 			httpClient,
 			baseURL+SceneServiceResetProcedure,
@@ -202,6 +235,9 @@ type sceneServiceClient struct {
 	spawnEntity          *connect.Client[v1.SpawnEntityRequest, v1.SpawnEntityResponse]
 	removeEntity         *connect.Client[v1.RemoveEntityRequest, v1.RemoveEntityResponse]
 	moveEntity           *connect.Client[v1.MoveEntityRequest, v1.MoveEntityResponse]
+	setEntityControllers *connect.Client[v1.SetEntityControllersRequest, v1.SetEntityControllersResponse]
+	setMovementLock      *connect.Client[v1.SetMovementLockRequest, v1.SetMovementLockResponse]
+	setEntityCharacter   *connect.Client[v1.SetEntityCharacterRequest, v1.SetEntityCharacterResponse]
 	reset                *connect.Client[v1.ResetSceneRequest, v1.ResetSceneResponse]
 	adjust               *connect.Client[v1.AdjustRequest, v1.AdjustResponse]
 	clearAdjustment      *connect.Client[v1.ClearAdjustmentRequest, v1.ClearAdjustmentResponse]
@@ -253,6 +289,21 @@ func (c *sceneServiceClient) MoveEntity(ctx context.Context, req *connect.Reques
 	return c.moveEntity.CallUnary(ctx, req)
 }
 
+// SetEntityControllers calls scenes.v1.SceneService.SetEntityControllers.
+func (c *sceneServiceClient) SetEntityControllers(ctx context.Context, req *connect.Request[v1.SetEntityControllersRequest]) (*connect.Response[v1.SetEntityControllersResponse], error) {
+	return c.setEntityControllers.CallUnary(ctx, req)
+}
+
+// SetMovementLock calls scenes.v1.SceneService.SetMovementLock.
+func (c *sceneServiceClient) SetMovementLock(ctx context.Context, req *connect.Request[v1.SetMovementLockRequest]) (*connect.Response[v1.SetMovementLockResponse], error) {
+	return c.setMovementLock.CallUnary(ctx, req)
+}
+
+// SetEntityCharacter calls scenes.v1.SceneService.SetEntityCharacter.
+func (c *sceneServiceClient) SetEntityCharacter(ctx context.Context, req *connect.Request[v1.SetEntityCharacterRequest]) (*connect.Response[v1.SetEntityCharacterResponse], error) {
+	return c.setEntityCharacter.CallUnary(ctx, req)
+}
+
 // Reset calls scenes.v1.SceneService.Reset.
 func (c *sceneServiceClient) Reset(ctx context.Context, req *connect.Request[v1.ResetSceneRequest]) (*connect.Response[v1.ResetSceneResponse], error) {
 	return c.reset.CallUnary(ctx, req)
@@ -293,6 +344,12 @@ type SceneServiceHandler interface {
 	RemoveEntity(context.Context, *connect.Request[v1.RemoveEntityRequest]) (*connect.Response[v1.RemoveEntityResponse], error)
 	// Move an entity of the active scene on the battle map
 	MoveEntity(context.Context, *connect.Request[v1.MoveEntityRequest]) (*connect.Response[v1.MoveEntityResponse], error)
+	// Replace the users who may move an entity, requires the gm role
+	SetEntityControllers(context.Context, *connect.Request[v1.SetEntityControllersRequest]) (*connect.Response[v1.SetEntityControllersResponse], error)
+	// Freeze or unfreeze token movement by players, requires the gm role
+	SetMovementLock(context.Context, *connect.Request[v1.SetMovementLockRequest]) (*connect.Response[v1.SetMovementLockResponse], error)
+	// Link an entity of the active scene to a character, whose player then controls it; an empty ID unlinks
+	SetEntityCharacter(context.Context, *connect.Request[v1.SetEntityCharacterRequest]) (*connect.Response[v1.SetEntityCharacterResponse], error)
 	// Throw away what happened in a scene during play, so it starts again from its configuration.
 	// The active scene is reset in place and the room's devices follow; another scene starts fresh on its next activation
 	Reset(context.Context, *connect.Request[v1.ResetSceneRequest]) (*connect.Response[v1.ResetSceneResponse], error)
@@ -366,6 +423,24 @@ func NewSceneServiceHandler(svc SceneServiceHandler, opts ...connect.HandlerOpti
 		connect.WithSchema(sceneServiceMethods.ByName("MoveEntity")),
 		connect.WithHandlerOptions(opts...),
 	)
+	sceneServiceSetEntityControllersHandler := connect.NewUnaryHandler(
+		SceneServiceSetEntityControllersProcedure,
+		svc.SetEntityControllers,
+		connect.WithSchema(sceneServiceMethods.ByName("SetEntityControllers")),
+		connect.WithHandlerOptions(opts...),
+	)
+	sceneServiceSetMovementLockHandler := connect.NewUnaryHandler(
+		SceneServiceSetMovementLockProcedure,
+		svc.SetMovementLock,
+		connect.WithSchema(sceneServiceMethods.ByName("SetMovementLock")),
+		connect.WithHandlerOptions(opts...),
+	)
+	sceneServiceSetEntityCharacterHandler := connect.NewUnaryHandler(
+		SceneServiceSetEntityCharacterProcedure,
+		svc.SetEntityCharacter,
+		connect.WithSchema(sceneServiceMethods.ByName("SetEntityCharacter")),
+		connect.WithHandlerOptions(opts...),
+	)
 	sceneServiceResetHandler := connect.NewUnaryHandler(
 		SceneServiceResetProcedure,
 		svc.Reset,
@@ -410,6 +485,12 @@ func NewSceneServiceHandler(svc SceneServiceHandler, opts ...connect.HandlerOpti
 			sceneServiceRemoveEntityHandler.ServeHTTP(w, r)
 		case SceneServiceMoveEntityProcedure:
 			sceneServiceMoveEntityHandler.ServeHTTP(w, r)
+		case SceneServiceSetEntityControllersProcedure:
+			sceneServiceSetEntityControllersHandler.ServeHTTP(w, r)
+		case SceneServiceSetMovementLockProcedure:
+			sceneServiceSetMovementLockHandler.ServeHTTP(w, r)
+		case SceneServiceSetEntityCharacterProcedure:
+			sceneServiceSetEntityCharacterHandler.ServeHTTP(w, r)
 		case SceneServiceResetProcedure:
 			sceneServiceResetHandler.ServeHTTP(w, r)
 		case SceneServiceAdjustProcedure:
@@ -461,6 +542,18 @@ func (UnimplementedSceneServiceHandler) RemoveEntity(context.Context, *connect.R
 
 func (UnimplementedSceneServiceHandler) MoveEntity(context.Context, *connect.Request[v1.MoveEntityRequest]) (*connect.Response[v1.MoveEntityResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scenes.v1.SceneService.MoveEntity is not implemented"))
+}
+
+func (UnimplementedSceneServiceHandler) SetEntityControllers(context.Context, *connect.Request[v1.SetEntityControllersRequest]) (*connect.Response[v1.SetEntityControllersResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scenes.v1.SceneService.SetEntityControllers is not implemented"))
+}
+
+func (UnimplementedSceneServiceHandler) SetMovementLock(context.Context, *connect.Request[v1.SetMovementLockRequest]) (*connect.Response[v1.SetMovementLockResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scenes.v1.SceneService.SetMovementLock is not implemented"))
+}
+
+func (UnimplementedSceneServiceHandler) SetEntityCharacter(context.Context, *connect.Request[v1.SetEntityCharacterRequest]) (*connect.Response[v1.SetEntityCharacterResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scenes.v1.SceneService.SetEntityCharacter is not implemented"))
 }
 
 func (UnimplementedSceneServiceHandler) Reset(context.Context, *connect.Request[v1.ResetSceneRequest]) (*connect.Response[v1.ResetSceneResponse], error) {

@@ -32,7 +32,7 @@ var _ = Describe("InviteServiceHandler", func() {
 	BeforeEach(func(ctx SpecContext) {
 		env = newAuthEnv(ctx)
 		repo = repositories.NewInviteRepository(env.db)
-		handler = grpc.NewInviteServiceHandler(application.NewInviteService(repo, env.users, time.Hour))
+		handler = grpc.NewInviteServiceHandler(application.NewInviteService(repo, env.users, env.campaigns, time.Hour))
 
 		_, adminClaims = env.loginAs(ctx, env.createUser(ctx, password, "admin"))
 		_, userClaims = env.loginAs(ctx, env.createUser(ctx, password, "user"))
@@ -197,6 +197,50 @@ var _ = Describe("InviteServiceHandler", func() {
 			wg.Wait()
 
 			Expect(succeeded).To(Equal(1))
+		})
+	})
+	Describe("by a gm", func() {
+		var gmClaims *authentication.JWTClaims
+
+		BeforeEach(func(ctx SpecContext) {
+			_, gmClaims = env.loginAs(ctx, env.createUser(ctx, password, "gm"))
+		})
+
+		It("only lists and revokes their own invites", func(ctx SpecContext) {
+			others, err := create(as(ctx, adminClaims), time.Hour)
+			Expect(err).ShouldNot(HaveOccurred())
+			own, err := create(as(ctx, gmClaims), time.Hour)
+			Expect(err).ShouldNot(HaveOccurred())
+
+			listed, err := handler.List(as(ctx, gmClaims), connect.NewRequest(&usersv1.ListInvitesRequest{}))
+			Expect(err).ShouldNot(HaveOccurred())
+			Expect(listed.Msg.GetInvites()).To(ConsistOf(HaveField("Id", own.GetId())))
+
+			_, err = handler.Revoke(as(ctx, gmClaims), connect.NewRequest(&usersv1.RevokeInviteRequest{Id: others.GetId()}))
+			Expect(err).To(HaveConnectCode(connect.CodeNotFound))
+			_, err = handler.Revoke(as(ctx, gmClaims), connect.NewRequest(&usersv1.RevokeInviteRequest{Id: own.GetId()}))
+			Expect(err).ShouldNot(HaveOccurred())
+		})
+
+		It("adds the new account to the campaign of the invite", func(ctx SpecContext) {
+			campaign := &models.Campaign{Name: "Fellowship"}
+			Expect(env.campaigns.Create(ctx, campaign)).To(Succeed())
+
+			resp, err := handler.Create(as(ctx, gmClaims), connect.NewRequest(&usersv1.CreateInviteRequest{CampaignId: campaign.ID}))
+			Expect(err).ShouldNot(HaveOccurred())
+			accepted, err := handler.Accept(ctx, connect.NewRequest(&usersv1.AcceptInviteRequest{
+				Id: resp.Msg.GetInvite().GetId(), Username: "frodo-" + util_test.CreateUserID(), Password: password,
+			}))
+			Expect(err).ShouldNot(HaveOccurred())
+
+			stored, err := env.campaigns.Get(ctx, campaign.ID)
+			Expect(err).ShouldNot(HaveOccurred())
+			Expect(stored.Users).To(ConsistOf(HaveField("ID", accepted.Msg.GetUser().GetId())))
+		})
+
+		It("refuses an invite for a campaign that doesn't exist", func(ctx SpecContext) {
+			_, err := handler.Create(as(ctx, gmClaims), connect.NewRequest(&usersv1.CreateInviteRequest{CampaignId: "nope"}))
+			Expect(err).To(HaveConnectCode(connect.CodeNotFound))
 		})
 	})
 })

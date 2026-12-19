@@ -1,0 +1,58 @@
+syntax = "proto3";
+package campaigns.v1;
+
+option go_package = "github.com/DaanV2/mechanus/server/proto/campaigns/v1;campaignsv1";
+
+// Characters belong to a campaign and to one of its players
+service CharacterService {
+  // Create a character. Members create their own, GMs and admins also for another member
+  rpc Create(CreateCharacterRequest) returns (CreateCharacterResponse) {}
+  // List the characters of a campaign, only available to GMs, admins and members of the campaign.
+  // Without a campaign it lists every character, which requires the gm role
+  rpc List(ListCharactersRequest) returns (ListCharactersResponse) {}
+  // Rename a character, only available to its player, GMs and admins
+  rpc Rename(RenameCharacterRequest) returns (RenameCharacterResponse) {}
+  // Delete a character, only available to its player, GMs and admins
+  rpc Delete(DeleteCharacterRequest) returns (DeleteCharacterResponse) {}
+}
+
+message CreateCharacterRequest {
+  string campaign_id = 1; // The campaign UUID
+  string name = 2; // The name of the character
+  string owner_id = 3; // The player the character belongs to, empty for the caller
+}
+
+message CreateCharacterResponse {
+  Character character = 1;
+}
+
+message ListCharactersRequest {
+  string campaign_id = 1; // The campaign UUID, empty for every campaign
+}
+
+message ListCharactersResponse {
+  repeated Character characters = 1;
+}
+
+message RenameCharacterRequest {
+  string id = 1; // The character UUID
+  string name = 2; // The new name, cannot be empty
+}
+
+message RenameCharacterResponse {
+  Character character = 1;
+}
+
+message DeleteCharacterRequest {
+  string id = 1; // The character UUID
+}
+
+message DeleteCharacterResponse {}
+
+message Character {
+  string id = 1; // The character UUID
+  string name = 2; // The character name
+  string campaign_id = 3; // The campaign the character is part of
+  string owner_id = 4; // The player the character belongs to
+  bool can_manage = 5; // Whenever the calling user may rename and delete the character
+}

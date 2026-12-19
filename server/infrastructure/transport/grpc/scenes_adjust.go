@@ -19,7 +19,7 @@ type adjustment struct {
 
 // Adjust implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) Adjust(ctx context.Context, req *connect.Request[scenesv1.AdjustRequest]) (*connect.Response[scenesv1.AdjustResponse], error) {
-	if _, err := requireRole(ctx, roles.User); err != nil {
+	if _, err := requireRole(ctx, roles.GM); err != nil {
 		return nil, err
 	}
 
@@ -50,7 +50,7 @@ func (s *SceneServiceHandler) adjust(ctx context.Context, a adjustment) (*connec
 
 // ClearAdjustment implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) ClearAdjustment(ctx context.Context, req *connect.Request[scenesv1.ClearAdjustmentRequest]) (*connect.Response[scenesv1.ClearAdjustmentResponse], error) {
-	if _, err := requireRole(ctx, roles.User); err != nil {
+	if _, err := requireRole(ctx, roles.GM); err != nil {
 		return nil, err
 	}
 

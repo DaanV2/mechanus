@@ -68,7 +68,8 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	keyManager.WithRotation(authCfg.KeyRotation, jwtService.MaxTokenLifetime())
 	userService := application.NewUserService(userRepo)
 	campaignService := application.NewCampaignService(campaignRepo)
-	inviteService := application.NewInviteService(repositories.NewInviteRepository(db), userService, authCfg.InviteDuration)
+	characterService := application.NewCharacterService(repositories.NewCharacterRepository(db))
+	inviteService := application.NewInviteService(repositories.NewInviteRepository(db), userService, campaignService, authCfg.InviteDuration)
 	screenManager := screens.NewScreenManager()
 	deviceService := application.NewDeviceService(repositories.NewDeviceRepository(db), jwtService, jtiService, screenManager)
 
@@ -101,7 +102,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	screenManager.SetController(screen.NewController(sceneService))
 
 	// Servers
-	websocketHandler := websocket.NewWebsocketHandler(screenManager, jwtService, websocketCfg)
+	websocketHandler := websocket.NewWebsocketHandler(screenManager, jwtService, deviceService.Room(sceneConfigs), websocketCfg)
 
 	identities := authentication.NewIdentityResolver(jwtService)
 	routerConfig := RouterConfig{
@@ -122,14 +123,16 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 			&grpc.LoggingInterceptor{}, // After the authenticator, so failed calls are logged with who made them
 		},
 	}
+	campaignHandler := grpc.NewCampaignServiceHandler(campaignService, userService)
 	routerRpcs := &RouterRPCS{
-		Asset:    grpc.NewAssetServiceHandler(assetManager),
-		Campaign: grpc.NewCampaignServiceHandler(campaignService, userService),
-		Login:    grpc.NewLoginServiceHandler(userService, jwtService, jtiService),
-		Scene:    grpc.NewSceneServiceHandler(sceneService, deviceMonitor, sceneConfigs),
-		User:     grpc.NewUserServiceHandler(userService, jtiService, grpc.UserServiceOptions{SignupEnabled: authCfg.SignupEnabled}),
-		Invite:   grpc.NewInviteServiceHandler(inviteService),
-		Device:   grpc.NewDeviceServiceHandler(identities, deviceService),
+		Asset:     grpc.NewAssetServiceHandler(assetManager),
+		Campaign:  campaignHandler,
+		Character: grpc.NewCharacterServiceHandler(characterService, campaignHandler),
+		Login:     grpc.NewLoginServiceHandler(userService, jwtService, jtiService),
+		Scene:     grpc.NewSceneServiceHandler(sceneService, deviceMonitor, sceneConfigs, characterService, userService),
+		User:      grpc.NewUserServiceHandler(userService, jtiService, grpc.UserServiceOptions{SignupEnabled: authCfg.SignupEnabled}),
+		Invite:    grpc.NewInviteServiceHandler(inviteService),
+		Device:    grpc.NewDeviceServiceHandler(identities, deviceService),
 	}
 
 	router, err := CreateRouter(routerSetup, routerRpcs, routerConfig)

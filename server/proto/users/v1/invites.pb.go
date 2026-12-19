@@ -26,8 +26,10 @@ type CreateInviteRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// How long the invite stays valid in seconds, 0 uses the server default. Capped by the server
 	ValidForSeconds int64 `protobuf:"varint,1,opt,name=valid_for_seconds,json=validForSeconds,proto3" json:"valid_for_seconds,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// The campaign the new account joins on sign-up, empty for none
+	CampaignId    string `protobuf:"bytes,2,opt,name=campaign_id,json=campaignId,proto3" json:"campaign_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CreateInviteRequest) Reset() {
@@ -65,6 +67,13 @@ func (x *CreateInviteRequest) GetValidForSeconds() int64 {
 		return x.ValidForSeconds
 	}
 	return 0
+}
+
+func (x *CreateInviteRequest) GetCampaignId() string {
+	if x != nil {
+		return x.CampaignId
+	}
+	return ""
 }
 
 type CreateInviteResponse struct {
@@ -478,9 +487,11 @@ type Invite struct {
 	// The invite ID, also the secret part of the invite link
 	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	// The ID of the user who created the invite
-	CreatedBy     string                 `protobuf:"bytes,2,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	CreatedBy string                 `protobuf:"bytes,2,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
+	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	ExpiresAt *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// The campaign the new account joins on sign-up, empty for none
+	CampaignId    string `protobuf:"bytes,5,opt,name=campaign_id,json=campaignId,proto3" json:"campaign_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -543,13 +554,22 @@ func (x *Invite) GetExpiresAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *Invite) GetCampaignId() string {
+	if x != nil {
+		return x.CampaignId
+	}
+	return ""
+}
+
 var File_users_v1_invites_proto protoreflect.FileDescriptor
 
 const file_users_v1_invites_proto_rawDesc = "" +
 	"\n" +
-	"\x16users/v1/invites.proto\x12\busers.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14users/v1/users.proto\"A\n" +
+	"\x16users/v1/invites.proto\x12\busers.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14users/v1/users.proto\"b\n" +
 	"\x13CreateInviteRequest\x12*\n" +
-	"\x11valid_for_seconds\x18\x01 \x01(\x03R\x0fvalidForSeconds\"@\n" +
+	"\x11valid_for_seconds\x18\x01 \x01(\x03R\x0fvalidForSeconds\x12\x1f\n" +
+	"\vcampaign_id\x18\x02 \x01(\tR\n" +
+	"campaignId\"@\n" +
 	"\x14CreateInviteResponse\x12(\n" +
 	"\x06invite\x18\x01 \x01(\v2\x10.users.v1.InviteR\x06invite\"\x14\n" +
 	"\x12ListInvitesRequest\"A\n" +
@@ -569,7 +589,7 @@ const file_users_v1_invites_proto_rawDesc = "" +
 	"\busername\x18\x02 \x01(\tR\busername\x12\x1a\n" +
 	"\bpassword\x18\x03 \x01(\tR\bpassword\":\n" +
 	"\x14AcceptInviteResponse\x12\"\n" +
-	"\x04user\x18\x01 \x01(\v2\x0e.users.v1.UserR\x04user\"\xad\x01\n" +
+	"\x04user\x18\x01 \x01(\v2\x0e.users.v1.UserR\x04user\"\xce\x01\n" +
 	"\x06Invite\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -577,7 +597,9 @@ const file_users_v1_invites_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt2\xff\x02\n" +
+	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12\x1f\n" +
+	"\vcampaign_id\x18\x05 \x01(\tR\n" +
+	"campaignId2\xff\x02\n" +
 	"\rInviteService\x12I\n" +
 	"\x06Create\x12\x1d.users.v1.CreateInviteRequest\x1a\x1e.users.v1.CreateInviteResponse\"\x00\x12E\n" +
 	"\x04List\x12\x1c.users.v1.ListInvitesRequest\x1a\x1d.users.v1.ListInvitesResponse\"\x00\x12I\n" +

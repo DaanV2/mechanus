@@ -7,7 +7,7 @@ service UserService {
   // Create a new account. Requires the admin role, unless open sign-up is enabled on the server
   rpc Create(CreateAccountRequest) returns (CreateAccountResponse) {}
   rpc Get(GetUserRequest) returns (GetUserResponse) {}
-  // List all users, requires the admin role
+  // List all users, requires the gm role. Roles are only filled in for admins
   rpc List(ListUsersRequest) returns (ListUsersResponse) {}
   // Reset the password of a user to a new one, requires the admin role. Signs out all sessions of that user
   rpc ResetPassword(ResetPasswordRequest) returns (ResetPasswordResponse) {}

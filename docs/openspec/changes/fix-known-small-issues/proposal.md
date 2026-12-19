@@ -13,6 +13,7 @@ Parking lot (no milestone). Small problems noted in pull requests and not fixed 
 - The server exits with an error when it cannot listen (port in use, bad certificate); today it logs it and keeps running without serving (found while adding observability)
 - Concurrent changes on SQLite don't fail with "database is locked": with several Playwright workers, creating a campaign answered `internal` with `SQLITE_BUSY` (found while extending observability)
 - The web client works on another port than 8080: `GRPC_PORT` in `client/src/lib/config/urls.ts` is hardcoded, so with another `server.port` it calls the wrong server (found while extending observability)
+- A failed call is logged once: some campaign and user handlers log an internal error that the logging interceptor logs again (found while merging the GM role)
 
 ## Capabilities
 

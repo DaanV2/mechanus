@@ -54,7 +54,7 @@ type UserServiceClient interface {
 	// Create a new account. Requires the admin role, unless open sign-up is enabled on the server
 	Create(context.Context, *connect.Request[v1.CreateAccountRequest]) (*connect.Response[v1.CreateAccountResponse], error)
 	Get(context.Context, *connect.Request[v1.GetUserRequest]) (*connect.Response[v1.GetUserResponse], error)
-	// List all users, requires the admin role
+	// List all users, requires the gm role. Roles are only filled in for admins
 	List(context.Context, *connect.Request[v1.ListUsersRequest]) (*connect.Response[v1.ListUsersResponse], error)
 	// Reset the password of a user to a new one, requires the admin role. Signs out all sessions of that user
 	ResetPassword(context.Context, *connect.Request[v1.ResetPasswordRequest]) (*connect.Response[v1.ResetPasswordResponse], error)
@@ -160,7 +160,7 @@ type UserServiceHandler interface {
 	// Create a new account. Requires the admin role, unless open sign-up is enabled on the server
 	Create(context.Context, *connect.Request[v1.CreateAccountRequest]) (*connect.Response[v1.CreateAccountResponse], error)
 	Get(context.Context, *connect.Request[v1.GetUserRequest]) (*connect.Response[v1.GetUserResponse], error)
-	// List all users, requires the admin role
+	// List all users, requires the gm role. Roles are only filled in for admins
 	List(context.Context, *connect.Request[v1.ListUsersRequest]) (*connect.Response[v1.ListUsersResponse], error)
 	// Reset the password of a user to a new one, requires the admin role. Signs out all sessions of that user
 	ResetPassword(context.Context, *connect.Request[v1.ResetPasswordRequest]) (*connect.Response[v1.ResetPasswordResponse], error)

@@ -104,7 +104,7 @@ var _ = Describe("UserServiceHandler", func() {
 	})
 
 	Describe("List", func() {
-		It("requires an admin", func(ctx SpecContext) {
+		It("requires the gm role", func(ctx SpecContext) {
 			_, err := handler.List(ctx, connect.NewRequest(&usersv1.ListUsersRequest{}))
 			Expect(err).To(HaveConnectCode(connect.CodeUnauthenticated))
 
@@ -114,6 +114,18 @@ var _ = Describe("UserServiceHandler", func() {
 			resp, err := handler.List(as(ctx, adminClaims), connect.NewRequest(&usersv1.ListUsersRequest{}))
 			Expect(err).ShouldNot(HaveOccurred())
 			Expect(resp.Msg.GetUsers()).To(HaveLen(3))
+		})
+
+		It("leaves the roles out for a gm", func(ctx SpecContext) {
+			gm := env.createUser(ctx, password, "gm")
+			_, gmClaims := env.loginAs(ctx, gm)
+
+			resp, err := handler.List(as(ctx, gmClaims), connect.NewRequest(&usersv1.ListUsersRequest{}))
+			Expect(err).ShouldNot(HaveOccurred())
+			Expect(resp.Msg.GetUsers()).To(HaveLen(4))
+			for _, listed := range resp.Msg.GetUsers() {
+				Expect(listed.GetRoles()).To(BeEmpty())
+			}
 		})
 	})
 

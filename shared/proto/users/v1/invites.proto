@@ -8,11 +8,11 @@ option go_package = "github.com/DaanV2/mechanus/server/proto/users/v1;usersv1";
 
 // Invites let a new player create their own account through a link, without open sign-up
 service InviteService {
-  // Create a single use invite, requires the admin role
+  // Create a single use invite, requires the gm role
   rpc Create(CreateInviteRequest) returns (CreateInviteResponse) {}
-  // List the invites that can still be used, requires the admin role
+  // List the invites that can still be used, requires the gm role. Only admins see the invites of others
   rpc List(ListInvitesRequest) returns (ListInvitesResponse) {}
-  // Revoke an invite so it can't be used anymore, requires the admin role
+  // Revoke an invite so it can't be used anymore, requires the gm role. Only admins revoke the invites of others
   rpc Revoke(RevokeInviteRequest) returns (RevokeInviteResponse) {}
   // Check whenever an invite can still be used, needs no login
   rpc Check(CheckInviteRequest) returns (CheckInviteResponse) {}
@@ -23,6 +23,8 @@ service InviteService {
 message CreateInviteRequest {
   // How long the invite stays valid in seconds, 0 uses the server default. Capped by the server
   int64 valid_for_seconds = 1;
+  // The campaign the new account joins on sign-up, empty for none
+  string campaign_id = 2;
 }
 
 message CreateInviteResponse {
@@ -69,4 +71,6 @@ message Invite {
   string created_by = 2;
   google.protobuf.Timestamp created_at = 3;
   google.protobuf.Timestamp expires_at = 4;
+  // The campaign the new account joins on sign-up, empty for none
+  string campaign_id = 5;
 }

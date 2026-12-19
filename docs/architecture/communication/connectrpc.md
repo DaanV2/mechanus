@@ -9,11 +9,12 @@ Current services:
 | Service           | Proto package  | Purpose                                                                     |
 | ----------------- | -------------- | --------------------------------------------------------------------------- |
 | `LoginService`    | `users/v1`     | Authenticate and issue JWTs                                                 |
-| `UserService`     | `users/v1`     | User CRUD, admin list / password reset                                      |
+| `UserService`     | `users/v1`     | User CRUD, list accounts (GMs get names without roles), admin password reset |
 | `CampaignService` | `campaigns/v1` | Create, get, list, update and (soft) delete campaigns, and list / add / remove their players. Members and admins see a campaign; its owner (creator) and admins manage it; players can leave |
-| `SceneService`    | `scenes/v1`    | GM scene control: list scenes, activate a scene, switch variant, get the active scene with its entities, reveal / hide / spawn / remove / move entities, reset a scene to its config, the status of the room's devices (any logged-in user) |
+| `CharacterService` | `campaigns/v1` | Characters of a campaign: create, list (of one campaign, or all for a GM), rename, delete |
+| `SceneService`    | `scenes/v1`    | GM scene control: list scenes, activate a scene, switch variant, get the active scene with its entities, reveal / hide / spawn / remove / move entities, link them to characters, set who controls them, lock player movement, reset a scene to its config, the status of the room's devices (GM) |
 | `DeviceService`   | `devices/v1`   | Pair a device (server stream) and refresh its tokens without a login; confirm a pairing, list, revoke and bind devices as an admin |
-| `AssetService`    | `assets/v1`    | List, rename and delete scene and shared assets (any logged-in user). Uploads are plain HTTP, see [scene assets](./assets.md) |
+| `AssetService`    | `assets/v1`    | List, rename and delete scene and shared assets (GM). Uploads are plain HTTP, see [scene assets](./assets.md) |
 
 ConnectRPC is called from the browser using either the Connect protocol or gRPC-web over HTTP/2. A gRPC reflection endpoint and gRPC health endpoint are available for tooling and infrastructure probes.
 

@@ -69,7 +69,6 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 **Goal**: a full combat encounter can be run on the table: tokens move, fog is revealed, initiative is tracked, and players see only what they should.
 
-- [`add-token-control`](./changes/add-token-control/)
 - [`add-fog-of-war`](./changes/add-fog-of-war/)
 - [`add-game-primitives`](./changes/add-game-primitives/): resource bars, conditions, initiative, stats, initiative / portrait overlays
 - [`add-info-board-view`](./changes/add-info-board-view/)
@@ -91,7 +90,6 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 **Goal**: campaigns, players and sessions are managed in the app, and a campaign's session continues exactly where it left off. Campaign management is done.
 
-- [`link-characters-to-entities`](./changes/link-characters-to-entities/)
 - [`add-campaign-sessions`](./changes/add-campaign-sessions/): session per campaign, active scene survives restarts
 
 ### M6 — Polish & release
@@ -101,10 +99,6 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 - [`add-client-server-discovery`](./changes/add-client-server-discovery/)
 - [`add-user-documentation`](./changes/add-user-documentation/)
 - [`docs-site`](./changes/docs-site/): GitHub Pages docs site (SvelteKit), docs reorganised by audience, `config schema` command and config builder
-
-### Cross-cutting
-
-- [`add-gm-role`](./changes/add-gm-role/): the GM role that several "until a GM role exists" decisions wait on (scene control, asset management, invites into a campaign, campaign management, per-screen access)
 
 ### Parking lot
 

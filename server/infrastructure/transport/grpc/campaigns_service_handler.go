@@ -66,11 +66,11 @@ func (c *CampaignServiceHandler) Create(ctx context.Context, req *connect.Reques
 		return nil, connect.NewError(connect.CodePermissionDenied, xerrors.ErrNotExist)
 	}
 
-	return c.create(ctx, user, name, strings.TrimSpace(req.Msg.GetDescription()))
+	return c.create(ctx, jwt, user, name, strings.TrimSpace(req.Msg.GetDescription()))
 }
 
 // create makes a campaign owned by the user, the caller has done the checks.
-func (c *CampaignServiceHandler) create(ctx context.Context, user *models.User, name, description string) (*connect.Response[campaignsv1.CreateCampaignResponse], error) {
+func (c *CampaignServiceHandler) create(ctx context.Context, jwt authentication.JWTContext, user *models.User, name, description string) (*connect.Response[campaignsv1.CreateCampaignResponse], error) {
 	campaign := &models.Campaign{Name: name, Description: description}
 	if err := c.campaigns.CreateWithUser(ctx, campaign, user); err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -78,7 +78,7 @@ func (c *CampaignServiceHandler) create(ctx context.Context, user *models.User, 
 
 	CampaignLogger.From(ctx, "campaignId", campaign.ID).Info("campaign created")
 
-	return connect.NewResponse(&campaignsv1.CreateCampaignResponse{Campaign: toCampaign(campaign, true)}), nil
+	return connect.NewResponse(&campaignsv1.CreateCampaignResponse{Campaign: toCampaign(jwt, campaign)}), nil
 }
 
 // Get implements campaignsv1connect.CampaignServiceHandler.
@@ -94,7 +94,7 @@ func (c *CampaignServiceHandler) Get(ctx context.Context, req *connect.Request[c
 		return nil, err
 	}
 
-	return connect.NewResponse(&campaignsv1.GetCampaignResponse{Campaign: toCampaign(campaign, canManage(jwt, campaign))}), nil
+	return connect.NewResponse(&campaignsv1.GetCampaignResponse{Campaign: toCampaign(jwt, campaign)}), nil
 }
 
 // List implements campaignsv1connect.CampaignServiceHandler.
@@ -113,7 +113,7 @@ func (c *CampaignServiceHandler) list(ctx context.Context, jwt authentication.JW
 		campaigns []*models.Campaign
 		err       error
 	)
-	if jwt.IsAuthenicatedWithRole(roles.Admin) {
+	if jwt.IsAuthenicatedWithRole(roles.GM) {
 		campaigns, err = c.campaigns.List(ctx)
 	} else {
 		campaigns, err = c.campaigns.ListForUser(ctx, jwt.Claims.User.ID)
@@ -124,7 +124,7 @@ func (c *CampaignServiceHandler) list(ctx context.Context, jwt authentication.JW
 
 	result := make([]*campaignsv1.Campaign, 0, len(campaigns))
 	for _, campaign := range campaigns {
-		result = append(result, toCampaign(campaign, canManage(jwt, campaign)))
+		result = append(result, toCampaign(jwt, campaign))
 	}
 
 	return connect.NewResponse(&campaignsv1.ListCampaignsResponse{Campaigns: result}), nil
@@ -152,13 +152,14 @@ func toMembers(users []*models.User) []*campaignsv1.CampaignMember {
 	return members
 }
 
-func toCampaign(campaign *models.Campaign, manageable bool) *campaignsv1.Campaign {
+func toCampaign(jwt authentication.JWTContext, campaign *models.Campaign) *campaignsv1.Campaign {
 	return &campaignsv1.Campaign{
 		Id:          campaign.ID,
 		Name:        campaign.Name,
 		Description: campaign.Description,
 		OwnerId:     campaign.OwnerID,
-		CanManage:   manageable,
+		CanManage:   canManage(jwt, campaign),
+		CanDelete:   canDelete(jwt, campaign),
 		CreatedAt:   timestamppb.New(campaign.CreatedAt),
 		Members:     toMembers(campaign.Users),
 	}

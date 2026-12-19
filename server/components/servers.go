@@ -55,13 +55,14 @@ type RouterSetup struct {
 
 // RouterRPCS contains the gRPC service handlers for the router.
 type RouterRPCS struct {
-	Asset    assetsv1connect.AssetServiceHandler
-	Campaign campaignsv1connect.CampaignServiceHandler
-	Login    usersv1connect.LoginServiceHandler
-	Scene    scenesv1connect.SceneServiceHandler
-	User     usersv1connect.UserServiceHandler
-	Invite   usersv1connect.InviteServiceHandler
-	Device   devicesv1connect.DeviceServiceHandler
+	Asset     assetsv1connect.AssetServiceHandler
+	Campaign  campaignsv1connect.CampaignServiceHandler
+	Character campaignsv1connect.CharacterServiceHandler
+	Login     usersv1connect.LoginServiceHandler
+	Scene     scenesv1connect.SceneServiceHandler
+	User      usersv1connect.UserServiceHandler
+	Invite    usersv1connect.InviteServiceHandler
+	Device    devicesv1connect.DeviceServiceHandler
 }
 
 // RouterConfig contains the configuration for creating a router.
@@ -83,6 +84,7 @@ func CreateRouter(setup *RouterSetup, rpcs *RouterRPCS, cfgs RouterConfig) (goht
 	reflecter := grpcreflect.NewStaticReflector(
 		assetsv1connect.AssetServiceName,
 		campaignsv1connect.CampaignServiceName,
+		campaignsv1connect.CharacterServiceName,
 		usersv1connect.LoginServiceName,
 		scenesv1connect.SceneServiceName,
 		usersv1connect.UserServiceName,
@@ -101,6 +103,7 @@ func CreateRouter(setup *RouterSetup, rpcs *RouterRPCS, cfgs RouterConfig) (goht
 		// gRPC
 		routers.WithGrpcRoute(assetsv1connect.NewAssetServiceHandler, rpcs.Asset, grpcOpts),
 		routers.WithGrpcRoute(campaignsv1connect.NewCampaignServiceHandler, rpcs.Campaign, grpcOpts),
+		routers.WithGrpcRoute(campaignsv1connect.NewCharacterServiceHandler, rpcs.Character, grpcOpts),
 		routers.WithGrpcRoute(usersv1connect.NewLoginServiceHandler, rpcs.Login, grpcOpts),
 		routers.WithGrpcRoute(scenesv1connect.NewSceneServiceHandler, rpcs.Scene, grpcOpts),
 		routers.WithGrpcRoute(usersv1connect.NewUserServiceHandler, rpcs.User, grpcOpts),

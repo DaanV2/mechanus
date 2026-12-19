@@ -1,8 +1,11 @@
 package models
 
-// Character represents a game character in the database.
+// Character is a player's character in a campaign. Scene entities can be linked to one, which gives
+// its owner control of the entity's token.
 type Character struct {
 	Model
-	Name  string
-	Users []User `gorm:"many2many:user_characters"`
+	Name       string
+	CampaignID string `gorm:"index"`
+	// The player the character belongs to
+	OwnerID string `gorm:"index"`
 }

@@ -103,12 +103,14 @@ A preset is a payload for a custom target that the GM can send during play, show
 version: 1
 name: Living room
 devices:                            # Device ID -> device
-  table-tv: { id: table-tv, name: Table TV, kind: screen, integration: screen }
+  table-tv: { id: table-tv, name: Table TV, kind: screen, integration: screen, player_access: true }
   ceiling: { id: ceiling, name: Ceiling light, kind: light, integration: mqtt }
 bindings:                           # Target -> device IDs
   table: [table-tv]
   ambient: [ceiling]
 ```
+
+Screens belong to the room: GMs and admins open every screen, a paired device its own, and other users only the screen devices with `player_access: true`. A screen a player opens in the browser has to be listed under `devices` with that setting, by its device ID; the player view (`/views/players/`) opens the screen `players`.
 
 Paired screens are registered in the database and can be bound to targets from the app; those bindings are added to the ones in the file. See [integrations.md](./integrations.md) for each integration's `config`.
 

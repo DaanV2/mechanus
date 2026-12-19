@@ -34,12 +34,14 @@ var _ = Describe("Logging a failed scene call", func() {
 	)
 
 	BeforeEach(func(setupCtx SpecContext) {
-		stateStore, err := scenestore.NewDBStateStore(util_test.CreateDatabase(setupCtx))
+		db := util_test.CreateDatabase(setupCtx)
+		stateStore, err := scenestore.NewDBStateStore(db)
 		Expect(err).ToNot(HaveOccurred())
 		configStore, _ := util_test.CreateConfigStore(setupCtx, devices.NewRoom(scenestore.RoomID, "Living room"))
 		service := application.NewSceneService(configStore, stateStore, configStore)
-		handler = grpc.NewSceneServiceHandler(service, brokenStatuses{}, configStore)
-		asUser = withUser(util_test.CreateUser())
+		handler = grpc.NewSceneServiceHandler(service, brokenStatuses{}, configStore,
+			application.NewCharacterService(repositories.NewCharacterRepository(db)), application.NewUserService(repositories.NewUserRepository(db)))
+		asUser = withUser(util_test.CreateGM())
 	})
 
 	interceptor := &grpc.LoggingInterceptor{}

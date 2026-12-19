@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 )
@@ -31,6 +32,10 @@ var (
 	ErrInvalidPosition = errors.New("invalid position")
 	// ErrInvalidCamera is returned for a camera with an invalid center, or a zoom outside [MinZoom, MaxZoom].
 	ErrInvalidCamera = errors.New("invalid camera")
+	// ErrNotController is returned when a user moves an entity they do not control.
+	ErrNotController = errors.New("you do not control this entity")
+	// ErrMovementLocked is returned when a player moves a token while the GM has locked movement.
+	ErrMovementLocked = errors.New("movement is locked")
 )
 
 // EntityState is the runtime status of an entity.
@@ -38,6 +43,12 @@ type EntityState struct {
 	Hidden   bool              `json:"hidden"`             // Hidden from players
 	Removed  bool              `json:"removed"`            // Defeated, fled, or otherwise no longer present
 	Position *vectors.Vector2D `json:"position,omitempty"` // Where it was moved to during play, in grid units. Nil keeps the position from the battle map
+	// The character the GM linked the entity to, empty for none
+	CharacterID string `json:"character_id,omitempty"`
+	// The player of the linked character, kept to take their control away when the link changes
+	CharacterOwnerID string `json:"character_owner_id,omitempty"`
+	// The users besides the GM who may move the entity
+	ControlledBy []string `json:"controlled_by,omitempty"`
 }
 
 // Camera is the part of a battle map a screen shows.
@@ -68,6 +79,8 @@ type State struct {
 	Spawned   []Entity               `json:"spawned,omitempty"`    // Entities added during play that are not in the config
 	Overrides Instructions           `json:"overrides"`            // Live GM adjustments on top of the configured instructions
 	Cameras   map[string]Camera      `json:"cameras,omitempty"`    // Camera per screen target, a target without one shows the whole map
+	// The GM froze token movement by players
+	MovementLocked bool `json:"movement_locked,omitempty"`
 	// LayerGroups is whether the GM shows (true) or hides (false) a group of battle map layers. A group without an entry
 	// is shown, or hidden when the map says it starts hidden.
 	LayerGroups map[string]bool `json:"layer_groups,omitempty"`
@@ -103,6 +116,53 @@ func (s *State) SetHidden(entityID string, hidden bool) error {
 	}
 	es.Hidden = hidden
 	s.Entities[entityID] = es
+
+	return nil
+}
+
+// SetCharacter links an entity to a character, or unlinks it with empty IDs. The character's player
+// gets control of the entity, the player of the character that was linked before loses it.
+func (s *State) SetCharacter(entityID, characterID, ownerID string) error {
+	es, ok := s.Entities[entityID]
+	if !ok || es.Removed {
+		return fmt.Errorf("%q: %w", entityID, ErrEntityNotFound)
+	}
+	controllers := slices.DeleteFunc(slices.Clone(es.ControlledBy), func(id string) bool {
+		return id == es.CharacterOwnerID && id != ownerID
+	})
+	if ownerID != "" && !slices.Contains(controllers, ownerID) {
+		controllers = append(controllers, ownerID)
+	}
+	es.CharacterID = characterID
+	es.CharacterOwnerID = ownerID
+	es.ControlledBy = controllers
+	s.Entities[entityID] = es
+
+	return nil
+}
+
+// SetControllers replaces the users who may move an entity.
+func (s *State) SetControllers(entityID string, userIDs []string) error {
+	es, ok := s.Entities[entityID]
+	if !ok || es.Removed {
+		return fmt.Errorf("%q: %w", entityID, ErrEntityNotFound)
+	}
+	es.ControlledBy = slices.Compact(slices.Sorted(slices.Values(userIDs)))
+	s.Entities[entityID] = es
+
+	return nil
+}
+
+// CheckControl checks a player may move an entity. It doesn't apply to the GM. An entity that doesn't
+// exist is one the player doesn't control, so hidden entities can't be probed for.
+func (s *State) CheckControl(userID, entityID string) error {
+	if s.MovementLocked {
+		return ErrMovementLocked
+	}
+	es, ok := s.Entities[entityID]
+	if !ok || es.Removed || !slices.Contains(es.ControlledBy, userID) {
+		return fmt.Errorf("%q: %w", entityID, ErrNotController)
+	}
 
 	return nil
 }
@@ -164,14 +224,14 @@ func (s *State) SetCamera(target string, camera Camera) error {
 }
 
 // Spawn adds an entity during play (summons, reinforcements, a surprise NPC).
-func (s *State) Spawn(entity Entity) error {
+func (s *State) Spawn(entity *Entity) error {
 	if err := entity.validate(); err != nil {
 		return err
 	}
 	if _, ok := s.Entities[entity.ID]; ok {
 		return fmt.Errorf("%q: %w", entity.ID, ErrEntityExists)
 	}
-	s.Spawned = append(s.Spawned, entity)
+	s.Spawned = append(s.Spawned, *entity)
 	s.Entities[entity.ID] = EntityState{Hidden: entity.Hidden}
 
 	return nil

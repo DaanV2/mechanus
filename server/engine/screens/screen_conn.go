@@ -4,8 +4,10 @@ import (
 	"context"
 	"errors"
 	"net"
+	"slices"
 	"time"
 
+	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
@@ -169,13 +171,20 @@ func (connh *ScreenConn) CloseWith(code websocket.StatusCode, reason string) {
 	}
 }
 
-// CanAccess reports whether the connection may open the screen with the given ID.
-// Screens don't have owners yet, so for now: users may open every screen (GM and player views),
-// a device only its own screen, whose ID is its device ID.
-func (info *ConnectionInfo) CanAccess(screenID string) bool {
+// IsGM reports whether the connection is a user with at least the gm role.
+func (info *ConnectionInfo) IsGM() bool {
+	return info.Type == devices.DeviceTypeUser && slices.ContainsFunc(info.Roles, func(r string) bool {
+		return roles.Role(r).Inherits(roles.GM)
+	})
+}
+
+// CanAccess reports whether the connection may open the screen with the given ID. Screens belong to the room:
+// GMs and admins may open every screen, other users only the ones openToPlayers, a device only its own screen,
+// whose ID is its device ID.
+func (info *ConnectionInfo) CanAccess(screenID string, openToPlayers bool) bool {
 	switch info.Type {
 	case devices.DeviceTypeUser:
-		return true
+		return openToPlayers || info.IsGM()
 	case devices.DeviceTypeDevice:
 		return info.DeviceID != "" && info.DeviceID == screenID
 	case devices.DeviceTypeUnknown:

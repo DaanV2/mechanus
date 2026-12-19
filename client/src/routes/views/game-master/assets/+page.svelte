@@ -166,6 +166,9 @@
     if (!(await userHandler.restore()).loggedin) {
       return goto('/users/login');
     }
+    if (!userHandler.isGM) {
+      return goto('/users/profile');
+    }
 
     try {
       scenes = (await createSceneClient().list({})).scenes;

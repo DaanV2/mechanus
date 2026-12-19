@@ -3,12 +3,15 @@ package grpc
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
+	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	usersv1 "github.com/DaanV2/mechanus/server/proto/users/v1"
 	"github.com/DaanV2/mechanus/server/proto/users/v1/usersv1connect"
@@ -17,11 +20,16 @@ import (
 
 var _ usersv1connect.InviteServiceHandler = &InviteServiceHandler{}
 
+var (
+	// ErrCampaignNotFound is returned when an invite names a campaign that does not exist.
+	ErrCampaignNotFound = errors.New("campaign not found")
+)
+
 const (
 	InviteLogger logging.Prefixed = "grpc-invites"
 )
 
-// InviteServiceHandler lets admins hand out invite links, and new players create their account with one.
+// InviteServiceHandler lets GMs and admins hand out invite links, and new players create their account with one.
 type InviteServiceHandler struct {
 	invites *application.InviteService
 }
@@ -34,40 +42,45 @@ func NewInviteServiceHandler(invites *application.InviteService) *InviteServiceH
 
 // Create implements usersv1connect.InviteServiceHandler.
 func (h *InviteServiceHandler) Create(ctx context.Context, req *connect.Request[usersv1.CreateInviteRequest]) (*connect.Response[usersv1.CreateInviteResponse], error) {
-	jwt, err := requireRole(ctx, roles.Admin)
+	jwt, err := requireRole(ctx, roles.GM)
 	if err != nil {
 		return nil, err
 	}
 
 	validFor := time.Duration(req.Msg.GetValidForSeconds()) * time.Second
 
-	return h.create(ctx, jwt.Claims.User.ID, validFor)
+	return h.create(ctx, jwt.Claims.User.ID, validFor, req.Msg.GetCampaignId())
 }
 
-// create makes an invite on behalf of the admin, the caller has done the checks.
-func (h *InviteServiceHandler) create(ctx context.Context, adminID string, validFor time.Duration) (*connect.Response[usersv1.CreateInviteResponse], error) {
-	invite, err := h.invites.Create(ctx, adminID, validFor)
+// create makes an invite on behalf of the user, the caller has done the checks.
+func (h *InviteServiceHandler) create(ctx context.Context, userID string, validFor time.Duration, campaignID string) (*connect.Response[usersv1.CreateInviteResponse], error) {
+	invite, err := h.invites.Create(ctx, userID, validFor, campaignID)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInternal, err)
+		if persistence.IsNotExist(err) {
+			return nil, connect.NewError(connect.CodeNotFound, ErrCampaignNotFound)
+		}
+
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("creating invite for campaign %q: %w", campaignID, err))
 	}
 
 	// Without the invite ID: holding it is enough to create an account
-	InviteLogger.From(ctx).Info("invite created", "expiresAt", invite.ExpiresAt)
+	InviteLogger.From(ctx).Info("invite created", "expiresAt", invite.ExpiresAt, "campaignId", campaignID)
 
 	return connect.NewResponse(&usersv1.CreateInviteResponse{Invite: toInvite(invite)}), nil
 }
 
 // List implements usersv1connect.InviteServiceHandler.
 func (h *InviteServiceHandler) List(ctx context.Context, _ *connect.Request[usersv1.ListInvitesRequest]) (*connect.Response[usersv1.ListInvitesResponse], error) {
-	if _, err := requireRole(ctx, roles.Admin); err != nil {
+	jwt, err := requireRole(ctx, roles.GM)
+	if err != nil {
 		return nil, err
 	}
 
-	return h.list(ctx)
+	return h.list(ctx, visibleInvites(jwt))
 }
 
-// list returns the usable invites, the caller has done the checks.
-func (h *InviteServiceHandler) list(ctx context.Context) (*connect.Response[usersv1.ListInvitesResponse], error) {
+// list returns the usable invites createdBy made, all of them when empty, the caller has done the checks.
+func (h *InviteServiceHandler) list(ctx context.Context, createdBy string) (*connect.Response[usersv1.ListInvitesResponse], error) {
 	invites, err := h.invites.ListUsable(ctx)
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -75,7 +88,9 @@ func (h *InviteServiceHandler) list(ctx context.Context) (*connect.Response[user
 
 	result := make([]*usersv1.Invite, 0, len(invites))
 	for _, invite := range invites {
-		result = append(result, toInvite(invite))
+		if createdBy == "" || invite.CreatedBy == createdBy {
+			result = append(result, toInvite(invite))
+		}
 	}
 
 	return connect.NewResponse(&usersv1.ListInvitesResponse{Invites: result}), nil
@@ -83,15 +98,27 @@ func (h *InviteServiceHandler) list(ctx context.Context) (*connect.Response[user
 
 // Revoke implements usersv1connect.InviteServiceHandler.
 func (h *InviteServiceHandler) Revoke(ctx context.Context, req *connect.Request[usersv1.RevokeInviteRequest]) (*connect.Response[usersv1.RevokeInviteResponse], error) {
-	if _, err := requireRole(ctx, roles.Admin); err != nil {
+	jwt, err := requireRole(ctx, roles.GM)
+	if err != nil {
 		return nil, err
 	}
 
-	return h.revoke(ctx, req.Msg.GetId())
+	// Someone else's invite answers like one that doesn't exist
+	if createdBy := visibleInvites(jwt); createdBy != "" {
+		invite, err := h.invites.Lookup(ctx, req.Msg.GetId())
+		if errors.Is(err, application.ErrInviteInvalid) || (err == nil && invite.CreatedBy != createdBy) {
+			return nil, connect.NewError(connect.CodeNotFound, application.ErrInviteInvalid)
+		}
+		if err != nil {
+			return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("retrieving invite: %w", err))
+		}
+	}
+
+	return h.revoke(ctx, jwt.Claims.User.ID, req.Msg.GetId())
 }
 
 // revoke ends the invite, the caller has done the checks.
-func (h *InviteServiceHandler) revoke(ctx context.Context, id string) (*connect.Response[usersv1.RevokeInviteResponse], error) {
+func (h *InviteServiceHandler) revoke(ctx context.Context, userID, id string) (*connect.Response[usersv1.RevokeInviteResponse], error) {
 	if err := h.invites.Revoke(ctx, id); err != nil {
 		if errors.Is(err, application.ErrInviteInvalid) {
 			return nil, connect.NewError(connect.CodeNotFound, err)
@@ -100,9 +127,18 @@ func (h *InviteServiceHandler) revoke(ctx context.Context, id string) (*connect.
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 
-	InviteLogger.From(ctx).Info("invite revoked")
+	InviteLogger.From(ctx).Info("invite revoked", "revokedBy", userID)
 
 	return connect.NewResponse(&usersv1.RevokeInviteResponse{}), nil
+}
+
+// visibleInvites is whose invites the caller may list and revoke: admins everyone's (empty), others their own.
+func visibleInvites(jwt authentication.JWTContext) string {
+	if jwt.IsAuthenicatedWithRole(roles.Admin) {
+		return ""
+	}
+
+	return jwt.Claims.User.ID
 }
 
 // Check implements usersv1connect.InviteServiceHandler.
@@ -142,8 +178,8 @@ func (h *InviteServiceHandler) accept(ctx context.Context, inviteID, username, p
 		case errors.Is(err, application.ErrUserAlreadyExists):
 			return nil, connect.NewError(connect.CodeAlreadyExists, application.ErrUserAlreadyExists)
 		case user != nil:
-			// The account exists, only recording who used the invite failed
-			InviteLogger.From(ctx).Warn("account created, but invite use not recorded", "error", err)
+			// The account exists, only recording who used the invite or joining its campaign failed
+			InviteLogger.From(ctx).Warn("account created, but not everything of the invite was applied", "accountId", user.ID, "error", err)
 		default:
 			InviteLogger.From(ctx).Error("error accepting invite", "error", err)
 
@@ -151,16 +187,21 @@ func (h *InviteServiceHandler) accept(ctx context.Context, inviteID, username, p
 		}
 	}
 
-	InviteLogger.From(ctx).Info("account created with invite", "accountId", user.ID)
+	campaignIDs := make([]string, 0, len(user.Campaigns))
+	for _, campaign := range user.Campaigns {
+		campaignIDs = append(campaignIDs, campaign.ID)
+	}
+	InviteLogger.From(ctx).Info("account created with invite", "accountId", user.ID, "campaignIds", campaignIDs)
 
 	return connect.NewResponse(&usersv1.AcceptInviteResponse{User: &usersv1.User{Id: user.ID, Name: user.Username}}), nil
 }
 
 func toInvite(invite *models.Invite) *usersv1.Invite {
 	return &usersv1.Invite{
-		Id:        invite.ID,
-		CreatedBy: invite.CreatedBy,
-		CreatedAt: timestamppb.New(invite.CreatedAt),
-		ExpiresAt: timestamppb.New(invite.ExpiresAt),
+		Id:         invite.ID,
+		CreatedBy:  invite.CreatedBy,
+		CampaignId: invite.CampaignID,
+		CreatedAt:  timestamppb.New(invite.CreatedAt),
+		ExpiresAt:  timestamppb.New(invite.ExpiresAt),
 	}
 }
