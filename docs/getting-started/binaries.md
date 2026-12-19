@@ -150,7 +150,7 @@ Nothing extra is needed. If the machine runs a firewall, open the port, e.g. `su
 Mechanus keeps two kinds of files outside the extracted folder:
 
 - **Config**: what you author: `scenes/`, `rooms/`, `shared/` and an optional `config.yaml`.
-- **State**: what changes while you play: the SQLite database (`db.sqlite`) and screen state.
+- **State**: what changes while you play: the SQLite database (`db.sqlite`).
 
 | OS | Config folder | State folder |
 | --- | --- | --- |
@@ -179,7 +179,7 @@ mechanus/
 ├── mechanus
 ├── web/            written by the server on start
 ├── .config/        scenes/, rooms/, shared/, config.yaml
-└── .local/         db.sqlite, screens/
+└── .local/         db.sqlite
 ```
 
 Always start the server from this folder, or the OS folders are used instead. The guides below assume this layout.

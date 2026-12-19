@@ -18,8 +18,9 @@
   } from 'flowbite-svelte';
   import { onMount } from 'svelte';
 
-  let currentUser: UserState = $state(UserState.LOGGED_OUT);
-  let userData = $derived(currentUser.loggedin ? currentUser.data : undefined);
+  // Unknown until restored, which is also how the prerendered pages show the bar
+  let currentUser = $state<UserState | undefined>(undefined);
+  let userData = $derived(currentUser?.loggedin ? currentUser.data : undefined);
 
   onMount(async () => {
     currentUser = await userHandler.restore();
@@ -68,7 +69,7 @@
         </DropdownGroup>
         <DropdownHeader onclick={logout}>Sign out</DropdownHeader>
       </Dropdown>
-    {:else}
+    {:else if currentUser}
       <Button class="{navButton} flex md:order-3" href="/users/login">Login</Button>
     {/if}
 

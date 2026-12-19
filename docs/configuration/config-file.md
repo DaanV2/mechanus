@@ -32,7 +32,7 @@ Config and user data share the same folder, `%APPDATA%\mechanus` (falls back to 
 
 ## Other folders
 
-Besides config, Mechanus keeps state (such as the SQLite database and screen state) in a state folder:
+Besides config, Mechanus keeps state (the SQLite database) in a state folder:
 
 | OS      | State folder                                                       |
 | ------- | ------------------------------------------------------------------ |

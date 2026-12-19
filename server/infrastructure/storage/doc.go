@@ -1,2 +1,2 @@
-// Package storage stores items by ID in app, state or user storage, backed by either files or the database.
+// Package storage stores items by ID in app, state or user storage, backed by the database.
 package storage

@@ -112,7 +112,8 @@ Changes that don't belong to a milestone yet.
 - [`add-map-walls-and-lights`](./changes/add-map-walls-and-lights/): wall, door and light layers, kept when importing maps; waits on a feature that uses them
 - [`add-terrain-blending`](./changes/add-terrain-blending/): blend the edges between terrain textures of imported Dungeondraft maps
 - [`improve-dungeondraft-render`](./changes/improve-dungeondraft-render/): cave, tiles, paths, water, texts and shadows when importing Dungeondraft maps
-- [`fix-known-small-issues`](./changes/fix-known-small-issues/): development compose uploads, eslint on generated code, nav bar login button, unused storage code, server keeps running when it can't listen
+- [`fix-client-startup-races`](./changes/fix-client-startup-races/): input lost before the client has started, login pages ignore the refresh token
+- [`fix-known-small-issues`](./changes/fix-known-small-issues/): concurrent writes on SQLite fail, the client only works on port 8080
 - [`extend-observability`](./changes/extend-observability/): own metrics and a dashboard, tests that fail on browser errors, one user key in the logs
 - [`speed-up-ci`](./changes/speed-up-ci/): Playwright and arm64 image build times
 - [`push-device-statuses`](./changes/push-device-statuses/): push device status changes to the GM view instead of polling

@@ -52,31 +52,11 @@ func GetStateDir() (string, error) {
 	return getStateDir(mechanus.SERVICE_NAME)
 }
 
-// StorageFolder will return a [GetStateDir] folder appended with the subfolder
-func StorageFolder(subfolder string) string {
-	path, err := GetStateDir()
-	if err != nil {
-		log.Fatal("couldn't setup state directory", "error", err)
-	}
-
-	return filepath.Join(path, subfolder)
-}
-
 // ConfigFolder will return a [GetAppConfigDir] folder appended with the subfolder
 func ConfigFolder(subfolder string) string {
 	path, err := GetAppConfigDir()
 	if err != nil {
 		log.Fatal("couldn't setup app config directory", "error", err)
-	}
-
-	return filepath.Join(path, subfolder)
-}
-
-// UserFolder will return a [GetUserDataDir] folder appended with the subfolder
-func UserFolder(subfolder string) string {
-	path, err := GetAppConfigDir()
-	if err != nil {
-		log.Fatal("couldn't setup user data directory", "error", err)
 	}
 
 	return filepath.Join(path, subfolder)

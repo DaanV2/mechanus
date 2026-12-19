@@ -80,10 +80,16 @@ func ServerWorkload(cmd *cobra.Command, args []string) error {
 	server := cmpts.Server
 
 	// Execute
-	go server.Listen()
+	listenErr := make(chan error, 1)
+	go func() { listenErr <- server.Listen() }()
 
-	// Await termination signal
-	<-cmd.Context().Done()
+	// Await the termination signal, or the server failing to serve. Both shut down the same way, the error
+	// is logged by the caller
+	var lerr error
+	select {
+	case <-cmd.Context().Done():
+	case lerr = <-listenErr:
+	}
 
 	// make a ctx specially for shutdown
 	shutCtx, cancel := context.WithTimeout(context.Background(), time.Minute*1)
@@ -106,5 +112,5 @@ func ServerWorkload(cmd *cobra.Command, args []string) error {
 		log.Error("errors while performing shutdown cleanup calls", "error", serr)
 	}
 
-	return errors.Join(berr, aerr, serr)
+	return errors.Join(lerr, berr, aerr, serr)
 }

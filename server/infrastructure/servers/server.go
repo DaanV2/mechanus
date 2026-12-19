@@ -52,7 +52,9 @@ func NewServer(name string, router http.Handler, conf Config, opts ...Option) *S
 	return result
 }
 
-func (s *Server) Listen() {
+// Listen serves until the server is shut down, which returns nil. An error means the server isn't serving:
+// it couldn't listen (port in use, unreadable certificate) or stopped unexpectedly.
+func (s *Server) Listen() error {
 	var err error
 	if s.conf.TLSEnabled() {
 		log.Infof("Starting %s server: https://%s", s.name, s.server.Addr)
@@ -61,13 +63,11 @@ func (s *Server) Listen() {
 		log.Infof("Starting %s server: http://%s", s.name, s.server.Addr)
 		err = s.server.ListenAndServe()
 	}
-	if err != nil {
-		if errors.Is(err, http.ErrServerClosed) {
-			return
-		}
-
-		log.Errorf("error listening for server: %s %s => %s", s.name, s.server.Addr, err)
+	if errors.Is(err, http.ErrServerClosed) {
+		return nil
 	}
+
+	return fmt.Errorf("error listening for server %s on %s: %w", s.name, s.server.Addr, err)
 }
 
 func (s *Server) Shutdown(ctx context.Context) {

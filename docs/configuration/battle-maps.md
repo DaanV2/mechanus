@@ -234,7 +234,7 @@ The position is where the entity starts. Moving tokens during play is not built 
 
 [`docs/examples/battlemap`](../examples/battlemap) is a small scene to develop against: a tavern with image layers, barrels as an instance group, an NPC with a token, a player with a placeholder token, a hidden enemy, and a `night` variant with another map. It comes with a room binding the `table` target to the device `example-tv`.
 
-`docker compose watch` mounts it into the server. Running the server yourself, copy the folders into a `.config` folder in the directory you start the server from, which then becomes the app config folder (or into your [app config folder](./config-file.md)):
+`docker compose watch` copies it into the server each time the container starts, so after editing it run `docker compose restart mechanus`; uploads and other changes made there are lost when the container is rebuilt. Running the server yourself, copy the folders into a `.config` folder in the directory you start the server from, which then becomes the app config folder (or into your [app config folder](./config-file.md)):
 
 ```bash
 cp -r docs/examples/battlemap/. server/.config/

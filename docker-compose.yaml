@@ -27,11 +27,11 @@ services:
       OTEL_ENABLED: "true"
       OTEL_ENDPOINT: "otel-lgtm:4318"
       OTEL_INSECURE: "true"
+    # Uploads write to the config folder, so it gets a copy of the example files instead of mounting them
+    command: sh -c "mkdir -p .config && cp -r /examples/. .config/ && exec ./mechanus server"
     volumes:
       # The example battle map scene, see docs/configuration/battle-maps.md
-      - ./docs/examples/battlemap/scenes:/app/.config/scenes:ro
-      - ./docs/examples/battlemap/rooms:/app/.config/rooms:ro
-      - ./docs/examples/battlemap/shared:/app/.config/shared:ro
+      - ./docs/examples/battlemap:/examples:ro
     restart: unless-stopped
     networks:
       - mechanus-dev
