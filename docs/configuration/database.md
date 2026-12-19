@@ -97,7 +97,7 @@ DATABASE_DSN="mechanus:secret@tcp(localhost:3306)/mechanus?charset=utf8mb4&parse
 
 ## What is stored where
 
-The database holds users, campaigns, characters, invites, paired devices, issued token IDs, the keys that sign them and a key-value table. That key-value table stores the runtime state of scenes (`scenes.State`, under keys prefixed `state/scene/`).
+The database holds users, campaigns, characters, invites, paired devices, issued token IDs and a key-value table. That key-value table stores the keys that sign the tokens and the runtime state of scenes (`scenes.State`, under keys prefixed `state/scene/`).
 
 Not everything is in the database, and this isn't configurable:
 
