@@ -78,11 +78,8 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 ### M4 — The room comes alive
 
-**Goal**: activating or switching a scene also sets the lights, starts the right music, and triggers custom devices. The driver framework, device statuses and MQTT are done. No fixed order between integrations.
+**Goal**: activating or switching a scene also sets the lights, starts the right music, and triggers custom devices. The driver framework, device statuses and MQTT are done. No fixed order between integrations. Native light drivers (Hue, Home Assistant, Matter) come later, see the [Parking lot](#parking-lot).
 
-- [`add-hue-light-driver`](./changes/add-hue-light-driver/)
-- [`add-home-assistant-light-driver`](./changes/add-home-assistant-light-driver/)
-- [`add-matter-light-driver`](./changes/add-matter-light-driver/)
 - [`add-spotify-music-driver`](./changes/add-spotify-music-driver/): open question on OAuth without a public callback URL
 - [`add-apple-music-driver`](./changes/add-apple-music-driver/)
 - [`add-event-api`](./changes/add-event-api/): open question on token scopes
@@ -118,3 +115,4 @@ Changes that don't belong to a milestone yet.
 - [`speed-up-ci`](./changes/speed-up-ci/): Playwright and arm64 image build times
 - [`push-device-statuses`](./changes/push-device-statuses/): push device status changes to the GM view instead of polling
 - [`add-custom-overlay`](./changes/add-custom-overlay/): draw `custom` overlays on screens
+- [`add-hue-light-driver`](./changes/add-hue-light-driver/), [`add-home-assistant-light-driver`](./changes/add-home-assistant-light-driver/), [`add-matter-light-driver`](./changes/add-matter-light-driver/): native light integrations, moved out of M4 to be built later

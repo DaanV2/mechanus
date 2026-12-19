@@ -2,7 +2,7 @@
 
 ## Why
 
-Milestone M4 (The room comes alive). Scenes can describe lighting but nothing drives real lights yet. Lights: Home Assistant is one of three separate native light integrations (Hue, Home Assistant, Matter), built on the existing driver framework.
+Parking lot (no milestone): moved out of M4, to be built later. Scenes can describe lighting but nothing drives real lights yet. Lights: Home Assistant is one of three separate native light integrations (Hue, Home Assistant, Matter), built on the existing driver framework.
 
 ## What Changes
 
