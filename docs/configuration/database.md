@@ -97,11 +97,11 @@ DATABASE_DSN="mechanus:secret@tcp(localhost:3306)/mechanus?charset=utf8mb4&parse
 
 ## What is stored where
 
-The database holds users, campaigns, characters, invites, paired devices, issued token IDs and a key-value table. That key-value table stores the runtime state of scenes (`scenes.State`, under keys prefixed `state/scene/`).
+The database holds users, campaigns, characters, invites, paired devices, issued token IDs, the keys that sign them and a key-value table. That key-value table stores the runtime state of scenes (`scenes.State`, under keys prefixed `state/scene/`).
 
 Not everything is in the database, and this isn't configurable:
 
 - **Scene and room configuration** (`scenes/`, `rooms/`, `shared/`) are files in the config folder, see [config file](./config-file.md) and [battle maps](./battle-maps.md).
-- **Screen state** is kept as files in the `screens/` folder of the state folder, next to the default SQLite file.
+- **What a screen shows** is only kept in memory: the server builds it from the active scene.
 
-So with PostgreSQL or MySQL you still want to keep (or back up) the state folder.
+The state folder holds nothing but the default SQLite file, so with PostgreSQL or MySQL there is nothing in it to back up.

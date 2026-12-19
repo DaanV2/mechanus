@@ -20,7 +20,7 @@
     TableHead,
     TableHeadCell
   } from 'flowbite-svelte';
-  import { onMount } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import type { Device } from '../../proto/devices/v1/devices_pb';
 
   /** How often the list is updated, to show devices connecting and leaving */
@@ -83,8 +83,11 @@
     }
   }
 
-  onMount(() => {
-    if (!userHandler.current.loggedin) {
+  let poll: ReturnType<typeof setInterval> | undefined;
+  let left = false;
+
+  onMount(async () => {
+    if (!(await userHandler.restore()).loggedin) {
       goto('/users/login');
 
       return;
@@ -95,10 +98,16 @@
       return;
     }
 
-    load();
-    const poll = setInterval(load, POLL_INTERVAL_MS);
+    // The page may have been left while the session was being restored
+    if (left) return;
 
-    return () => clearInterval(poll);
+    load();
+    poll = setInterval(load, POLL_INTERVAL_MS);
+  });
+
+  onDestroy(() => {
+    left = true;
+    clearInterval(poll);
   });
 </script>
 

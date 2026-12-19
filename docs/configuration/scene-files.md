@@ -113,4 +113,4 @@ Battle map files (`*.map.json`) are read every time a screen is instructed.
 
 ## Example
 
-[`docs/examples/battlemap`](../examples/battlemap) holds a working room and scene, mounted by `docker compose watch`.
+[`docs/examples/battlemap`](../examples/battlemap) holds a working room and scene, which `docker compose watch` copies into the server.

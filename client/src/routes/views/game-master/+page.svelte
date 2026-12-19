@@ -140,7 +140,7 @@
   }
 
   onMount(async () => {
-    if (!userHandler.current.loggedin) {
+    if (!(await userHandler.restore()).loggedin) {
       return goto('/users/login');
     }
 

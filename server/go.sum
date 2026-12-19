@@ -310,8 +310,6 @@ github.com/cyphar/filepath-securejoin v0.6.0 h1:BtGB77njd6SVO6VztOHfPxKitJvd/VPT
 github.com/cyphar/filepath-securejoin v0.6.0/go.mod h1:A8hd4EnAeyujCJRrICiOWqjS1AX0a9kM5XL+NwKoYSc=
 github.com/daanv2/go-kit v1.1.1 h1:FjgCF3pKtIMoPKuHlyJKIxQh/rAbqGLYIn3X/lWYO9s=
 github.com/daanv2/go-kit v1.1.1/go.mod h1:UdOz4FqPn+yl3fwQ3DEsI8umxR0Ov1GjK2wxINkW1/c=
-github.com/daanv2/go-locks v1.5.1 h1:e6CAY3pYx9eE9Au8Dle220ZCbHKbfO/34syCvsFA95s=
-github.com/daanv2/go-locks v1.5.1/go.mod h1:R/gksf5ojIR6LXgwX7VfIJ9zpgsNhfP8pq8YqSSTi+g=
 github.com/daixiang0/gci v0.13.7 h1:+0bG5eK9vlI08J+J/NWGbWPTNiXPG4WhNLJOkSxWITQ=
 github.com/daixiang0/gci v0.13.7/go.mod h1:812WVN6JLFY9S6Tv76twqmNqevN0pa3SX3nih0brVzQ=
 github.com/dave/dst v0.28.0 h1:EIEuRC5XmVKuZF2OeyMahXX9ARVt6Xxr8vI0WtIY7K8=

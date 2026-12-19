@@ -63,7 +63,7 @@ In `cmd.exe`, put it on one line or end each line with `^` instead of `` ` ``.
 What each part does:
 
 - `-p 8080:8080` publishes the web app on port 8080 of the host. Use `-p 80:8080` to serve it on the default HTTP port instead.
-- `-v mechanus-data:/app/.local` keeps the SQLite database and screen state in a named volume, so it survives updates. Without it, everything is lost when the container is removed.
+- `-v mechanus-data:/app/.local` keeps the SQLite database in a named volume, so it survives updates. Without it, everything is lost when the container is removed.
 - `INITIALIZE_ADMIN_*` creates the first admin account when the database has none. Leave them out and the server creates `admin` with a random password, printed once in `docker logs mechanus`. Once the account exists these variables are ignored.
 - `--restart unless-stopped` starts the container again after a reboot (as long as Docker itself starts on boot, the default on Linux; enable _Start Docker Desktop when you sign in_ on Windows/macOS).
 
@@ -112,7 +112,7 @@ Inside the container the server runs from `/app`:
 
 | Path | Holds | Mount it? |
 | --- | --- | --- |
-| `/app/.local` | State: the SQLite database (`db.sqlite`) and screen state | Yes, as a volume, or you lose your data on every update |
+| `/app/.local` | State: the SQLite database (`db.sqlite`) | Yes, as a volume, or you lose your data on every update |
 | `/app/.config` | Configuration you author: `scenes/`, `rooms/`, `shared/` and an optional `config.yaml` | Yes, as a bind mount to a folder you edit |
 | `/web` | The web app, part of the image | No |
 

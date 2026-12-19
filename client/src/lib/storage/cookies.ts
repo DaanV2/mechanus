@@ -1,5 +1,3 @@
-import { parseJson } from './json';
-
 type cookieKeys = 'access-token' | 'refresh-token';
 
 export interface CookieOptions {
@@ -30,13 +28,5 @@ export namespace Cookie {
 
   export function remove(key: cookieKeys) {
     document.cookie = `${key}=; path=/; SameSite=Lax; Max-Age=0`;
-  }
-
-  export function getItem<T>(key: cookieKeys): T | null {
-    return parseJson<T>(get(key), `cookie: ${key}`);
-  }
-
-  export function setItem<T>(key: cookieKeys, value: T, options?: CookieOptions) {
-    return set(key, JSON.stringify(value), options);
   }
 }
