@@ -304,6 +304,6 @@ var _ = Describe("example config files", func() {
 
 		room, err := store.CurrentRoom(ctx)
 		Expect(err).ToNot(HaveOccurred())
-		Expect(room.Bindings["table"]).To(Equal([]string{"example-tv"}))
+		Expect(room.Bindings["table"]).To(Equal([]string{"example-tv", "players"}))
 	})
 })
