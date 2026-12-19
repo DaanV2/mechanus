@@ -81,7 +81,14 @@ func (j *Authenticator) validateAndInject(ctx context.Context, headers http.Head
 
 	// Tokens with a limited scope (e.g. refresh only) can't be used to access the API
 	valid := err == nil && claims.HasScope(authentication.ScopeAll)
-	logger := logging.From(ctx).With("user.valid", valid, "user.id", claims.User.ID, "user.name", claims.User.Name)
+	// Every line of the request says who made it, handlers don't add it again. A refused token is not who
+	// made it, so that is a field of its own.
+	logger := logging.From(ctx)
+	if valid {
+		logger = logger.With("userId", claims.User.ID, "userName", claims.User.Name)
+	} else {
+		logger = logger.With("tokenUserId", claims.User.ID)
+	}
 	ctx = authentication.ContextWithJWT(ctx, claims, valid)
 	ctx = logging.Context(ctx, logger)
 	if valid {

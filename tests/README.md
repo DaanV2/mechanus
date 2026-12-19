@@ -58,6 +58,12 @@ To run all tests:
 make test
 ```
 
+### Errors in the Browser
+
+A test fails when a page has an uncaught error or logs one with `console.error`. Import `test` and `expect` from
+`tests/lib/fixtures` (`client/tests/fixtures` in the client), not from `@playwright/test`. A test that provokes an
+error on purpose names it: `test.use({ allowedErrors: /could not refresh the session/ })`.
+
 ### Cleaning Up
 
 To clean up Docker containers and test artifacts:

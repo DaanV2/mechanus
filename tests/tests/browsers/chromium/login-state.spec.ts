@@ -1,20 +1,23 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../../lib/fixtures";
 import { User } from "../../lib/users/create";
 import { login } from "../../lib/users/login";
 
-test.describe("login state of a logged in user", { tag: ["@users"] }, () => {
-  test("the nav bar never offers to log in", async ({ page }) => {
+test.describe("the prerendered page of a logged in user", { tag: ["@users"] }, () => {
+  // The test holds back the client's scripts, so importing them fails
+  test.use({ allowedErrors: /Failed to fetch dynamically imported module/ });
+
+  test("the nav bar does not offer to log in before the client has started", async ({ page }) => {
     await login(page, User.createAdmin());
 
-    await test.step("on the prerendered page, before the client has started", async () => {
-      await page.route("**/_app/**/*.js", (route) => route.abort());
-      await page.goto("/users/invites/");
+    await page.route("**/_app/**/*.js", (route) => route.abort());
+    await page.goto("/users/invites/");
 
-      await expect(page.getByRole("navigation").getByRole("link", { name: "Home" })).toBeAttached();
-      await expect(page.getByRole("navigation").getByRole("link", { name: "Login" })).toHaveCount(0);
-    });
+    await expect(page.getByRole("navigation").getByRole("link", { name: "Home" })).toBeAttached();
+    await expect(page.getByRole("navigation").getByRole("link", { name: "Login" })).toHaveCount(0);
   });
+});
 
+test.describe("login state of a logged in user", { tag: ["@users"] }, () => {
   test("an admin page stays open when only the refresh token is left", async ({ page, context }) => {
     await login(page, User.createAdmin());
 
@@ -27,6 +30,7 @@ test.describe("login state of a logged in user", { tag: ["@users"] }, () => {
     await page.goto("/users/invites/");
     await listed;
 
+    await expect(page.getByRole("button", { name: "Create invite" })).toBeVisible();
     await expect(page.getByRole("navigation").getByRole("link", { name: "Login" })).toHaveCount(0);
     await expect(page).toHaveURL(/\/users\/invites\//);
   });

@@ -21,6 +21,11 @@
 - [x] 4.1 Stop the server with a non-zero exit when listening fails; verify with a unit test that starts a second server on a taken port
 - [x] 4.2 Run `just server lint`, `just server test`, `just server vet` and `just server vulncheck` and fix every reported issue
 
+## 5. Found while extending observability
+
+- [ ] 5.1 Make concurrent writes on SQLite wait instead of failing with `SQLITE_BUSY`; verify with an integration test that writes in parallel on the sqlite backend
+- [ ] 5.2 Let the client call the server on the port it was served from, keeping `vite dev` working; verify by running the server on another port and logging in
+
 ## Workflow follow-up
 
 - Record anything deferred in an open change, then archive this one and update the milestone list in docs/openspec/README.md.

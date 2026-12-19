@@ -1,4 +1,5 @@
-import { expect, Page, test } from "@playwright/test";
+import { Page } from "@playwright/test";
+import { expect, test } from "../../../lib/fixtures";
 import { User } from "../../../lib/users/create";
 
 async function signup(page: Page, user: User) {

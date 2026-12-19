@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test } from "../../lib/fixtures";
 import { callRPC, login as apiLogin } from "../../lib/api/client";
 import { User } from "../../lib/users/create";
 import { login } from "../../lib/users/login";

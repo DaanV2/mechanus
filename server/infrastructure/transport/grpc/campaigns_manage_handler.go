@@ -66,7 +66,7 @@ func (c *CampaignServiceHandler) update(ctx context.Context, jwt authentication.
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 
-	CampaignLogger.From(ctx, "campaignId", campaign.ID, "userId", jwt.Claims.User.ID).Info("campaign updated")
+	CampaignLogger.From(ctx, "campaignId", campaign.ID).Info("campaign updated")
 
 	return connect.NewResponse(&campaignsv1.UpdateCampaignResponse{Campaign: toCampaign(campaign, canManage(jwt, campaign))}), nil
 }
@@ -88,7 +88,7 @@ func (c *CampaignServiceHandler) Delete(ctx context.Context, req *connect.Reques
 
 // delete soft deletes the campaign, the caller has done the checks.
 func (c *CampaignServiceHandler) delete(ctx context.Context, jwt authentication.JWTContext, campaign *models.Campaign) (*connect.Response[campaignsv1.DeleteCampaignResponse], error) {
-	logger := CampaignLogger.From(ctx, "campaignId", campaign.ID, "userId", jwt.Claims.User.ID)
+	logger := CampaignLogger.From(ctx, "campaignId", campaign.ID)
 
 	if err := c.campaigns.Delete(ctx, campaign.ID); err != nil {
 		if persistence.IsNotExist(err) {
