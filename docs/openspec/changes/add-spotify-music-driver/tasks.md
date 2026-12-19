@@ -8,6 +8,7 @@
 - [ ] 1.4 Document setup in docs/configuration/integrations.md
 - [ ] 1.5 Run `just server lint` and `just server test` and fix every reported issue
 - [ ] 1.6 Run `just client lint` and `npm run check` in client/ and fix every reported issue
+- [ ] 1.7 A live volume or play / pause adjustment re-sends the whole instruction: don't restart the playlist when the source is unchanged; verify with a test
 
 ## Workflow follow-up
 

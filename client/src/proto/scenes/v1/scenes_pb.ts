@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file scenes/v1/scenes.proto.
  */
 export const file_scenes_v1_scenes: GenFile = /*@__PURE__*/
-  fileDesc("ChZzY2VuZXMvdjEvc2NlbmVzLnByb3RvEglzY2VuZXMudjEiEwoRTGlzdFNjZW5lc1JlcXVlc3QiaQoSTGlzdFNjZW5lc1Jlc3BvbnNlEiAKBnNjZW5lcxgBIAMoCzIQLnNjZW5lcy52MS5TY2VuZRIxCg1jb25maWdfZXJyb3JzGAIgAygLMhouc2NlbmVzLnYxLkNvbmZpZ0ZpbGVFcnJvciIwCg9Db25maWdGaWxlRXJyb3ISDAoEZmlsZRgBIAEoCRIPCgdtZXNzYWdlGAIgASgJIjwKFEFjdGl2YXRlU2NlbmVSZXF1ZXN0EhAKCHNjZW5lX2lkGAEgASgJEhIKCnZhcmlhbnRfaWQYAiABKAkiVgoVQWN0aXZhdGVTY2VuZVJlc3BvbnNlEiYKBmFjdGl2ZRgBIAEoCzIWLnNjZW5lcy52MS5BY3RpdmVTY2VuZRIVCg1kZXZpY2VfZXJyb3JzGAIgAygJIicKEVNldFZhcmlhbnRSZXF1ZXN0EhIKCnZhcmlhbnRfaWQYASABKAkiUwoSU2V0VmFyaWFudFJlc3BvbnNlEiYKBmFjdGl2ZRgBIAEoCzIWLnNjZW5lcy52MS5BY3RpdmVTY2VuZRIVCg1kZXZpY2VfZXJyb3JzGAIgAygJIhcKFUdldEFjdGl2ZVNjZW5lUmVxdWVzdCJQChZHZXRBY3RpdmVTY2VuZVJlc3BvbnNlEisKBmFjdGl2ZRgBIAEoCzIWLnNjZW5lcy52MS5BY3RpdmVTY2VuZUgAiAEBQgkKB19hY3RpdmUidQoFU2NlbmUSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIkCgh2YXJpYW50cxgEIAMoCzISLnNjZW5lcy52MS5WYXJpYW50EhcKD2RlZmF1bHRfdmFyaWFudBgFIAEoCSJ8CgdWYXJpYW50EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSKgoEdGFncxgDIAMoCzIcLnNjZW5lcy52MS5WYXJpYW50LlRhZ3NFbnRyeRorCglUYWdzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKUAQoLQWN0aXZlU2NlbmUSHwoFc2NlbmUYASABKAsyEC5zY2VuZXMudjEuU2NlbmUSEgoKdmFyaWFudF9pZBgCIAEoCRIjCghlbnRpdGllcxgDIAMoCzIRLnNjZW5lcy52MS5FbnRpdHkSKwoMbGF5ZXJfZ3JvdXBzGAQgAygLMhUuc2NlbmVzLnYxLkxheWVyR3JvdXAiKwoKTGF5ZXJHcm91cBIMCgRuYW1lGAEgASgJEg8KB3Zpc2libGUYAiABKAgiPQobU2V0TGF5ZXJHcm91cFZpc2libGVSZXF1ZXN0Eg0KBWdyb3VwGAEgASgJEg8KB3Zpc2libGUYAiABKAgiXQocU2V0TGF5ZXJHcm91cFZpc2libGVSZXNwb25zZRImCgZhY3RpdmUYASABKAsyFi5zY2VuZXMudjEuQWN0aXZlU2NlbmUSFQoNZGV2aWNlX2Vycm9ycxgCIAMoCSI7ChZTZXRFbnRpdHlIaWRkZW5SZXF1ZXN0EhEKCWVudGl0eV9pZBgBIAEoCRIOCgZoaWRkZW4YAiABKAgiWAoXU2V0RW50aXR5SGlkZGVuUmVzcG9uc2USJgoGYWN0aXZlGAEgASgLMhYuc2NlbmVzLnYxLkFjdGl2ZVNjZW5lEhUKDWRldmljZV9lcnJvcnMYAiADKAkiowEKElNwYXduRW50aXR5UmVxdWVzdBIRCgllbnRpdHlfaWQYASABKAkSIwoEa2luZBgCIAEoDjIVLnNjZW5lcy52MS5FbnRpdHlLaW5kEgwKBG5hbWUYAyABKAkSDgoGaGlkZGVuGAQgASgIEioKCHBvc2l0aW9uGAUgASgLMhMuc2NlbmVzLnYxLlBvc2l0aW9uSACIAQFCCwoJX3Bvc2l0aW9uIlQKE1NwYXduRW50aXR5UmVzcG9uc2USJgoGYWN0aXZlGAEgASgLMhYuc2NlbmVzLnYxLkFjdGl2ZVNjZW5lEhUKDWRldmljZV9lcnJvcnMYAiADKAkiKAoTUmVtb3ZlRW50aXR5UmVxdWVzdBIRCgllbnRpdHlfaWQYASABKAkiVQoUUmVtb3ZlRW50aXR5UmVzcG9uc2USJgoGYWN0aXZlGAEgASgLMhYuc2NlbmVzLnYxLkFjdGl2ZVNjZW5lEhUKDWRldmljZV9lcnJvcnMYAiADKAkiTQoRTW92ZUVudGl0eVJlcXVlc3QSEQoJZW50aXR5X2lkGAEgASgJEiUKCHBvc2l0aW9uGAIgASgLMhMuc2NlbmVzLnYxLlBvc2l0aW9uIlMKEk1vdmVFbnRpdHlSZXNwb25zZRImCgZhY3RpdmUYASABKAsyFi5zY2VuZXMudjEuQWN0aXZlU2NlbmUSFQoNZGV2aWNlX2Vycm9ycxgCIAMoCSIlChFSZXNldFNjZW5lUmVxdWVzdBIQCghzY2VuZV9pZBgBIAEoCSJjChJSZXNldFNjZW5lUmVzcG9uc2USKwoGYWN0aXZlGAEgASgLMhYuc2NlbmVzLnYxLkFjdGl2ZVNjZW5lSACIAQESFQoNZGV2aWNlX2Vycm9ycxgCIAMoCUIJCgdfYWN0aXZlIpABCgZFbnRpdHkSCgoCaWQYASABKAkSIwoEa2luZBgCIAEoDjIVLnNjZW5lcy52MS5FbnRpdHlLaW5kEgwKBG5hbWUYAyABKAkSDgoGaGlkZGVuGAQgASgIEioKCHBvc2l0aW9uGAUgASgLMhMuc2NlbmVzLnYxLlBvc2l0aW9uSACIAQFCCwoJX3Bvc2l0aW9uIiAKCFBvc2l0aW9uEgkKAXgYASABKAESCQoBeRgCIAEoASIbChlMaXN0RGV2aWNlU3RhdHVzZXNSZXF1ZXN0IkYKGkxpc3REZXZpY2VTdGF0dXNlc1Jlc3BvbnNlEigKB2RldmljZXMYASADKAsyFy5zY2VuZXMudjEuRGV2aWNlU3RhdHVzIuMBCgxEZXZpY2VTdGF0dXMSEQoJZGV2aWNlX2lkGAEgASgJEgwKBG5hbWUYAiABKAkSDAoEa2luZBgDIAEoCRITCgtpbnRlZ3JhdGlvbhgEIAEoCRIPCgd0YXJnZXRzGAUgAygJEiUKBXN0YXRlGAYgASgOMhYuc2NlbmVzLnYxLkRldmljZVN0YXRlEg0KBWVycm9yGAcgASgJEi4KCmxhc3RfYXBwbHkYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhgKEGxhc3RfYXBwbHlfZXJyb3IYCSABKAkqhQEKCkVudGl0eUtpbmQSGwoXRU5USVRZX0tJTkRfVU5TUEVDSUZJRUQQABIWChJFTlRJVFlfS0lORF9QTEFZRVIQARITCg9FTlRJVFlfS0lORF9OUEMQAhIVChFFTlRJVFlfS0lORF9FTkVNWRADEhYKEkVOVElUWV9LSU5EX09CSkVDVBAEKl4KC0RldmljZVN0YXRlEhwKGERFVklDRV9TVEFURV9VTlNQRUNJRklFRBAAEhcKE0RFVklDRV9TVEFURV9PTkxJTkUQARIYChRERVZJQ0VfU1RBVEVfT0ZGTElORRACMqsHCgxTY2VuZVNlcnZpY2USRQoETGlzdBIcLnNjZW5lcy52MS5MaXN0U2NlbmVzUmVxdWVzdBodLnNjZW5lcy52MS5MaXN0U2NlbmVzUmVzcG9uc2UiABJPCghBY3RpdmF0ZRIfLnNjZW5lcy52MS5BY3RpdmF0ZVNjZW5lUmVxdWVzdBogLnNjZW5lcy52MS5BY3RpdmF0ZVNjZW5lUmVzcG9uc2UiABJLCgpTZXRWYXJpYW50Ehwuc2NlbmVzLnYxLlNldFZhcmlhbnRSZXF1ZXN0Gh0uc2NlbmVzLnYxLlNldFZhcmlhbnRSZXNwb25zZSIAElIKCUdldEFjdGl2ZRIgLnNjZW5lcy52MS5HZXRBY3RpdmVTY2VuZVJlcXVlc3QaIS5zY2VuZXMudjEuR2V0QWN0aXZlU2NlbmVSZXNwb25zZSIAEloKD1NldEVudGl0eUhpZGRlbhIhLnNjZW5lcy52MS5TZXRFbnRpdHlIaWRkZW5SZXF1ZXN0GiIuc2NlbmVzLnYxLlNldEVudGl0eUhpZGRlblJlc3BvbnNlIgASaQoUU2V0TGF5ZXJHcm91cFZpc2libGUSJi5zY2VuZXMudjEuU2V0TGF5ZXJHcm91cFZpc2libGVSZXF1ZXN0Gicuc2NlbmVzLnYxLlNldExheWVyR3JvdXBWaXNpYmxlUmVzcG9uc2UiABJOCgtTcGF3bkVudGl0eRIdLnNjZW5lcy52MS5TcGF3bkVudGl0eVJlcXVlc3QaHi5zY2VuZXMudjEuU3Bhd25FbnRpdHlSZXNwb25zZSIAElEKDFJlbW92ZUVudGl0eRIeLnNjZW5lcy52MS5SZW1vdmVFbnRpdHlSZXF1ZXN0Gh8uc2NlbmVzLnYxLlJlbW92ZUVudGl0eVJlc3BvbnNlIgASSwoKTW92ZUVudGl0eRIcLnNjZW5lcy52MS5Nb3ZlRW50aXR5UmVxdWVzdBodLnNjZW5lcy52MS5Nb3ZlRW50aXR5UmVzcG9uc2UiABJGCgVSZXNldBIcLnNjZW5lcy52MS5SZXNldFNjZW5lUmVxdWVzdBodLnNjZW5lcy52MS5SZXNldFNjZW5lUmVzcG9uc2UiABJjChJMaXN0RGV2aWNlU3RhdHVzZXMSJC5zY2VuZXMudjEuTGlzdERldmljZVN0YXR1c2VzUmVxdWVzdBolLnNjZW5lcy52MS5MaXN0RGV2aWNlU3RhdHVzZXNSZXNwb25zZSIAQjxaOmdpdGh1Yi5jb20vRGFhblYyL21lY2hhbnVzL3NlcnZlci9wcm90by9zY2VuZXMvdjE7c2NlbmVzdjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("ChZzY2VuZXMvdjEvc2NlbmVzLnByb3RvEglzY2VuZXMudjEiEwoRTGlzdFNjZW5lc1JlcXVlc3QiaQoSTGlzdFNjZW5lc1Jlc3BvbnNlEiAKBnNjZW5lcxgBIAMoCzIQLnNjZW5lcy52MS5TY2VuZRIxCg1jb25maWdfZXJyb3JzGAIgAygLMhouc2NlbmVzLnYxLkNvbmZpZ0ZpbGVFcnJvciIwCg9Db25maWdGaWxlRXJyb3ISDAoEZmlsZRgBIAEoCRIPCgdtZXNzYWdlGAIgASgJIjwKFEFjdGl2YXRlU2NlbmVSZXF1ZXN0EhAKCHNjZW5lX2lkGAEgASgJEhIKCnZhcmlhbnRfaWQYAiABKAkiVgoVQWN0aXZhdGVTY2VuZVJlc3BvbnNlEiYKBmFjdGl2ZRgBIAEoCzIWLnNjZW5lcy52MS5BY3RpdmVTY2VuZRIVCg1kZXZpY2VfZXJyb3JzGAIgAygJIicKEVNldFZhcmlhbnRSZXF1ZXN0EhIKCnZhcmlhbnRfaWQYASABKAkiUwoSU2V0VmFyaWFudFJlc3BvbnNlEiYKBmFjdGl2ZRgBIAEoCzIWLnNjZW5lcy52MS5BY3RpdmVTY2VuZRIVCg1kZXZpY2VfZXJyb3JzGAIgAygJIhcKFUdldEFjdGl2ZVNjZW5lUmVxdWVzdCJQChZHZXRBY3RpdmVTY2VuZVJlc3BvbnNlEisKBmFjdGl2ZRgBIAEoCzIWLnNjZW5lcy52MS5BY3RpdmVTY2VuZUgAiAEBQgkKB19hY3RpdmUidQoFU2NlbmUSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIkCgh2YXJpYW50cxgEIAMoCzISLnNjZW5lcy52MS5WYXJpYW50EhcKD2RlZmF1bHRfdmFyaWFudBgFIAEoCSJ8CgdWYXJpYW50EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSKgoEdGFncxgDIAMoCzIcLnNjZW5lcy52MS5WYXJpYW50LlRhZ3NFbnRyeRorCglUYWdzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKMAgoLQWN0aXZlU2NlbmUSHwoFc2NlbmUYASABKAsyEC5zY2VuZXMudjEuU2NlbmUSEgoKdmFyaWFudF9pZBgCIAEoCRIjCghlbnRpdGllcxgDIAMoCzIRLnNjZW5lcy52MS5FbnRpdHkSKwoMbGF5ZXJfZ3JvdXBzGAQgAygLMhUuc2NlbmVzLnYxLkxheWVyR3JvdXASJgoGbGlnaHRzGAUgAygLMhYuc2NlbmVzLnYxLkxpZ2h0VGFyZ2V0EiUKBW11c2ljGAYgAygLMhYuc2NlbmVzLnYxLk11c2ljVGFyZ2V0EicKBmN1c3RvbRgHIAMoCzIXLnNjZW5lcy52MS5DdXN0b21UYXJnZXQiKwoKTGF5ZXJHcm91cBIMCgRuYW1lGAEgASgJEg8KB3Zpc2libGUYAiABKAgiPQobU2V0TGF5ZXJHcm91cFZpc2libGVSZXF1ZXN0Eg0KBWdyb3VwGAEgASgJEg8KB3Zpc2libGUYAiABKAgiXQocU2V0TGF5ZXJHcm91cFZpc2libGVSZXNwb25zZRImCgZhY3RpdmUYASABKAsyFi5zY2VuZXMudjEuQWN0aXZlU2NlbmUSFQoNZGV2aWNlX2Vycm9ycxgCIAMoCSI7ChZTZXRFbnRpdHlIaWRkZW5SZXF1ZXN0EhEKCWVudGl0eV9pZBgBIAEoCRIOCgZoaWRkZW4YAiABKAgiWAoXU2V0RW50aXR5SGlkZGVuUmVzcG9uc2USJgoGYWN0aXZlGAEgASgLMhYuc2NlbmVzLnYxLkFjdGl2ZVNjZW5lEhUKDWRldmljZV9lcnJvcnMYAiADKAkiowEKElNwYXduRW50aXR5UmVxdWVzdBIRCgllbnRpdHlfaWQYASABKAkSIwoEa2luZBgCIAEoDjIVLnNjZW5lcy52MS5FbnRpdHlLaW5kEgwKBG5hbWUYAyABKAkSDgoGaGlkZGVuGAQgASgIEioKCHBvc2l0aW9uGAUgASgLMhMuc2NlbmVzLnYxLlBvc2l0aW9uSACIAQFCCwoJX3Bvc2l0aW9uIlQKE1NwYXduRW50aXR5UmVzcG9uc2USJgoGYWN0aXZlGAEgASgLMhYuc2NlbmVzLnYxLkFjdGl2ZVNjZW5lEhUKDWRldmljZV9lcnJvcnMYAiADKAkiKAoTUmVtb3ZlRW50aXR5UmVxdWVzdBIRCgllbnRpdHlfaWQYASABKAkiVQoUUmVtb3ZlRW50aXR5UmVzcG9uc2USJgoGYWN0aXZlGAEgASgLMhYuc2NlbmVzLnYxLkFjdGl2ZVNjZW5lEhUKDWRldmljZV9lcnJvcnMYAiADKAkiTQoRTW92ZUVudGl0eVJlcXVlc3QSEQoJZW50aXR5X2lkGAEgASgJEiUKCHBvc2l0aW9uGAIgASgLMhMuc2NlbmVzLnYxLlBvc2l0aW9uIlMKEk1vdmVFbnRpdHlSZXNwb25zZRImCgZhY3RpdmUYASABKAsyFi5zY2VuZXMudjEuQWN0aXZlU2NlbmUSFQoNZGV2aWNlX2Vycm9ycxgCIAMoCSIlChFSZXNldFNjZW5lUmVxdWVzdBIQCghzY2VuZV9pZBgBIAEoCSJjChJSZXNldFNjZW5lUmVzcG9uc2USKwoGYWN0aXZlGAEgASgLMhYuc2NlbmVzLnYxLkFjdGl2ZVNjZW5lSACIAQESFQoNZGV2aWNlX2Vycm9ycxgCIAMoCUIJCgdfYWN0aXZlIpABCgZFbnRpdHkSCgoCaWQYASABKAkSIwoEa2luZBgCIAEoDjIVLnNjZW5lcy52MS5FbnRpdHlLaW5kEgwKBG5hbWUYAyABKAkSDgoGaGlkZGVuGAQgASgIEioKCHBvc2l0aW9uGAUgASgLMhMuc2NlbmVzLnYxLlBvc2l0aW9uSACIAQFCCwoJX3Bvc2l0aW9uIiAKCFBvc2l0aW9uEgkKAXgYASABKAESCQoBeRgCIAEoASIbChlMaXN0RGV2aWNlU3RhdHVzZXNSZXF1ZXN0IkYKGkxpc3REZXZpY2VTdGF0dXNlc1Jlc3BvbnNlEigKB2RldmljZXMYASADKAsyFy5zY2VuZXMudjEuRGV2aWNlU3RhdHVzIuMBCgxEZXZpY2VTdGF0dXMSEQoJZGV2aWNlX2lkGAEgASgJEgwKBG5hbWUYAiABKAkSDAoEa2luZBgDIAEoCRITCgtpbnRlZ3JhdGlvbhgEIAEoCRIPCgd0YXJnZXRzGAUgAygJEiUKBXN0YXRlGAYgASgOMhYuc2NlbmVzLnYxLkRldmljZVN0YXRlEg0KBWVycm9yGAcgASgJEi4KCmxhc3RfYXBwbHkYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhgKEGxhc3RfYXBwbHlfZXJyb3IYCSABKAkiXgoLTGlnaHRUYXJnZXQSDgoGdGFyZ2V0GAEgASgJEgoKAm9uGAIgASgIEg0KBWNvbG9yGAMgASgJEhIKCmJyaWdodG5lc3MYBCABKAESEAoIYWRqdXN0ZWQYBSABKAgidwoLTXVzaWNUYXJnZXQSDgoGdGFyZ2V0GAEgASgJEiYKBmFjdGlvbhgCIAEoDjIWLnNjZW5lcy52MS5NdXNpY0FjdGlvbhIOCgZzb3VyY2UYAyABKAkSDgoGdm9sdW1lGAQgASgBEhAKCGFkanVzdGVkGAUgASgIIlQKDEN1c3RvbVRhcmdldBIOCgZ0YXJnZXQYASABKAkSIgoHcHJlc2V0cxgCIAMoCzIRLnNjZW5lcy52MS5QcmVzZXQSEAoIYWRqdXN0ZWQYAyABKAgiMgoGUHJlc2V0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDgoGYWN0aXZlGAMgASgIIn8KD0xpZ2h0QWRqdXN0bWVudBIOCgZ0YXJnZXQYASABKAkSDwoCb24YAiABKAhIAIgBARIXCgpicmlnaHRuZXNzGAMgASgBSAGIAQESEgoFY29sb3IYBCABKAlIAogBAUIFCgNfb25CDQoLX2JyaWdodG5lc3NCCAoGX2NvbG9yInkKD011c2ljQWRqdXN0bWVudBIOCgZ0YXJnZXQYASABKAkSKwoGYWN0aW9uGAIgASgOMhYuc2NlbmVzLnYxLk11c2ljQWN0aW9uSACIAQESEwoGdm9sdW1lGAMgASgBSAGIAQFCCQoHX2FjdGlvbkIJCgdfdm9sdW1lIowBCg1BZGp1c3RSZXF1ZXN0EisKBWxpZ2h0GAEgASgLMhouc2NlbmVzLnYxLkxpZ2h0QWRqdXN0bWVudEgAEisKBW11c2ljGAIgASgLMhouc2NlbmVzLnYxLk11c2ljQWRqdXN0bWVudEgAEhMKCXByZXNldF9pZBgDIAEoCUgAQgwKCmFkanVzdG1lbnQiTwoOQWRqdXN0UmVzcG9uc2USJgoGYWN0aXZlGAEgASgLMhYuc2NlbmVzLnYxLkFjdGl2ZVNjZW5lEhUKDWRldmljZV9lcnJvcnMYAiADKAkiTQoWQ2xlYXJBZGp1c3RtZW50UmVxdWVzdBIjCgRraW5kGAEgASgOMhUuc2NlbmVzLnYxLlRhcmdldEtpbmQSDgoGdGFyZ2V0GAIgASgJIlgKF0NsZWFyQWRqdXN0bWVudFJlc3BvbnNlEiYKBmFjdGl2ZRgBIAEoCzIWLnNjZW5lcy52MS5BY3RpdmVTY2VuZRIVCg1kZXZpY2VfZXJyb3JzGAIgAygJKoUBCgpFbnRpdHlLaW5kEhsKF0VOVElUWV9LSU5EX1VOU1BFQ0lGSUVEEAASFgoSRU5USVRZX0tJTkRfUExBWUVSEAESEwoPRU5USVRZX0tJTkRfTlBDEAISFQoRRU5USVRZX0tJTkRfRU5FTVkQAxIWChJFTlRJVFlfS0lORF9PQkpFQ1QQBCpeCgtEZXZpY2VTdGF0ZRIcChhERVZJQ0VfU1RBVEVfVU5TUEVDSUZJRUQQABIXChNERVZJQ0VfU1RBVEVfT05MSU5FEAESGAoUREVWSUNFX1NUQVRFX09GRkxJTkUQAipxCgtNdXNpY0FjdGlvbhIcChhNVVNJQ19BQ1RJT05fVU5TUEVDSUZJRUQQABIVChFNVVNJQ19BQ1RJT05fUExBWRABEhYKEk1VU0lDX0FDVElPTl9QQVVTRRACEhUKEU1VU0lDX0FDVElPTl9TVE9QEAMqbwoKVGFyZ2V0S2luZBIbChdUQVJHRVRfS0lORF9VTlNQRUNJRklFRBAAEhUKEVRBUkdFVF9LSU5EX0xJR0hUEAESFQoRVEFSR0VUX0tJTkRfTVVTSUMQAhIWChJUQVJHRVRfS0lORF9DVVNUT00QAzLICAoMU2NlbmVTZXJ2aWNlEkUKBExpc3QSHC5zY2VuZXMudjEuTGlzdFNjZW5lc1JlcXVlc3QaHS5zY2VuZXMudjEuTGlzdFNjZW5lc1Jlc3BvbnNlIgASTwoIQWN0aXZhdGUSHy5zY2VuZXMudjEuQWN0aXZhdGVTY2VuZVJlcXVlc3QaIC5zY2VuZXMudjEuQWN0aXZhdGVTY2VuZVJlc3BvbnNlIgASSwoKU2V0VmFyaWFudBIcLnNjZW5lcy52MS5TZXRWYXJpYW50UmVxdWVzdBodLnNjZW5lcy52MS5TZXRWYXJpYW50UmVzcG9uc2UiABJSCglHZXRBY3RpdmUSIC5zY2VuZXMudjEuR2V0QWN0aXZlU2NlbmVSZXF1ZXN0GiEuc2NlbmVzLnYxLkdldEFjdGl2ZVNjZW5lUmVzcG9uc2UiABJaCg9TZXRFbnRpdHlIaWRkZW4SIS5zY2VuZXMudjEuU2V0RW50aXR5SGlkZGVuUmVxdWVzdBoiLnNjZW5lcy52MS5TZXRFbnRpdHlIaWRkZW5SZXNwb25zZSIAEmkKFFNldExheWVyR3JvdXBWaXNpYmxlEiYuc2NlbmVzLnYxLlNldExheWVyR3JvdXBWaXNpYmxlUmVxdWVzdBonLnNjZW5lcy52MS5TZXRMYXllckdyb3VwVmlzaWJsZVJlc3BvbnNlIgASTgoLU3Bhd25FbnRpdHkSHS5zY2VuZXMudjEuU3Bhd25FbnRpdHlSZXF1ZXN0Gh4uc2NlbmVzLnYxLlNwYXduRW50aXR5UmVzcG9uc2UiABJRCgxSZW1vdmVFbnRpdHkSHi5zY2VuZXMudjEuUmVtb3ZlRW50aXR5UmVxdWVzdBofLnNjZW5lcy52MS5SZW1vdmVFbnRpdHlSZXNwb25zZSIAEksKCk1vdmVFbnRpdHkSHC5zY2VuZXMudjEuTW92ZUVudGl0eVJlcXVlc3QaHS5zY2VuZXMudjEuTW92ZUVudGl0eVJlc3BvbnNlIgASRgoFUmVzZXQSHC5zY2VuZXMudjEuUmVzZXRTY2VuZVJlcXVlc3QaHS5zY2VuZXMudjEuUmVzZXRTY2VuZVJlc3BvbnNlIgASPwoGQWRqdXN0Ehguc2NlbmVzLnYxLkFkanVzdFJlcXVlc3QaGS5zY2VuZXMudjEuQWRqdXN0UmVzcG9uc2UiABJaCg9DbGVhckFkanVzdG1lbnQSIS5zY2VuZXMudjEuQ2xlYXJBZGp1c3RtZW50UmVxdWVzdBoiLnNjZW5lcy52MS5DbGVhckFkanVzdG1lbnRSZXNwb25zZSIAEmMKEkxpc3REZXZpY2VTdGF0dXNlcxIkLnNjZW5lcy52MS5MaXN0RGV2aWNlU3RhdHVzZXNSZXF1ZXN0GiUuc2NlbmVzLnYxLkxpc3REZXZpY2VTdGF0dXNlc1Jlc3BvbnNlIgBCPFo6Z2l0aHViLmNvbS9EYWFuVjIvbWVjaGFudXMvc2VydmVyL3Byb3RvL3NjZW5lcy92MTtzY2VuZXN2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message scenes.v1.ListScenesRequest
@@ -305,6 +305,27 @@ export type ActiveScene = Message<"scenes.v1.ActiveScene"> & {
    * @generated from field: repeated scenes.v1.LayerGroup layer_groups = 4;
    */
   layerGroups: LayerGroup[];
+
+  /**
+   * Instructed light targets, sorted
+   *
+   * @generated from field: repeated scenes.v1.LightTarget lights = 5;
+   */
+  lights: LightTarget[];
+
+  /**
+   * Instructed music targets, sorted
+   *
+   * @generated from field: repeated scenes.v1.MusicTarget music = 6;
+   */
+  music: MusicTarget[];
+
+  /**
+   * Custom targets with presets, sorted
+   *
+   * @generated from field: repeated scenes.v1.CustomTarget custom = 7;
+   */
+  custom: CustomTarget[];
 };
 
 /**
@@ -806,6 +827,336 @@ export const DeviceStatusSchema: GenMessage<DeviceStatus> = /*@__PURE__*/
   messageDesc(file_scenes_v1_scenes, 29);
 
 /**
+ * A light target of the active scene and what it is instructed to do
+ *
+ * @generated from message scenes.v1.LightTarget
+ */
+export type LightTarget = Message<"scenes.v1.LightTarget"> & {
+  /**
+   * @generated from field: string target = 1;
+   */
+  target: string;
+
+  /**
+   * @generated from field: bool on = 2;
+   */
+  on: boolean;
+
+  /**
+   * #rrggbb, empty when the scene sets none
+   *
+   * @generated from field: string color = 3;
+   */
+  color: string;
+
+  /**
+   * 0 to 1
+   *
+   * @generated from field: double brightness = 4;
+   */
+  brightness: number;
+
+  /**
+   * Changed live, ClearAdjustment drops the change
+   *
+   * @generated from field: bool adjusted = 5;
+   */
+  adjusted: boolean;
+};
+
+/**
+ * Describes the message scenes.v1.LightTarget.
+ * Use `create(LightTargetSchema)` to create a new message.
+ */
+export const LightTargetSchema: GenMessage<LightTarget> = /*@__PURE__*/
+  messageDesc(file_scenes_v1_scenes, 30);
+
+/**
+ * A music target of the active scene and what it is instructed to do
+ *
+ * @generated from message scenes.v1.MusicTarget
+ */
+export type MusicTarget = Message<"scenes.v1.MusicTarget"> & {
+  /**
+   * @generated from field: string target = 1;
+   */
+  target: string;
+
+  /**
+   * @generated from field: scenes.v1.MusicAction action = 2;
+   */
+  action: MusicAction;
+
+  /**
+   * @generated from field: string source = 3;
+   */
+  source: string;
+
+  /**
+   * 0 to 1
+   *
+   * @generated from field: double volume = 4;
+   */
+  volume: number;
+
+  /**
+   * Changed live, ClearAdjustment drops the change
+   *
+   * @generated from field: bool adjusted = 5;
+   */
+  adjusted: boolean;
+};
+
+/**
+ * Describes the message scenes.v1.MusicTarget.
+ * Use `create(MusicTargetSchema)` to create a new message.
+ */
+export const MusicTargetSchema: GenMessage<MusicTarget> = /*@__PURE__*/
+  messageDesc(file_scenes_v1_scenes, 31);
+
+/**
+ * A custom target of the active scene with its presets
+ *
+ * @generated from message scenes.v1.CustomTarget
+ */
+export type CustomTarget = Message<"scenes.v1.CustomTarget"> & {
+  /**
+   * @generated from field: string target = 1;
+   */
+  target: string;
+
+  /**
+   * @generated from field: repeated scenes.v1.Preset presets = 2;
+   */
+  presets: Preset[];
+
+  /**
+   * Changed live, ClearAdjustment drops the change
+   *
+   * @generated from field: bool adjusted = 3;
+   */
+  adjusted: boolean;
+};
+
+/**
+ * Describes the message scenes.v1.CustomTarget.
+ * Use `create(CustomTargetSchema)` to create a new message.
+ */
+export const CustomTargetSchema: GenMessage<CustomTarget> = /*@__PURE__*/
+  messageDesc(file_scenes_v1_scenes, 32);
+
+/**
+ * A named payload from the scene file for a custom target
+ *
+ * @generated from message scenes.v1.Preset
+ */
+export type Preset = Message<"scenes.v1.Preset"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * Empty when the preset has none
+   *
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * The target is instructed with this preset's payload
+   *
+   * @generated from field: bool active = 3;
+   */
+  active: boolean;
+};
+
+/**
+ * Describes the message scenes.v1.Preset.
+ * Use `create(PresetSchema)` to create a new message.
+ */
+export const PresetSchema: GenMessage<Preset> = /*@__PURE__*/
+  messageDesc(file_scenes_v1_scenes, 33);
+
+/**
+ * Changes to a light target, unset fields are kept as they are
+ *
+ * @generated from message scenes.v1.LightAdjustment
+ */
+export type LightAdjustment = Message<"scenes.v1.LightAdjustment"> & {
+  /**
+   * @generated from field: string target = 1;
+   */
+  target: string;
+
+  /**
+   * @generated from field: optional bool on = 2;
+   */
+  on?: boolean | undefined;
+
+  /**
+   * 0 to 1
+   *
+   * @generated from field: optional double brightness = 3;
+   */
+  brightness?: number | undefined;
+
+  /**
+   * #rrggbb
+   *
+   * @generated from field: optional string color = 4;
+   */
+  color?: string | undefined;
+};
+
+/**
+ * Describes the message scenes.v1.LightAdjustment.
+ * Use `create(LightAdjustmentSchema)` to create a new message.
+ */
+export const LightAdjustmentSchema: GenMessage<LightAdjustment> = /*@__PURE__*/
+  messageDesc(file_scenes_v1_scenes, 34);
+
+/**
+ * Changes to a music target, unset fields are kept as they are
+ *
+ * @generated from message scenes.v1.MusicAdjustment
+ */
+export type MusicAdjustment = Message<"scenes.v1.MusicAdjustment"> & {
+  /**
+   * @generated from field: string target = 1;
+   */
+  target: string;
+
+  /**
+   * Play or pause
+   *
+   * @generated from field: optional scenes.v1.MusicAction action = 2;
+   */
+  action?: MusicAction | undefined;
+
+  /**
+   * 0 to 1
+   *
+   * @generated from field: optional double volume = 3;
+   */
+  volume?: number | undefined;
+};
+
+/**
+ * Describes the message scenes.v1.MusicAdjustment.
+ * Use `create(MusicAdjustmentSchema)` to create a new message.
+ */
+export const MusicAdjustmentSchema: GenMessage<MusicAdjustment> = /*@__PURE__*/
+  messageDesc(file_scenes_v1_scenes, 35);
+
+/**
+ * @generated from message scenes.v1.AdjustRequest
+ */
+export type AdjustRequest = Message<"scenes.v1.AdjustRequest"> & {
+  /**
+   * @generated from oneof scenes.v1.AdjustRequest.adjustment
+   */
+  adjustment: {
+    /**
+     * @generated from field: scenes.v1.LightAdjustment light = 1;
+     */
+    value: LightAdjustment;
+    case: "light";
+  } | {
+    /**
+     * @generated from field: scenes.v1.MusicAdjustment music = 2;
+     */
+    value: MusicAdjustment;
+    case: "music";
+  } | {
+    /**
+     * A preset of one of the scene's custom targets
+     *
+     * @generated from field: string preset_id = 3;
+     */
+    value: string;
+    case: "presetId";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message scenes.v1.AdjustRequest.
+ * Use `create(AdjustRequestSchema)` to create a new message.
+ */
+export const AdjustRequestSchema: GenMessage<AdjustRequest> = /*@__PURE__*/
+  messageDesc(file_scenes_v1_scenes, 36);
+
+/**
+ * @generated from message scenes.v1.AdjustResponse
+ */
+export type AdjustResponse = Message<"scenes.v1.AdjustResponse"> & {
+  /**
+   * @generated from field: scenes.v1.ActiveScene active = 1;
+   */
+  active?: ActiveScene | undefined;
+
+  /**
+   * Devices that could not be instructed; the change happened regardless
+   *
+   * @generated from field: repeated string device_errors = 2;
+   */
+  deviceErrors: string[];
+};
+
+/**
+ * Describes the message scenes.v1.AdjustResponse.
+ * Use `create(AdjustResponseSchema)` to create a new message.
+ */
+export const AdjustResponseSchema: GenMessage<AdjustResponse> = /*@__PURE__*/
+  messageDesc(file_scenes_v1_scenes, 37);
+
+/**
+ * @generated from message scenes.v1.ClearAdjustmentRequest
+ */
+export type ClearAdjustmentRequest = Message<"scenes.v1.ClearAdjustmentRequest"> & {
+  /**
+   * @generated from field: scenes.v1.TargetKind kind = 1;
+   */
+  kind: TargetKind;
+
+  /**
+   * @generated from field: string target = 2;
+   */
+  target: string;
+};
+
+/**
+ * Describes the message scenes.v1.ClearAdjustmentRequest.
+ * Use `create(ClearAdjustmentRequestSchema)` to create a new message.
+ */
+export const ClearAdjustmentRequestSchema: GenMessage<ClearAdjustmentRequest> = /*@__PURE__*/
+  messageDesc(file_scenes_v1_scenes, 38);
+
+/**
+ * @generated from message scenes.v1.ClearAdjustmentResponse
+ */
+export type ClearAdjustmentResponse = Message<"scenes.v1.ClearAdjustmentResponse"> & {
+  /**
+   * @generated from field: scenes.v1.ActiveScene active = 1;
+   */
+  active?: ActiveScene | undefined;
+
+  /**
+   * Devices that could not be instructed; the change happened regardless
+   *
+   * @generated from field: repeated string device_errors = 2;
+   */
+  deviceErrors: string[];
+};
+
+/**
+ * Describes the message scenes.v1.ClearAdjustmentResponse.
+ * Use `create(ClearAdjustmentResponseSchema)` to create a new message.
+ */
+export const ClearAdjustmentResponseSchema: GenMessage<ClearAdjustmentResponse> = /*@__PURE__*/
+  messageDesc(file_scenes_v1_scenes, 39);
+
+/**
  * EntityKind is the role an entity plays in a scene.
  *
  * @generated from enum scenes.v1.EntityKind
@@ -874,6 +1225,72 @@ export enum DeviceState {
  */
 export const DeviceStateSchema: GenEnum<DeviceState> = /*@__PURE__*/
   enumDesc(file_scenes_v1_scenes, 1);
+
+/**
+ * MusicAction is what a music player does.
+ *
+ * @generated from enum scenes.v1.MusicAction
+ */
+export enum MusicAction {
+  /**
+   * @generated from enum value: MUSIC_ACTION_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: MUSIC_ACTION_PLAY = 1;
+   */
+  PLAY = 1,
+
+  /**
+   * @generated from enum value: MUSIC_ACTION_PAUSE = 2;
+   */
+  PAUSE = 2,
+
+  /**
+   * @generated from enum value: MUSIC_ACTION_STOP = 3;
+   */
+  STOP = 3,
+}
+
+/**
+ * Describes the enum scenes.v1.MusicAction.
+ */
+export const MusicActionSchema: GenEnum<MusicAction> = /*@__PURE__*/
+  enumDesc(file_scenes_v1_scenes, 2);
+
+/**
+ * TargetKind is the kind of devices a target instructs, target names are shared across kinds.
+ *
+ * @generated from enum scenes.v1.TargetKind
+ */
+export enum TargetKind {
+  /**
+   * @generated from enum value: TARGET_KIND_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: TARGET_KIND_LIGHT = 1;
+   */
+  LIGHT = 1,
+
+  /**
+   * @generated from enum value: TARGET_KIND_MUSIC = 2;
+   */
+  MUSIC = 2,
+
+  /**
+   * @generated from enum value: TARGET_KIND_CUSTOM = 3;
+   */
+  CUSTOM = 3,
+}
+
+/**
+ * Describes the enum scenes.v1.TargetKind.
+ */
+export const TargetKindSchema: GenEnum<TargetKind> = /*@__PURE__*/
+  enumDesc(file_scenes_v1_scenes, 3);
 
 /**
  * A service for the GM to control which scene the room plays
@@ -981,6 +1398,27 @@ export const SceneService: GenService<{
     methodKind: "unary";
     input: typeof ResetSceneRequestSchema;
     output: typeof ResetSceneResponseSchema;
+  },
+  /**
+   * Change a light or music target of the active scene, or activate a preset of a custom target.
+   * Only the sent fields change; the adjustment is dropped by a variant switch or a reset
+   *
+   * @generated from rpc scenes.v1.SceneService.Adjust
+   */
+  adjust: {
+    methodKind: "unary";
+    input: typeof AdjustRequestSchema;
+    output: typeof AdjustResponseSchema;
+  },
+  /**
+   * Drop the live adjustment of one target, so it follows the active variant again
+   *
+   * @generated from rpc scenes.v1.SceneService.ClearAdjustment
+   */
+  clearAdjustment: {
+    methodKind: "unary";
+    input: typeof ClearAdjustmentRequestSchema;
+    output: typeof ClearAdjustmentResponseSchema;
   },
   /**
    * List the devices of the room with whether they can be reached and how their last instruction went

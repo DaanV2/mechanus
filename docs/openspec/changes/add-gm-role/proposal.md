@@ -7,7 +7,7 @@ Cross-cutting: unblocks the M0 screen access item and revisits M5 campaign decis
 ## What Changes
 
 - New `gm` role, granted by admins
-- Scene control (activate, switch variant, reset, entity controls) limited to GMs and admins
+- Scene control (activate, switch variant, reset, entity controls, live adjustments) limited to GMs and admins
 - Managing assets (list, upload, rename, delete) limited to GMs and admins
 - GMs can create invites; an invite can carry a campaign so the new account joins it on sign-up
 - GMs manage the campaigns they run, alongside the owner and admins

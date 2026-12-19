@@ -8,7 +8,8 @@
 ## 2. Client
 
 - [ ] 2.1 Reproduce the nav bar showing "Login" on `/users/invites/`; fix it with a Playwright test, or note that it can't be reproduced
-- [ ] 2.2 Run `just client lint` and `npm run check` in client/ and fix every reported issue
+- [ ] 2.2 Call the server on the port the page came from, keeping the vite dev server working; verify on a server started on another port
+- [ ] 2.3 Run `just client lint` and `npm run check` in client/ and fix every reported issue
 
 ## 3. Unused storage code
 

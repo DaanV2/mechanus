@@ -2,7 +2,7 @@
 
 ## Why
 
-Milestone M4 (The room comes alive). When a scene change leaves a target without an instruction (`Transition.Released`), its device keeps whatever it was doing; there is no defined behaviour.
+Milestone M4 (The room comes alive). When a scene change leaves a target without an instruction (`Transition.Released`), its device keeps whatever it was doing; there is no defined behaviour. Dropping a live adjustment of a custom target that only some variants instruct releases it too.
 
 ## What Changes
 

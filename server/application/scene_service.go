@@ -213,6 +213,41 @@ func (s *SceneService) Adjust(ctx context.Context, overrides scenes.Instructions
 	})
 }
 
+// ApplyAdjustment changes one target of the active scene, keeping the rest of its instruction. The change is
+// made on the instructions as they are now, so two quick changes don't undo each other.
+func (s *SceneService) ApplyAdjustment(ctx context.Context, adjustment scenes.Adjustment) (*scenes.Transition, error) {
+	ctx, span := startSpan(ctx, "scenes.ApplyAdjustment")
+	defer span.End()
+
+	s.lock.Lock()
+	defer s.lock.Unlock()
+
+	return s.change(ctx, func(sc *scenes.Scene) error { return sc.Apply(adjustment) })
+}
+
+// ClearAdjustment drops the live adjustment of one target of the active scene.
+func (s *SceneService) ClearAdjustment(ctx context.Context, kind devices.Kind, target string) (*scenes.Transition, error) {
+	ctx, span := startSpan(ctx, "scenes.ClearAdjustment", attrDeviceKind.String(string(kind)), attrSceneTarget.String(target))
+	defer span.End()
+
+	s.lock.Lock()
+	defer s.lock.Unlock()
+
+	return s.change(ctx, func(sc *scenes.Scene) error { return sc.ClearAdjustment(kind, target) })
+}
+
+// ActiveTargets returns what can be adjusted in the active scene, zero when no scene is active.
+func (s *SceneService) ActiveTargets() (scenes.Targets, error) {
+	s.lock.Lock()
+	defer s.lock.Unlock()
+
+	if s.active == nil {
+		return scenes.Targets{}, nil
+	}
+
+	return s.active.Targets()
+}
+
 // Reset throws away what happened in a scene during play, so it starts again from its
 // configuration: spawned entities are gone, moved, hidden and removed entities are back as
 // authored, live adjustments and cameras are cleared, and the default variant is active.

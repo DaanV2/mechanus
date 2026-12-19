@@ -11,6 +11,7 @@ Parking lot (no milestone). Small problems noted in pull requests and not fixed 
 - The nav bar shows "Login" on `/users/invites/` while logged in; seen once, not yet reproduced (from #569)
 - Unused storage code is removed, or gets a user (found while sharing the JSON conversion code): `state.ScreenStorage`, `storage.FileStorage` (whose `Delete` also reports success only when it failed) and the client's `getItem` / `setItem` on `Cookie`, `LocalStorage` and `SessionStorage`. The docs say screen state is kept in the `screens/` state folder, but nothing writes it
 - The server exits with an error when it cannot listen (port in use, bad certificate); today it logs it and keeps running without serving (found while adding observability)
+- The client uses the server's own port instead of a hardcoded 8080 (`client/src/lib/config/urls.ts`), so a server on another `SERVER_PORT` works; the dev setup with vite still reaches 8080 (found while testing live scene adjustments)
 
 ## Capabilities
 

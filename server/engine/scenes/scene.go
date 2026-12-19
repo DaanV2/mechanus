@@ -122,11 +122,15 @@ func (s *Scene) Position(entityID string) (vectors.Vector2D, bool) {
 }
 
 // SetVariant switches the active variant (empty for the default). Live overrides are cleared, as
-// switching variants is a deliberate change of the whole scene's look.
+// switching variants is a deliberate change of the whole scene's look. Choosing the variant that is
+// already active is no switch and keeps them.
 func (s *Scene) SetVariant(variantID string) error {
 	id, err := s.Config.ResolveVariantID(variantID)
 	if err != nil {
 		return err
+	}
+	if id == s.State.VariantID {
+		return nil
 	}
 	s.State.VariantID = id
 	s.State.Overrides = Instructions{}

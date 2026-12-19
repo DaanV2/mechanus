@@ -86,7 +86,6 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 - [`add-apple-music-driver`](./changes/add-apple-music-driver/)
 - [`add-event-api`](./changes/add-event-api/): open question on token scopes
 - [`handle-released-targets`](./changes/handle-released-targets/): open question on reset, stop or keep
-- [`add-live-scene-adjust`](./changes/add-live-scene-adjust/)
 
 ### M5 — Sessions & campaigns
 

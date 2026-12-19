@@ -144,13 +144,21 @@ func (s *SceneServiceHandler) GetActive(ctx context.Context, _ *connect.Request[
 	return connect.NewResponse(&scenesv1.GetActiveSceneResponse{Active: s.active(ctx)}), nil
 }
 
+// active returns the active scene as it is now, nil when no scene is active.
 func (s *SceneServiceHandler) active(ctx context.Context) *scenesv1.ActiveScene {
 	cfg, ref := s.scenes.ActiveConfig()
 	if cfg == nil {
 		return nil
 	}
 
-	return &scenesv1.ActiveScene{Scene: toScene(cfg), VariantId: ref.VariantID, Entities: toEntities(s.scenes.ActiveEntities()), LayerGroups: toLayerGroups(s.scenes.ActiveLayerGroups(ctx))}
+	active := &scenesv1.ActiveScene{Scene: toScene(cfg), VariantId: ref.VariantID, Entities: toEntities(s.scenes.ActiveEntities()), LayerGroups: toLayerGroups(s.scenes.ActiveLayerGroups(ctx))}
+	targets, err := s.scenes.ActiveTargets()
+	if err != nil {
+		SceneLogger.From(ctx, "sceneId", ref.SceneID).Error("could not read the targets of the active scene", "error", err)
+	}
+	addTargets(active, targets)
+
+	return active
 }
 
 // splitDeviceErrors separates device errors from failures of the change itself: when a transition is
@@ -179,11 +187,11 @@ func sceneError(err error) error {
 	switch {
 	case errors.Is(err, scenes.ErrSceneNotFound), errors.Is(err, scenes.ErrVariantNotFound):
 		return connect.NewError(connect.CodeNotFound, err)
-	case errors.Is(err, scenes.ErrEntityNotFound):
+	case errors.Is(err, scenes.ErrEntityNotFound), errors.Is(err, scenes.ErrTargetNotFound), errors.Is(err, scenes.ErrPresetNotFound):
 		return connect.NewError(connect.CodeNotFound, err)
 	case errors.Is(err, scenes.ErrEntityExists):
 		return connect.NewError(connect.CodeAlreadyExists, err)
-	case errors.Is(err, scenestore.ErrInvalidID), errors.Is(err, scenes.ErrInvalidEntity), errors.Is(err, scenes.ErrInvalidPosition), errors.Is(err, scenes.ErrInvalidLayerGroup):
+	case errors.Is(err, scenestore.ErrInvalidID), errors.Is(err, scenes.ErrInvalidEntity), errors.Is(err, scenes.ErrInvalidPosition), errors.Is(err, scenes.ErrInvalidLayerGroup), errors.Is(err, scenes.ErrInvalidAdjustment):
 		return connect.NewError(connect.CodeInvalidArgument, err)
 	case errors.Is(err, application.ErrNoActiveScene):
 		return connect.NewError(connect.CodeFailedPrecondition, err)

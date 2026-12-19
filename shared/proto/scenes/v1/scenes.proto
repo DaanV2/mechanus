@@ -28,6 +28,11 @@ service SceneService {
   // Throw away what happened in a scene during play, so it starts again from its configuration.
   // The active scene is reset in place and the room's devices follow; another scene starts fresh on its next activation
   rpc Reset(ResetSceneRequest) returns (ResetSceneResponse) {}
+  // Change a light or music target of the active scene, or activate a preset of a custom target.
+  // Only the sent fields change; the adjustment is dropped by a variant switch or a reset
+  rpc Adjust(AdjustRequest) returns (AdjustResponse) {}
+  // Drop the live adjustment of one target, so it follows the active variant again
+  rpc ClearAdjustment(ClearAdjustmentRequest) returns (ClearAdjustmentResponse) {}
   // List the devices of the room with whether they can be reached and how their last instruction went
   rpc ListDeviceStatuses(ListDeviceStatusesRequest) returns (ListDeviceStatusesResponse) {}
 }
@@ -91,6 +96,9 @@ message ActiveScene {
   string variant_id = 2; // Empty when the base instructions are active
   repeated Entity entities = 3; // Entities present in the scene, hidden ones included
   repeated LayerGroup layer_groups = 4; // Layer groups of the battle map, with whether they are drawn now
+  repeated LightTarget lights = 5; // Instructed light targets, sorted
+  repeated MusicTarget music = 6; // Instructed music targets, sorted
+  repeated CustomTarget custom = 7; // Custom targets with presets, sorted
 }
 
 // A set of battle map layers that is shown or hidden together
@@ -208,4 +216,90 @@ message DeviceStatus {
   string error = 7; // Why the device is offline
   google.protobuf.Timestamp last_apply = 8; // When the device was last instructed, unset if never
   string last_apply_error = 9; // What went wrong the last time the device was instructed
+}
+
+// A light target of the active scene and what it is instructed to do
+message LightTarget {
+  string target = 1;
+  bool on = 2;
+  string color = 3; // #rrggbb, empty when the scene sets none
+  double brightness = 4; // 0 to 1
+  bool adjusted = 5; // Changed live, ClearAdjustment drops the change
+}
+
+// MusicAction is what a music player does.
+enum MusicAction {
+  MUSIC_ACTION_UNSPECIFIED = 0;
+  MUSIC_ACTION_PLAY = 1;
+  MUSIC_ACTION_PAUSE = 2;
+  MUSIC_ACTION_STOP = 3;
+}
+
+// A music target of the active scene and what it is instructed to do
+message MusicTarget {
+  string target = 1;
+  MusicAction action = 2;
+  string source = 3;
+  double volume = 4; // 0 to 1
+  bool adjusted = 5; // Changed live, ClearAdjustment drops the change
+}
+
+// A custom target of the active scene with its presets
+message CustomTarget {
+  string target = 1;
+  repeated Preset presets = 2;
+  bool adjusted = 3; // Changed live, ClearAdjustment drops the change
+}
+
+// A named payload from the scene file for a custom target
+message Preset {
+  string id = 1;
+  string name = 2; // Empty when the preset has none
+  bool active = 3; // The target is instructed with this preset's payload
+}
+
+// Changes to a light target, unset fields are kept as they are
+message LightAdjustment {
+  string target = 1;
+  optional bool on = 2;
+  optional double brightness = 3; // 0 to 1
+  optional string color = 4; // #rrggbb
+}
+
+// Changes to a music target, unset fields are kept as they are
+message MusicAdjustment {
+  string target = 1;
+  optional MusicAction action = 2; // Play or pause
+  optional double volume = 3; // 0 to 1
+}
+
+message AdjustRequest {
+  oneof adjustment {
+    LightAdjustment light = 1;
+    MusicAdjustment music = 2;
+    string preset_id = 3; // A preset of one of the scene's custom targets
+  }
+}
+
+message AdjustResponse {
+  ActiveScene active = 1;
+  repeated string device_errors = 2; // Devices that could not be instructed; the change happened regardless
+}
+
+// TargetKind is the kind of devices a target instructs, target names are shared across kinds.
+enum TargetKind {
+  TARGET_KIND_UNSPECIFIED = 0;
+  TARGET_KIND_LIGHT = 1;
+  TARGET_KIND_MUSIC = 2;
+  TARGET_KIND_CUSTOM = 3;
+}
+
+message ClearAdjustmentRequest {
+  TargetKind kind = 1;
+  string target = 2;
+}
+
+message ClearAdjustmentResponse {
+  ActiveScene active = 1;
+  repeated string device_errors = 2; // Devices that could not be instructed; the change happened regardless
 }
