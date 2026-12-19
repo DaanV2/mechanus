@@ -8,8 +8,7 @@
 ## 2. Client
 
 - [ ] 2.1 Reproduce the nav bar showing "Login" on `/users/invites/`; fix it with a Playwright test, or note that it can't be reproduced
-- [ ] 2.2 Call the server on the port the page came from, keeping the vite dev server working; verify on a server started on another port
-- [ ] 2.3 Run `just client lint` and `npm run check` in client/ and fix every reported issue
+- [ ] 2.2 Run `just client lint` and `npm run check` in client/ and fix every reported issue
 
 ## 3. Unused storage code
 
@@ -20,6 +19,11 @@
 
 - [ ] 4.1 Stop the server with a non-zero exit when listening fails; verify with a unit test that starts a second server on a taken port
 - [ ] 4.2 Run `just server lint`, `just server test`, `just server vet` and `just server vulncheck` and fix every reported issue
+
+## 5. Found while extending observability
+
+- [ ] 5.1 Make concurrent writes on SQLite wait instead of failing with `SQLITE_BUSY`; verify with an integration test that writes in parallel on the sqlite backend
+- [ ] 5.2 Let the client call the server on the port it was served from, keeping `vite dev` working; verify by running the server on another port and logging in
 
 ## Workflow follow-up
 

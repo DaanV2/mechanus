@@ -48,13 +48,11 @@ func (h *InviteServiceHandler) Create(ctx context.Context, req *connect.Request[
 func (h *InviteServiceHandler) create(ctx context.Context, adminID string, validFor time.Duration) (*connect.Response[usersv1.CreateInviteResponse], error) {
 	invite, err := h.invites.Create(ctx, adminID, validFor)
 	if err != nil {
-		InviteLogger.From(ctx).Error("error creating invite", "error", err)
-
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 
 	// Without the invite ID: holding it is enough to create an account
-	InviteLogger.From(ctx).Info("invite created", "createdBy", adminID, "expiresAt", invite.ExpiresAt)
+	InviteLogger.From(ctx).Info("invite created", "expiresAt", invite.ExpiresAt)
 
 	return connect.NewResponse(&usersv1.CreateInviteResponse{Invite: toInvite(invite)}), nil
 }
@@ -72,8 +70,6 @@ func (h *InviteServiceHandler) List(ctx context.Context, _ *connect.Request[user
 func (h *InviteServiceHandler) list(ctx context.Context) (*connect.Response[usersv1.ListInvitesResponse], error) {
 	invites, err := h.invites.ListUsable(ctx)
 	if err != nil {
-		InviteLogger.From(ctx).Error("error listing invites", "error", err)
-
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 
@@ -100,7 +96,6 @@ func (h *InviteServiceHandler) revoke(ctx context.Context, id string) (*connect.
 		if errors.Is(err, application.ErrInviteInvalid) {
 			return nil, connect.NewError(connect.CodeNotFound, err)
 		}
-		InviteLogger.From(ctx).Error("error revoking invite", "error", err)
 
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
@@ -117,7 +112,6 @@ func (h *InviteServiceHandler) Check(ctx context.Context, req *connect.Request[u
 		if errors.Is(err, application.ErrInviteInvalid) {
 			return connect.NewResponse(&usersv1.CheckInviteResponse{Valid: false}), nil
 		}
-		InviteLogger.From(ctx).Error("error checking invite", "error", err)
 
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
@@ -157,7 +151,7 @@ func (h *InviteServiceHandler) accept(ctx context.Context, inviteID, username, p
 		}
 	}
 
-	InviteLogger.From(ctx).Info("account created with invite", "userId", user.ID)
+	InviteLogger.From(ctx).Info("account created with invite", "accountId", user.ID)
 
 	return connect.NewResponse(&usersv1.AcceptInviteResponse{User: &usersv1.User{Id: user.ID, Name: user.Username}}), nil
 }

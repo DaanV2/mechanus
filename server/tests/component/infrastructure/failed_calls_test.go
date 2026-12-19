@@ -1,0 +1,143 @@
+package infrastructure_test
+
+import (
+	"context"
+	"errors"
+
+	"connectrpc.com/connect"
+	. "github.com/onsi/ginkgo/v2"
+	. "github.com/onsi/gomega"
+
+	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/engine/devices"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
+	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
+	campaignsv1 "github.com/DaanV2/mechanus/server/proto/campaigns/v1"
+	scenesv1 "github.com/DaanV2/mechanus/server/proto/scenes/v1"
+	util_test "github.com/DaanV2/mechanus/server/tests/util"
+)
+
+type brokenStatuses struct{}
+
+func (brokenStatuses) Statuses(context.Context) ([]devices.Status, error) {
+	return nil, errors.New("room is gone")
+}
+
+func haveLevel(level string) OmegaMatcher { return HaveKeyWithValue("level", level) }
+
+var _ = Describe("Logging a failed scene call", func() {
+	var (
+		handler *grpc.SceneServiceHandler
+		asUser  func(context.Context) context.Context
+	)
+
+	BeforeEach(func(setupCtx SpecContext) {
+		stateStore, err := scenestore.NewDBStateStore(util_test.CreateDatabase(setupCtx))
+		Expect(err).ToNot(HaveOccurred())
+		configStore, _ := util_test.CreateConfigStore(setupCtx, devices.NewRoom(scenestore.RoomID, "Living room"))
+		service := application.NewSceneService(configStore, stateStore, configStore)
+		handler = grpc.NewSceneServiceHandler(service, brokenStatuses{}, configStore)
+		asUser = withUser(util_test.CreateUser())
+	})
+
+	interceptor := &grpc.LoggingInterceptor{}
+
+	DescribeTable("adds the ids to a refused change, at the level of its code",
+		func(specCtx SpecContext, call func(context.Context) error) {
+			ctx, logs := util_test.CaptureLogs(asUser(specCtx))
+
+			Expect(connect.CodeOf(call(ctx))).To(Equal(connect.CodeFailedPrecondition))
+
+			Expect(logs.Lines()).To(ConsistOf(
+				And(haveLevel("info"), HaveKeyWithValue("entityId", "goblin")),
+				haveLevel("info"),
+			))
+		},
+		Entry("hide", func(ctx context.Context) error {
+			return util_test.Call(ctx, handler.SetEntityHidden,
+				connect.NewRequest(&scenesv1.SetEntityHiddenRequest{EntityId: "goblin", Hidden: true}), interceptor)
+		}),
+		Entry("spawn", func(ctx context.Context) error {
+			return util_test.Call(ctx, handler.SpawnEntity, connect.NewRequest(&scenesv1.SpawnEntityRequest{
+				EntityId: "goblin", Name: "Goblin", Kind: scenesv1.EntityKind_ENTITY_KIND_ENEMY,
+			}), interceptor)
+		}),
+		Entry("remove", func(ctx context.Context) error {
+			return util_test.Call(ctx, handler.RemoveEntity,
+				connect.NewRequest(&scenesv1.RemoveEntityRequest{EntityId: "goblin"}), interceptor)
+		}),
+		Entry("move", func(ctx context.Context) error {
+			return util_test.Call(ctx, handler.MoveEntity, connect.NewRequest(&scenesv1.MoveEntityRequest{
+				EntityId: "goblin", Position: &scenesv1.Position{X: 1, Y: 2},
+			}), interceptor)
+		}),
+	)
+
+	It("adds the group to a refused layer change, at the level of its code", func(specCtx SpecContext) {
+		ctx, logs := util_test.CaptureLogs(asUser(specCtx))
+		req := connect.NewRequest(&scenesv1.SetLayerGroupVisibleRequest{Group: "roof"})
+
+		err := util_test.Call(ctx, handler.SetLayerGroupVisible, req, interceptor)
+
+		Expect(connect.CodeOf(err)).To(Equal(connect.CodeFailedPrecondition))
+		Expect(logs.Lines()).To(ConsistOf(
+			And(haveLevel("info"), HaveKeyWithValue("group", "roof")),
+			haveLevel("info"),
+		))
+	})
+
+	It("logs device statuses that can't be read once", func(specCtx SpecContext) {
+		ctx, logs := util_test.CaptureLogs(asUser(specCtx))
+
+		err := util_test.Call(ctx, handler.ListDeviceStatuses, connect.NewRequest(&scenesv1.ListDeviceStatusesRequest{}), interceptor)
+
+		Expect(connect.CodeOf(err)).To(Equal(connect.CodeInternal))
+		Expect(logs.Lines()).To(ConsistOf(haveLevel("error")))
+	})
+})
+
+var _ = Describe("Logging a failed campaign call", func() {
+	var (
+		handler *grpc.CampaignServiceHandler
+		asUser  func(context.Context) context.Context
+		drop    func(ctx context.Context, model any)
+	)
+
+	BeforeEach(func(setupCtx SpecContext) {
+		db := util_test.CreateDatabase(setupCtx)
+		users := repositories.NewUserRepository(db)
+		handler = grpc.NewCampaignServiceHandler(
+			application.NewCampaignService(repositories.NewCampaignRepository(db)),
+			application.NewUserService(users),
+		)
+		user := util_test.CreateUser()
+		Expect(users.Create(setupCtx, user)).To(Succeed())
+		asUser = withUser(user)
+		drop = func(ctx context.Context, model any) {
+			Expect(db.WithContext(ctx).Migrator().DropTable(model)).To(Succeed())
+		}
+	})
+
+	It("logs a failed list once", func(specCtx SpecContext) {
+		ctx, logs := util_test.CaptureLogs(asUser(specCtx))
+		drop(ctx, &models.Campaign{})
+
+		err := util_test.Call(ctx, handler.List, connect.NewRequest(&campaignsv1.ListCampaignsRequest{}), &grpc.LoggingInterceptor{})
+
+		Expect(connect.CodeOf(err)).To(Equal(connect.CodeInternal))
+		Expect(logs.Lines()).To(ConsistOf(haveLevel("error")))
+	})
+
+	It("keeps the cause of a create that is answered as permission denied", func(specCtx SpecContext) {
+		ctx, logs := util_test.CaptureLogs(asUser(specCtx))
+		drop(ctx, &models.User{})
+		req := connect.NewRequest(&campaignsv1.CreateCampaignRequest{Name: "Curse"})
+
+		err := util_test.Call(ctx, handler.Create, req, &grpc.LoggingInterceptor{})
+
+		Expect(connect.CodeOf(err)).To(Equal(connect.CodePermissionDenied))
+		Expect(logs.Lines()).To(ConsistOf(haveLevel("error"), haveLevel("info")))
+	})
+})

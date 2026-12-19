@@ -83,17 +83,16 @@ func (s *SceneServiceHandler) list(ctx context.Context) (*connect.Response[scene
 
 // Activate implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) Activate(ctx context.Context, req *connect.Request[scenesv1.ActivateSceneRequest]) (*connect.Response[scenesv1.ActivateSceneResponse], error) {
-	jwt, err := requireRole(ctx, roles.User)
-	if err != nil {
+	if _, err := requireRole(ctx, roles.User); err != nil {
 		return nil, err
 	}
 
-	return s.activate(ctx, jwt.Claims.User.ID, strings.TrimSpace(req.Msg.GetSceneId()), req.Msg.GetVariantId())
+	return s.activate(ctx, strings.TrimSpace(req.Msg.GetSceneId()), req.Msg.GetVariantId())
 }
 
-// activate makes the scene the active one on behalf of the user, the caller has done the checks.
-func (s *SceneServiceHandler) activate(ctx context.Context, userID, sceneID, variantID string) (*connect.Response[scenesv1.ActivateSceneResponse], error) {
-	logger := SceneLogger.From(ctx, "userId", userID, "sceneId", sceneID, "variantId", variantID)
+// activate makes the scene the active one, the caller has done the checks.
+func (s *SceneServiceHandler) activate(ctx context.Context, sceneID, variantID string) (*connect.Response[scenesv1.ActivateSceneResponse], error) {
+	logger := SceneLogger.From(ctx, "sceneId", sceneID, "variantId", variantID)
 
 	t, err := s.scenes.Activate(ctx, sceneID, variantID)
 	deviceErrs, err := splitDeviceErrors(t, err)
@@ -110,17 +109,16 @@ func (s *SceneServiceHandler) activate(ctx context.Context, userID, sceneID, var
 
 // SetVariant implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) SetVariant(ctx context.Context, req *connect.Request[scenesv1.SetVariantRequest]) (*connect.Response[scenesv1.SetVariantResponse], error) {
-	jwt, err := requireRole(ctx, roles.User)
-	if err != nil {
+	if _, err := requireRole(ctx, roles.User); err != nil {
 		return nil, err
 	}
 
-	return s.setVariant(ctx, jwt.Claims.User.ID, req.Msg.GetVariantId())
+	return s.setVariant(ctx, req.Msg.GetVariantId())
 }
 
-// setVariant switches the variant of the active scene on behalf of the user, the caller has done the checks.
-func (s *SceneServiceHandler) setVariant(ctx context.Context, userID, variantID string) (*connect.Response[scenesv1.SetVariantResponse], error) {
-	logger := SceneLogger.From(ctx, "userId", userID, "variantId", variantID)
+// setVariant switches the variant of the active scene, the caller has done the checks.
+func (s *SceneServiceHandler) setVariant(ctx context.Context, variantID string) (*connect.Response[scenesv1.SetVariantResponse], error) {
+	logger := SceneLogger.From(ctx, "variantId", variantID)
 
 	t, err := s.scenes.SetVariant(ctx, variantID)
 	deviceErrs, err := splitDeviceErrors(t, err)
@@ -217,24 +215,24 @@ func toScene(cfg *scenes.Config) *scenesv1.Scene {
 
 // SetEntityHidden implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) SetEntityHidden(ctx context.Context, req *connect.Request[scenesv1.SetEntityHiddenRequest]) (*connect.Response[scenesv1.SetEntityHiddenResponse], error) {
-	jwt, err := requireRole(ctx, roles.User)
-	if err != nil {
+	if _, err := requireRole(ctx, roles.User); err != nil {
 		return nil, err
 	}
 
-	return s.setEntityHidden(ctx, jwt.Claims.User.ID, req.Msg.GetEntityId(), req.Msg.GetHidden())
+	return s.setEntityHidden(ctx, req.Msg.GetEntityId(), req.Msg.GetHidden())
 }
 
-// setEntityHidden hides or reveals the entity on behalf of the user, the caller has done the checks.
-func (s *SceneServiceHandler) setEntityHidden(ctx context.Context, userID, entityID string, hidden bool) (*connect.Response[scenesv1.SetEntityHiddenResponse], error) {
-	logger := SceneLogger.From(ctx, "userId", userID, "entityId", entityID, "hidden", hidden)
+// setEntityHidden hides or reveals the entity, the caller has done the checks.
+func (s *SceneServiceHandler) setEntityHidden(ctx context.Context, entityID string, hidden bool) (*connect.Response[scenesv1.SetEntityHiddenResponse], error) {
+	logger := SceneLogger.From(ctx, "entityId", entityID, "hidden", hidden)
 
 	t, err := s.scenes.SetEntityHidden(ctx, entityID, hidden)
 	deviceErrs, err := splitDeviceErrors(t, err)
 	if err != nil {
-		logger.Warn("could not hide / reveal entity", "error", err)
+		failed := sceneError(err)
+		logger.Log(failureLevel(failed), "could not hide / reveal entity", "error", err)
 
-		return nil, sceneError(err)
+		return nil, failed
 	}
 	logger.Info("changed entity visibility", "deviceErrors", len(deviceErrs))
 
@@ -243,8 +241,7 @@ func (s *SceneServiceHandler) setEntityHidden(ctx context.Context, userID, entit
 
 // SpawnEntity implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) SpawnEntity(ctx context.Context, req *connect.Request[scenesv1.SpawnEntityRequest]) (*connect.Response[scenesv1.SpawnEntityResponse], error) {
-	jwt, err := requireRole(ctx, roles.User)
-	if err != nil {
+	if _, err := requireRole(ctx, roles.User); err != nil {
 		return nil, err
 	}
 
@@ -259,19 +256,20 @@ func (s *SceneServiceHandler) SpawnEntity(ctx context.Context, req *connect.Requ
 		position = &vectors.Vector2D{X: p.GetX(), Y: p.GetY()}
 	}
 
-	return s.spawnEntity(ctx, jwt.Claims.User.ID, entity, position)
+	return s.spawnEntity(ctx, entity, position)
 }
 
-// spawnEntity adds the entity to the active scene on behalf of the user, the caller has done the checks.
-func (s *SceneServiceHandler) spawnEntity(ctx context.Context, userID string, entity scenes.Entity, position *vectors.Vector2D) (*connect.Response[scenesv1.SpawnEntityResponse], error) {
-	logger := SceneLogger.From(ctx, "userId", userID, "entityId", entity.ID)
+// spawnEntity adds the entity to the active scene, the caller has done the checks.
+func (s *SceneServiceHandler) spawnEntity(ctx context.Context, entity scenes.Entity, position *vectors.Vector2D) (*connect.Response[scenesv1.SpawnEntityResponse], error) {
+	logger := SceneLogger.From(ctx, "entityId", entity.ID)
 
 	t, err := s.scenes.SpawnEntity(ctx, entity, position)
 	deviceErrs, err := splitDeviceErrors(t, err)
 	if err != nil {
-		logger.Warn("could not spawn entity", "error", err)
+		failed := sceneError(err)
+		logger.Log(failureLevel(failed), "could not spawn entity", "error", err)
 
-		return nil, sceneError(err)
+		return nil, failed
 	}
 	logger.Info("spawned entity", "deviceErrors", len(deviceErrs))
 
@@ -280,24 +278,24 @@ func (s *SceneServiceHandler) spawnEntity(ctx context.Context, userID string, en
 
 // RemoveEntity implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) RemoveEntity(ctx context.Context, req *connect.Request[scenesv1.RemoveEntityRequest]) (*connect.Response[scenesv1.RemoveEntityResponse], error) {
-	jwt, err := requireRole(ctx, roles.User)
-	if err != nil {
+	if _, err := requireRole(ctx, roles.User); err != nil {
 		return nil, err
 	}
 
-	return s.removeEntity(ctx, jwt.Claims.User.ID, req.Msg.GetEntityId())
+	return s.removeEntity(ctx, req.Msg.GetEntityId())
 }
 
-// removeEntity takes the entity out of the active scene on behalf of the user, the caller has done the checks.
-func (s *SceneServiceHandler) removeEntity(ctx context.Context, userID, entityID string) (*connect.Response[scenesv1.RemoveEntityResponse], error) {
-	logger := SceneLogger.From(ctx, "userId", userID, "entityId", entityID)
+// removeEntity takes the entity out of the active scene, the caller has done the checks.
+func (s *SceneServiceHandler) removeEntity(ctx context.Context, entityID string) (*connect.Response[scenesv1.RemoveEntityResponse], error) {
+	logger := SceneLogger.From(ctx, "entityId", entityID)
 
 	t, err := s.scenes.RemoveEntity(ctx, entityID)
 	deviceErrs, err := splitDeviceErrors(t, err)
 	if err != nil {
-		logger.Warn("could not remove entity", "error", err)
+		failed := sceneError(err)
+		logger.Log(failureLevel(failed), "could not remove entity", "error", err)
 
-		return nil, sceneError(err)
+		return nil, failed
 	}
 	logger.Info("removed entity", "deviceErrors", len(deviceErrs))
 
@@ -306,8 +304,7 @@ func (s *SceneServiceHandler) removeEntity(ctx context.Context, userID, entityID
 
 // MoveEntity implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) MoveEntity(ctx context.Context, req *connect.Request[scenesv1.MoveEntityRequest]) (*connect.Response[scenesv1.MoveEntityResponse], error) {
-	jwt, err := requireRole(ctx, roles.User)
-	if err != nil {
+	if _, err := requireRole(ctx, roles.User); err != nil {
 		return nil, err
 	}
 
@@ -316,12 +313,12 @@ func (s *SceneServiceHandler) MoveEntity(ctx context.Context, req *connect.Reque
 		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("%w: no position", scenes.ErrInvalidPosition))
 	}
 
-	return s.moveEntity(ctx, jwt.Claims.User.ID, req.Msg.GetEntityId(), vectors.Vector2D{X: p.GetX(), Y: p.GetY()})
+	return s.moveEntity(ctx, req.Msg.GetEntityId(), vectors.Vector2D{X: p.GetX(), Y: p.GetY()})
 }
 
-// moveEntity moves the entity of the active scene on behalf of the user, the caller has done the checks.
-func (s *SceneServiceHandler) moveEntity(ctx context.Context, userID, entityID string, position vectors.Vector2D) (*connect.Response[scenesv1.MoveEntityResponse], error) {
-	logger := SceneLogger.From(ctx, "userId", userID, "entityId", entityID)
+// moveEntity moves the entity of the active scene, the caller has done the checks.
+func (s *SceneServiceHandler) moveEntity(ctx context.Context, entityID string, position vectors.Vector2D) (*connect.Response[scenesv1.MoveEntityResponse], error) {
+	logger := SceneLogger.From(ctx, "entityId", entityID)
 
 	var deviceErrs []string
 	err := s.scenes.MoveEntity(ctx, entityID, position)
@@ -329,9 +326,10 @@ func (s *SceneServiceHandler) moveEntity(ctx context.Context, userID, entityID s
 		deviceErrs, err = []string{err.Error()}, nil
 	}
 	if err != nil {
-		logger.Warn("could not move entity", "error", err)
+		failed := sceneError(err)
+		logger.Log(failureLevel(failed), "could not move entity", "error", err)
 
-		return nil, sceneError(err)
+		return nil, failed
 	}
 	logger.Debug("moved entity", "x", position.X, "y", position.Y)
 
@@ -340,17 +338,16 @@ func (s *SceneServiceHandler) moveEntity(ctx context.Context, userID, entityID s
 
 // Reset implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) Reset(ctx context.Context, req *connect.Request[scenesv1.ResetSceneRequest]) (*connect.Response[scenesv1.ResetSceneResponse], error) {
-	jwt, err := requireRole(ctx, roles.User)
-	if err != nil {
+	if _, err := requireRole(ctx, roles.User); err != nil {
 		return nil, err
 	}
 
-	return s.reset(ctx, jwt.Claims.User.ID, strings.TrimSpace(req.Msg.GetSceneId()))
+	return s.reset(ctx, strings.TrimSpace(req.Msg.GetSceneId()))
 }
 
-// reset returns the scene to its authored state on behalf of the user, the caller has done the checks.
-func (s *SceneServiceHandler) reset(ctx context.Context, userID, sceneID string) (*connect.Response[scenesv1.ResetSceneResponse], error) {
-	logger := SceneLogger.From(ctx, "userId", userID, "sceneId", sceneID)
+// reset returns the scene to its authored state, the caller has done the checks.
+func (s *SceneServiceHandler) reset(ctx context.Context, sceneID string) (*connect.Response[scenesv1.ResetSceneResponse], error) {
+	logger := SceneLogger.From(ctx, "sceneId", sceneID)
 
 	t, err := s.scenes.Reset(ctx, sceneID)
 	deviceErrs, err := splitDeviceErrors(t, err)
@@ -412,24 +409,24 @@ func toEntities(entities []application.ActiveEntity) []*scenesv1.Entity {
 
 // SetLayerGroupVisible implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) SetLayerGroupVisible(ctx context.Context, req *connect.Request[scenesv1.SetLayerGroupVisibleRequest]) (*connect.Response[scenesv1.SetLayerGroupVisibleResponse], error) {
-	jwt, err := requireRole(ctx, roles.User)
-	if err != nil {
+	if _, err := requireRole(ctx, roles.User); err != nil {
 		return nil, err
 	}
 
-	return s.setLayerGroupVisible(ctx, jwt.Claims.User.ID, req.Msg.GetGroup(), req.Msg.GetVisible())
+	return s.setLayerGroupVisible(ctx, req.Msg.GetGroup(), req.Msg.GetVisible())
 }
 
-// setLayerGroupVisible shows or hides the layer group on behalf of the user, the caller has done the checks.
-func (s *SceneServiceHandler) setLayerGroupVisible(ctx context.Context, userID, group string, visible bool) (*connect.Response[scenesv1.SetLayerGroupVisibleResponse], error) {
-	logger := SceneLogger.From(ctx, "userId", userID, "group", group, "visible", visible)
+// setLayerGroupVisible shows or hides the layer group, the caller has done the checks.
+func (s *SceneServiceHandler) setLayerGroupVisible(ctx context.Context, group string, visible bool) (*connect.Response[scenesv1.SetLayerGroupVisibleResponse], error) {
+	logger := SceneLogger.From(ctx, "group", group, "visible", visible)
 
 	t, err := s.scenes.SetLayerGroup(ctx, group, visible)
 	deviceErrs, err := splitDeviceErrors(t, err)
 	if err != nil {
-		logger.Warn("could not show / hide layer group", "error", err)
+		failed := sceneError(err)
+		logger.Log(failureLevel(failed), "could not show / hide layer group", "error", err)
 
-		return nil, sceneError(err)
+		return nil, failed
 	}
 	logger.Info("changed layer group visibility", "deviceErrors", len(deviceErrs))
 

@@ -187,7 +187,7 @@ func (s *JWTService) validate(ctx context.Context, token string, options ...jwt.
 
 	logger = logger.With(
 		"jti", claims.ID,
-		"userId", claims.User.ID,
+		"accountId", claims.User.ID,
 	)
 
 	jti, err := s.jtiService.Get(ctx, claims.ID)

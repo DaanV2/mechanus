@@ -19,8 +19,7 @@ type adjustment struct {
 
 // Adjust implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) Adjust(ctx context.Context, req *connect.Request[scenesv1.AdjustRequest]) (*connect.Response[scenesv1.AdjustResponse], error) {
-	jwt, err := requireRole(ctx, roles.User)
-	if err != nil {
+	if _, err := requireRole(ctx, roles.User); err != nil {
 		return nil, err
 	}
 
@@ -29,12 +28,12 @@ func (s *SceneServiceHandler) Adjust(ctx context.Context, req *connect.Request[s
 		return nil, connect.NewError(connect.CodeInvalidArgument, scenes.ErrInvalidAdjustment)
 	}
 
-	return s.adjust(ctx, jwt.Claims.User.ID, a)
+	return s.adjust(ctx, a)
 }
 
-// adjust changes a target of the active scene on behalf of the user, the caller has done the checks.
-func (s *SceneServiceHandler) adjust(ctx context.Context, userID string, a adjustment) (*connect.Response[scenesv1.AdjustResponse], error) {
-	logger := SceneLogger.From(ctx, "userId", userID).With(a.fields...)
+// adjust changes a target of the active scene, the caller has done the checks.
+func (s *SceneServiceHandler) adjust(ctx context.Context, a adjustment) (*connect.Response[scenesv1.AdjustResponse], error) {
+	logger := SceneLogger.From(ctx, a.fields...)
 
 	t, err := s.scenes.ApplyAdjustment(ctx, a.change)
 	deviceErrs, err := splitDeviceErrors(t, err)
@@ -51,8 +50,7 @@ func (s *SceneServiceHandler) adjust(ctx context.Context, userID string, a adjus
 
 // ClearAdjustment implements scenesv1connect.SceneServiceHandler.
 func (s *SceneServiceHandler) ClearAdjustment(ctx context.Context, req *connect.Request[scenesv1.ClearAdjustmentRequest]) (*connect.Response[scenesv1.ClearAdjustmentResponse], error) {
-	jwt, err := requireRole(ctx, roles.User)
-	if err != nil {
+	if _, err := requireRole(ctx, roles.User); err != nil {
 		return nil, err
 	}
 
@@ -61,12 +59,12 @@ func (s *SceneServiceHandler) ClearAdjustment(ctx context.Context, req *connect.
 		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("unknown target kind"))
 	}
 
-	return s.clearAdjustment(ctx, jwt.Claims.User.ID, kind, req.Msg.GetTarget())
+	return s.clearAdjustment(ctx, kind, req.Msg.GetTarget())
 }
 
-// clearAdjustment drops the adjustment of a target on behalf of the user, the caller has done the checks.
-func (s *SceneServiceHandler) clearAdjustment(ctx context.Context, userID string, kind devices.Kind, target string) (*connect.Response[scenesv1.ClearAdjustmentResponse], error) {
-	logger := SceneLogger.From(ctx, "userId", userID, "kind", kind, "target", target)
+// clearAdjustment drops the adjustment of a target, the caller has done the checks.
+func (s *SceneServiceHandler) clearAdjustment(ctx context.Context, kind devices.Kind, target string) (*connect.Response[scenesv1.ClearAdjustmentResponse], error) {
+	logger := SceneLogger.From(ctx, "kind", kind, "target", target)
 
 	t, err := s.scenes.ClearAdjustment(ctx, kind, target)
 	deviceErrs, err := splitDeviceErrors(t, err)

@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "../../lib/fixtures";
 
 test("chrome has title", async ({ page }) => {
   await page.goto("/");

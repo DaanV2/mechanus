@@ -26,7 +26,7 @@ func NewUserRepository(db *persistence.DB) *UserRepository {
 
 // Get looks up the user by the given id
 func (repo *UserRepository) Get(ctx context.Context, userId string) (*models.User, error) {
-	logger := UserLogger.From(ctx, "userId", userId)
+	logger := UserLogger.From(ctx, "accountId", userId)
 	logger.Debug("Getting user by id")
 
 	var user models.User
@@ -67,7 +67,7 @@ func (repo *UserRepository) Create(ctx context.Context, user *models.User) error
 
 // Update updates a user in the database, omitting username, password hash, and ID.
 func (repo *UserRepository) Update(ctx context.Context, user *models.User) error {
-	logger := UserLogger.From(ctx, "userId", user.ID)
+	logger := UserLogger.From(ctx, "accountId", user.ID)
 	logger.Debug("updating user")
 
 	tx := repo.db.WithContext(ctx).
@@ -79,7 +79,7 @@ func (repo *UserRepository) Update(ctx context.Context, user *models.User) error
 
 // UpdatePassword will apply the given model to the database, but only on the password field
 func (repo *UserRepository) UpdatePassword(ctx context.Context, user *models.User) error {
-	logger := UserLogger.From(ctx, "userId", user.ID)
+	logger := UserLogger.From(ctx, "accountId", user.ID)
 	logger.Debug("updating password")
 
 	tx := repo.db.WithContext(ctx).

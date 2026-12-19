@@ -87,7 +87,7 @@ func (u *UserServiceHandler) create(ctx context.Context, username, password stri
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 
-	UserLogger.From(ctx).Info("account created", "userId", user.ID)
+	UserLogger.From(ctx).Info("account created", "accountId", user.ID)
 
 	return connect.NewResponse(&usersv1.CreateAccountResponse{User: &usersv1.User{Id: user.ID}}), nil
 }
@@ -121,7 +121,7 @@ func (u *UserServiceHandler) get(ctx context.Context, id string, full bool) (*co
 	if err != nil {
 		// Asking for a user that doesn't exist is the caller's mistake, which is logged with the failed call
 		if !persistence.IsNotExist(err) {
-			UserLogger.With("userId", id).From(ctx).Error("error during retrieve of user", "error", err)
+			UserLogger.With("accountId", id).From(ctx).Error("error during retrieve of user", "error", err)
 		}
 
 		return nil, connect.NewError(connect.CodeInvalidArgument, xerrors.ErrNotExist)
@@ -143,8 +143,6 @@ func (u *UserServiceHandler) List(ctx context.Context, _ *connect.Request[usersv
 func (u *UserServiceHandler) list(ctx context.Context) (*connect.Response[usersv1.ListUsersResponse], error) {
 	users, err := u.users.Find(ctx, &models.User{})
 	if err != nil {
-		UserLogger.From(ctx).Error("error during listing of users", "error", err)
-
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 
@@ -175,7 +173,7 @@ func (u *UserServiceHandler) ResetPassword(ctx context.Context, req *connect.Req
 
 // resetPassword replaces the password of the user and signs them out, the caller has done the checks.
 func (u *UserServiceHandler) resetPassword(ctx context.Context, id, password string) (*connect.Response[usersv1.ResetPasswordResponse], error) {
-	logger := UserLogger.With("userId", id)
+	logger := UserLogger.With("accountId", id)
 
 	err := u.users.UpdatePassword(ctx, id, []byte(password))
 	if err != nil {
@@ -213,11 +211,13 @@ func (u *UserServiceHandler) ChangePassword(ctx context.Context, req *connect.Re
 	}
 
 	id := jwt.Claims.User.ID
-	logger := UserLogger.With("userId", id)
 
 	user, err := u.users.Get(ctx, id)
 	if err != nil {
-		logger.From(ctx).Error("error during retrieve of user", "error", err)
+		// The caller is told the user doesn't exist, so this is the only trace of any other failure
+		if !persistence.IsNotExist(err) {
+			UserLogger.From(ctx).Error("error during retrieve of user", "error", err)
+		}
 
 		return nil, connect.NewError(connect.CodeNotFound, xerrors.ErrNotExist)
 	}
@@ -233,23 +233,19 @@ func (u *UserServiceHandler) ChangePassword(ctx context.Context, req *connect.Re
 // changePassword replaces the password of the user and signs them out of every session but keepSession,
 // the caller has done the checks.
 func (u *UserServiceHandler) changePassword(ctx context.Context, id, keepSession, password string) (*connect.Response[usersv1.ChangePasswordResponse], error) {
-	logger := UserLogger.With("userId", id)
-
 	if err := u.users.UpdatePassword(ctx, id, []byte(password)); err != nil {
-		logger.From(ctx).Error("error during password change", "error", err)
-
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 
 	// Keep the session that changed the password, sign out all the others
 	revoked, err := u.jtis.RevokeUser(ctx, id, keepSession)
 	if err != nil {
-		logger.From(ctx).Error("error revoking sessions after password change", "error", err)
+		UserLogger.From(ctx).Error("error revoking sessions after password change", "error", err)
 
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 
-	logger.From(ctx).Info("password changed", "revokedSessions", revoked)
+	UserLogger.From(ctx).Info("password changed", "revokedSessions", revoked)
 
 	return connect.NewResponse(&usersv1.ChangePasswordResponse{}), nil
 }
@@ -296,7 +292,7 @@ func (u *UserServiceHandler) SetRoles(ctx context.Context, req *connect.Request[
 
 // setRoles replaces the roles of the user, the caller has done the checks.
 func (u *UserServiceHandler) setRoles(ctx context.Context, id string, newRoles []string) (*connect.Response[usersv1.SetRolesResponse], error) {
-	logger := UserLogger.With("userId", id)
+	logger := UserLogger.With("accountId", id)
 
 	if err := u.users.Update(ctx, &models.User{ID: id, Roles: newRoles}); err != nil {
 		logger.From(ctx).Error("error updating roles", "error", err)

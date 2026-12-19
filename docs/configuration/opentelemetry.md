@@ -164,6 +164,18 @@ to OpenTelemetry and re-renders it on the console. Loggers derived from `log.Def
 - **Database**: connection pool statistics (`go_sql_*`)
 - **Go runtime**: memory, GC, goroutines (`go_*`)
 
+And of Mechanus itself, shown on the **Mechanus devices and screens** dashboard:
+
+| Metric | In Prometheus | Attributes | What it measures |
+| --- | --- | --- | --- |
+| `mechanus.device.instruction.duration` | `mechanus_device_instruction_duration_seconds` | `operation`, `device.kind`, `device.integration` | How long instructing a device took |
+| `mechanus.device.instruction.failures` | `mechanus_device_instruction_failures_total` | `operation`, `device.kind`, `device.integration` | Instructions that did not reach their device |
+| `mechanus.screen.connections` | `mechanus_screen_connections` | `connection.type` (`user`, `device`, `unknown`) | Open screen connections |
+| `mechanus.login.failures` | `mechanus_login_failures_total` | `reason` (`invalid_credentials`, `locked_out`, `error`) | Refused logins |
+
+`operation` is `apply` for a scene instruction and `update` for a live battle map change (a moved token or camera).
+An instruction for a device whose integration isn't configured counts as a failure without a duration.
+
 Metrics are pushed every 60 seconds; set `OTEL_METRIC_EXPORT_INTERVAL` (milliseconds) to change that.
 
 ## Production Considerations

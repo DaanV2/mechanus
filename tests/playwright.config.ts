@@ -23,7 +23,7 @@ const config = defineConfig({
     // headless: false,
     // When running in Docker, we need to use the host.docker.internal hostname
     // to access services running on the host machine
-    baseURL: "http://localhost:8080",
+    baseURL: process.env.BASE_URL ?? "http://localhost:8080",
     // headless: false,
 
     ...devices["Pixel 5"],

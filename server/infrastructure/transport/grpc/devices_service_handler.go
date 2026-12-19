@@ -56,7 +56,7 @@ func (h *DeviceServiceHandler) pair(ctx context.Context, deviceID string, hardwa
 		return stream.Send(toPairResponse(event))
 	})
 
-	return h.toError(ctx, err)
+	return h.toError(err)
 }
 
 // Refresh implements devicesv1connect.DeviceServiceHandler. It needs no credential, the refresh token is in the request.
@@ -72,7 +72,7 @@ func (h *DeviceServiceHandler) Refresh(ctx context.Context, req *connect.Request
 func (h *DeviceServiceHandler) refresh(ctx context.Context, token string) (*connect.Response[devicesv1.RefreshDeviceResponse], error) {
 	tokens, err := h.devices.Refresh(ctx, token)
 	if err != nil {
-		return nil, h.toError(ctx, err)
+		return nil, h.toError(err)
 	}
 
 	return connect.NewResponse(&devicesv1.RefreshDeviceResponse{Tokens: toDeviceTokens(tokens)}), nil
@@ -92,7 +92,7 @@ func (h *DeviceServiceHandler) Confirm(ctx context.Context, req *connect.Request
 func (h *DeviceServiceHandler) confirm(ctx context.Context, code, name, adminID string) (*connect.Response[devicesv1.ConfirmPairingResponse], error) {
 	device, err := h.devices.Confirm(ctx, code, name, adminID)
 	if err != nil {
-		return nil, h.toError(ctx, err)
+		return nil, h.toError(err)
 	}
 
 	return connect.NewResponse(&devicesv1.ConfirmPairingResponse{Device: toDevice(device)}), nil
@@ -111,7 +111,7 @@ func (h *DeviceServiceHandler) List(ctx context.Context, req *connect.Request[de
 func (h *DeviceServiceHandler) list(ctx context.Context) (*connect.Response[devicesv1.ListDevicesResponse], error) {
 	list, err := h.devices.List(ctx)
 	if err != nil {
-		return nil, h.toError(ctx, err)
+		return nil, h.toError(err)
 	}
 
 	result := make([]*devicesv1.Device, 0, len(list))
@@ -146,7 +146,7 @@ func (h *DeviceServiceHandler) Revoke(ctx context.Context, req *connect.Request[
 // revoke un-pairs the device, the caller has done the checks.
 func (h *DeviceServiceHandler) revoke(ctx context.Context, id string) (*connect.Response[devicesv1.RevokeDeviceResponse], error) {
 	if err := h.devices.Revoke(ctx, id); err != nil {
-		return nil, h.toError(ctx, err)
+		return nil, h.toError(err)
 	}
 
 	DeviceLogger.From(ctx).Info("device revoked", "deviceId", id)
@@ -167,7 +167,7 @@ func (h *DeviceServiceHandler) Bind(ctx context.Context, req *connect.Request[de
 func (h *DeviceServiceHandler) bind(ctx context.Context, id, target string) (*connect.Response[devicesv1.BindDeviceResponse], error) {
 	device, err := h.devices.Bind(ctx, id, target)
 	if err != nil {
-		return nil, h.toError(ctx, err)
+		return nil, h.toError(err)
 	}
 
 	DeviceLogger.From(ctx).Info("device bound", "deviceId", id, "target", target)
@@ -176,7 +176,7 @@ func (h *DeviceServiceHandler) bind(ctx context.Context, id, target string) (*co
 }
 
 // toError maps the errors of the device service to connect errors.
-func (h *DeviceServiceHandler) toError(ctx context.Context, err error) error {
+func (h *DeviceServiceHandler) toError(err error) error {
 	switch {
 	case err == nil:
 		return nil
@@ -199,8 +199,6 @@ func (h *DeviceServiceHandler) toError(ctx context.Context, err error) error {
 	case errors.Is(err, devices.ErrDeviceNotFound):
 		return connect.NewError(connect.CodeNotFound, err)
 	}
-
-	DeviceLogger.From(ctx).Error("device service error", "error", err)
 
 	return connect.NewError(connect.CodeInternal, err)
 }

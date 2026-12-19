@@ -17,7 +17,7 @@ func (e Prefixed) With(keyvalues ...any) Enriched {
 
 // Example:
 //
-//	logger := p.From(ctx, "userId", jwt.Claims.User.ID, "campaignName", name)
+//	logger := p.From(ctx, "campaignId", campaign.ID, "campaignName", name)
 func (p Prefixed) From(ctx context.Context, keyvalues ...any) *log.Logger {
 	l := From(ctx).WithPrefix(string(p))
 	if len(keyvalues) > 0 {

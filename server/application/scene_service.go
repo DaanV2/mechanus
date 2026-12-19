@@ -7,6 +7,7 @@ import (
 	"maps"
 	"slices"
 	"sync"
+	"time"
 
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -522,7 +523,9 @@ func updateDevice(ctx context.Context, driver BattleMapDriver, device *devices.D
 	)
 	defer span.End()
 
+	started := time.Now()
 	err := update(ctx, driver, device)
+	recordInstruction(ctx, operationUpdate, device.Kind, device.Integration, started, err)
 	xtrace.Fail(span, err)
 
 	return err
@@ -722,6 +725,10 @@ func (s *SceneService) applyQueue(ctx context.Context, scene scenes.Ref, queue d
 		// Instructions of a driver are logged by the DeviceMonitor, without one nobody else does
 		SceneLogger.From(ctx, "deviceId", queue.device.ID, "integration", queue.device.Integration, "sceneId", scene.SceneID).
 			Warn("could not instruct device", "error", ErrNoDriver)
+		// Never sent, so these are failures without a duration
+		for _, ti := range queue.instructions {
+			instructionFailures.Add(ctx, 1, deviceAttributes(operationApply, ti.Instruction.Kind(), queue.device.Integration))
+		}
 
 		return fmt.Errorf("device %q (%s): %w", queue.device.ID, queue.device.Integration, ErrNoDriver)
 	}
