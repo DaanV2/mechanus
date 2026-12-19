@@ -12,6 +12,7 @@
   import type { User } from '../../../proto/users/v1/users_pb';
 
   let user = $state<User | undefined>(undefined);
+  let loadError = $state<MechanusError>(null);
 
   let currentPassword = $state('');
   let newPassword = $state('');
@@ -37,7 +38,7 @@
       // A revoked session fails to refresh, which forgets its tokens
       if (!userHandler.current.loggedin) return goto('/users/login');
 
-      throw err;
+      loadError = err instanceof Error ? err : new Error('An unexpected error occurred.');
     }
   });
 
@@ -77,6 +78,8 @@
       </div>
     {/if}
   </div>
+
+  <ErrorMessage error={loadError} title="Loading your profile failed" />
 
   {#if user}
     <form class="panel w-full max-w-md space-y-4" onsubmit={changePassword}>

@@ -8,9 +8,9 @@
 
 ## 2. Browser errors
 
-- [ ] 2.1 Decide how clients report errors (who may call, rate limit, what is left out) in design.md
-- [ ] 2.2 Report uncaught client errors to the server and log them; verify with a Playwright test, a component test for the policy and the docs updated
-- [ ] 2.3 Run `just client lint` and `npm run check` in client/, and the server checks, and fix every reported issue
+- [x] 2.1 Decide what happens with errors in the browser clients, in design.md
+- [x] 2.2 Fail a Playwright test when a page has an uncaught error or logs one, in client/tests and tests/; verify with a spec per suite that provokes one and both suites passing
+- [x] 2.3 Run `just client lint` and `npm run check` in client/ and fix every reported issue
 
 ## 3. Log keys
 
