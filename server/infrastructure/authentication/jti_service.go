@@ -33,7 +33,7 @@ func (s *JTIService) GetByUser(ctx context.Context, userId string) ([]models.JTI
 		return nil, errors.New("string is empty: userId")
 	}
 
-	logger := JTILogger.From(ctx, "userId", userId)
+	logger := JTILogger.From(ctx, "accountId", userId)
 	logger.Debug("getting jti")
 
 	var result []models.JTI
@@ -52,7 +52,7 @@ func (s *JTIService) GetActive(ctx context.Context, userId string) ([]models.JTI
 		return nil, errors.New("string is empty: userId")
 	}
 
-	logger := JTILogger.From(ctx, "userId", userId)
+	logger := JTILogger.From(ctx, "accountId", userId)
 	logger.Debug("getting active jti's")
 
 	var result []models.JTI
@@ -91,7 +91,7 @@ func (s *JTIService) Create(ctx context.Context, userId string) (*models.JTI, er
 		return nil, errors.New("string is empty: userId")
 	}
 
-	logger := JTILogger.From(ctx, "userId", userId)
+	logger := JTILogger.From(ctx, "accountId", userId)
 	logger.Debug("creating jti")
 
 	result := models.JTI{
@@ -146,7 +146,7 @@ func (s *JTIService) RevokeUser(ctx context.Context, userId string, except ...st
 		return 0, errors.New("string is empty: userId")
 	}
 
-	logger := JTILogger.From(ctx, "userId", userId)
+	logger := JTILogger.From(ctx, "accountId", userId)
 	logger.Debug("revoking all jti's of user")
 
 	tx := s.db.WithContext(ctx).Model(&models.JTI{}).Where("user_id = ? AND revoked = ?", userId, false)

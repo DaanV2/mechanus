@@ -11,6 +11,8 @@ Parking lot (no milestone). Small problems noted in pull requests and not fixed 
 - The nav bar shows "Login" on `/users/invites/` while logged in; seen once, not yet reproduced (from #569)
 - Unused storage code is removed, or gets a user (found while sharing the JSON conversion code): `state.ScreenStorage`, `storage.FileStorage` (whose `Delete` also reports success only when it failed) and the client's `getItem` / `setItem` on `Cookie`, `LocalStorage` and `SessionStorage`. The docs say screen state is kept in the `screens/` state folder, but nothing writes it
 - The server exits with an error when it cannot listen (port in use, bad certificate); today it logs it and keeps running without serving (found while adding observability)
+- Concurrent changes on SQLite don't fail with "database is locked": with several Playwright workers, creating a campaign answered `internal` with `SQLITE_BUSY` (found while extending observability)
+- The web client works on another port than 8080: `GRPC_PORT` in `client/src/lib/config/urls.ts` is hardcoded, so with another `server.port` it calls the wrong server (found while extending observability)
 
 ## Capabilities
 
@@ -27,3 +29,4 @@ None.
 - docker-compose.yaml, client/eslint.config.js, client nav bar
 - server screen and file storage, client storage wrappers, docs on stored state
 - server/infrastructure/servers, server/cmd/server.go
+- server/infrastructure/persistence, client/src/lib/config

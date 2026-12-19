@@ -98,13 +98,16 @@ func (s *ScreenHandler) AddListener(ctx context.Context, listener *ScreenConn) {
 		go old.Close(errors.New("replaced by new connection"))
 	}
 
-	s.setupListener(listener)
+	s.setupListener(ctx, listener)
 }
 
 // setupListener reads the messages of the listener in the background, and forgets the listener once its
 // connection ends. Must not block: the caller still has to watch the connection's session.
-func (s *ScreenHandler) setupListener(listener *ScreenConn) {
+func (s *ScreenHandler) setupListener(ctx context.Context, listener *ScreenConn) {
+	disconnected := countConnection(ctx, listener)
+
 	go func() {
+		defer disconnected()
 		defer s.listeners.CompareAndDelete(listener.id, listener)
 
 		listener.startReadLoop(s.HandleMessages)

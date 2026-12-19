@@ -42,7 +42,7 @@ func InitializeServer(ctx context.Context, server *components.ServerComponents) 
 			logging.From(ctx).Fatal("couldn't create admin account", "error", err)
 		}
 
-		logging.From(ctx).Info("created the admin account", "userId", admin.ID, "username", admin.Username)
+		logging.From(ctx).Info("created the admin account", "accountId", admin.ID, "username", admin.Username)
 		// Console only: the password must not end up in the exported logs
 		logging.Console().Warnf("!!!! Create admin account, will only output this once !!!!\nusername: %s\npassword: %s", admin.Username, password)
 	}

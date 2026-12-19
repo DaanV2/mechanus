@@ -63,16 +63,19 @@ func (l *LoginServiceHandler) Login(ctx context.Context, req *connect.Request[us
 
 	if !l.limiter.Allowed(username) {
 		LoginLogger.From(ctx).Warn("login rejected, too many failed attempts", "username", username)
+		countLoginFailure(ctx, loginLockedOut)
 
 		return nil, connect.NewError(connect.CodeResourceExhausted, ErrTooManyLoginAttempts)
 	}
 
 	u, err := l.users.FindByUsername(ctx, username)
+	reason := loginInvalidCredentials
 	hash := dummyPasswordHash()
 	if err == nil {
 		hash = u.PasswordHash
 	} else if !persistence.IsNotExist(err) {
 		// The caller is told the same as for a wrong password, so this is the only trace of it
+		reason = loginServerError
 		LoginLogger.From(ctx).Error("could not look up the user", "username", username, "error", err)
 	}
 
@@ -80,6 +83,7 @@ func (l *LoginServiceHandler) Login(ctx context.Context, req *connect.Request[us
 	if err != nil || cerr != nil || !ok {
 		l.limiter.Failed(username)
 		LoginLogger.From(ctx).Warn("login failed", "username", username)
+		countLoginFailure(ctx, reason)
 
 		return nil, connect.NewError(connect.CodeUnauthenticated, ErrInvalidUserPassword)
 	}
@@ -95,7 +99,7 @@ func (l *LoginServiceHandler) login(ctx context.Context, u *models.User) (*conne
 		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("cannot create token: %w", err))
 	}
 
-	LoginLogger.From(ctx).Info("user logged in", "userId", u.ID)
+	LoginLogger.From(ctx).Info("user logged in", "accountId", u.ID)
 
 	resp := connect.NewResponse(&usersv1.LoginResponse{Token: tokens.Access, Type: "Bearer", RefreshToken: tokens.Refresh})
 
@@ -126,6 +130,11 @@ func (l *LoginServiceHandler) Refresh(ctx context.Context, req *connect.Request[
 
 	u, err := l.users.Get(ctx, claims.User.ID)
 	if err != nil {
+		// The caller is told the user is gone, so this is the only trace of any other failure
+		if !persistence.IsNotExist(err) {
+			LoginLogger.From(ctx).Error("could not look up the user", "accountId", claims.User.ID, "error", err)
+		}
+
 		return nil, connect.NewError(connect.CodeUnauthenticated, errors.New("user no longer exists"))
 	}
 
@@ -179,7 +188,7 @@ func (l *LoginServiceHandler) logout(ctx context.Context, claims *authentication
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 
-	LoginLogger.From(ctx).Info("user logged out", "userId", claims.User.ID)
+	LoginLogger.From(ctx).Info("user logged out", "accountId", claims.User.ID)
 
 	return connect.NewResponse(&usersv1.LogoutResponse{}), nil
 }

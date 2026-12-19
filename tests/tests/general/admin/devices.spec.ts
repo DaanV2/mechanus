@@ -1,7 +1,11 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { type Browser, type Page } from "@playwright/test";
+import { expect, test } from "../../lib/fixtures";
 import { callRPC, login as apiLogin } from "../../lib/api/client";
 import { User } from "../../lib/users/create";
 import { login } from "../../lib/users/login";
+
+// Devices are refused on purpose here: without credentials, and once revoked
+test.use({ allowedErrors: /\/api\/v1\/screen\/|could not refresh the device token/ });
 
 /** Opens the pairing page in a browser of its own, as a new device would */
 async function openPairingPage(browser: Browser): Promise<Page> {

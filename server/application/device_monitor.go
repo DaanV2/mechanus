@@ -173,7 +173,9 @@ func (t *trackedDriver) Apply(ctx context.Context, scene scenes.Ref, target stri
 	applyCtx, cancel := t.monitor.withTimeout(ctx)
 	defer cancel()
 
+	started := time.Now()
 	err := t.OutputDriver.Apply(applyCtx, scene, target, device, instruction)
+	recordInstruction(ctx, operationApply, instruction.Kind(), device.Integration, started, err)
 	t.monitor.record(device.ID, err)
 	if err != nil {
 		xtrace.Fail(span, err)

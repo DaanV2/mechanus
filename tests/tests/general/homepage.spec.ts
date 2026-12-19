@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "../lib/fixtures";
 
 test.describe("homepage", () => {
   test("that the page as the simple elements", async ({ page }) => {
