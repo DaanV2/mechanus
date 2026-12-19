@@ -6,6 +6,17 @@ Lets admins create and manage accounts and roles, and invite players who then ch
 
 ## Requirements
 
+### Requirement: Role hierarchy
+The system SHALL order the user roles `viewer` < `user` < `gm` < `operator` < `admin`, and a user holding a role SHALL pass every check for that role and for the roles below it. Roles belong to the account and SHALL apply across all campaigns.
+
+#### Scenario: Higher role passes a lower check
+- **WHEN** a user with only the `operator` role calls an endpoint that requires the `gm` role
+- **THEN** the request is allowed
+
+#### Scenario: Lower role fails a higher check
+- **WHEN** a user with only the `user` role calls an endpoint that requires the `gm` role
+- **THEN** the system responds `PermissionDenied`
+
 ### Requirement: Admin user list
 The system SHALL let admins list all user accounts on the `/users` page. GMs SHALL be able to list the names of all accounts, without their roles.
 
@@ -33,15 +44,19 @@ The system SHALL let admins create accounts, reset a user's password and grant o
 - **THEN** that user can call admin-only endpoints with their next token
 
 ### Requirement: Single-use invites
-The system SHALL let admins create an invite link, also shown as a QR code, that can be used once and expires after a chosen duration: 7 days by default and at most 30 days.
+The system SHALL let GMs and admins create an invite link, also shown as a QR code, that can be used once and expires after a chosen duration: 7 days by default and at most 30 days. Only admins SHALL list and revoke the invites of others.
 
 #### Scenario: Create invite
-- **WHEN** an admin creates an invite with the default expiry
+- **WHEN** a GM creates an invite with the default expiry
 - **THEN** the system returns a link valid for 7 days
 
 #### Scenario: Expiry above maximum
-- **WHEN** an admin requests an invite valid for more than 30 days
-- **THEN** the system rejects the request
+- **WHEN** a GM requests an invite valid for more than 30 days
+- **THEN** the invite expires after 30 days
+
+#### Scenario: Another GM's invite
+- **WHEN** a GM revokes an invite someone else created
+- **THEN** the system answers that there is no such invite
 
 ### Requirement: Sign up through an invite
 The system SHALL let the holder of a valid invite pick their own username and password on `/users/signup?invite=<id>`, creating an account with the `user` role and consuming the invite.
@@ -53,3 +68,17 @@ The system SHALL let the holder of a valid invite pick their own username and pa
 #### Scenario: Expired or used invite
 - **WHEN** someone opens an expired or already used invite
 - **THEN** sign-up is refused
+
+### Requirement: GM role
+The system SHALL support a `gm` role that admins can grant and remove, ranked below `operator` and `admin`, which keep every permission a GM has.
+
+#### Scenario: Grant GM
+- **WHEN** an admin grants a user the `gm` role
+- **THEN** that user can control scenes with their next token
+
+### Requirement: GM invites carry a campaign
+The system SHALL let an invite name a campaign the new account joins on sign-up.
+
+#### Scenario: Invite into a campaign
+- **WHEN** a GM creates an invite naming a campaign and someone signs up with it
+- **THEN** the new account has the `user` role and is a player in that campaign

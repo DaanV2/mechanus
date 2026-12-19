@@ -96,8 +96,8 @@ The system SHALL let the GM drop the adjustment of one target.
 - **THEN** the light gets the active variant's instruction again and other adjustments stay
 
 ### Requirement: Scene control requires the GM role
-The system SHALL only let users with the `gm` or `admin` role activate scenes, switch variants, reset scenes, adjust targets live and use the GM entity controls.
+The system SHALL only let users with the `gm` role, or a role that inherits it, activate scenes, switch variants, reset scenes, adjust targets live and use the GM entity controls.
 
 #### Scenario: Player tries to switch variant
-- **WHEN** a user without the `gm` or `admin` role switches the active scene's variant
+- **WHEN** a user below the `gm` role switches the active scene's variant
 - **THEN** the system responds `PermissionDenied`
