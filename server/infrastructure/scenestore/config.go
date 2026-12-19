@@ -254,6 +254,10 @@ func loadScene(files []configFile, id string) (*scenes.Config, string, error) {
 			return fmt.Errorf("declares id %q, expected the file name %q: %w", cfg.ID, id, ErrInvalidID)
 		}
 
+		if err := cfg.ValidatePresets(); err != nil {
+			return err
+		}
+
 		return nil
 	})
 }

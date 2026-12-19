@@ -154,6 +154,21 @@ var _ = Describe("SceneService", func() {
 		Expect(hue.applied[1].instruction).To(Equal(scenes.LightInstruction{On: false}))
 	})
 
+	It("instructs only the adjusted target, keeping the rest of its instruction", func(ctx SpecContext) {
+		_, err := svc.Activate(ctx, "cave", "collapse")
+		Expect(err).ToNot(HaveOccurred())
+		_, err = svc.ApplyAdjustment(ctx, scenes.LightAdjustment{Target: "ambient", Brightness: new(0.05)})
+		Expect(err).ToNot(HaveOccurred())
+
+		Expect(screen.applied).To(HaveLen(1))
+		Expect(hue.applied).To(HaveLen(2))
+		Expect(hue.applied[1].instruction).To(Equal(scenes.LightInstruction{On: true, Brightness: 0.05, Effect: "flicker"}))
+
+		_, err = svc.ClearAdjustment(ctx, devices.KindLight, "ambient")
+		Expect(err).ToNot(HaveOccurred())
+		Expect(hue.applied[2].instruction).To(Equal(scenes.LightInstruction{On: true, Brightness: 0.2, Effect: "flicker"}))
+	})
+
 	It("saves state on load and exit, and restores it on the next load", func(ctx SpecContext) {
 		_, err := svc.Activate(ctx, "cave", "collapse")
 		Expect(err).ToNot(HaveOccurred())

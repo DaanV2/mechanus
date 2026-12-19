@@ -5,6 +5,7 @@
   import ErrorMessage from '$lib/components/error-message.svelte';
   import type { MechanusError } from '$lib/components/errors';
   import NavBar from '$lib/components/nav-bar.svelte';
+  import Adjustments from '$lib/components/scenes/adjustments.svelte';
   import { userHandler } from '$lib/handlers/user';
   import { createSceneClient } from '$lib/stores/clients';
   import {
@@ -24,10 +25,13 @@
     TableHead,
     TableHeadCell
   } from 'flowbite-svelte';
+  import type { MessageInitShape } from '@bufbuild/protobuf';
   import { onDestroy, onMount } from 'svelte';
   import {
     DeviceState,
     EntityKind,
+    TargetKind,
+    type AdjustRequestSchema,
     type ConfigFileError,
     type DeviceStatus,
     type ActiveScene,
@@ -101,6 +105,11 @@
     run(() => createSceneClient().setLayerGroupVisible({ group, visible }));
   const remove = (entity: Entity) =>
     run(() => createSceneClient().removeEntity({ entityId: entity.id }));
+
+  const adjust = (request: MessageInitShape<typeof AdjustRequestSchema>) =>
+    run(() => createSceneClient().adjust(request));
+  const clearAdjustment = (kind: TargetKind, target: string) =>
+    run(() => createSceneClient().clearAdjustment({ kind, target }));
 
   // Reset: throws away what happened in a scene during play, asked for in a modal first
   let resetScene = $state<Scene | undefined>(undefined);
@@ -224,6 +233,10 @@
           </ul>
         {/if}
       </SimpleCard>
+    </div>
+
+    <div class="w-full max-w-3xl px-5 pt-3">
+      <Adjustments {active} {busy} onadjust={adjust} onclear={clearAdjustment} />
     </div>
 
     {#if active.layerGroups.length > 0}

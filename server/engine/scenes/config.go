@@ -58,6 +58,8 @@ type Config struct {
 	Instructions   Instructions `json:"instructions"`              // Base instructions for every output
 	Variants       []Variant    `json:"variants,omitempty"`        // Alternative states of this scene
 	DefaultVariant string       `json:"default_variant,omitempty"` // Variant applied on first load, empty for base only
+	// Presets are named payloads per custom target, to use during play
+	Presets map[string][]Preset `json:"presets,omitempty"`
 }
 
 // Variant is an alternative state of a scene (time of day, weather, combat, ...). Its instructions

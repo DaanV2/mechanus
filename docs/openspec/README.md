@@ -75,6 +75,8 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 - [`add-info-board-view`](./changes/add-info-board-view/)
 - [`add-player-view`](./changes/add-player-view/)
 - [`add-screen-touch-input`](./changes/add-screen-touch-input/)
+- [`add-character-portraits`](./changes/add-character-portraits/): GM-chosen character art over any view
+- [`add-token-art`](./changes/add-token-art/): change a token's art during play
 
 ### M4 — The room comes alive
 
@@ -84,7 +86,6 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 - [`add-apple-music-driver`](./changes/add-apple-music-driver/)
 - [`add-event-api`](./changes/add-event-api/): open question on token scopes
 - [`handle-released-targets`](./changes/handle-released-targets/): open question on reset, stop or keep
-- [`add-live-scene-adjust`](./changes/add-live-scene-adjust/)
 
 ### M5 — Sessions & campaigns
 
