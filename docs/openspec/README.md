@@ -63,6 +63,7 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 - [`add-scene-editor`](./changes/add-scene-editor/): scene and room editors, preview
 - [`add-map-import`](./changes/add-map-import/): Universal VTT and Dungeondraft (texture port, layers over shared textures)
+- [`add-content-packs`](./changes/add-content-packs/): drop in a folder with scenes, tokens and images
 - Scene state keyed by campaign + scene: part of [`add-campaign-sessions`](./changes/add-campaign-sessions/) (M5)
 
 ### M3 — Live play on the battle map

@@ -16,6 +16,10 @@ The system SHALL let tokens be defined as shared tokens, on a character, and in 
 - **WHEN** two scenes have an entity that uses the shared `goblin` token
 - **THEN** both draw it with the same art and size
 
+#### Scenario: Shared token in a nested folder
+- **WHEN** the GM puts a token file in `tokens/monsters/goblins/`
+- **THEN** it can be used like any other shared token
+
 #### Scenario: Scene token
 - **WHEN** a scene defines its own `innkeeper` token
 - **THEN** the entities of that scene can use it, and other scenes can't

@@ -10,10 +10,14 @@ There is no token definition yet. `MapEntity` in a battle map file places an ent
 - Tokens are shared, on a character, or in a scene. An entity can refer to any of the three
 - A character's token is stored in the database with the character: players edit it while the server runs, and authored files are read-only at runtime
 - The owner of a character and GMs may edit its token, the same people who may rename the character
+- Shared tokens are versioned config files (YAML or JSON) in a `tokens` folder, which can have nested folders. Packs (`add-content-packs`) bring their own
+- A battle map only says where an entity stands and its rotation. Its `asset` and `size` are removed: art and size always come from the token. No migration, as this is before 1.0
+- Placing a character on the map is a new action, separate from linking. Linking an existing entity to a character only gives control and keeps the entity's looks
+- A player's uploads go in a folder per character, below one per player (`<player>/<character>`), so characters with the same name don't collide. Its owner and GMs may add and remove images, with the file size limit of GM uploads
 
 ## Open Questions
 
-- Where are shared tokens stored: a config file, or the database? And where does a GM edit them?
-- Do `asset` and `size` of a battle map's entity stay as an override of the token, or does the map only keep the position?
-- Does linking an entity to a character always switch it to the character's token, or only when the entity has none of its own?
-- Where do a player's uploads go (a folder per character?), and what limits apply to them?
+- Are the player and character folders named by ID or by name? A name can change, and a user's name may not be a valid folder name
+- Is there an in-app editor for shared tokens in this change, or are they files only until `add-scene-editor`?
+- Can two shared tokens in different nested folders have the same ID, or is the folder part of the ID?
+- Can a character be placed on the map more than once?
