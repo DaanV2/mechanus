@@ -6,9 +6,9 @@ Milestone M3 (Live play on the battle map). During play a character's look on th
 
 ## What Changes
 
-- The GM changes an entity's token art live, chosen from the uploaded assets
+- The GM switches an entity's token live to another of its looks, or to any image of the scene's or the shared assets with an optional size
 - The GM can give a spawned entity art
-- The chosen art is scene state
+- The chosen art and size are scene state, kept on a variant switch
 
 ## Capabilities
 
@@ -23,3 +23,4 @@ None.
 ## Impact
 
 - scene state, `scenes/v1`, battle map drawing in the screen driver, GM view
+- Builds on `add-token-definitions`, which adds tokens with looks

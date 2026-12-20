@@ -12,7 +12,4 @@ See docs/architecture/authentication.md ("Where security checks go"). The interc
 - `DeviceService` handlers apply their `authentication.Policy` with `grpc.requirePolicy`, not `grpc.requireRole`: it keeps refusing invalid credentials on the anonymous procedures, and answers a paired device on an admin procedure with `PermissionDenied`
 - `grpc.PolicyInterceptor` had no other users and is removed. Its default of denying a procedure without a policy is replaced by a component spec that fails when a `DeviceService` procedure has no authorization specs
 - Consequence of checking in the handler: a `Pair` request that can't be decoded now gets the decoding error even with an invalid credential, as ConnectRPC decodes a server stream's request before calling the handler. Nothing runs and nothing is returned beyond that error
-
-## Open Questions
-
-- Whether the screen WebSocket's `http.RequirePolicy` moves into the handler as well (roadmap TBD). Moving it would put every access check of a screen connection (policy, device ID, screen access) in `ServeHTTP`, keeping the same `401` / `403` answers and checking before the `400` ones, and leaves `RequirePolicy` without a production user
+- The screen WebSocket's policy moves into its handler too: `ServeHTTP` does every access check of a screen connection (policy, device ID, screen access). The `401` / `403` answers stay the same, and the policy is still checked before the `400` ones. `http.RequirePolicy` then has no production user and is removed

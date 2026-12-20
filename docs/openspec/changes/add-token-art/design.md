@@ -6,11 +6,7 @@ A battle map file places art per entity ID; the state only holds hidden, removed
 
 ## Decisions
 
-None yet; settle them with the user before building.
-
-## Open Questions
-
-- Which files can be picked: the scene's assets, shared assets, or both?
-- Can the size on the grid change with the art (a bear is larger than a druid)?
-- Should a scene file be able to prepare alternative looks per entity?
-- Is changed art dropped on a variant switch, or kept like a position?
+- Builds on `add-token-definitions`: prepared looks (a bear for the druid) are part of the token, not of the scene's entity
+- The GM picks one of the token's looks, or any other image from the scene's or the shared assets, for what wasn't prepared
+- A look brings its own size. With another image the GM can set a size in grid units; without one the token keeps its current size
+- The choice is kept on a variant switch, like a moved position, until the GM changes it or resets the scene
