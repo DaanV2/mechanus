@@ -76,6 +76,11 @@ updates:
       - dependencies
     schedule:
       interval: "weekly"
+    ignore:
+      # 0.73 records url.query on server spans, which leaks invite IDs.
+      # See docs/openspec/changes/unpin-otelhttp
+      - dependency-name: "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
+        versions: ["0.73.x"]
     groups:
       all:
         patterns:

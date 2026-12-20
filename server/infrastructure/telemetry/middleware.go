@@ -1,7 +1,6 @@
 package telemetry
 
 import (
-	"context"
 	"net/http"
 	"strings"
 
@@ -20,40 +19,13 @@ func TraceHttpMiddleware(cfg *Config, next http.Handler) http.Handler {
 	}
 
 	// Wrap with otelhttp instrumentation
-	traced := otelhttp.NewHandler(
-		restoreQuery(next),
+	return otelhttp.NewHandler(
+		next,
 		"server",
 		otelhttp.WithServerName(mechanus.SERVICE_NAME),
 		otelhttp.WithSpanNameFormatter(httpSpanName),
 		otelhttp.WithFilter(isTraced),
 	)
-
-	return hideQuery(traced)
-}
-
-type queryKey struct{}
-
-// hideQuery takes the query string off the request, so the instrumentation can't record it: query strings carry
-// secrets such as invite IDs, and otelhttp only redacts a few signature parameters. restoreQuery puts it back.
-func hideQuery(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if query := r.URL.RawQuery; query != "" {
-			r = r.Clone(context.WithValue(r.Context(), queryKey{}, query))
-			r.URL.RawQuery = ""
-		}
-		next.ServeHTTP(w, r)
-	})
-}
-
-// restoreQuery gives the handler the query string that hideQuery took off. It changes the request in place,
-// because the instrumentation reads the route the mux sets on it afterwards.
-func restoreQuery(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if query, ok := r.Context().Value(queryKey{}).(string); ok {
-			r.URL.RawQuery = query
-		}
-		next.ServeHTTP(w, r)
-	})
 }
 
 // httpSpanName names a request after its method and route. The route is only known once the request has been
