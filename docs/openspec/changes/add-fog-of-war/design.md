@@ -15,12 +15,11 @@
 
 ## Decisions
 
-None yet; settle them with the user before building.
+Settled with the user on 2026-12-20.
 
-## Open Questions
-
-- Where does the GM reveal, and how do they see what is under the fog: a map in the GM view, or the GM's own connection to a screen receiving the unfiltered state?
-- What shape is a revealed area: grid cells, or free rectangles / polygons?
-- Is a map fogged by default? Is that authored in the map file, or switched on by the GM during play?
-- Variants swap maps: is the revealed area kept per map file, or shared by the scene?
-- Is an entity larger than one cell in fog while any, or only all, of its cells are unrevealed? Are player tokens ever hidden by fog?
+- **GM view of fog**: on the battle map screen itself. A GM connection gets see-through fog and the fog controls; every other connection (paired devices, players) gets solid fog. The server decides per connection what it sends, so fogged tokens and room outlines never reach a non-GM.
+- **Shape**: polygons in grid units. Rooms are authored in the map file (`rooms`) and revealed with a click; the GM also draws polygons during play. The state keeps an ordered list of reveal / hide shapes, the last one covering a point wins. A clicked room is stored as its polygon, not its ID, as maps swap under one fog.
+- **Default**: every map starts clear; only the GM switches fog on. It then covers the whole map until shapes reveal it.
+- **Variants**: one fog per scene, shared by all variants and maps.
+- **Tokens**: a token whose center is fogged isn't sent, unless a player controls it (`controlled_by` is not empty). Those are drawn above the fog.
+- **Updates**: fog changes reach screens through `application.BattleMapDriver`, so the map isn't reloaded.
