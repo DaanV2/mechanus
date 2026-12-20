@@ -6,7 +6,8 @@ Milestone M4 (The room comes alive). When a scene change leaves a target without
 
 ## What Changes
 
-- Defined behaviour for released targets: reset, stop, or keep
+- Defined behaviour for released targets: screens go blank, music stops, lights and custom devices keep their last instruction
+- A room setting per device to override that with reset, stop or keep
 
 ## Capabilities
 
@@ -20,4 +21,4 @@ None.
 
 ## Impact
 
-- scene transitions, output drivers
+- scene transitions, output drivers, room file (a new device setting)

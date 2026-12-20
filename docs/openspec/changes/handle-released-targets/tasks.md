@@ -2,9 +2,12 @@
 
 ## 1. Released targets
 
-- [ ] 1.1 Decide reset / stop / keep (design.md) and update the spec
-- [ ] 1.2 Pass released targets to drivers and implement the behaviour; verify with tests
-- [ ] 1.3 Run `just server lint` and `just server test` and fix every reported issue
+- [x] 1.1 Decide the default per device kind and whether a device can override it (design.md) and update the spec
+- [ ] 1.2 Settle what `reset` and `stop` do for lights and custom devices (design.md) and update the spec
+- [ ] 1.3 Add the setting to the devices of the room file; verify with tests
+- [ ] 1.4 Pass released targets to drivers and implement the behaviour; verify with tests
+- [ ] 1.5 Update docs/architecture/scenes.md and the room file documentation
+- [ ] 1.6 Run `just server lint` and `just server test` and fix every reported issue
 
 ## Workflow follow-up
 

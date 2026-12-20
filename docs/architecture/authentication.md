@@ -138,7 +138,7 @@ Handlers check who is calling with:
 
 Interceptors can put who is calling on the context, but don't decide whether the call may proceed. So nothing guards a new procedure until its handler does. The component specs of `DeviceService` go through every procedure in its proto definition, and fail when one has no authorization specs.
 
-The screen WebSocket is the exception: `http.RequirePolicy` applies its policy around the handler. Whether that moves into the handler is an open question of the [`move-security-checks-into-handlers`](../openspec/changes/move-security-checks-into-handlers/design.md) change.
+The screen WebSocket is the exception: `http.RequirePolicy` applies its policy around the handler. It will move into the handler, see the [`move-security-checks-into-handlers`](../openspec/changes/move-security-checks-into-handlers/design.md) change.
 
 ## Device authentication
 

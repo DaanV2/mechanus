@@ -127,7 +127,7 @@ On battle maps, the state also holds where an entity was moved to during play (`
 `scenes.NewTransition(from, prev, to, next)` compares two sets of effective instructions. Scene switches, variant switches, and live adjustments are all transitions.
 
 - `Changes` contains only instructions that are new or differ, so a variant that only changes the lights does not reload the battle map.
-- `Released` lists targets that were instructed before but no longer are. What to do with them (blank the screen, stop the music, leave as is) is **not decided yet** — `SceneService` currently ignores them.
+- `Released` lists targets that were instructed before but no longer are. `SceneService` currently ignores them. Planned in [`handle-released-targets`](../openspec/changes/handle-released-targets/design.md): screens go blank, music stops, lights and custom devices keep their last instruction, and a device can override that in the room file.
 - Fading / cross-fading is part of the instruction (`LightInstruction.Fade`, `MusicInstruction.CrossFade`), so each integration handles it natively.
 
 ### SceneService
@@ -310,7 +310,6 @@ server/
 ## Open questions
 
 - Should variants be able to add / remove / reveal entities (an ambush at night), or only change outputs?
-- Released targets: reset to an idle state, or keep the last instruction?
 - Should transitions between specific variants be restricted or have their own timing, or is per-instruction fade enough?
 - Player views: does a player's personal screen get a target per player, or a role-based view derived from the battle map?
 - Should old states be kept per session? (A scene's state can be reset to its config with `Reset`; only the latest state is kept.)

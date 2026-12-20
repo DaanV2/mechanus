@@ -1,0 +1,27 @@
+# Proposal
+
+## Why
+
+Milestone M3 (Live play on the battle map). A token's art and size are set per entity in each battle map file, so the same goblin or druid is set up again on every map, and a player's character has no look of its own. Came up while settling the open questions of `add-token-art`.
+
+## What Changes
+
+- A token definition: a name and one or more looks, each with art and a size on the grid
+- Tokens are defined in three places: shared (usable in every scene), on a player's character (follows it into any scene), or in a scene
+- A scene's entity refers to a token from any of the three
+- The owner of a character and GMs edit the character's token, and its owner can upload images for it
+
+## Capabilities
+
+### New Capabilities
+
+- `tokens`: token definitions with their looks, where they are defined and who may edit them
+
+### Modified Capabilities
+
+- `asset-management`: a player can upload images for their own character
+
+## Impact
+
+- scene config, battle map format, characters in the database, asset upload, `scenes/v1` and `campaigns/v1`, campaign and GM pages
+- `add-token-art` builds on it to switch looks during play

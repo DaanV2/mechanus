@@ -51,7 +51,7 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 **Goal**: the building blocks every later milestone relies on: server, auth, transport, the scene model. Done, except:
 
-- [`move-security-checks-into-handlers`](./changes/move-security-checks-into-handlers/): decide whether the screen WebSocket's policy moves into its handler (the rest is done)
+- [`move-security-checks-into-handlers`](./changes/move-security-checks-into-handlers/): move the screen WebSocket's policy into its handler (the rest is done)
 
 ### M1 — First scene on the table
 
@@ -75,7 +75,8 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 - [`add-player-view`](./changes/add-player-view/)
 - [`add-screen-touch-input`](./changes/add-screen-touch-input/)
 - [`add-character-portraits`](./changes/add-character-portraits/): GM-chosen character art over any view
-- [`add-token-art`](./changes/add-token-art/): change a token's art during play
+- [`add-token-definitions`](./changes/add-token-definitions/): reusable tokens with looks: shared, per character or per scene
+- [`add-token-art`](./changes/add-token-art/): change a token's art during play, after `add-token-definitions`
 
 ### M4 — The room comes alive
 
@@ -84,7 +85,7 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 - [`add-spotify-music-driver`](./changes/add-spotify-music-driver/): open question on OAuth without a public callback URL
 - [`add-apple-music-driver`](./changes/add-apple-music-driver/)
 - [`add-event-api`](./changes/add-event-api/): open question on token scopes
-- [`handle-released-targets`](./changes/handle-released-targets/): open question on reset, stop or keep
+- [`handle-released-targets`](./changes/handle-released-targets/): open question on what reset and stop do for lights and custom devices
 
 ### M5 — Sessions & campaigns
 
