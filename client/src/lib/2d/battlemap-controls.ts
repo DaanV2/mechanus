@@ -12,10 +12,13 @@ export interface BattleMapActions {
 /** How long the wheel has to stop before the zoom is sent, so a scroll is sent once. */
 const WHEEL_SEND_DELAY_MS = 200;
 const WHEEL_ZOOM_STEP = 1.1;
+/** How far a pointer may move, in screen pixels, and still click. */
+const CLICK_DISTANCE = 5;
 
 /**
  * Lets a pointer move tokens (snapped to the grid) and pan / zoom the battle map. Moves are shown right
  * away and then sent; the server answers with the same move, or an error on which the screen is redrawn.
+ * With a click handler tokens stay where they are and a click, rather than a drag, is handed to it.
  * Returns a function that removes the controls again.
  */
 export function attachBattleMapControls(
@@ -23,11 +26,12 @@ export function attachBattleMapControls(
   screen: Rectangle,
   view: BattleMapView,
   state: ScreenState,
-  actions: BattleMapActions
+  actions: BattleMapActions,
+  click?: (point: GridPoint) => void
 ): () => void {
   let dragging:
     { layerId: string; entity: Entity; token: Container; dx: number; dy: number } | undefined;
-  let panning: { x: number; y: number } | undefined;
+  let panning: { x: number; y: number; moved: boolean } | undefined;
   let wheelTimer: ReturnType<typeof setTimeout> | undefined;
 
   const sendCamera = () => {
@@ -35,7 +39,7 @@ export function attachBattleMapControls(
     actions.setCamera(camera.center, camera.zoom);
   };
 
-  for (const { layerId, entity, token } of view.tokens(state)) {
+  for (const { layerId, entity, token } of click ? [] : view.tokens(state)) {
     token.eventMode = 'static';
     token.cursor = 'grab';
     token.on('pointerdown', (e: FederatedPointerEvent) => {
@@ -47,18 +51,23 @@ export function attachBattleMapControls(
   }
 
   const down = (e: FederatedPointerEvent) => {
-    panning = { x: e.global.x, y: e.global.y };
+    panning = { x: e.global.x, y: e.global.y, moved: false };
   };
   const move = (e: FederatedPointerEvent) => {
     if (dragging) {
       const p = view.toMap(e.global.x, e.global.y);
       dragging.token.position.set(p.x - dragging.dx, p.y - dragging.dy);
     } else if (panning) {
-      view.pan(e.global.x - panning.x, e.global.y - panning.y);
-      panning = { x: e.global.x, y: e.global.y };
+      const dx = e.global.x - panning.x;
+      const dy = e.global.y - panning.y;
+      // A hand that clicks is not perfectly still
+      if (click && !panning.moved && Math.hypot(dx, dy) < CLICK_DISTANCE) return;
+
+      view.pan(dx, dy);
+      panning = { x: e.global.x, y: e.global.y, moved: true };
     }
   };
-  const up = () => {
+  const up = (e: FederatedPointerEvent) => {
     if (dragging) {
       const { layerId, entity, token } = dragging;
       const raw = view.tokenPosition(entity, token);
@@ -68,8 +77,10 @@ export function attachBattleMapControls(
       dragging = undefined;
       actions.moveEntity(entity.id, position);
     } else if (panning) {
+      const { moved } = panning;
       panning = undefined;
-      sendCamera();
+      if (click && !moved) click(view.toGrid(e.global.x, e.global.y));
+      else sendCamera();
     }
   };
   const wheel = (e: FederatedWheelEvent) => {

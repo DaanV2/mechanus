@@ -377,6 +377,81 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
     await context.close();
   });
 
+  test("the GM covers the map in fog and reveals it from the screen", async ({ browser, page, request }) => {
+    test.setTimeout(120000);
+    const player = User.createRandom();
+    await createUserAndLogin(request, player);
+    const context = await browser.newContext();
+    const playerPage = await context.newPage();
+    const BLACK = "#000000";
+    const fog = page.getByRole("toolbar", { name: "Fog of war" });
+
+    await test.step("by opening the screens as the GM and as a player", async () => {
+      await login(page, User.createAdmin());
+      await openTV(page);
+      await login(playerPage, player);
+      await playerPage.goto("/views/devices/?device=players");
+      await expectColors(playerPage, { "the hero": [heroPoint(4, 4), HERO] });
+      await expect(playerPage.getByRole("toolbar", { name: "Fog of war" })).toHaveCount(0);
+    });
+
+    await test.step("switching fog on covers the map for the player, the GM sees through it", async () => {
+      await fog.getByRole("button", { name: "Fog off" }).click();
+      await expect(fog.getByRole("button", { name: "Fog on" })).toBeVisible();
+      await expectColors(playerPage, {
+        "the floor": [cell(3, 6), BLACK],
+        "the barkeep": [cell(11, 2), BLACK],
+        "the hero, who no player controls yet": [heroPoint(4, 4), BLACK],
+      });
+      const [gm] = await colorsAt(page, [cell(11, 2)]);
+      expect(isColor(gm, BLACK), "the GM sees the barkeep through the fog").toBe(false);
+    });
+
+    await test.step("clicking a room reveals it", async () => {
+      await fog.getByRole("button", { name: "Reveal" }).click();
+      await page.mouse.click(...cell(12, 3));
+      await expectColors(playerPage, {
+        "the barkeep in the revealed room": [cell(11, 2), BARKEEP],
+        "the floor outside it": [cell(3, 6), BLACK],
+      });
+    });
+
+    await test.step("a drawn polygon fogs part of it again", async () => {
+      await fog.getByRole("button", { name: "Hide" }).click();
+      await fog.getByRole("button", { name: "Draw" }).click();
+      for (const corner of [cell(10, 1), cell(13, 1), cell(13, 3), cell(10, 3)]) {
+        await page.mouse.click(...corner);
+      }
+      await fog.getByRole("button", { name: "Finish" }).click();
+      await expectColors(playerPage, { "the barkeep": [cell(11, 2), BLACK] });
+    });
+
+    await test.step("a token a player controls is never hidden", async () => {
+      const { users } = await callRPC<{ users: { id: string; name: string }[] }>(
+        request,
+        "users.v1.UserService/List",
+        {},
+        token,
+      );
+      const id = users.find((user) => user.name === player.name)?.id;
+      await callRPC(request, "scenes.v1.SceneService/SetEntityControllers", { entityId: "hero", userIds: [id] }, token);
+      await expectColors(playerPage, {
+        "the hero": [heroPoint(4, 4), HERO],
+        "the floor around it": [cell(3, 6), BLACK],
+      });
+    });
+
+    await test.step("switching fog off shows everything again", async () => {
+      await fog.getByRole("button", { name: "Fog on" }).click();
+      await expectColors(playerPage, {
+        "the floor": [cell(3, 6), FLOOR],
+        "the barkeep": [cell(11, 2), BARKEEP],
+      });
+    });
+
+    await context.close();
+  });
+
   test("the GM adjusts the lights, music and presets from the GM view", async ({ page, request }) => {
     test.setTimeout(90000);
     await login(page, User.createAdmin());

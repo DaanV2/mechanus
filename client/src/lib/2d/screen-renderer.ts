@@ -5,10 +5,12 @@ import {
   ViewKind,
   type Asset,
   type Camera,
+  type Fog,
   type ScreenState
 } from '../../proto/screens/v1/state_pb';
 import { attachBattleMapControls, type BattleMapActions } from './battlemap-controls';
 import { SplashScreen } from './components/splashscreen';
+import { FogEditor, type FogShapeInput, type FogTool } from './fog-editor';
 import { createBackdrop } from './layers/backdrop';
 import { BattleMapView, createBattleMap } from './layers/battlemap';
 import type { ViewContent } from './layers/layer';
@@ -35,6 +37,12 @@ export class ScreenRenderer {
   private current?: ViewContent;
   private controls?: BattleMapActions;
   private detachControls?: () => void;
+  private fogListener?: (fog: Fog | undefined) => void;
+  private readonly fogEditor = new FogEditor(
+    (shape) => this.sendShape?.(shape),
+    () => this.drawGuides()
+  );
+  private sendShape?: (shape: FogShapeInput) => void;
   private stateChanged = false;
   private resized = false;
   // Incremented on every rebuild, so a slow asset load can't draw over a newer state
@@ -62,6 +70,7 @@ export class ScreenRenderer {
     this.state = state;
     if (state?.view && state.view.kind !== ViewKind.BLANK) this.splashState = undefined;
     this.stateChanged = true;
+    this.fogListener?.(state?.fog);
   }
 
   /**
@@ -87,6 +96,37 @@ export class ScreenRenderer {
 
     layer.entity = layer.entity.filter((e) => e.id !== remove.entityId);
     this.stateChanged = true;
+  }
+
+  /** Redraws the fog. Switching it on or off also moves tokens above or below it, so then the view is rebuilt. */
+  setFog(fog: Fog) {
+    if (!this.state) return;
+
+    const toggled = fog.enabled !== (this.state.fog?.enabled ?? false);
+    this.state.fog = fog;
+    if (toggled) this.stateChanged = true;
+    else if (this.current instanceof BattleMapView) this.current.setFog(fog);
+    this.fogListener?.(fog);
+  }
+
+  /** Tells about the fog of the state, so the GM's tools can follow it. */
+  onFog(listener: (fog: Fog | undefined) => void) {
+    this.fogListener = listener;
+  }
+
+  /** Lets clicks change the fog with the tool, sent with send. Without a tool the pointer moves tokens again. */
+  setFogTool(tool: FogTool | undefined, send: (shape: FogShapeInput) => void) {
+    this.sendShape = send;
+    this.fogEditor.use(tool);
+    this.attachControls();
+  }
+
+  finishFogShape() {
+    this.fogEditor.finish();
+  }
+
+  cancelFogShape() {
+    this.fogEditor.cancel();
   }
 
   /** Draws the state again, which undoes what the controls showed for an action the server refused. */
@@ -157,14 +197,24 @@ export class ScreenRenderer {
     this.detachControls?.();
     this.detachControls = undefined;
     if (this.controls && this.state && this.current instanceof BattleMapView) {
+      const rooms = this.state.fog?.room ?? [];
       this.detachControls = attachBattleMapControls(
         this.app.stage,
         this.app.screen,
         this.current,
         this.state,
-        this.controls
+        this.controls,
+        this.fogEditor.tool ? (point) => this.fogEditor.click(point, rooms) : undefined
       );
     }
+    this.drawGuides();
+  }
+
+  private drawGuides() {
+    if (!(this.current instanceof BattleMapView)) return;
+
+    const rooms = this.fogEditor.tool?.rooms ? (this.state?.fog?.room ?? []) : [];
+    this.current.setGuides(rooms, this.fogEditor.draft);
   }
 
   private renderSplash() {

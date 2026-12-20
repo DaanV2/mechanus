@@ -27,6 +27,10 @@
 - [ ] 5.2 Let the client call the server on the port it was served from, keeping `vite dev` working; verify by running the server on another port and logging in
 - [ ] 5.3 Log a failed campaign update / delete / player change, password reset and role change once: the handlers log the error that the logging interceptor logs again; verify like `failed_calls_test.go`
 
+## 6. Found while adding fog of war
+
+- [ ] 6.1 Find why the Playwright test `a wrong code is refused` (tests/general/admin/devices.spec.ts) failed once in a full local Chromium run and passed alone, and fix it; verify with repeated full runs
+
 ## Workflow follow-up
 
 - Record anything deferred in an open change, then archive this one and update the milestone list in docs/openspec/README.md.

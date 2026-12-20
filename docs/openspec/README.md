@@ -14,10 +14,10 @@ The CLI always looks for a folder named `openspec/` by walking up from the curre
 ```bash
 just spec list        # open changes and task progress
 just spec specs       # capabilities
-just spec show add-fog-of-war
+just spec show add-player-view
 just spec validate    # --all --strict
 just spec new add-dice-tray
-just spec archive add-fog-of-war
+just spec archive add-player-view
 just spec skills      # regenerate the Claude Code skills into the repo-root .claude/skills
 ```
 
@@ -69,7 +69,6 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 **Goal**: a full combat encounter can be run on the table: tokens move, fog is revealed, initiative is tracked, and players see only what they should.
 
-- [`add-fog-of-war`](./changes/add-fog-of-war/)
 - [`add-game-primitives`](./changes/add-game-primitives/): resource bars, conditions, initiative, stats, initiative / portrait overlays
 - [`add-info-board-view`](./changes/add-info-board-view/)
 - [`add-player-view`](./changes/add-player-view/)
