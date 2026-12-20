@@ -21,7 +21,7 @@ generate:
 # e.g. `just server test --vv`; failed specs always show it.
 [group('test')]
 test *args:
-  go tool ginkgo run {{args}} --output-dir reports --cover --covermode atomic -coverprofile=coverage.out ./...
+  go tool ginkgo run {{args}} --output-dir reports --cover --covermode atomic "-coverprofile=coverage.out" ./...
 
 # Run only the unit tests: the tests next to the code, without server/tests (see server/tests/README.md)
 [group('test')]
@@ -52,8 +52,8 @@ test-postgres-down:
 # Generate HTML coverage report and open in browser
 [group('test')]
 coverage-report:
-  go test ./... --cover -coverprofile=reports/coverage.out --covermode atomic --coverpkg=./...
-  go tool cover -html=reports/coverage.out
+  go test ./... --cover "-coverprofile=reports/coverage.out" --covermode atomic --coverpkg=./...
+  go tool cover "-html=reports/coverage.out"
 
 # Build with assembly output for inspection
 [group('util')]

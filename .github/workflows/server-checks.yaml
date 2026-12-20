@@ -70,7 +70,7 @@ jobs:
       - name: 📋 Run Tests
         working-directory: server
         run: |
-          go tool ginkgo run --output-dir reports --cover --covermode atomic -coverprofile=coverage.out ./...
+          go tool ginkgo run --output-dir reports --cover --covermode atomic "-coverprofile=coverage.out" ./...
 
       - name: 📝 Reporting
         run: |

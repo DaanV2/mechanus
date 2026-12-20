@@ -1,6 +1,8 @@
 package xslices_test
 
 import (
+	"strconv"
+
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xslices"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -56,10 +58,8 @@ var _ = Describe("Map", func() {
 	Context("with type transformations", func() {
 		It("should convert integers to strings", func() {
 			input := []int{1, 2, 3}
-			result := xslices.Map(input, func(n int) string {
-				return string(rune('A' - 1 + n))
-			})
-			Expect(result).To(Equal([]string{"A", "B", "C"}))
+			result := xslices.Map(input, strconv.Itoa)
+			Expect(result).To(Equal([]string{"1", "2", "3"}))
 		})
 
 		It("should convert strings to their lengths", func() {

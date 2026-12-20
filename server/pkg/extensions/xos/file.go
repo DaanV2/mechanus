@@ -1,7 +1,9 @@
 package xos
 
 import (
+	"io"
 	"os"
+	"reflect"
 
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xio"
@@ -18,10 +20,14 @@ func WriteFile(name string, data []byte) error {
 	return os.WriteFile(name, data, xio.DEFAULT_FILE_PERMISSIONS)
 }
 
-// CloseOrReport will take the given file and stop it, if an error occurs it logger to the given logger.
-// If the given logger is nil, the default [log.Default] is used
-func CloseOrReport(f *os.File, logger *log.Logger) {
-	err := f.Close()
+// CloseOrReport closes c, such as a file or a response body. If that fails, the error is logged to the given logger.
+// If the given logger is nil, the default [log.Default] is used. A nil c, or a nil pointer in it, is ignored.
+func CloseOrReport(c io.Closer, logger *log.Logger) {
+	if isNil(c) {
+		return
+	}
+
+	err := c.Close()
 	if err == nil {
 		return
 	}
@@ -30,5 +36,18 @@ func CloseOrReport(f *os.File, logger *log.Logger) {
 		logger = logging.Default()
 	}
 
-	logger.With("error", err).Errorf("error closing the file: %s", f.Name())
+	if named, ok := c.(interface{ Name() string }); ok {
+		logger = logger.With("file", named.Name())
+	}
+	logger.Error("error closing", "error", err)
+}
+
+// isNil reports whether c is nil, or an interface holding a nil pointer, such as the file of a failed [os.Open].
+func isNil(c io.Closer) bool {
+	if c == nil {
+		return true
+	}
+	v := reflect.ValueOf(c)
+
+	return v.Kind() == reflect.Pointer && v.IsNil()
 }

@@ -13,7 +13,7 @@ import (
 var _ = Describe("Server", func() {
 	// takenPort returns a port something else is already listening on
 	takenPort := func() uint16 {
-		l, err := net.Listen("tcp", "127.0.0.1:0")
+		l, err := (&net.ListenConfig{}).Listen(GinkgoT().Context(), "tcp", "127.0.0.1:0")
 		Expect(err).ToNot(HaveOccurred())
 		DeferCleanup(l.Close)
 

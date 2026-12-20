@@ -336,7 +336,7 @@ var _ = Describe("Driver", func() {
 
 			var silent net.Listener
 			Eventually(func() (err error) {
-				silent, err = net.Listen("tcp", address)
+				silent, err = (&net.ListenConfig{}).Listen(ctx, "tcp", address)
 
 				return err
 			}, "5s", "100ms").Should(Succeed())
