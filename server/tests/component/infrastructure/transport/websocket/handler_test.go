@@ -17,6 +17,7 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/storage"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/websocket"
+	"github.com/DaanV2/mechanus/server/pkg/extensions/xos"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 	util_test "github.com/DaanV2/mechanus/server/tests/util"
 	"google.golang.org/protobuf/proto"
@@ -224,9 +225,9 @@ var _ = Describe("WebsocketHandler", func() {
 			header := http.Header{}
 			setHeaders(header)
 
-			conn, resp, err := cwebsocket.Dial(ctx, "ws"+strings.TrimPrefix(server.URL, "http")+path, &cwebsocket.DialOptions{HTTPHeader: header})
+			conn, resp, err := cwebsocket.Dial(ctx, "ws"+strings.TrimPrefix(server.URL, "http")+path, &cwebsocket.DialOptions{HTTPHeader: header}) //nolint:bodyclose // closed by xos.CloseOrReport
 			if resp != nil && resp.Body != nil {
-				defer func() { _ = resp.Body.Close() }()
+				defer xos.CloseOrReport(resp.Body, nil)
 			}
 			if conn != nil {
 				DeferCleanup(func() { _ = conn.CloseNow() })

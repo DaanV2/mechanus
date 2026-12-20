@@ -13,6 +13,7 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/engine/screens/state"
+	"github.com/DaanV2/mechanus/server/pkg/extensions/xos"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 	"github.com/coder/websocket"
 )
@@ -36,9 +37,9 @@ var _ = Describe("ScreenHandler.SetState", func() {
 		}))
 		DeferCleanup(server.Close)
 
-		client, resp, err := websocket.Dial(ctx, server.URL, nil)
+		client, resp, err := websocket.Dial(ctx, server.URL, nil) //nolint:bodyclose // closed by xos.CloseOrReport
 		if resp != nil && resp.Body != nil {
-			defer func() { _ = resp.Body.Close() }()
+			defer xos.CloseOrReport(resp.Body, nil)
 		}
 		Expect(err).ToNot(HaveOccurred())
 		DeferCleanup(func() { _ = client.CloseNow() })

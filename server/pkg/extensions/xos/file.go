@@ -1,6 +1,7 @@
 package xos
 
 import (
+	"io"
 	"os"
 
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
@@ -18,10 +19,10 @@ func WriteFile(name string, data []byte) error {
 	return os.WriteFile(name, data, xio.DEFAULT_FILE_PERMISSIONS)
 }
 
-// CloseOrReport will take the given file and stop it, if an error occurs it logger to the given logger.
+// CloseOrReport closes c, such as a file or a response body. If that fails, the error is logged to the given logger.
 // If the given logger is nil, the default [log.Default] is used
-func CloseOrReport(f *os.File, logger *log.Logger) {
-	err := f.Close()
+func CloseOrReport(c io.Closer, logger *log.Logger) {
+	err := c.Close()
 	if err == nil {
 		return
 	}
@@ -30,5 +31,8 @@ func CloseOrReport(f *os.File, logger *log.Logger) {
 		logger = logging.Default()
 	}
 
-	logger.With("error", err).Errorf("error closing the file: %s", f.Name())
+	if named, ok := c.(interface{ Name() string }); ok {
+		logger = logger.With("file", named.Name())
+	}
+	logger.Error("error closing", "error", err)
 }
