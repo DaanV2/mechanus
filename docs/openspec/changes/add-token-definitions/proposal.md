@@ -25,3 +25,4 @@ Milestone M3 (Live play on the battle map). A token's art and size are set per e
 
 - scene config, battle map format, characters in the database, asset upload, `scenes/v1` and `campaigns/v1`, campaign and GM pages
 - `add-token-art` builds on it to switch looks during play
+- The editor of `add-scene-editor` lists entities, so it needs a way to pick their token
