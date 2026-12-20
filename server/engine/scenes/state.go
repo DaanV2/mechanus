@@ -84,6 +84,8 @@ type State struct {
 	// LayerGroups is whether the GM shows (true) or hides (false) a group of battle map layers. A group without an entry
 	// is shown, or hidden when the map says it starts hidden.
 	LayerGroups map[string]bool `json:"layer_groups,omitempty"`
+	// Fog is the fog of war, nil while the GM has never touched it: no fog
+	Fog *Fog `json:"fog,omitempty"`
 }
 
 // NewState creates the initial state for a scene from its configuration.

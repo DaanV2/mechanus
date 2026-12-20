@@ -179,6 +179,106 @@ func (x *SetCamera) GetCamera() *Camera {
 	return nil
 }
 
+// ChangeFog changes the fog of war of the active scene. Only GMs may. Every screen showing a battle map of the scene
+// gets a fog update.
+type ChangeFog struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Change:
+	//
+	//	*ChangeFog_Enabled
+	//	*ChangeFog_Shape
+	//	*ChangeFog_Reset_
+	Change        isChangeFog_Change `protobuf_oneof:"change"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChangeFog) Reset() {
+	*x = ChangeFog{}
+	mi := &file_screens_v1_play_actions_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChangeFog) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChangeFog) ProtoMessage() {}
+
+func (x *ChangeFog) ProtoReflect() protoreflect.Message {
+	mi := &file_screens_v1_play_actions_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChangeFog.ProtoReflect.Descriptor instead.
+func (*ChangeFog) Descriptor() ([]byte, []int) {
+	return file_screens_v1_play_actions_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *ChangeFog) GetChange() isChangeFog_Change {
+	if x != nil {
+		return x.Change
+	}
+	return nil
+}
+
+func (x *ChangeFog) GetEnabled() bool {
+	if x != nil {
+		if x, ok := x.Change.(*ChangeFog_Enabled); ok {
+			return x.Enabled
+		}
+	}
+	return false
+}
+
+func (x *ChangeFog) GetShape() *FogShape {
+	if x != nil {
+		if x, ok := x.Change.(*ChangeFog_Shape); ok {
+			return x.Shape
+		}
+	}
+	return nil
+}
+
+func (x *ChangeFog) GetReset_() bool {
+	if x != nil {
+		if x, ok := x.Change.(*ChangeFog_Reset_); ok {
+			return x.Reset_
+		}
+	}
+	return false
+}
+
+type isChangeFog_Change interface {
+	isChangeFog_Change()
+}
+
+type ChangeFog_Enabled struct {
+	Enabled bool `protobuf:"varint,1,opt,name=enabled,proto3,oneof"` // Switch the fog on or off
+}
+
+type ChangeFog_Shape struct {
+	Shape *FogShape `protobuf:"bytes,2,opt,name=shape,proto3,oneof"` // Reveal or fog an area
+}
+
+type ChangeFog_Reset_ struct {
+	Reset_ bool `protobuf:"varint,3,opt,name=reset,proto3,oneof"` // Fog the whole map again
+}
+
+func (*ChangeFog_Enabled) isChangeFog_Change() {}
+
+func (*ChangeFog_Shape) isChangeFog_Change() {}
+
+func (*ChangeFog_Reset_) isChangeFog_Change() {}
+
 // ActionError tells the client an action it sent was refused. Its message id is the id of the action.
 type ActionError struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -190,7 +290,7 @@ type ActionError struct {
 
 func (x *ActionError) Reset() {
 	*x = ActionError{}
-	mi := &file_screens_v1_play_actions_proto_msgTypes[2]
+	mi := &file_screens_v1_play_actions_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -202,7 +302,7 @@ func (x *ActionError) String() string {
 func (*ActionError) ProtoMessage() {}
 
 func (x *ActionError) ProtoReflect() protoreflect.Message {
-	mi := &file_screens_v1_play_actions_proto_msgTypes[2]
+	mi := &file_screens_v1_play_actions_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -215,7 +315,7 @@ func (x *ActionError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ActionError.ProtoReflect.Descriptor instead.
 func (*ActionError) Descriptor() ([]byte, []int) {
-	return file_screens_v1_play_actions_proto_rawDescGZIP(), []int{2}
+	return file_screens_v1_play_actions_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ActionError) GetCode() ActionErrorCode {
@@ -243,7 +343,12 @@ const file_screens_v1_play_actions_proto_rawDesc = "" +
 	"\tentity_id\x18\x01 \x01(\tR\bentityId\x12/\n" +
 	"\bposition\x18\x02 \x01(\v2\x13.screens.v1.Vector2R\bposition\"7\n" +
 	"\tSetCamera\x12*\n" +
-	"\x06camera\x18\x01 \x01(\v2\x12.screens.v1.CameraR\x06camera\"X\n" +
+	"\x06camera\x18\x01 \x01(\v2\x12.screens.v1.CameraR\x06camera\"w\n" +
+	"\tChangeFog\x12\x1a\n" +
+	"\aenabled\x18\x01 \x01(\bH\x00R\aenabled\x12,\n" +
+	"\x05shape\x18\x02 \x01(\v2\x14.screens.v1.FogShapeH\x00R\x05shape\x12\x16\n" +
+	"\x05reset\x18\x03 \x01(\bH\x00R\x05resetB\b\n" +
+	"\x06change\"X\n" +
 	"\vActionError\x12/\n" +
 	"\x04code\x18\x01 \x01(\x0e2\x1b.screens.v1.ActionErrorCodeR\x04code\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage*\xf1\x01\n" +
@@ -268,24 +373,27 @@ func file_screens_v1_play_actions_proto_rawDescGZIP() []byte {
 }
 
 var file_screens_v1_play_actions_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_screens_v1_play_actions_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_screens_v1_play_actions_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_screens_v1_play_actions_proto_goTypes = []any{
 	(ActionErrorCode)(0), // 0: screens.v1.ActionErrorCode
 	(*MoveEntity)(nil),   // 1: screens.v1.MoveEntity
 	(*SetCamera)(nil),    // 2: screens.v1.SetCamera
-	(*ActionError)(nil),  // 3: screens.v1.ActionError
-	(*Vector2)(nil),      // 4: screens.v1.Vector2
-	(*Camera)(nil),       // 5: screens.v1.Camera
+	(*ChangeFog)(nil),    // 3: screens.v1.ChangeFog
+	(*ActionError)(nil),  // 4: screens.v1.ActionError
+	(*Vector2)(nil),      // 5: screens.v1.Vector2
+	(*Camera)(nil),       // 6: screens.v1.Camera
+	(*FogShape)(nil),     // 7: screens.v1.FogShape
 }
 var file_screens_v1_play_actions_proto_depIdxs = []int32{
-	4, // 0: screens.v1.MoveEntity.position:type_name -> screens.v1.Vector2
-	5, // 1: screens.v1.SetCamera.camera:type_name -> screens.v1.Camera
-	0, // 2: screens.v1.ActionError.code:type_name -> screens.v1.ActionErrorCode
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	5, // 0: screens.v1.MoveEntity.position:type_name -> screens.v1.Vector2
+	6, // 1: screens.v1.SetCamera.camera:type_name -> screens.v1.Camera
+	7, // 2: screens.v1.ChangeFog.shape:type_name -> screens.v1.FogShape
+	0, // 3: screens.v1.ActionError.code:type_name -> screens.v1.ActionErrorCode
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_screens_v1_play_actions_proto_init() }
@@ -294,13 +402,18 @@ func file_screens_v1_play_actions_proto_init() {
 		return
 	}
 	file_screens_v1_state_proto_init()
+	file_screens_v1_play_actions_proto_msgTypes[2].OneofWrappers = []any{
+		(*ChangeFog_Enabled)(nil),
+		(*ChangeFog_Shape)(nil),
+		(*ChangeFog_Reset_)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_screens_v1_play_actions_proto_rawDesc), len(file_screens_v1_play_actions_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   3,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

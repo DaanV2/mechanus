@@ -80,6 +80,7 @@ type ServerMessage struct {
 	//	*ServerMessage_EntityRemove
 	//	*ServerMessage_CameraUpdate
 	//	*ServerMessage_ActionError
+	//	*ServerMessage_FogUpdate
 	Action        isServerMessage_Action `protobuf_oneof:"action"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -219,6 +220,15 @@ func (x *ServerMessage) GetActionError() *ActionError {
 	return nil
 }
 
+func (x *ServerMessage) GetFogUpdate() *Fog {
+	if x != nil {
+		if x, ok := x.Action.(*ServerMessage_FogUpdate); ok {
+			return x.FogUpdate
+		}
+	}
+	return nil
+}
+
 type isServerMessage_Action interface {
 	isServerMessage_Action()
 }
@@ -263,6 +273,10 @@ type ServerMessage_ActionError struct {
 	ActionError *ActionError `protobuf:"bytes,11,opt,name=action_error,json=actionError,proto3,oneof"` // An action of this client was refused
 }
 
+type ServerMessage_FogUpdate struct {
+	FogUpdate *Fog `protobuf:"bytes,12,opt,name=fog_update,json=fogUpdate,proto3,oneof"` // Replaces the fog of the state
+}
+
 func (*ServerMessage_InitialSetup) isServerMessage_Action() {}
 
 func (*ServerMessage_SplashScreenUpdate) isServerMessage_Action() {}
@@ -282,6 +296,8 @@ func (*ServerMessage_EntityRemove) isServerMessage_Action() {}
 func (*ServerMessage_CameraUpdate) isServerMessage_Action() {}
 
 func (*ServerMessage_ActionError) isServerMessage_Action() {}
+
+func (*ServerMessage_FogUpdate) isServerMessage_Action() {}
 
 // EntityUpdate adds an entity to a layer, or replaces it when an entity with the same id exists.
 type EntityUpdate struct {
@@ -396,7 +412,7 @@ const file_screens_v1_server_proto_rawDesc = "" +
 	"\x17screens/v1/server.proto\x12\n" +
 	"screens.v1\x1a\x18screens/v1/general.proto\x1a\x1dscreens/v1/play_actions.proto\x1a\x1escreens/v1/scene_actions.proto\x1a\x16screens/v1/setup.proto\x1a\x1escreens/v1/splash_screen.proto\x1a\x16screens/v1/state.proto\"C\n" +
 	"\x0eServerMessages\x121\n" +
-	"\x06action\x18\x01 \x03(\v2\x19.screens.v1.ServerMessageR\x06action\"\xc5\x05\n" +
+	"\x06action\x18\x01 \x03(\v2\x19.screens.v1.ServerMessageR\x06action\"\xf7\x05\n" +
 	"\rServerMessage\x12\x13\n" +
 	"\x02id\x18\x01 \x01(\tH\x01R\x02id\x88\x01\x01\x12G\n" +
 	"\rinitial_setup\x18\x02 \x01(\v2 .screens.v1.InitialSetupResponseH\x00R\finitialSetup\x12L\n" +
@@ -409,7 +425,9 @@ const file_screens_v1_server_proto_rawDesc = "" +
 	"\rentity_remove\x18\t \x01(\v2\x18.screens.v1.EntityRemoveH\x00R\fentityRemove\x129\n" +
 	"\rcamera_update\x18\n" +
 	" \x01(\v2\x12.screens.v1.CameraH\x00R\fcameraUpdate\x12<\n" +
-	"\faction_error\x18\v \x01(\v2\x17.screens.v1.ActionErrorH\x00R\vactionErrorB\b\n" +
+	"\faction_error\x18\v \x01(\v2\x17.screens.v1.ActionErrorH\x00R\vactionError\x120\n" +
+	"\n" +
+	"fog_update\x18\f \x01(\v2\x0f.screens.v1.FogH\x00R\tfogUpdateB\b\n" +
 	"\x06actionB\x05\n" +
 	"\x03_id\"U\n" +
 	"\fEntityUpdate\x12\x19\n" +
@@ -445,7 +463,8 @@ var file_screens_v1_server_proto_goTypes = []any{
 	(*ScreenState)(nil),          // 9: screens.v1.ScreenState
 	(*Camera)(nil),               // 10: screens.v1.Camera
 	(*ActionError)(nil),          // 11: screens.v1.ActionError
-	(*Entity)(nil),               // 12: screens.v1.Entity
+	(*Fog)(nil),                  // 12: screens.v1.Fog
+	(*Entity)(nil),               // 13: screens.v1.Entity
 }
 var file_screens_v1_server_proto_depIdxs = []int32{
 	1,  // 0: screens.v1.ServerMessages.action:type_name -> screens.v1.ServerMessage
@@ -459,12 +478,13 @@ var file_screens_v1_server_proto_depIdxs = []int32{
 	3,  // 8: screens.v1.ServerMessage.entity_remove:type_name -> screens.v1.EntityRemove
 	10, // 9: screens.v1.ServerMessage.camera_update:type_name -> screens.v1.Camera
 	11, // 10: screens.v1.ServerMessage.action_error:type_name -> screens.v1.ActionError
-	12, // 11: screens.v1.EntityUpdate.entity:type_name -> screens.v1.Entity
-	12, // [12:12] is the sub-list for method output_type
-	12, // [12:12] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	12, // 11: screens.v1.ServerMessage.fog_update:type_name -> screens.v1.Fog
+	13, // 12: screens.v1.EntityUpdate.entity:type_name -> screens.v1.Entity
+	13, // [13:13] is the sub-list for method output_type
+	13, // [13:13] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_screens_v1_server_proto_init() }
@@ -489,6 +509,7 @@ func file_screens_v1_server_proto_init() {
 		(*ServerMessage_EntityRemove)(nil),
 		(*ServerMessage_CameraUpdate)(nil),
 		(*ServerMessage_ActionError)(nil),
+		(*ServerMessage_FogUpdate)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

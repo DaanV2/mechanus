@@ -18,5 +18,6 @@ message ClientMessage {
     Ping ping = 3;
     MoveEntity move_entity = 4;
     SetCamera set_camera = 5;
+    ChangeFog change_fog = 6;
   }
 }

@@ -66,6 +66,8 @@ type ScreenInstruction struct {
 	// LayerGroups is what the GM chose to show or hide of the battle map's layer groups. Filled in by [Scene.Instructions]
 	// for battle map views, never stored.
 	LayerGroups map[string]bool `json:"-"`
+	// Fog is the scene's fog of war, nil for none. Filled in by [Scene.Instructions] for battle map views, never stored.
+	Fog *Fog `json:"-"`
 }
 
 // Kind implements [Instruction].

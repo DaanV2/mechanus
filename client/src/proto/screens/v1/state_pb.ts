@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file screens/v1/state.proto.
  */
 export const file_screens_v1_state: GenFile = /*@__PURE__*/
-  fileDesc("ChZzY3JlZW5zL3YxL3N0YXRlLnByb3RvEgpzY3JlZW5zLnYxIpECCgtTY3JlZW5TdGF0ZRIsCgtlbnZpcm9ubWVudBgBIAEoCzIXLnNjcmVlbnMudjEuRW52aXJvbm1lbnQSJgoEZ3JpZBgCIAEoCzIYLnNjcmVlbnMudjEuR3JpZFNldHRpbmdzEiAKBWxheWVyGAMgAygLMhEuc2NyZWVucy52MS5MYXllchIeCgR2aWV3GAQgASgLMhAuc2NyZWVucy52MS5WaWV3EiIKBmNhbWVyYRgFIAEoCzISLnNjcmVlbnMudjEuQ2FtZXJhEjQKDXNwbGFzaF9zY3JlZW4YFCABKAsyGC5zY3JlZW5zLnYxLlNwbGFzaFNjcmVlbkgAiAEBQhAKDl9zcGxhc2hfc2NyZWVuInIKC0Vudmlyb25tZW50EjAKDGN1cnJlbnRfdGltZRgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGAoQYmFja2dyb3VuZF9jb2xvchgCIAEoCRIXCg9saWdodF9pbnRlbnNpdHkYAyABKAEiqAEKDEdyaWRTZXR0aW5ncxIQCgh4X29mZnNldBgBIAEoBRIQCgh5X29mZnNldBgCIAEoBRIPCgd4X3JhdGlvGAMgASgFEg8KB3lfcmF0aW8YBCABKAUSDAoEc2hvdxgFIAEoCBIRCgljZWxsX3NpemUYBiABKAESEgoKbGluZV9jb2xvchgHIAEoCRIPCgdjb2x1bW5zGAggASgFEgwKBHJvd3MYCSABKAUihAIKBFZpZXcSIgoEa2luZBgBIAEoDjIULnNjcmVlbnMudjEuVmlld0tpbmQSJQoFYXNzZXQYAiABKAsyES5zY3JlZW5zLnYxLkFzc2V0SACIAQESFgoJY29tcG9uZW50GAMgASgJSAGIAQESLAoGcGFyYW1zGAQgAygLMhwuc2NyZWVucy52MS5WaWV3LlBhcmFtc0VudHJ5EiQKB292ZXJsYXkYBSADKAsyEy5zY3JlZW5zLnYxLk92ZXJsYXkaLQoLUGFyYW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIICgZfYXNzZXRCDAoKX2NvbXBvbmVudCK2AQoHT3ZlcmxheRIlCgRraW5kGAEgASgOMhcuc2NyZWVucy52MS5PdmVybGF5S2luZBIWCgljb21wb25lbnQYAiABKAlIAIgBARIvCgZwYXJhbXMYAyADKAsyHy5zY3JlZW5zLnYxLk92ZXJsYXkuUGFyYW1zRW50cnkaLQoLUGFyYW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIMCgpfY29tcG9uZW50IjsKBkNhbWVyYRIjCgZjZW50ZXIYASABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISDAoEem9vbRgCIAEoASK1AwoFTGF5ZXISIgoGZW50aXR5GAEgAygLMhIuc2NyZWVucy52MS5FbnRpdHkSCgoCaWQYAiABKAkSIwoEa2luZBgDIAEoDjIVLnNjcmVlbnMudjEuTGF5ZXJLaW5kEiUKBWFzc2V0GAQgASgLMhEuc2NyZWVucy52MS5Bc3NldEgAiAEBEiUKCHBvc2l0aW9uGAUgASgLMhMuc2NyZWVucy52MS5WZWN0b3IyEiYKBHNpemUYBiABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjJIAYgBARIPCgdvcGFjaXR5GAcgASgBEjEKDmluc3RhbmNlX2dyb3VwGAggAygLMhkuc2NyZWVucy52MS5JbnN0YW5jZUdyb3VwEiIKBXBvaW50GAkgAygLMhMuc2NyZWVucy52MS5WZWN0b3IyEiEKBGhvbGUYCiADKAsyEy5zY3JlZW5zLnYxLlBvbHlnb24SDQoFY29sb3IYCyABKAkSFwoPdGV4ZWxzX3Blcl9jZWxsGAwgASgBEg0KBXdpZHRoGA0gASgBEgwKBGxvb3AYDiABKAhCCAoGX2Fzc2V0QgcKBV9zaXplIi0KB1BvbHlnb24SIgoFcG9pbnQYASADKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjIiiAEKDUluc3RhbmNlR3JvdXASCgoCaWQYASABKAkSIAoFYXNzZXQYAiABKAsyES5zY3JlZW5zLnYxLkFzc2V0EiEKBHNpemUYAyABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISJgoIaW5zdGFuY2UYBCADKAsyFC5zY3JlZW5zLnYxLkluc3RhbmNlInMKCEluc3RhbmNlEgkKAXgYASABKAESCQoBeRgCIAEoARIQCghyb3RhdGlvbhgDIAEoARIPCgdzY2FsZV94GAQgASgBEg8KB3NjYWxlX3kYBSABKAESDgoGbWlycm9yGAYgASgIEg0KBWNvbG9yGAcgASgJItYBCgZFbnRpdHkSCgoCaWQYASABKAkSIAoFYXNzZXQYAiABKAsyES5zY3JlZW5zLnYxLkFzc2V0EiUKCHBvc2l0aW9uGAMgASgLMhMuc2NyZWVucy52MS5WZWN0b3IyEiEKBHNpemUYBCABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISEAoIcm90YXRpb24YBSABKAESDAoEbmFtZRgGIAEoCRIkCgRraW5kGAcgASgOMhYuc2NyZWVucy52MS5FbnRpdHlLaW5kEg4KBmhpZGRlbhgIIAEoCCJCCgVBc3NldBIMCgRuYW1lGAEgASgJEgsKA3VybBgCIAEoCRIKCgJpZBgDIAEoCRISCgptZWRpYV90eXBlGAQgASgJIh8KB1ZlY3RvcjISCQoBeBgBIAEoARIJCgF5GAIgASgBKq8BCghWaWV3S2luZBIZChVWSUVXX0tJTkRfVU5TUEVDSUZJRUQQABIXChNWSUVXX0tJTkRfQkFUVExFTUFQEAESFQoRVklFV19LSU5EX1NDRU5FUlkQAhIXChNWSUVXX0tJTkRfSU5GT0JPQVJEEAMSFAoQVklFV19LSU5EX0NVU1RPTRAEEhQKEFZJRVdfS0lORF9TUExBU0gQBRITCg9WSUVXX0tJTkRfQkxBTksQBip8CgtPdmVybGF5S2luZBIcChhPVkVSTEFZX0tJTkRfVU5TUEVDSUZJRUQQABIbChdPVkVSTEFZX0tJTkRfSU5JVElBVElWRRABEhkKFU9WRVJMQVlfS0lORF9FTlRJVElFUxACEhcKE09WRVJMQVlfS0lORF9DVVNUT00QAyqDAQoJTGF5ZXJLaW5kEhoKFkxBWUVSX0tJTkRfVU5TUEVDSUZJRUQQABIUChBMQVlFUl9LSU5EX0lNQUdFEAESFwoTTEFZRVJfS0lORF9FTlRJVElFUxACEhYKEkxBWUVSX0tJTkRfUE9MWUdPThADEhMKD0xBWUVSX0tJTkRfUEFUSBAEKoUBCgpFbnRpdHlLaW5kEhsKF0VOVElUWV9LSU5EX1VOU1BFQ0lGSUVEEAASFgoSRU5USVRZX0tJTkRfUExBWUVSEAESEwoPRU5USVRZX0tJTkRfTlBDEAISFQoRRU5USVRZX0tJTkRfRU5FTVkQAxIWChJFTlRJVFlfS0lORF9PQkpFQ1QQBEI+WjxnaXRodWIuY29tL0RhYW5WMi9tZWNoYW51cy9zZXJ2ZXIvcHJvdG8vc2NyZWVucy92MTtzY3JlZW5zdjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_screens_v1_splash_screen]);
+  fileDesc("ChZzY3JlZW5zL3YxL3N0YXRlLnByb3RvEgpzY3JlZW5zLnYxIq8CCgtTY3JlZW5TdGF0ZRIsCgtlbnZpcm9ubWVudBgBIAEoCzIXLnNjcmVlbnMudjEuRW52aXJvbm1lbnQSJgoEZ3JpZBgCIAEoCzIYLnNjcmVlbnMudjEuR3JpZFNldHRpbmdzEiAKBWxheWVyGAMgAygLMhEuc2NyZWVucy52MS5MYXllchIeCgR2aWV3GAQgASgLMhAuc2NyZWVucy52MS5WaWV3EiIKBmNhbWVyYRgFIAEoCzISLnNjcmVlbnMudjEuQ2FtZXJhEhwKA2ZvZxgGIAEoCzIPLnNjcmVlbnMudjEuRm9nEjQKDXNwbGFzaF9zY3JlZW4YFCABKAsyGC5zY3JlZW5zLnYxLlNwbGFzaFNjcmVlbkgAiAEBQhAKDl9zcGxhc2hfc2NyZWVuInIKC0Vudmlyb25tZW50EjAKDGN1cnJlbnRfdGltZRgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGAoQYmFja2dyb3VuZF9jb2xvchgCIAEoCRIXCg9saWdodF9pbnRlbnNpdHkYAyABKAEiqAEKDEdyaWRTZXR0aW5ncxIQCgh4X29mZnNldBgBIAEoBRIQCgh5X29mZnNldBgCIAEoBRIPCgd4X3JhdGlvGAMgASgFEg8KB3lfcmF0aW8YBCABKAUSDAoEc2hvdxgFIAEoCBIRCgljZWxsX3NpemUYBiABKAESEgoKbGluZV9jb2xvchgHIAEoCRIPCgdjb2x1bW5zGAggASgFEgwKBHJvd3MYCSABKAUihAIKBFZpZXcSIgoEa2luZBgBIAEoDjIULnNjcmVlbnMudjEuVmlld0tpbmQSJQoFYXNzZXQYAiABKAsyES5zY3JlZW5zLnYxLkFzc2V0SACIAQESFgoJY29tcG9uZW50GAMgASgJSAGIAQESLAoGcGFyYW1zGAQgAygLMhwuc2NyZWVucy52MS5WaWV3LlBhcmFtc0VudHJ5EiQKB292ZXJsYXkYBSADKAsyEy5zY3JlZW5zLnYxLk92ZXJsYXkaLQoLUGFyYW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIICgZfYXNzZXRCDAoKX2NvbXBvbmVudCK2AQoHT3ZlcmxheRIlCgRraW5kGAEgASgOMhcuc2NyZWVucy52MS5PdmVybGF5S2luZBIWCgljb21wb25lbnQYAiABKAlIAIgBARIvCgZwYXJhbXMYAyADKAsyHy5zY3JlZW5zLnYxLk92ZXJsYXkuUGFyYW1zRW50cnkaLQoLUGFyYW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIMCgpfY29tcG9uZW50IjsKBkNhbWVyYRIjCgZjZW50ZXIYASABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISDAoEem9vbRgCIAEoASK1AwoFTGF5ZXISIgoGZW50aXR5GAEgAygLMhIuc2NyZWVucy52MS5FbnRpdHkSCgoCaWQYAiABKAkSIwoEa2luZBgDIAEoDjIVLnNjcmVlbnMudjEuTGF5ZXJLaW5kEiUKBWFzc2V0GAQgASgLMhEuc2NyZWVucy52MS5Bc3NldEgAiAEBEiUKCHBvc2l0aW9uGAUgASgLMhMuc2NyZWVucy52MS5WZWN0b3IyEiYKBHNpemUYBiABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjJIAYgBARIPCgdvcGFjaXR5GAcgASgBEjEKDmluc3RhbmNlX2dyb3VwGAggAygLMhkuc2NyZWVucy52MS5JbnN0YW5jZUdyb3VwEiIKBXBvaW50GAkgAygLMhMuc2NyZWVucy52MS5WZWN0b3IyEiEKBGhvbGUYCiADKAsyEy5zY3JlZW5zLnYxLlBvbHlnb24SDQoFY29sb3IYCyABKAkSFwoPdGV4ZWxzX3Blcl9jZWxsGAwgASgBEg0KBXdpZHRoGA0gASgBEgwKBGxvb3AYDiABKAhCCAoGX2Fzc2V0QgcKBV9zaXplIi0KB1BvbHlnb24SIgoFcG9pbnQYASADKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjIiiAEKDUluc3RhbmNlR3JvdXASCgoCaWQYASABKAkSIAoFYXNzZXQYAiABKAsyES5zY3JlZW5zLnYxLkFzc2V0EiEKBHNpemUYAyABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISJgoIaW5zdGFuY2UYBCADKAsyFC5zY3JlZW5zLnYxLkluc3RhbmNlInMKCEluc3RhbmNlEgkKAXgYASABKAESCQoBeRgCIAEoARIQCghyb3RhdGlvbhgDIAEoARIPCgdzY2FsZV94GAQgASgBEg8KB3NjYWxlX3kYBSABKAESDgoGbWlycm9yGAYgASgIEg0KBWNvbG9yGAcgASgJIukBCgZFbnRpdHkSCgoCaWQYASABKAkSIAoFYXNzZXQYAiABKAsyES5zY3JlZW5zLnYxLkFzc2V0EiUKCHBvc2l0aW9uGAMgASgLMhMuc2NyZWVucy52MS5WZWN0b3IyEiEKBHNpemUYBCABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISEAoIcm90YXRpb24YBSABKAESDAoEbmFtZRgGIAEoCRIkCgRraW5kGAcgASgOMhYuc2NyZWVucy52MS5FbnRpdHlLaW5kEg4KBmhpZGRlbhgIIAEoCBIRCglhYm92ZV9mb2cYCSABKAgiQgoFQXNzZXQSDAoEbmFtZRgBIAEoCRILCgN1cmwYAiABKAkSCgoCaWQYAyABKAkSEgoKbWVkaWFfdHlwZRgEIAEoCSIfCgdWZWN0b3IyEgkKAXgYASABKAESCQoBeRgCIAEoASJtCgNGb2cSDwoHZW5hYmxlZBgBIAEoCBIjCgVzaGFwZRgCIAMoCzIULnNjcmVlbnMudjEuRm9nU2hhcGUSHgoEcm9vbRgDIAMoCzIQLnNjcmVlbnMudjEuUm9vbRIQCghlZGl0YWJsZRgEIAEoCCI+CghGb2dTaGFwZRIOCgZyZXZlYWwYASABKAgSIgoFcG9pbnQYAiADKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjIiRAoEUm9vbRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEiIKBXBvaW50GAMgAygLMhMuc2NyZWVucy52MS5WZWN0b3IyKq8BCghWaWV3S2luZBIZChVWSUVXX0tJTkRfVU5TUEVDSUZJRUQQABIXChNWSUVXX0tJTkRfQkFUVExFTUFQEAESFQoRVklFV19LSU5EX1NDRU5FUlkQAhIXChNWSUVXX0tJTkRfSU5GT0JPQVJEEAMSFAoQVklFV19LSU5EX0NVU1RPTRAEEhQKEFZJRVdfS0lORF9TUExBU0gQBRITCg9WSUVXX0tJTkRfQkxBTksQBip8CgtPdmVybGF5S2luZBIcChhPVkVSTEFZX0tJTkRfVU5TUEVDSUZJRUQQABIbChdPVkVSTEFZX0tJTkRfSU5JVElBVElWRRABEhkKFU9WRVJMQVlfS0lORF9FTlRJVElFUxACEhcKE09WRVJMQVlfS0lORF9DVVNUT00QAyqDAQoJTGF5ZXJLaW5kEhoKFkxBWUVSX0tJTkRfVU5TUEVDSUZJRUQQABIUChBMQVlFUl9LSU5EX0lNQUdFEAESFwoTTEFZRVJfS0lORF9FTlRJVElFUxACEhYKEkxBWUVSX0tJTkRfUE9MWUdPThADEhMKD0xBWUVSX0tJTkRfUEFUSBAEKoUBCgpFbnRpdHlLaW5kEhsKF0VOVElUWV9LSU5EX1VOU1BFQ0lGSUVEEAASFgoSRU5USVRZX0tJTkRfUExBWUVSEAESEwoPRU5USVRZX0tJTkRfTlBDEAISFQoRRU5USVRZX0tJTkRfRU5FTVkQAxIWChJFTlRJVFlfS0lORF9PQkpFQ1QQBEI+WjxnaXRodWIuY29tL0RhYW5WMi9tZWNoYW51cy9zZXJ2ZXIvcHJvdG8vc2NyZWVucy92MTtzY3JlZW5zdjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_screens_v1_splash_screen]);
 
 /**
  * ScreenState is everything a screen renders. It is sent as a full snapshot that replaces whatever
@@ -53,6 +53,13 @@ export type ScreenState = Message<"screens.v1.ScreenState"> & {
    * @generated from field: screens.v1.Camera camera = 5;
    */
   camera?: Camera | undefined;
+
+  /**
+   * Fog of war over a battle map, unset without
+   *
+   * @generated from field: screens.v1.Fog fog = 6;
+   */
+  fog?: Fog | undefined;
 
   /**
    * @generated from field: optional screens.v1.SplashScreen splash_screen = 20;
@@ -568,6 +575,13 @@ export type Entity = Message<"screens.v1.Entity"> & {
    * @generated from field: bool hidden = 8;
    */
   hidden: boolean;
+
+  /**
+   * A player controls it: draw it above the fog
+   *
+   * @generated from field: bool above_fog = 9;
+   */
+  aboveFog: boolean;
 };
 
 /**
@@ -638,6 +652,103 @@ export type Vector2 = Message<"screens.v1.Vector2"> & {
  */
 export const Vector2Schema: GenMessage<Vector2> = /*@__PURE__*/
   messageDesc(file_screens_v1_state, 12);
+
+/**
+ * Fog is the fog of war of a battle map. While enabled the whole map is covered, except what the shapes reveal.
+ *
+ * @generated from message screens.v1.Fog
+ */
+export type Fog = Message<"screens.v1.Fog"> & {
+  /**
+   * @generated from field: bool enabled = 1;
+   */
+  enabled: boolean;
+
+  /**
+   * Applied in order: the last one covering a point decides
+   *
+   * @generated from field: repeated screens.v1.FogShape shape = 2;
+   */
+  shape: FogShape[];
+
+  /**
+   * Rooms of the map, only sent to GMs
+   *
+   * @generated from field: repeated screens.v1.Room room = 3;
+   */
+  room: Room[];
+
+  /**
+   * The connection is a GM's: draw the fog see-through, and allow changing it
+   *
+   * @generated from field: bool editable = 4;
+   */
+  editable: boolean;
+};
+
+/**
+ * Describes the message screens.v1.Fog.
+ * Use `create(FogSchema)` to create a new message.
+ */
+export const FogSchema: GenMessage<Fog> = /*@__PURE__*/
+  messageDesc(file_screens_v1_state, 13);
+
+/**
+ * FogShape reveals, or fogs again, the area inside a polygon.
+ *
+ * @generated from message screens.v1.FogShape
+ */
+export type FogShape = Message<"screens.v1.FogShape"> & {
+  /**
+   * @generated from field: bool reveal = 1;
+   */
+  reveal: boolean;
+
+  /**
+   * Corners in grid units, from the map's origin
+   *
+   * @generated from field: repeated screens.v1.Vector2 point = 2;
+   */
+  point: Vector2[];
+};
+
+/**
+ * Describes the message screens.v1.FogShape.
+ * Use `create(FogShapeSchema)` to create a new message.
+ */
+export const FogShapeSchema: GenMessage<FogShape> = /*@__PURE__*/
+  messageDesc(file_screens_v1_state, 14);
+
+/**
+ * Room is a named area of the map that can be revealed at once.
+ *
+ * @generated from message screens.v1.Room
+ */
+export type Room = Message<"screens.v1.Room"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * Corners in grid units, from the map's origin
+   *
+   * @generated from field: repeated screens.v1.Vector2 point = 3;
+   */
+  point: Vector2[];
+};
+
+/**
+ * Describes the message screens.v1.Room.
+ * Use `create(RoomSchema)` to create a new message.
+ */
+export const RoomSchema: GenMessage<Room> = /*@__PURE__*/
+  messageDesc(file_screens_v1_state, 15);
 
 /**
  * ViewKind is the type of view a screen shows.

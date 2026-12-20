@@ -4,7 +4,7 @@
 
 import type { GenEnum, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { enumDesc, fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
-import type { Camera, Vector2 } from "./state_pb";
+import type { Camera, FogShape, Vector2 } from "./state_pb";
 import { file_screens_v1_state } from "./state_pb";
 import type { Message } from "@bufbuild/protobuf";
 
@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file screens/v1/play_actions.proto.
  */
 export const file_screens_v1_play_actions: GenFile = /*@__PURE__*/
-  fileDesc("Ch1zY3JlZW5zL3YxL3BsYXlfYWN0aW9ucy5wcm90bxIKc2NyZWVucy52MSJGCgpNb3ZlRW50aXR5EhEKCWVudGl0eV9pZBgBIAEoCRIlCghwb3NpdGlvbhgCIAEoCzITLnNjcmVlbnMudjEuVmVjdG9yMiIvCglTZXRDYW1lcmESIgoGY2FtZXJhGAEgASgLMhIuc2NyZWVucy52MS5DYW1lcmEiSQoLQWN0aW9uRXJyb3ISKQoEY29kZRgBIAEoDjIbLnNjcmVlbnMudjEuQWN0aW9uRXJyb3JDb2RlEg8KB21lc3NhZ2UYAiABKAkq8QEKD0FjdGlvbkVycm9yQ29kZRIhCh1BQ1RJT05fRVJST1JfQ09ERV9VTlNQRUNJRklFRBAAEiYKIkFDVElPTl9FUlJPUl9DT0RFX0lOVkFMSURfQVJHVU1FTlQQARIfChtBQ1RJT05fRVJST1JfQ09ERV9OT1RfRk9VTkQQAhInCiNBQ1RJT05fRVJST1JfQ09ERV9QRVJNSVNTSU9OX0RFTklFRBADEikKJUFDVElPTl9FUlJPUl9DT0RFX0ZBSUxFRF9QUkVDT05ESVRJT04QBBIeChpBQ1RJT05fRVJST1JfQ09ERV9JTlRFUk5BTBAFQj5aPGdpdGh1Yi5jb20vRGFhblYyL21lY2hhbnVzL3NlcnZlci9wcm90by9zY3JlZW5zL3YxO3NjcmVlbnN2MWIGcHJvdG8z", [file_screens_v1_state]);
+  fileDesc("Ch1zY3JlZW5zL3YxL3BsYXlfYWN0aW9ucy5wcm90bxIKc2NyZWVucy52MSJGCgpNb3ZlRW50aXR5EhEKCWVudGl0eV9pZBgBIAEoCRIlCghwb3NpdGlvbhgCIAEoCzITLnNjcmVlbnMudjEuVmVjdG9yMiIvCglTZXRDYW1lcmESIgoGY2FtZXJhGAEgASgLMhIuc2NyZWVucy52MS5DYW1lcmEiYAoJQ2hhbmdlRm9nEhEKB2VuYWJsZWQYASABKAhIABIlCgVzaGFwZRgCIAEoCzIULnNjcmVlbnMudjEuRm9nU2hhcGVIABIPCgVyZXNldBgDIAEoCEgAQggKBmNoYW5nZSJJCgtBY3Rpb25FcnJvchIpCgRjb2RlGAEgASgOMhsuc2NyZWVucy52MS5BY3Rpb25FcnJvckNvZGUSDwoHbWVzc2FnZRgCIAEoCSrxAQoPQWN0aW9uRXJyb3JDb2RlEiEKHUFDVElPTl9FUlJPUl9DT0RFX1VOU1BFQ0lGSUVEEAASJgoiQUNUSU9OX0VSUk9SX0NPREVfSU5WQUxJRF9BUkdVTUVOVBABEh8KG0FDVElPTl9FUlJPUl9DT0RFX05PVF9GT1VORBACEicKI0FDVElPTl9FUlJPUl9DT0RFX1BFUk1JU1NJT05fREVOSUVEEAMSKQolQUNUSU9OX0VSUk9SX0NPREVfRkFJTEVEX1BSRUNPTkRJVElPThAEEh4KGkFDVElPTl9FUlJPUl9DT0RFX0lOVEVSTkFMEAVCPlo8Z2l0aHViLmNvbS9EYWFuVjIvbWVjaGFudXMvc2VydmVyL3Byb3RvL3NjcmVlbnMvdjE7c2NyZWVuc3YxYgZwcm90bzM", [file_screens_v1_state]);
 
 /**
  * MoveEntity moves an entity's token on the battle map the screen shows. Only users may move tokens.
@@ -61,6 +61,50 @@ export const SetCameraSchema: GenMessage<SetCamera> = /*@__PURE__*/
   messageDesc(file_screens_v1_play_actions, 1);
 
 /**
+ * ChangeFog changes the fog of war of the active scene. Only GMs may. Every screen showing a battle map of the scene
+ * gets a fog update.
+ *
+ * @generated from message screens.v1.ChangeFog
+ */
+export type ChangeFog = Message<"screens.v1.ChangeFog"> & {
+  /**
+   * @generated from oneof screens.v1.ChangeFog.change
+   */
+  change: {
+    /**
+     * Switch the fog on or off
+     *
+     * @generated from field: bool enabled = 1;
+     */
+    value: boolean;
+    case: "enabled";
+  } | {
+    /**
+     * Reveal or fog an area
+     *
+     * @generated from field: screens.v1.FogShape shape = 2;
+     */
+    value: FogShape;
+    case: "shape";
+  } | {
+    /**
+     * Fog the whole map again
+     *
+     * @generated from field: bool reset = 3;
+     */
+    value: boolean;
+    case: "reset";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message screens.v1.ChangeFog.
+ * Use `create(ChangeFogSchema)` to create a new message.
+ */
+export const ChangeFogSchema: GenMessage<ChangeFog> = /*@__PURE__*/
+  messageDesc(file_screens_v1_play_actions, 2);
+
+/**
  * ActionError tells the client an action it sent was refused. Its message id is the id of the action.
  *
  * @generated from message screens.v1.ActionError
@@ -82,7 +126,7 @@ export type ActionError = Message<"screens.v1.ActionError"> & {
  * Use `create(ActionErrorSchema)` to create a new message.
  */
 export const ActionErrorSchema: GenMessage<ActionError> = /*@__PURE__*/
-  messageDesc(file_screens_v1_play_actions, 2);
+  messageDesc(file_screens_v1_play_actions, 3);
 
 /**
  * ActionErrorCode is why an action was refused.

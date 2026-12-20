@@ -80,6 +80,50 @@ func (c *Controller) SetCamera(ctx context.Context, _ *screens.ConnectionInfo, s
 	return refusal(err)
 }
 
+// ChangeFog implements screens.SceneController. Only GMs change the fog of war.
+func (c *Controller) ChangeFog(ctx context.Context, conn *screens.ConnectionInfo, screenID string, change screens.FogChange) error {
+	if conn == nil || !conn.IsGM() {
+		return screens.Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED,
+			fmt.Errorf("changing the fog: %w, only the GM can", ErrNotAllowed))
+	}
+	if err := c.requireBattleMap(ctx, screenID); err != nil {
+		return err
+	}
+
+	return c.changeFog(ctx, conn, change)
+}
+
+// changeFog carries out the change, the caller has done the checks.
+func (c *Controller) changeFog(ctx context.Context, conn *screens.ConnectionInfo, change screens.FogChange) error {
+	var err error
+	var what string
+	switch {
+	case change.Enabled != nil:
+		what, err = "disabled", c.scenes.SetFogEnabled(ctx, *change.Enabled)
+		if *change.Enabled {
+			what = "enabled"
+		}
+	case change.Shape != nil:
+		what, err = "hid an area", c.scenes.AddFogShape(ctx, *change.Shape)
+		if change.Shape.Reveal {
+			what = "revealed an area"
+		}
+	default:
+		what, err = "reset", c.scenes.ResetFog(ctx)
+	}
+	if err != nil && !errors.Is(err, application.ErrDeviceUpdate) {
+		return refusal(err)
+	}
+
+	logger := ControllerLogger.From(ctx, "userId", conn.ID, "sceneId", c.scenes.Active().SceneID)
+	if err != nil {
+		logger.Warn("fog not sent to every device", "error", err)
+	}
+	logger.Info("changed the fog of war", "change", what)
+
+	return nil
+}
+
 func (c *Controller) requireBattleMap(ctx context.Context, screenID string) error {
 	ok, err := c.scenes.ShowsBattleMap(ctx, screenID)
 	if err != nil {
@@ -96,7 +140,7 @@ func (c *Controller) requireBattleMap(ctx context.Context, screenID string) erro
 // refusal turns the errors of an invalid action into a refusal, any other error stays internal.
 func refusal(err error) error {
 	switch {
-	case errors.Is(err, scenes.ErrInvalidPosition), errors.Is(err, scenes.ErrInvalidCamera):
+	case errors.Is(err, scenes.ErrInvalidPosition), errors.Is(err, scenes.ErrInvalidCamera), errors.Is(err, scenes.ErrInvalidFog):
 		return screens.Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_INVALID_ARGUMENT, err)
 	case errors.Is(err, scenes.ErrNotController):
 		return screens.Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED, err)

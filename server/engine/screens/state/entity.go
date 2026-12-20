@@ -15,4 +15,5 @@ type Entity struct {
 	Size     vectors.Vector2D  `json:"size"`            // Size of the entity in grid units
 	Rotation float64           `json:"rotation"`        // Rotation of the entity in degrees
 	Hidden   bool              `json:"hidden"`          // Hidden from players
+	AboveFog bool              `json:"above_fog"`       // A player controls it, fog never hides it
 }

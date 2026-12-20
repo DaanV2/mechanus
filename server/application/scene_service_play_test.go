@@ -19,6 +19,7 @@ type liveUpdate struct {
 	entity   string
 	position vectors.Vector2D
 	camera   *scenes.Camera
+	fog      *scenes.Fog
 }
 
 type recordingBattleMaps struct {
@@ -41,6 +42,14 @@ func (d *recordingBattleMaps) SetCamera(_ context.Context, _ scenes.Ref, device 
 	d.lock.Lock()
 	defer d.lock.Unlock()
 	d.updates = append(d.updates, liveUpdate{device: device.ID, camera: &camera})
+
+	return d.err
+}
+
+func (d *recordingBattleMaps) SetFog(_ context.Context, _ scenes.Ref, device *devices.Device, fog scenes.Fog) error {
+	d.lock.Lock()
+	defer d.lock.Unlock()
+	d.updates = append(d.updates, liveUpdate{device: device.ID, fog: &fog})
 
 	return d.err
 }
@@ -176,6 +185,39 @@ var _ = Describe("SceneService during play", func() {
 			Expect(err).To(MatchError(application.ErrNoActiveScene))
 			Expect(svc.MoveEntity(ctx, "hero", vectors.Vector2D{})).To(MatchError(application.ErrNoActiveScene))
 			Expect(svc.ActiveEntities()).To(BeNil())
+		})
+	})
+
+	Describe("Fog of war", func() {
+		It("hands the fog to every battle map screen without re-instructing them", func(ctx SpecContext) {
+			shape := scenes.FogShape{Reveal: true, Points: []vectors.Vector2D{{}, {X: 4}, {Y: 4}}}
+			Expect(svc.SetFogEnabled(ctx, true)).To(Succeed())
+			live.updates = nil
+
+			Expect(svc.AddFogShape(ctx, shape)).To(Succeed())
+
+			fog := &scenes.Fog{Enabled: true, Shapes: []scenes.FogShape{shape}}
+			Expect(live.updates).To(ConsistOf(liveUpdate{device: "tv", fog: fog}, liveUpdate{device: "tablet", fog: fog}))
+			Expect(screen.applied).To(BeEmpty())
+		})
+
+		It("keeps the fog for the next instruction and after switching scenes", func(ctx SpecContext) {
+			Expect(svc.SetFogEnabled(ctx, true)).To(Succeed())
+
+			_, err := svc.Activate(ctx, "road", "")
+			Expect(err).ToNot(HaveOccurred())
+			_, err = svc.Activate(ctx, "cave", "")
+			Expect(err).ToNot(HaveOccurred())
+
+			Expect(lastInstruction("tv").Fog).To(Equal(&scenes.Fog{Enabled: true}))
+		})
+
+		It("refuses a shape that encloses nothing, and needs an active scene", func(ctx SpecContext) {
+			Expect(svc.AddFogShape(ctx, scenes.FogShape{Points: []vectors.Vector2D{{}, {X: 1}}})).To(MatchError(scenes.ErrInvalidFog))
+			Expect(live.updates).To(BeEmpty())
+
+			Expect(svc.Exit(ctx)).To(Succeed())
+			Expect(svc.ResetFog(ctx)).To(MatchError(application.ErrNoActiveScene))
 		})
 	})
 
