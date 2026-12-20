@@ -409,7 +409,8 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
 
     await test.step("clicking a room reveals it", async () => {
       await fog.getByRole("button", { name: "Reveal" }).click();
-      await page.mouse.click(...cell(12, 3));
+      // On the barkeep: a press on a token is a press on the map while a fog tool is used
+      await page.mouse.click(...cell(11, 2));
       await expectColors(playerPage, {
         "the barkeep in the revealed room": [cell(11, 2), BARKEEP],
         "the floor outside it": [cell(3, 6), BLACK],

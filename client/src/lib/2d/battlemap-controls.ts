@@ -39,7 +39,13 @@ export function attachBattleMapControls(
     actions.setCamera(camera.center, camera.zoom);
   };
 
-  for (const { layerId, entity, token } of click ? [] : view.tokens(state)) {
+  const tokens = view.tokens(state);
+  for (const { layerId, entity, token } of tokens) {
+    // Without a click handler tokens can be dragged, with one a press on a token is a press on the map
+    token.eventMode = 'passive';
+    token.cursor = 'default';
+    if (click) continue;
+
     token.eventMode = 'static';
     token.cursor = 'grab';
     token.on('pointerdown', (e: FederatedPointerEvent) => {
@@ -98,6 +104,7 @@ export function attachBattleMapControls(
   stage.on('wheel', wheel);
 
   return () => {
+    for (const { token } of tokens) token.removeAllListeners('pointerdown');
     clearTimeout(wheelTimer);
     stage.off('pointerdown', down);
     stage.off('globalpointermove', move);

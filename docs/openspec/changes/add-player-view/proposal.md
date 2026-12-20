@@ -7,6 +7,7 @@ Milestone M3 (Live play on the battle map). Players need their own screen showin
 ## What Changes
 
 - Player view derived server-side per user from battle map state
+- Decide whether fogged parts of the map image are kept from screens: fog of war only withholds tokens, every screen still loads the whole image (left from `add-fog-of-war`)
 - Hidden and fogged entities are never sent; camera follows their character
 - A scene's `players` target can override the derived view for special moments
 

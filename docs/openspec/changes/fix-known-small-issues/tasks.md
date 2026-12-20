@@ -30,6 +30,7 @@
 ## 6. Found while adding fog of war
 
 - [ ] 6.1 Find why the Playwright test `a wrong code is refused` (tests/general/admin/devices.spec.ts) failed once in a full local Chromium run and passed alone, and fix it; verify with repeated full runs
+- [ ] 6.2 Find why `admin creates an account with roles` (tests/general/admin/accounts.spec.ts) failed once filling the create dialog in a full local run on a reused server and passed on a fresh one; verify with repeated full runs
 
 ## Workflow follow-up
 

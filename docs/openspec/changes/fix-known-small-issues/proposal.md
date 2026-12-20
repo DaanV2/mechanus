@@ -16,6 +16,7 @@ Parking lot (no milestone). Small problems noted in pull requests and not fixed 
 - A failed call is logged once: some campaign and user handlers log an internal error that the logging interceptor logs again (found while merging the GM role)
 
 - The Playwright test for a wrong pairing code failed once in a full run and passed when run alone (found while adding fog of war)
+- The Playwright test creating an account with roles failed once in a full run and passed in the next (found while adding fog of war)
 
 ## Capabilities
 

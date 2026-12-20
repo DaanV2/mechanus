@@ -189,7 +189,7 @@ Only GMs receive the rooms.
 
 Open a screen that shows the battle map (`/views/devices/?device=<id>`) while logged in as a GM: the toolbar switches the fog on, after which the whole map is covered. **Reveal** and **Hide** work on a room of the map, or on a polygon you draw corner by corner (finish with the button, Enter, or a click on the first corner). **Cover all** fogs everything again. You see through the fog; the TV and players don't, and they aren't sent the tokens whose center is fogged, except those a player controls. The fog is the same for all variants of the scene and is kept until the scene is reset.
 
-Fog covers what screens draw, not the files: the map's images are still loaded by every screen.
+Fog covers what screens draw, not the files: the map's images are still loaded by every screen. A screen opened by a logged in GM sees through the fog, so show the table with a paired device.
 
 ### Image layer (`"kind": "image"`)
 

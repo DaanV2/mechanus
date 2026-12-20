@@ -38,7 +38,7 @@ export function createFogLayer(
     context.beginPath();
     for (const p of shape.point) context.lineTo(space.x(p.x), space.y(p.y));
     context.closePath();
-    context.fill();
+    context.fill('evenodd');
   }
 
   const texture = Texture.from(canvas, true);
