@@ -32,9 +32,11 @@ var _ = Describe("Spans", func() {
 	})
 
 	Describe("of HTTP requests", func() {
+		var receivedQuery string
+
 		serve := func(ctx SpecContext, path string) {
 			mux := http.NewServeMux()
-			mux.HandleFunc("/scenes/{id}", func(http.ResponseWriter, *http.Request) {})
+			mux.HandleFunc("/scenes/{id}", func(_ http.ResponseWriter, r *http.Request) { receivedQuery = r.URL.RawQuery })
 			mux.HandleFunc("/health", func(http.ResponseWriter, *http.Request) {})
 			handler := telemetry.TraceHttpMiddleware(&telemetry.Config{Enabled: true}, mux)
 
@@ -47,6 +49,7 @@ var _ = Describe("Spans", func() {
 			Expect(exporter.GetSpans()).To(HaveLen(1))
 			span := exporter.GetSpans()[0]
 			Expect(span.Name).To(Equal("GET /scenes/{id}"))
+			Expect(receivedQuery).To(Equal("invite=secret-invite"), "the handler still gets the query")
 			for _, attr := range span.Attributes {
 				Expect(attr.Value.String()).ToNot(ContainSubstring("secret-invite"), string(attr.Key))
 			}

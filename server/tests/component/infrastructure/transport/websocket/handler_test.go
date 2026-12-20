@@ -224,7 +224,10 @@ var _ = Describe("WebsocketHandler", func() {
 			header := http.Header{}
 			setHeaders(header)
 
-			conn, _, err := cwebsocket.Dial(ctx, "ws"+strings.TrimPrefix(server.URL, "http")+path, &cwebsocket.DialOptions{HTTPHeader: header})
+			conn, resp, err := cwebsocket.Dial(ctx, "ws"+strings.TrimPrefix(server.URL, "http")+path, &cwebsocket.DialOptions{HTTPHeader: header})
+			if resp != nil && resp.Body != nil {
+				defer func() { _ = resp.Body.Close() }()
+			}
 			if conn != nil {
 				DeferCleanup(func() { _ = conn.CloseNow() })
 			}

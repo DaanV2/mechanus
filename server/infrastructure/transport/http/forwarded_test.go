@@ -16,7 +16,7 @@ var _ = Describe("ForwardedHeaders", func() {
 		var seen *http.Request
 		handler := mhttp.NewForwardedHeaders(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { seen = r }))
 
-		req := httptest.NewRequest(http.MethodGet, "http://internal:8080/api", http.NoBody)
+		req := httptest.NewRequestWithContext(GinkgoT().Context(), http.MethodGet, "http://internal:8080/api", http.NoBody)
 		for k, v := range headers {
 			req.Header.Set(k, v)
 		}

@@ -159,7 +159,10 @@ var _ = Describe("RequirePolicy", func() {
 		}))
 		req := httptest.NewRequestWithContext(ctx, http.MethodGet, "/route", nil)
 		req.Header.Set("Authorization", device(ctx))
-		req.AddCookie(&http.Cookie{Name: authentication.AccessTokenCookie, Value: "not-a-jwt"})
+		req.AddCookie(&http.Cookie{
+			Name: authentication.AccessTokenCookie, Value: "not-a-jwt",
+			Secure: true, HttpOnly: true, SameSite: http.SameSiteStrictMode,
+		})
 		handler.ServeHTTP(httptest.NewRecorder(), req)
 
 		Expect(reached.Kind).To(Equal(authentication.IdentityDevice))

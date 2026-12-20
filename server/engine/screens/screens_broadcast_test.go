@@ -29,18 +29,18 @@ var _ = Describe("ScreenHandler.SetState", func() {
 			Expect(err).ToNot(HaveOccurred())
 
 			info := &screens.ConnectionInfo{}
-			handler.AddListener(ctx, screens.NewScreenConn("conn", "tv", ctx, conn, info))
+			// The connection outlives the upgrade request
+			connCtx := context.WithoutCancel(r.Context())
+			handler.AddListener(connCtx, screens.NewScreenConn("conn", "tv", connCtx, conn, info))
 			close(connected)
 		}))
 		DeferCleanup(server.Close)
 
 		client, resp, err := websocket.Dial(ctx, server.URL, nil)
+		if resp != nil && resp.Body != nil {
+			defer func() { _ = resp.Body.Close() }()
+		}
 		Expect(err).ToNot(HaveOccurred())
-		DeferCleanup(func() {
-			if resp.Body != nil {
-				_ = resp.Body.Close()
-			}
-		})
 		DeferCleanup(func() { _ = client.CloseNow() })
 		Eventually(connected).Should(BeClosed())
 

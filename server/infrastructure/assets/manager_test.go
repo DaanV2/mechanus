@@ -69,7 +69,7 @@ var _ = Describe("Manager", func() {
 
 	get := func(url string) *httptest.ResponseRecorder {
 		rec := httptest.NewRecorder()
-		store.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, url, http.NoBody))
+		store.ServeHTTP(rec, httptest.NewRequestWithContext(GinkgoT().Context(), http.MethodGet, url, http.NoBody))
 
 		return rec
 	}

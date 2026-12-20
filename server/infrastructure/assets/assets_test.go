@@ -99,7 +99,7 @@ var _ = Describe("Store", func() {
 	Describe("ServeHTTP", func() {
 		get := func(target string) *httptest.ResponseRecorder {
 			rec := httptest.NewRecorder()
-			store.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, target, http.NoBody))
+			store.ServeHTTP(rec, httptest.NewRequestWithContext(GinkgoT().Context(), http.MethodGet, target, http.NoBody))
 
 			return rec
 		}

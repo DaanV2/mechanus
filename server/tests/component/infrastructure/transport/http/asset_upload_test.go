@@ -145,9 +145,9 @@ var _ = Describe("AssetUploadHandler", func() {
 		}, http.StatusForbidden),
 		// A browser sends cookies along with requests that other sites make
 		Entry("only a cookie", func(ctx context.Context) http.Header {
-			cookie := &http.Cookie{Name: authentication.AccessTokenCookie, Value: url.PathEscape("Bearer " + token(ctx, roles.User))}
+			cookie := authentication.AccessTokenCookie + "=" + url.PathEscape("Bearer "+token(ctx, roles.User))
 
-			return http.Header{"Cookie": {cookie.String()}}
+			return http.Header{"Cookie": {cookie}}
 		}, http.StatusUnauthorized),
 	)
 
