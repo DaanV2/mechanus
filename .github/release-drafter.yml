@@ -25,11 +25,10 @@ categories:
   - title: "⬆️ Dependencies"
     exclusive: true
     when:
-      - conventional:
-          scopes:
-            - "deps"
-            - "deps-dev"
-      - label: "dependencies"
+      conventional:
+        scopes:
+          - "deps"
+          - "deps-dev"
   - title: "⚡ Performance & Refactoring"
     exclusive: true
     when:
