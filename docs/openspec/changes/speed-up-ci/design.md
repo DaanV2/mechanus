@@ -54,9 +54,53 @@ changes ─┬─ proto
 
 Jobs no longer wait for `proto`: it gates the merge through the PR gate instead.
 
+### Workflow layout
+
+The job graph above is what `pr.yaml` and `nightly.yaml` run. Three thin entry workflows decide what runs; the jobs themselves live once, in reusable workflows (`workflow_call`). Steps repeated inside jobs become composite actions, as reusable workflows can only share whole jobs.
+
+| Entry workflow | Trigger | Runs |
+| --- | --- | --- |
+| `pr.yaml` (replaces `ci.yaml`) | pull request | what the changed paths need, then `✅ PR gate` |
+| `main.yaml` | push to `main` | the reduced set below |
+| `nightly.yaml` | schedule, `workflow_dispatch` | everything |
+
+| Reusable workflow | Inputs |
+| --- | --- |
+| `changes.yaml` | none; outputs one boolean per area |
+| `proto-checks.yaml` | |
+| `server-checks.yaml` | OS list, lint, databases |
+| `client-checks.yaml` | OS list, lint |
+| `docker-checks.yaml` | default build, multi-arch |
+| `integration-tests.yaml` | shard count |
+| `release-checks.yaml` | |
+| `openspec-checks.yaml` | |
+| `docs-site.yaml` (from `pages.yaml`) | upload the site; also called by `pages.yaml` |
+| `workflow-checks.yaml` (`actionlint`) | |
+
+| Composite action in `.github/actions/` | Does |
+| --- | --- |
+| `setup-go` | Go from `server/go.mod`, with its cache |
+| `setup-node` | Node and `npm ci` for a folder, with or without install scripts and browsers |
+| `check-summary` | the summary step, used by all three entry workflows |
+
+The block step and the `✅ PR gate` job stay in `pr.yaml`: a job inside a reusable workflow reports as `caller / job`, and the required check should keep one plain name.
+
+### Reduced checks on `main`
+
+The ruleset requires an up-to-date branch and only squash merges, so what lands on `main` is what the pull request tested. `main` repeats a smoke set, about 3 minutes (estimate):
+
+- proto drift check
+- server build and test on Linux
+- client build on Linux
+- default Docker build, which writes the cache pull requests read
+
+No lint, Playwright, database matrix, Windows, macOS, multi-arch or release build. Pull requests can only read caches that `main` wrote, so a push that changes `server/go.sum`, a `package-lock.json` or the `Dockerfile` also runs the jobs that write the affected caches. `pages.yaml` still builds and deploys the docs on `main`.
+
+`nightly.yaml` runs everything. It is the safety net for a wrong path filter or an admin bypass of the ruleset, finds new advisories with `govulncheck`, and refreshes the caches.
+
 ### PR gate
 
-One job, last in `ci.yaml`, and the only required check.
+One job, last in `pr.yaml`, and the only required check.
 
 - `needs` every job, including `changes`, with `if: always()`. A required job that is skipped counts as passing, so no other condition is safe.
 - **Summary step**: lists this run's jobs through the API (`actions: read`), so each OS and database has its own row. Skipped jobs are left out. Failed and cancelled jobs are listed first, then successful ones, in `$GITHUB_STEP_SUMMARY`.
@@ -66,12 +110,12 @@ This reads "filtering out failed" in the request as "filtering out skipped".
 
 ### Change detection
 
-A `changes` job sets one boolean per area. Everything is true on `push` to `main`, on `workflow_dispatch`, on a nightly schedule and when detection cannot tell. `main` is the safety net for a wrong filter, and stays the only writer of the Docker and release caches.
+`changes.yaml` sets one boolean per area, for `pr.yaml` and for the cache jobs in `main.yaml`. When detection cannot tell, everything is true.
 
 | Changed path | Runs |
 | --- | --- |
-| `.github/workflows/**`, `.justfile` | everything |
-| `CLAUDE.md`, `AGENTS.md`, `.claude/**`, `.agents/**`, `.vscode/**`, `.github/` outside `workflows/`, `docker/**`, `docker-compose.yaml`, `.gitignore`, `.gitattributes`, `.editorconfig` | nothing |
+| `.github/workflows/**`, `.github/actions/**`, `.justfile` | everything |
+| `CLAUDE.md`, `AGENTS.md`, `.claude/**`, `.agents/**`, `.vscode/**`, `.github/` outside `workflows/` and `actions/`, `docker/**`, `docker-compose.yaml`, `.gitignore`, `.gitattributes`, `.editorconfig` | nothing |
 | any path not listed here | everything |
 | `shared/proto/**`, `buf*.yaml` | proto, server, client, docker, e2e, release |
 | `server/**`, `go.work*` | server, docker, e2e, release |
@@ -85,11 +129,9 @@ A `changes` job sets one boolean per area. Everything is true on `push` to `main
 | `.goreleaser.yaml`, `LICENSE`, `README.md` | release |
 | `docs/openspec/**` | openspec |
 
-The server's `govulncheck` also runs nightly, as a path filter would otherwise hide new advisories while the server is untouched.
-
 ### OpenSpec and docs site
 
-The gate cannot wait on another workflow, so both checks become reusable workflows called from `ci.yaml`. `pages.yaml` keeps building and deploying on `main`, so `ci.yaml` skips the docs site on pushes to `main` to avoid building it twice. The `pages` concurrency group moves to the deploy job.
+The gate cannot wait on another workflow, so both checks become reusable workflows called from `pr.yaml`. `pages.yaml` calls `docs-site.yaml` on `main` and deploys the result. The `pages` concurrency group moves to the deploy job.
 
 ### Speed
 
@@ -120,13 +162,14 @@ Below about 5 minutes, the multi-arch build and the Windows server tests are the
 
 ### Migration order
 
-1. Add the PR gate next to the current checks.
+1. Add the PR gate next to the current checks, keeping the calling jobs' names, which the ruleset matches.
 2. A maintainer replaces the 9 required checks in the `main` ruleset with `✅ PR gate`.
 3. Only then make jobs conditional.
 
 ## Risks / Trade-offs
 
-- [A path filter misses a dependency] → full run on `main` and nightly; unknown cases run everything.
+- [A path filter misses a dependency] → nightly full run; unknown cases run everything.
+- [A break on `main` outside the smoke set shows up only the next night, possibly after a release was cut from it] → run `nightly.yaml` by hand before publishing a release.
 - [Sharding exposes tests that depend on each other] → each shard has its own server; verify over repeated runs.
 - [Browser caches grow a full Actions cache] → shrink the Go and Docker caches in the same step.
 - [A draft's green gate satisfies the ruleset right after "ready for review", before the new run reports] → see Open Questions.
@@ -135,7 +178,7 @@ Below about 5 minutes, the multi-arch build and the Windows server tests are the
 ## Open Questions
 
 1. **Drafts.** Run the same checks on drafts (recommended: free on a public repository, superseded runs are cancelled, a draft's gate is then a real result, and the `ready_for_review` trigger is no longer needed), or keep skipping Docker, release and e2e there and make the gate fail on drafts? Either way, a gate must never pass on a draft that skipped checks.
-2. **Windows, macOS, multi-arch and release build.** Keep them on pull requests, filtered by path (recommended: they run in parallel, so moving them saves little time and lowers quality), or run them on `main` only?
+2. **Windows, macOS, multi-arch and release build.** Keep them on pull requests, filtered by path (recommended: they run in parallel, so moving them saves little time and lowers quality), or run them only in `nightly.yaml`?
 3. **Native arm64 runner** for the multi-arch build (task 4.1).
 4. **Release cache in `cd.yaml`** (task 5.3).
-5. **Up-to-date branches.** The ruleset requires a branch to be up to date before merging, so each merge makes every other open pull request run CI again. Turning that off (maintainer) saves those runs, but lets untested combinations reach `main`, where the full run catches them only after the merge.
+5. **Up-to-date branches.** The ruleset requires a branch to be up to date before merging, so each merge makes every other open pull request run CI again. Turning that off (maintainer) saves those runs, but lets untested combinations reach `main`, where only the smoke set and the nightly run would catch them.
