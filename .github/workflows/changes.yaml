@@ -81,11 +81,11 @@ jobs:
 
             # Dependencies and cross-folder reads, on top of the area the file is in
             case "$path" in
-              server/go.mod | server/go.sum) mark godeps multiarch proto ;;
+              server/go.mod | server/go.sum) mark godeps multiarch proto docs ;;
               client/package.json | client/package-lock.json) mark npmdeps multiarch ;;
               Dockerfile | .dockerignore) mark image ;;
               server/proto/* | client/src/proto/*) mark proto ;;
-              server/*.go | server/go.mod) mark docs ;; # sections of docs/ and the schema come from it
+              server/*.go) mark docs ;; # sections of docs/ and the schema come from it
               docs/examples/*) mark server docker e2e ;; # read by a server test, mounted by the e2e tests
             esac
 
