@@ -33,7 +33,7 @@ Key architecture docs:
 - `docs/architecture/server.md` — layers, lifecycle, HTTP handler stack
 - `docs/architecture/communication/` — ConnectRPC services, WebSocket screen protocol, scene assets, MQTT
 - `docs/architecture/authentication.md` — JWT / JTI / RSA key flow
-- `docs/architecture/database.md` — schema, backends, config
+- `docs/architecture/database.md` — database schema (setting up a backend: `docs/configuration/database.md`)
 - `docs/architecture/mdns.md` — LAN discovery
 - `docs/architecture/observability.md` — logs, traces and metrics: read before writing server code
 

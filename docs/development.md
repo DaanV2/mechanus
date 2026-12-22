@@ -72,7 +72,7 @@ npm run test:e2e     # browser tests against the build (npm run preview serves b
 npm run schema       # regenerate static/schema.json with `mechanus config schema`
 ```
 
-- Which page is where is decided in [`docs/site/src/lib/nav.js`](./site/src/lib/nav.js): a Markdown file that is linked to but missing there fails the build, as does a link to nothing. Links to files outside the site (`docs/openspec`, `server/docs`, examples) become GitHub links.
+- Which page is where is decided in [`docs/site/src/lib/nav.js`](./site/src/lib/nav.js): a Markdown file that is linked to but missing there fails the build, as does a link to nothing. When a page's slug or section changes, add its old address to the item's `formerly` list and to `docs/site/tests/unit/redirects.test.ts`, so links to it keep working. Links to files outside the site (`docs/openspec`, `server/docs`, examples) become GitHub links.
 - Pages are rendered with a Vite plugin (remark + rehype) instead of as Svelte components, so text such as `<uuid>` or `{screenId}` in a page is just text.
 - The site is served from `/<repo>/` on GitHub Pages. A maintainer must set **Settings › Pages › Source** to **GitHub Actions** once.
 - `schema.json` at the site root is the output of `mechanus config schema` for the commit that was deployed.

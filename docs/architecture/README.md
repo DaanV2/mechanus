@@ -12,7 +12,7 @@ Mechanus is a server-driven UI system for local TTRPG setups. A single Go server
 | [client.md](./client.md)                 | SvelteKit + Pixi.js client — view types, rendering, toolchain                         |
 | [communication/](./communication/README.md) | ConnectRPC/gRPC services, WebSocket screen protocol, scene assets, MQTT, static files |
 | [authentication.md](./authentication.md) | JWT issuance & validation, RSA key management, JTI revocation, device auth            |
-| [database.md](./database.md)             | Supported backends, configuration, schema (all tables)                                |
+| [database.md](./database.md)             | Database schema (all tables)                                                          |
 | [mdns.md](./mdns.md)                     | LAN service discovery via Multicast DNS                                               |
 | [observability.md](./observability.md)   | How to add logs, traces and metrics, and what must never end up in them               |
 

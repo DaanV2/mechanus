@@ -12,7 +12,6 @@ const oldPaths = [
   'getting-started/screen-sleep',
   'configuration/battle-maps',
   'configuration/config-file',
-  'configuration/content-packs',
   'configuration/database',
   'configuration/integrations',
   'configuration/opentelemetry',
@@ -30,6 +29,8 @@ const oldPaths = [
   'architecture/server',
   'contributing',
   'development',
+  // Pages added after the site, readable on GitHub at these paths.
+  'configuration/content-packs',
   'journal',
   // Routes the site published and later renamed.
   'get-started/binaries',
