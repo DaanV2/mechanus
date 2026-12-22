@@ -10,6 +10,7 @@ Milestone M3 (Live play on the battle map). Running combat needs hit points, con
 - User-defined condition tags with icons and an optional round counter
 - Initiative order with hand-entered values, turn and round tracking
 - Free-form key / value entity stats
+- The initiative order on the info board view (moved from `add-info-board-view`, which is built first)
 - Overlays: the `initiative` tracker, portraits in the `entities` overlay, and the `entities` overlay on views other than the battle map
 
 ## Capabilities
@@ -20,7 +21,7 @@ Milestone M3 (Live play on the battle map). Running combat needs hit points, con
 
 ### Modified Capabilities
 
-- `screen-views`: adds the initiative overlay, entity portraits, and the entities overlay on all views
+- `screen-views`: adds the initiative overlay, initiative on the info board, entity portraits, and the entities overlay on all views
 
 ## Impact
 

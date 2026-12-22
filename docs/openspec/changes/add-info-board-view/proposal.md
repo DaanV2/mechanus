@@ -2,11 +2,15 @@
 
 ## Why
 
-Milestone M3 (Live play on the battle map). A room screen should be able to show handouts, the initiative order and the quest log.
+Milestone M3 (Live play on the battle map). A room screen should be able to show what the players know and a handout to look at.
 
 ## What Changes
 
-- New `info-board` view kind showing handouts, initiative order and quest log
+- Screens draw the `infoboard` view: the campaign's visible journal entries and one handout
+- A scene file can name the handout to show, and the GM can pick another one during play
+- The initiative order moves to `add-game-primitives`, which builds initiative tracking
+
+Depends on `add-campaign-journal`.
 
 ## Capabilities
 
@@ -20,4 +24,4 @@ None.
 
 ## Impact
 
-- view kinds in engine and client renderer, screen driver
+- scene instructions and state, `scenes/v1` and `screens/v1` proto, screen driver, client renderer, journal page

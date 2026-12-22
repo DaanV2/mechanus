@@ -71,7 +71,8 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 **Goal**: a full combat encounter can be run on the table: tokens move, fog is revealed, initiative is tracked, and players see only what they should.
 
 - [`add-game-primitives`](./changes/add-game-primitives/): resource bars, conditions, initiative, stats, initiative / portrait overlays
-- [`add-info-board-view`](./changes/add-info-board-view/)
+- [`add-campaign-journal`](./changes/add-campaign-journal/): campaign journal with player notes
+- [`add-info-board-view`](./changes/add-info-board-view/): journal entries and handouts on a room screen, after `add-campaign-journal`
 - [`add-player-view`](./changes/add-player-view/)
 - [`add-screen-touch-input`](./changes/add-screen-touch-input/)
 - [`add-character-portraits`](./changes/add-character-portraits/): GM-chosen character art over any view
