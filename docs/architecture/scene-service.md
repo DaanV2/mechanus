@@ -1,0 +1,129 @@
+# Scene service and drivers
+
+How the server implements [scenes and outputs](./scenes.md): the service that owns the active scene, the framework integrations plug into, where everything is stored, and how to extend it. Read the concepts page first.
+
+## SceneService
+
+`application.SceneService` owns the active scene and talks to the stores through ports:
+
+| Port               | Backed by    | Used for                                          |
+| ------------------ | ------------ | ------------------------------------------------- |
+| `SceneConfigStore` | file storage | `GetSceneConfig(sceneID)`                         |
+| `RoomConfigStore`  | file storage, plus the bindings of paired devices (`DeviceService.Room`) | `CurrentRoom()` — devices and target bindings     |
+| `SceneStateStore`  | database     | `LoadSceneState` / `SaveSceneState` per campaign and scene, and the `SessionStore`: current campaign and `LoadSession` / `SaveSession` |
+| `OutputDriver`     | integrations | `Apply(scene, target, device, instruction)`, one per integration |
+| `SceneListener`    | integrations | `SceneChanged(transition)`, told about scene and variant switches (optional) |
+
+| Method                         | Effect                                                                  |
+| ------------------------------ | ----------------------------------------------------------------------- |
+| `SwitchCampaign(campaignID)`   | Save and leave the active scene, resume the campaign's scene (see [Campaigns and sessions](./scenes.md#campaigns-and-sessions)). |
+| `Activate(sceneID, variantID)` | Load (see [Lifecycle](./scenes.md#lifecycle)). Same scene → only switches variant. |
+| `SetVariant(variantID)`        | Switch variant of the active scene, clears live overrides.              |
+| `Adjust(overrides)`            | Apply whole instructions as live overrides to the active scene.                               |
+| `ApplyAdjustment(adjustment)` | Change one target of the active scene, keeping the rest of its instruction. |
+| `ClearAdjustment(kind, target)` | Drop one target's live override. |
+| `Exit()`                       | Save state, deactivate. Intended for `BeforeShutdown`.                  |
+| `Active()`                     | Active scene + variant.                                                 |
+| `SetEntityHidden` / `SpawnEntity` / `RemoveEntity` | GM entity controls on the active scene; a transition, so only battle map screens are re-instructed and hidden entities are never sent. |
+| `SetEntityCharacter(entityID, characterID, ownerID)` | Link an entity to a character, or unlink it, kept in the state. The character's player gets control of the entity. |
+| `SetEntityControllers` / `SetMovementLock` | Who besides the GM may move an entity, and freezing all player movement. `MoveControlledEntity` enforces both for players. |
+| `SetLayerGroup(group, visible)` / `ActiveLayerGroups()` | Show or hide a group of battle map layers (`State.LayerGroups`, handed to the screen as `ScreenInstruction.LayerGroups`); the groups and whether each is drawn come from the map file, read through the optional `LayerGrouper` of the battle map driver. |
+| `MoveEntity(entityID, position)` | Store the position; screens showing a battle map get just the token through the `BattleMapDriver`. The first move of an entity re-instructs them instead, as the map may not draw it yet. Hidden entities are moved silently. |
+| `SetCamera(deviceID, camera)`  | Set the camera of the battle map targets the device shows; every device bound to those targets follows through the `BattleMapDriver`. |
+| `SetFogEnabled` / `AddFogShape` / `ResetFog` | Fog of war (`State.Fog`, handed to the screen as `ScreenInstruction.Fog`): polygons applied in order, shared by all variants. Sent through the `BattleMapDriver`, so the map isn't reloaded. The screen filters fogged tokens per connection, see [websocket.md](communication/websocket.md). |
+| `ActiveEntities()`             | Entities present in the active scene, hidden ones included, with their state position. |
+| `Reset(sceneID)`               | Replace a scene's state with a fresh one from its config and save it. The active scene is reset in place and every device re-instructed, like a fresh activation; another scene picks it up on its next activation. |
+
+Token and camera moves skip the full transition: an optional `BattleMapDriver` per integration (`SceneService.AddBattleMapDriver`, the screen driver for `screen`) applies them to a device in place, so dragging a token doesn't reload the map. Errors from devices that could not be told wrap `ErrDeviceUpdate`; the change happened regardless.
+
+Each change computes a transition and dispatches `Changes`: for every changed instruction, find the devices bound to its target with the matching kind and hand each to the driver registered for `device.Integration`. Devices are instructed concurrently, each device getting its instructions in order, so a slow or unreachable device does not hold up the others. Device errors (including `ErrNoDriver`) are joined and returned; the scene is active regardless.
+
+## Driver framework
+
+Everything an integration needs is the same for screens, lights, music and custom devices:
+
+| Need                        | How                                                                                                                                                  | Code                                        |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Deliver an instruction      | `OutputDriver.Apply`: type-switch on the instruction, must be safe for concurrent use and return when `ctx` is done                                   | `application.OutputDriver`                  |
+| Per-device settings         | `Device.Config` from the room file (light ID, entity ID, topic, speaker, ...)                                                                        | `devices.Device`                            |
+| Global settings and secrets | A Viper config set `integrations.<integration>` next to the driver, an empty address / credential disables the integration                          | `infrastructure/outputs/<integration>`      |
+| A shared connection         | Optional `lifecycle` hooks on the driver: connect in `AfterInitialize` without waiting for it, close in `AfterShutDown`                              | `infrastructure/lifecycle`                  |
+| Health per device           | `DeviceMonitor.Track` records the outcome of every instruction. A driver that knows better implements `DeviceChecker`, whose answer is authoritative | `application.DeviceMonitor`, `devices.Status` |
+| A time limit                | `DeviceMonitor.Track` gives every instruction at most `integrations.apply-timeout`                                                                   | `application.DeviceMonitor`                 |
+| Reacting to scene changes   | Optional `SceneListener`, added with `SceneService.AddListener`                                                                                      | `application.SceneListener`                 |
+
+`DeviceMonitor.Statuses` returns `unknown`, `online` or `offline` with a reason for every device in the room. A device whose integration is not configured is `offline` with `ErrNoDriver`. Status is runtime information and is not stored. Each status also carries the device's name, kind and the targets it is bound to. The screen driver checks a screen device by its connection: `online` while the device itself has its screen open (a user looking at the same screen doesn't count), otherwise `offline` with `screen.ErrNotConnected`. The GM reads the statuses through `SceneService.ListDeviceStatuses` (`scenes/v1`), shown in the GM view's Devices table, refreshed after every scene change and every 10 seconds.
+
+How the planned integrations fit, none of them built yet (`DeviceMonitor`'s tests run fake light and music drivers through the real `SceneService` to prove this):
+
+| Integration    | Instruction        | `Device.Config`    | Config set                 | `CheckDevice`                  |
+| -------------- | ------------------ | ------------------ | -------------------------- | ------------------------------ |
+| Philips Hue    | `LightInstruction` | light / group ID   | `integrations.hue`         | bridge up, light reachable     |
+| Home Assistant | `LightInstruction` | entity ID          | `integrations.homeassistant` | connected, entity available  |
+| Spotify        | `MusicInstruction` | speaker ID         | `integrations.spotify`     | token valid, speaker available |
+
+Not covered by the framework: the Spotify OAuth flow on a LAN-only server is still an open question (see [`add-spotify-music-driver`](../openspec/changes/add-spotify-music-driver/design.md)), and Matter commissioning would need its own setup flow.
+
+## Storage layout
+
+`infrastructure/scenestore` reads configuration with `infrastructure/configfile` and keeps state with the generic `infrastructure/storage` providers:
+
+| Data          | Provider                                     | Location                                  |
+| ------------- | -------------------------------------------- | ----------------------------------------- |
+| Scene configs | `scenestore.ConfigStore` (YAML / JSON)       | `<app config dir>/scenes/<scene id>.yaml`, or `packs/<pack id>/scenes/<scene id>.yaml` |
+| Rooms         | `scenestore.ConfigStore` (YAML / JSON)       | `<app config dir>/rooms/<room id>.yaml`   |
+| Battle maps   | `assets.Store.Open`, read by the screen driver | `<app config dir>/scenes/<scene id>/.../*.map.json` |
+| Scene states  | `NamedDBStorage(db, "scene")`                | `key_values` row `state/scene/<campaign id>/<scene id>` |
+| Sessions      | `NamedDBStorage(db, "session")`              | `key_values` row `state/session/<campaign id>` |
+| Current campaign | `NamedDBStorage(db, "campaign")`          | `key_values` row `state/campaign/current` |
+
+Config files are YAML or JSON (by extension) with a `version` field; older versions are migrated in memory (`scenestore.SceneMigrations` / `RoomMigrations`), see [scene-files.md](../configuration/scene-files.md). `ConfigStore` reads scene and room files on demand (`ListSceneConfigs` scans the folder, `GetSceneConfig` reads one file, so activating or resetting a scene uses the file as it is now; `CurrentRoom` checks the room file on every call and parses it again when its name, size or modification time changed); nothing is watched and the active scene is not re-instructed when its file changes. An invalid file is skipped and listed by `ConfigStore.Errors` (returned in `scenes/v1.ListScenesResponse.config_errors`). Rows contain JSON. Scene and room IDs are file names, so `ConfigStore` only accepts `[A-Za-z0-9_-]` IDs, besides the `<pack>:<scene>` ID of a [content pack](#content-packs) scene, whose two parts follow the same rule. It checks that a file's `id`, when given, matches its file name.
+
+### Content packs
+
+A [content pack](../configuration/content-packs.md) is a folder `packs/<pack id>/` with its own `scenes/` and `shared/`. Its scenes have the ID `<pack id>:<scene id>` (`scenes.JoinID` / `SplitID`), which their saved state is keyed by (within a campaign, like any scene) and what the API and drivers see. It is never used as a file name: `ConfigStore` and `infrastructure/assets` split it and map it to the pack's folder. A pack is third party content, so links inside it are not followed, its scenes have no campaign, and its references can't leave the folder they start in. `shared:/` in a pack's files means the pack's shared folder, falling back to the GM's.
+
+## Code map
+
+```ascii
+server/
+├── engine/
+│   ├── devices/            Device, Kind, Room (target → device bindings), integration identifiers   [config]
+│   ├── scenes/
+│   │   ├── config.go       Config, Entity, Variant                                                    [config]
+│   │   ├── battlemap.go    BattleMap: grid + ordered image / entity layers, parsing, validation       [config]
+│   │   ├── adjust.go       Adjustment (live changes), Preset, Targets                                   [both]
+│   │   ├── state.go        State, EntityState (hidden / removed / position), Camera                  [state]
+│   │   ├── scene.go        Scene = Config + State, Load                                               [both]
+│   │   ├── session.go      Session: the scene a campaign is playing                                  [state]
+│   │   ├── instructions.go Instructions and the per-kind instruction types
+│   │   └── transition.go   Ref, Transition, NewTransition
+│   └── screens/            Screen WebSocket fan-out — the transport for the "screen" integration; play.go: SceneController port for token / camera moves
+├── application/
+│   ├── scene_service.go    SceneService + ports: SceneConfigStore, RoomConfigStore, SceneStateStore, OutputDriver, SceneListener, JournalReader
+│   ├── scene_session.go    Campaign switching and restoring the active scene on startup + port: SessionStore
+│   └── device_monitor.go   DeviceMonitor (status per device, instruction timeout) + port: DeviceChecker
+└── infrastructure/
+    ├── assets/             Resolves scene / shared asset references to hashed URLs, serves /assets/, manages the files
+    ├── outputs/            Settings shared by all integrations
+    ├── outputs/screen/     Screen driver: ScreenInstruction → ScreenState on the device's screen, live token / camera moves; Controller for screen play actions
+    ├── outputs/mqtt/       MQTT driver: CustomInstruction → retained envelope on the device's topic
+    ├── scenestore/         ConfigStore (file storage), StateStore (database)
+    └── storage/            Generic file / database storage providers
+```
+
+## Extending
+
+**Adding something to a scene**: first decide whether it is configuration (prepared before play, read from files) or state (changes during play, saved to the database). Configuration goes on `Config` / `Variant`; state goes on `State`, storing only the difference from the config. Never mutate a `Config` at runtime.
+
+**Adding an integration driver**
+
+1. Implement `application.OutputDriver` in `server/infrastructure/outputs/<integration>/` (type-switch on the `scenes.Instruction`; ignore kinds you do not handle). See [Driver framework](#driver-framework) for the optional parts, `infrastructure/outputs/mqtt` is the example.
+2. Read device specific settings from `Device.Config` (light ID, entity ID, MQTT topic, ...). Global settings (credentials, bridge / broker address) go in a Viper config set named `integrations.<integration>`, registered in `cmd/server.go`.
+3. Add an identifier constant in `engine/devices/kind.go` if it is new.
+4. Register the driver in `createSceneService` in `components/outputs.go`, wrapped by `DeviceMonitor.Track`.
+5. Document the settings in `docs/configuration/integrations.md` and run `just server documentation`.
+
+**Adding a view kind**: add a `ViewKind` constant in `engine/scenes/instructions.go`, then teach the screen driver and the client renderer about it. Prefer `ViewCustom` + `Component` for one-off views.
+
+**Adding a device kind**: add a `devices.Kind`, an instruction type implementing `scenes.Instruction`, a map on `Instructions`, and extend `Merge`, `Changes`, `Released`, `IsEmpty`, and `All`.

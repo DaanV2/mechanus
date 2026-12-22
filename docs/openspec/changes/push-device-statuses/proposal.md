@@ -21,4 +21,4 @@ None.
 
 ## Impact
 
-- `DeviceMonitor`, `scenes/v1`, GM view, docs/architecture/scenes.md
+- `DeviceMonitor`, `scenes/v1`, GM view, docs/architecture/scenes.md, docs/architecture/scene-service.md

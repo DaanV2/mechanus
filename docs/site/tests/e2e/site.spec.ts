@@ -41,6 +41,14 @@ test('a path from before the sections redirects to the page', async ({ page }) =
   await expect(page).toHaveURL(/\/guides\/battle-maps\//);
 });
 
+test('a renamed page redirects from its old address', async ({ page }) => {
+  await page.goto('get-started/binaries/');
+  await expect(page).toHaveURL(/\/get-started\/run-directly\//);
+
+  await page.goto('guides/config-builder/');
+  await expect(page).toHaveURL(/\/tools\/config-builder\//);
+});
+
 test('schema.json is published and valid', async ({ request }) => {
   const response = await request.get('schema.json');
   expect(response.ok()).toBeTruthy();
