@@ -13,7 +13,7 @@ jobs:
   # Needs the `docker-image` artifact of docker-checks.yaml from the same run.
   test:
     name: 🎭 Shard ${{ matrix.shard }}/3
-    timeout-minutes: 10
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

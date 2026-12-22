@@ -47,6 +47,7 @@ func NewScreenConn(id, screenid string, connctx context.Context, conn *websocket
 type ConnectionInfo struct {
 	Token    string
 	ID       string
+	Name     string // Name of the user, shown with their pings and rulers
 	Roles    []string
 	Type     devices.DeviceType
 	DeviceID string               // Stable device ID reported by the client (X-Device-ID), empty when not given

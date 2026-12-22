@@ -279,3 +279,13 @@ Then:
 3. Select a campaign (create one under **Campaigns** first when there is none), activate **Example tavern**, and switch to **Night**.
 
 To use a real screen, [set it up and pair it](../getting-started/screen.md) and bind it to the `table` target.
+
+## Pinging and measuring
+
+On the screen view (`/views/devices/`) logged in users, and paired screens with a touch screen, have a **Ping** and a **Ruler** tool. Holding a finger or the mouse button still also pings. A ping shows on every screen showing the same map. The ruler is only for yourself unless **Show others** is on.
+
+The ruler counts between grid squares, as the campaign says (**Campaigns** → the campaign → **Edit campaign**): every diagonal as one square (the default), diagonals as 1, 2, 1, 2, or the straight line, with 5 ft squares unless set otherwise.
+
+## Looking around
+
+On your own device (logged in) panning and zooming only changes what you see. You follow the table until you do, and **Follow table** takes you back. A new map does too. A GM can turn on **Move the table** to frame what everybody sees; it is off each time the page is opened. A paired touch screen moves the table itself.

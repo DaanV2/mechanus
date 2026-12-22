@@ -30,5 +30,7 @@ text and image. Notes are never on it. It follows the journal right away.
 While such a scene is active, a GM picks the handout with **Show on info board** and removes it with **Clear info board**.
 The pick lasts until the variant is switched. A scene file can name the handout to start with.
 
-The board can't be scrolled: it cuts off a text that doesn't fit, and leaves out the oldest titles when there are more
-than fit.
+A handout that doesn't fit can be scrolled by dragging it or with the mouse wheel, by logged in users and on paired
+touch screens (unless their [touch mode](configuration/scene-files.md#touch-screens) is `none` or they are locked). Each
+screen scrolls on its own. Other screens cut the text off. The board also leaves out the oldest titles when there are
+more than fit.

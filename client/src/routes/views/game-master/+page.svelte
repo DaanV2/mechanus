@@ -161,6 +161,7 @@
   const setControllers = (entity: Entity, userIds: string[]) =>
     run(() => createSceneClient().setEntityControllers({ entityId: entity.id, userIds }));
   const setLock = (locked: boolean) => run(() => createSceneClient().setMovementLock({ locked }));
+  const setTouchLock = (locked: boolean) => run(() => createSceneClient().setTouchLock({ locked }));
   const setLayerGroup = (group: string, visible: boolean) =>
     run(() => createSceneClient().setLayerGroupVisible({ group, visible }));
   const remove = (entity: Entity) =>
@@ -376,15 +377,26 @@
     <div class="w-full max-w-5xl px-5 py-3">
       <div class="flex flex-wrap items-center justify-between gap-2 py-2">
         <Heading tag="h3" class="w-auto text-xl">Entities</Heading>
-        <Button
-          size="sm"
-          color={active.movementLocked ? 'red' : 'alternative'}
-          disabled={busy}
-          aria-pressed={active.movementLocked}
-          onclick={() => setLock(!active?.movementLocked)}
-        >
-          {active.movementLocked ? 'Unlock player movement' : 'Lock player movement'}
-        </Button>
+        <div class="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            color={active.touchLocked ? 'red' : 'alternative'}
+            disabled={busy}
+            aria-pressed={active.touchLocked}
+            onclick={() => setTouchLock(!active?.touchLocked)}
+          >
+            {active.touchLocked ? 'Unlock touch screens' : 'Lock touch screens'}
+          </Button>
+          <Button
+            size="sm"
+            color={active.movementLocked ? 'red' : 'alternative'}
+            disabled={busy}
+            aria-pressed={active.movementLocked}
+            onclick={() => setLock(!active?.movementLocked)}
+          >
+            {active.movementLocked ? 'Unlock player movement' : 'Lock player movement'}
+          </Button>
+        </div>
       </div>
       <Table>
         <TableHead>

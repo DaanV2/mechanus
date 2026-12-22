@@ -201,7 +201,7 @@ func (s *SceneServiceHandler) active(ctx context.Context) *scenesv1.ActiveScene 
 		return nil
 	}
 
-	active := &scenesv1.ActiveScene{Scene: toScene(cfg), VariantId: ref.VariantID, Entities: toEntities(s.scenes.ActiveEntities()), LayerGroups: toLayerGroups(s.scenes.ActiveLayerGroups(ctx)), MovementLocked: s.scenes.MovementLocked()}
+	active := &scenesv1.ActiveScene{Scene: toScene(cfg), VariantId: ref.VariantID, Entities: toEntities(s.scenes.ActiveEntities()), LayerGroups: toLayerGroups(s.scenes.ActiveLayerGroups(ctx)), MovementLocked: s.scenes.MovementLocked(), TouchLocked: s.scenes.TouchLocked()}
 	if board := s.scenes.ActiveInfoBoard(); board != nil {
 		active.InfoBoard = &scenesv1.ActiveInfoBoard{CampaignId: board.CampaignID, HandoutId: board.Handouts}
 	}
@@ -403,6 +403,32 @@ func (s *SceneServiceHandler) setMovementLock(ctx context.Context, locked bool) 
 	logger.Info("set movement lock", "deviceErrors", len(deviceErrs))
 
 	return connect.NewResponse(&scenesv1.SetMovementLockResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
+}
+
+// SetTouchLock implements scenesv1connect.SceneServiceHandler.
+func (s *SceneServiceHandler) SetTouchLock(ctx context.Context, req *connect.Request[scenesv1.SetTouchLockRequest]) (*connect.Response[scenesv1.SetTouchLockResponse], error) {
+	if _, err := requireRole(ctx, roles.GM); err != nil {
+		return nil, err
+	}
+
+	return s.setTouchLock(ctx, req.Msg.GetLocked())
+}
+
+// setTouchLock locks or unlocks the touch screens, the caller has done the checks.
+func (s *SceneServiceHandler) setTouchLock(ctx context.Context, locked bool) (*connect.Response[scenesv1.SetTouchLockResponse], error) {
+	logger := SceneLogger.From(ctx, "locked", locked)
+
+	t, err := s.scenes.SetTouchLock(ctx, locked)
+	deviceErrs, err := splitDeviceErrors(t, err)
+	if err != nil {
+		failed := sceneError(err)
+		logger.Log(failureLevel(failed), "could not set touch lock", "error", err)
+
+		return nil, failed
+	}
+	logger.Info("set touch lock", "deviceErrors", len(deviceErrs))
+
+	return connect.NewResponse(&scenesv1.SetTouchLockResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
 }
 
 // SpawnEntity implements scenesv1connect.SceneServiceHandler.

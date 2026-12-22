@@ -222,7 +222,7 @@ The MQTT driver (`infrastructure/outputs/mqtt`, set up in [configuration/integra
 
 **Not implemented yet**:
 
-- Battle map play: walls and other layer kinds ([M3](../openspec/README.md#m3--live-play-on-the-battle-map)). Only a GM can use the scene API; other users move only the tokens they control; paired devices can only pan and zoom. A spawned entity without a position isn't drawn until it is moved.
+- Battle map play: walls and other layer kinds ([M3](../openspec/README.md#m3--live-play-on-the-battle-map)). Only a GM can use the scene API; other users move only the tokens they control; paired devices do what their `touch` setting allows. A spawned entity without a position isn't drawn until it is moved.
 - The `initiative` and `custom` overlays, and the `entities` overlay on views other than the battle map.
 - Authoring: the editor has no controls for some fields of a scene file (presets, params, effects, fades, ...) and can't delete a scene ([`extend-scene-editor`](../openspec/changes/extend-scene-editor/)). Images and videos can be managed in the app, and `mechanus maps import` adds battle maps from Universal VTT files and from Dungeondraft's own map files, the latter drawn with textures that `mechanus maps import-assets` copies from an installed Dungeondraft.
 - Saving scene state during play, not only when a scene is loaded or exited ([`save-state-during-play`](../openspec/changes/save-state-during-play/)).

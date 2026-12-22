@@ -115,6 +115,26 @@ bindings:                           # Target -> device IDs
 
 Screens belong to the room: GMs and admins open every screen, a paired device its own, and other users only the screen devices with `player_access: true`. A screen a player opens in the browser has to be listed under `devices` with that setting, by its device ID; the player view (`/views/players/`) opens the screen `players`.
 
+### Touch screens
+
+`touch` says what a paired screen's own touch screen (or mouse) may do:
+
+| `touch`   | Allows                                                        |
+| --------- | ------------------------------------------------------------- |
+| `none`    | Nothing                                                       |
+| `view`    | Panning, zooming, pinging, measuring and scrolling a handout, the default |
+| `control` | Also dragging tokens, as `touch_user` or `touch_role`           |
+
+```yaml
+devices:
+  # Moves the tokens this account controls, not while the GM has locked player movement
+  player-table: { id: player-table, name: Table, kind: screen, integration: screen, touch: control, touch_user: 00000000-0000-0000-0000-000000000000 }
+  # Moves every token
+  gm-table: { id: gm-table, name: GM table, kind: screen, integration: screen, touch: control, touch_role: gm }
+```
+
+`control` needs exactly one of `touch_user` (an account ID) and `touch_role` (only `gm`). `touch_role: gm` only gives the right to move tokens: the screen still hides what players may not see, fog included. A room file with any other combination is invalid. The GM can lock all touch screens from the GM view. Switching scene or campaign, or resetting the scene, lifts the lock. Neither setting applies to a logged in user looking at the screen, who acts with their own rights. A changed setting reaches a screen with its next instruction; the server enforces it right away.
+
 Paired screens are registered in the database and can be bound to targets from the app; those bindings are added to the ones in the file. See [integrations.md](./integrations.md) for each integration's `config`.
 
 ## Editing files

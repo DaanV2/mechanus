@@ -228,6 +228,7 @@ var _ = Describe("AuthoringServiceHandler", func() {
 		msg := got.Msg.GetRoom()
 		msg.Devices["lamp"] = &scenesv1.DeviceConfig{Id: "lamp", Kind: "light", Integration: "mqtt"}
 		msg.Bindings["ambient"] = &scenesv1.DeviceList{DeviceIds: []string{"lamp"}}
+		msg.Devices["table"] = &scenesv1.DeviceConfig{Id: "table", Kind: "screen", Integration: "screen", Touch: "control", TouchRole: "gm"}
 
 		_, err = handler.SaveRoomConfig(gm(ctx), connect.NewRequest(&scenesv1.SaveRoomConfigRequest{Room: msg, Revision: got.Msg.GetRevision()}))
 		Expect(err).ToNot(HaveOccurred())
@@ -236,6 +237,11 @@ var _ = Describe("AuthoringServiceHandler", func() {
 		Expect(err).ToNot(HaveOccurred())
 		Expect(current.DevicesFor("ambient", devices.KindLight)).To(HaveLen(1))
 		Expect(current.Devices["tv"]).To(Equal(room.Devices["tv"]))
+
+		again, err := handler.GetRoomConfig(gm(ctx), connect.NewRequest(&scenesv1.GetRoomConfigRequest{}))
+		Expect(err).ToNot(HaveOccurred())
+		Expect(again.Msg.GetRoom().GetDevices()["table"].GetTouch()).To(Equal("control"), "the editor keeps the touch settings")
+		Expect(again.Msg.GetRoom().GetDevices()["table"].GetTouchRole()).To(Equal("gm"))
 	})
 
 	It("does not let a broken room file be replaced", func(ctx SpecContext) {

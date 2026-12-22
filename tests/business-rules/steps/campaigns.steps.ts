@@ -53,6 +53,12 @@ When("the {word} tries to edit the campaign", async ({ request, world }, name: A
   world.response = await sendRPC(request, `${SERVICE}/Update`, body, token);
 });
 
+When("the {word} tries to change the distance setting of the campaign", async ({ request, world }, name: ActorName) => {
+  const { token } = await world.actor(name);
+  const body = { id: world.campaignId, name: Campaign.randomName(), feetPerSquare: 10 };
+  world.response = await sendRPC(request, `${SERVICE}/Update`, body, token);
+});
+
 When("the {word} tries to add a player to the campaign", async ({ request, world }, name: ActorName) => {
   const { token } = await world.actor(name);
   // Someone who isn't in the campaign yet

@@ -96,6 +96,10 @@ type BattleMapDriver interface {
 	SetCamera(ctx context.Context, scene scenes.Ref, device *devices.Device, camera scenes.Camera) error
 	// SetFog replaces the fog of war of the battle map the device shows.
 	SetFog(ctx context.Context, scene scenes.Ref, device *devices.Device, fog scenes.Fog) error
+	// Ping shows a ping on the battle map the device shows.
+	Ping(ctx context.Context, device *devices.Device, ping scenes.Ping) error
+	// Measure shows somebody's ruler on the battle map the device shows.
+	Measure(ctx context.Context, device *devices.Device, measurement scenes.Measurement) error
 }
 
 // SceneService loads, switches and exits scenes and instructs the devices in the room.
@@ -116,6 +120,8 @@ type SceneService struct {
 	battleMaps map[string]BattleMapDriver
 	journal    JournalReader
 	board      []scenes.JournalEntry // What the info boards of the active scene show of the journal
+	rulers     RulerReader
+	ruler      scenes.Ruler // How the campaign being played measures distance
 	characters CharacterLookReader
 	looks      map[string][]scenes.Look // Looks of the characters the entities of the active scene refer to, by character ID
 }
@@ -204,7 +210,10 @@ func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) 
 	if s.active != nil {
 		from = s.active.Ref()
 	}
+	relock := s.liftTouchLock(ctx)
 	if err := s.exit(ctx); err != nil {
+		relock()
+
 		return nil, err
 	}
 	if err := s.save(ctx, next.State); err != nil {
@@ -215,6 +224,7 @@ func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) 
 	}
 
 	s.board = s.readBoard(ctx, s.campaignID)
+	s.ruler = s.readRuler(ctx, s.campaignID)
 	s.looks = s.readLooks(ctx, next)
 
 	// No previous instructions: a new scene instructs every device, even where nothing would change.
@@ -319,6 +329,7 @@ func (s *SceneService) Reset(ctx context.Context, sceneID string) (*scenes.Trans
 	// No previous instructions: the reset scene instructs every device, as cameras and overrides that
 	// were sent live are gone too.
 	s.board = s.readBoard(ctx, s.campaignID)
+	s.ruler = s.readRuler(ctx, s.campaignID)
 	s.looks = s.readLooks(ctx, next)
 
 	return s.transition(ctx, s.active.Ref(), scenes.Instructions{}, next)
@@ -353,6 +364,29 @@ func (s *SceneService) MovementLocked() bool {
 	defer s.lock.Unlock()
 
 	return s.active != nil && s.active.State.MovementLocked
+}
+
+// TouchLocked reports whether the GM locked the touch screens in the active scene.
+func (s *SceneService) TouchLocked() bool {
+	s.lock.Lock()
+	defer s.lock.Unlock()
+
+	return s.active != nil && s.active.State.TouchLocked
+}
+
+// SetTouchLock makes paired devices ignore their touch screens in the active scene, or lets them use them again.
+func (s *SceneService) SetTouchLock(ctx context.Context, locked bool) (*scenes.Transition, error) {
+	ctx, span := startSpan(ctx, "scenes.SetTouchLock")
+	defer span.End()
+
+	s.lock.Lock()
+	defer s.lock.Unlock()
+
+	return s.change(ctx, func(sc *scenes.Scene) error {
+		sc.State.TouchLocked = locked
+
+		return nil
+	})
 }
 
 // SetEntityControllers replaces the users who may move an entity of the active scene.
@@ -790,6 +824,19 @@ func (s *SceneService) currentRoom(ctx context.Context) (*devices.Room, error) {
 	}
 
 	return room, nil
+}
+
+// liftTouchLock unlocks the touch screens in the scene that is switched away from, so coming back to it finds
+// them unlocked. Call it before saving that scene, and what it returns when the switch doesn't happen after all.
+func (s *SceneService) liftTouchLock(ctx context.Context) (relock func()) {
+	if s.active == nil || !s.active.State.TouchLocked {
+		return func() {}
+	}
+	state := s.active.State
+	state.TouchLocked = false
+	SceneLogger.From(ctx, "sceneId", s.active.ID()).Info("lifted the touch lock of the scene that is switched away from")
+
+	return func() { state.TouchLocked = true }
 }
 
 func (s *SceneService) exit(ctx context.Context) error {

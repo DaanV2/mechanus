@@ -15,6 +15,7 @@
     Button,
     Heading,
     Input,
+    Select,
     Label,
     Listgroup,
     ListgroupItem,
@@ -23,6 +24,7 @@
   } from 'flowbite-svelte';
   import { onMount } from 'svelte';
   import type { Campaign, CampaignMember } from '../../../proto/campaigns/v1/campaign_pb';
+  import { DiagonalRule } from '../../../proto/screens/v1/state_pb';
 
   let campaign = $state<Campaign | undefined>(undefined);
   let errorObj = $state<MechanusError>(null);
@@ -32,9 +34,17 @@
   // Edit form state
   let editName = $state('');
   let editDescription = $state('');
+  let editDiagonalRule = $state(DiagonalRule.ONE_SQUARE);
+  let editFeetPerSquare = $state(5);
   let editError = $state<MechanusError>(null);
   let editSuccess = $state('');
-  let isEditValid = $derived(editName.trim() !== '');
+  let isEditValid = $derived(editName.trim() !== '' && editFeetPerSquare > 0);
+
+  const diagonalRules = [
+    { value: DiagonalRule.ONE_SQUARE, name: 'Every diagonal is one square (D&D 5e)' },
+    { value: DiagonalRule.ALTERNATING, name: 'Diagonals count 1, 2, 1, 2' },
+    { value: DiagonalRule.STRAIGHT, name: 'Straight line' }
+  ];
 
   // Players state
   let addUsername = $state('');
@@ -56,6 +66,8 @@
     campaign = value;
     editName = value?.name ?? '';
     editDescription = value?.description ?? '';
+    editDiagonalRule = value?.diagonalRule || DiagonalRule.ONE_SQUARE;
+    editFeetPerSquare = value?.feetPerSquare || 5;
   }
 
   async function reload() {
@@ -74,7 +86,9 @@
       const resp = await createCampaignClient().update({
         id: campaign.id,
         name: editName.trim(),
-        description: editDescription.trim()
+        description: editDescription.trim(),
+        diagonalRule: Number(editDiagonalRule),
+        feetPerSquare: Number(editFeetPerSquare)
       });
       setCampaign(resp.campaign);
       editSuccess = 'Campaign saved';
@@ -269,6 +283,14 @@
           <Label class="text-ink dark:text-ink space-y-2">
             <span>Description</span>
             <Textarea class="w-full" rows={4} bind:value={editDescription} />
+          </Label>
+          <Label class="text-ink dark:text-ink space-y-2">
+            <span>Measuring distance</span>
+            <Select items={diagonalRules} bind:value={editDiagonalRule} />
+          </Label>
+          <Label class="text-ink dark:text-ink space-y-2">
+            <span>Feet per square</span>
+            <Input type="number" min="0.1" max="5280" step="any" bind:value={editFeetPerSquare} />
           </Label>
           <ActionButton intent="create" type="submit" disabled={!isEditValid}>Save</ActionButton>
           {#if editSuccess}

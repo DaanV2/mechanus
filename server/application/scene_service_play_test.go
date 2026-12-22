@@ -46,6 +46,22 @@ func (d *recordingBattleMaps) SetCamera(_ context.Context, _ scenes.Ref, device 
 	return d.err
 }
 
+func (d *recordingBattleMaps) Ping(_ context.Context, device *devices.Device, ping scenes.Ping) error {
+	d.lock.Lock()
+	defer d.lock.Unlock()
+	d.updates = append(d.updates, liveUpdate{device: device.ID, position: ping.Position})
+
+	return d.err
+}
+
+func (d *recordingBattleMaps) Measure(_ context.Context, device *devices.Device, m scenes.Measurement) error {
+	d.lock.Lock()
+	defer d.lock.Unlock()
+	d.updates = append(d.updates, liveUpdate{device: device.ID, position: m.End})
+
+	return d.err
+}
+
 func (d *recordingBattleMaps) SetFog(_ context.Context, _ scenes.Ref, device *devices.Device, fog scenes.Fog) error {
 	d.lock.Lock()
 	defer d.lock.Unlock()

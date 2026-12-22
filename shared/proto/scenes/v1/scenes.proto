@@ -34,6 +34,8 @@ service SceneService {
   rpc SetEntityControllers(SetEntityControllersRequest) returns (SetEntityControllersResponse) {}
   // Freeze or unfreeze token movement by players, requires the gm role
   rpc SetMovementLock(SetMovementLockRequest) returns (SetMovementLockResponse) {}
+  // SetTouchLock makes paired devices ignore their touch screens, or lets them use them again.
+  rpc SetTouchLock(SetTouchLockRequest) returns (SetTouchLockResponse) {}
   // Link an entity of the active scene to a character, whose player then controls it; an empty ID unlinks
   rpc SetEntityCharacter(SetEntityCharacterRequest) returns (SetEntityCharacterResponse) {}
   // Throw away what happened in a scene during play, so it starts again from its configuration.
@@ -126,6 +128,7 @@ message ActiveScene {
   repeated MusicTarget music = 6; // Instructed music targets, sorted
   repeated CustomTarget custom = 7; // Custom targets with presets, sorted
   optional ActiveInfoBoard info_board = 9; // Unset when the scene has no info board
+  bool touch_locked = 10; // The GM locked the touch screens of paired devices
 }
 
 // A set of battle map layers that is shown or hidden together
@@ -285,6 +288,15 @@ message SetMovementLockRequest {
 message SetMovementLockResponse {
   ActiveScene active = 1;
   repeated string device_errors = 2;
+}
+
+message SetTouchLockRequest {
+  bool locked = 1;
+}
+
+message SetTouchLockResponse {
+  ActiveScene active = 1;
+  repeated string device_errors = 2; // Devices that could not be instructed, the lock is set regardless
 }
 
 // A light target of the active scene and what it is instructed to do

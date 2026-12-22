@@ -69,6 +69,11 @@ type ScreenInstruction struct {
 	LayerGroups map[string]bool `json:"-"`
 	// Fog is the scene's fog of war, nil for none. Filled in by [Scene.Instructions] for battle map views, never stored.
 	Fog *Fog `json:"-"`
+	// TouchLocked is set while the GM has locked the touch screens. Filled in by [Scene.Instructions], never stored.
+	TouchLocked bool `json:"-"`
+	// Ruler is how the campaign being played measures distance, for battle map views. Filled in by the scene service,
+	// never stored.
+	Ruler *Ruler `json:"-"`
 	// InfoBoard is what the journal of the campaign being played puts on an info board view. Filled in by the scene
 	// service, never stored.
 	InfoBoard *InfoBoard `json:"-"`

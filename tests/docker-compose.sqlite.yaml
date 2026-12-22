@@ -20,10 +20,11 @@ services:
       # Tests sign up their own users
       AUTH_SIGNUP_ENABLED: "true"
     # The tests upload assets, so the example files are copied to where the server can write
-    command: sh -c "mkdir -p .config && cp -r /examples/. .config/ && exec ./mechanus server --log.level debug --log.format text --log.report-caller"
+    command: sh -c "mkdir -p .config && cp -r /examples/. .config/ && cp -r /test-config/. .config/ && exec ./mechanus server --log.level debug --log.format text --log.report-caller"
     volumes:
       # The example battle map scene, see docs/configuration/battle-maps.md
       - ../docs/examples/battlemap:/examples:ro
+      - ./test-data/config:/test-config:ro
       - sqlite-data:/data
     ports:
       - "8080:8080"

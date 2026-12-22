@@ -28,6 +28,8 @@ How the server implements [scenes and outputs](./scenes.md): the service that ow
 | `SetEntityCharacter(entityID, characterID, ownerID)` | Link an entity to a character, or unlink it, kept in the state. The character's player gets control of the entity. |
 | `PlaceCharacter(characterID, ownerID, name, position)` | Put a character on the map, see [tokens](scenes.md#tokens). |
 | `SetEntityControllers` / `SetMovementLock` | Who besides the GM may move an entity, and freezing all player movement. `MoveControlledEntity` enforces both for players. |
+| `Ping` / `Measure`                          | Shows a ping or ruler on every screen showing the same battle map. Nothing is stored.                              |
+| `SetTouchLock`                              | Makes paired devices ignore their touch screens. Part of every screen instruction, so screens learn of it.          |
 | `SetLayerGroup(group, visible)` / `ActiveLayerGroups()` | Show or hide a group of battle map layers (`State.LayerGroups`, handed to the screen as `ScreenInstruction.LayerGroups`); the groups and whether each is drawn come from the map file, read through the optional `LayerGrouper` of the battle map driver. |
 | `MoveEntity(entityID, position)` | Store the position; screens showing a battle map get just the token through the `BattleMapDriver`. The first move of an entity re-instructs them instead, as the map may not draw it yet. Hidden entities are moved silently. |
 | `SetCamera(deviceID, camera)`  | Set the camera of the battle map targets the device shows; every device bound to those targets follows through the `BattleMapDriver`. |

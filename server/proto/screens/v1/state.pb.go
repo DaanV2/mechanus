@@ -22,6 +22,112 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// DiagonalRule is how a ruler counts squares.
+type DiagonalRule int32
+
+const (
+	DiagonalRule_DIAGONAL_RULE_UNSPECIFIED DiagonalRule = 0 // The default: one square
+	DiagonalRule_DIAGONAL_RULE_ONE_SQUARE  DiagonalRule = 1 // Every diagonal step is one square (D&D 5e)
+	DiagonalRule_DIAGONAL_RULE_ALTERNATING DiagonalRule = 2 // Diagonal steps count 1, 2, 1, 2, ...
+	DiagonalRule_DIAGONAL_RULE_STRAIGHT    DiagonalRule = 3 // The straight line
+)
+
+// Enum value maps for DiagonalRule.
+var (
+	DiagonalRule_name = map[int32]string{
+		0: "DIAGONAL_RULE_UNSPECIFIED",
+		1: "DIAGONAL_RULE_ONE_SQUARE",
+		2: "DIAGONAL_RULE_ALTERNATING",
+		3: "DIAGONAL_RULE_STRAIGHT",
+	}
+	DiagonalRule_value = map[string]int32{
+		"DIAGONAL_RULE_UNSPECIFIED": 0,
+		"DIAGONAL_RULE_ONE_SQUARE":  1,
+		"DIAGONAL_RULE_ALTERNATING": 2,
+		"DIAGONAL_RULE_STRAIGHT":    3,
+	}
+)
+
+func (x DiagonalRule) Enum() *DiagonalRule {
+	p := new(DiagonalRule)
+	*p = x
+	return p
+}
+
+func (x DiagonalRule) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (DiagonalRule) Descriptor() protoreflect.EnumDescriptor {
+	return file_screens_v1_state_proto_enumTypes[0].Descriptor()
+}
+
+func (DiagonalRule) Type() protoreflect.EnumType {
+	return &file_screens_v1_state_proto_enumTypes[0]
+}
+
+func (x DiagonalRule) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use DiagonalRule.Descriptor instead.
+func (DiagonalRule) EnumDescriptor() ([]byte, []int) {
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{0}
+}
+
+// TouchMode is what a paired device may do with its touch screen.
+type TouchMode int32
+
+const (
+	TouchMode_TOUCH_MODE_UNSPECIFIED TouchMode = 0 // The default: view
+	TouchMode_TOUCH_MODE_NONE        TouchMode = 1 // Touch is ignored: the room file says so, or the GM locked it
+	TouchMode_TOUCH_MODE_VIEW        TouchMode = 2 // Pan and zoom
+	TouchMode_TOUCH_MODE_CONTROL     TouchMode = 3 // Also move tokens
+)
+
+// Enum value maps for TouchMode.
+var (
+	TouchMode_name = map[int32]string{
+		0: "TOUCH_MODE_UNSPECIFIED",
+		1: "TOUCH_MODE_NONE",
+		2: "TOUCH_MODE_VIEW",
+		3: "TOUCH_MODE_CONTROL",
+	}
+	TouchMode_value = map[string]int32{
+		"TOUCH_MODE_UNSPECIFIED": 0,
+		"TOUCH_MODE_NONE":        1,
+		"TOUCH_MODE_VIEW":        2,
+		"TOUCH_MODE_CONTROL":     3,
+	}
+)
+
+func (x TouchMode) Enum() *TouchMode {
+	p := new(TouchMode)
+	*p = x
+	return p
+}
+
+func (x TouchMode) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (TouchMode) Descriptor() protoreflect.EnumDescriptor {
+	return file_screens_v1_state_proto_enumTypes[1].Descriptor()
+}
+
+func (TouchMode) Type() protoreflect.EnumType {
+	return &file_screens_v1_state_proto_enumTypes[1]
+}
+
+func (x TouchMode) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use TouchMode.Descriptor instead.
+func (TouchMode) EnumDescriptor() ([]byte, []int) {
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{1}
+}
+
 // ViewKind is the type of view a screen shows.
 type ViewKind int32
 
@@ -68,11 +174,11 @@ func (x ViewKind) String() string {
 }
 
 func (ViewKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_screens_v1_state_proto_enumTypes[0].Descriptor()
+	return file_screens_v1_state_proto_enumTypes[2].Descriptor()
 }
 
 func (ViewKind) Type() protoreflect.EnumType {
-	return &file_screens_v1_state_proto_enumTypes[0]
+	return &file_screens_v1_state_proto_enumTypes[2]
 }
 
 func (x ViewKind) Number() protoreflect.EnumNumber {
@@ -81,7 +187,7 @@ func (x ViewKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ViewKind.Descriptor instead.
 func (ViewKind) EnumDescriptor() ([]byte, []int) {
-	return file_screens_v1_state_proto_rawDescGZIP(), []int{0}
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{2}
 }
 
 // OverlayKind is the type of widget drawn on top of a view.
@@ -121,11 +227,11 @@ func (x OverlayKind) String() string {
 }
 
 func (OverlayKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_screens_v1_state_proto_enumTypes[1].Descriptor()
+	return file_screens_v1_state_proto_enumTypes[3].Descriptor()
 }
 
 func (OverlayKind) Type() protoreflect.EnumType {
-	return &file_screens_v1_state_proto_enumTypes[1]
+	return &file_screens_v1_state_proto_enumTypes[3]
 }
 
 func (x OverlayKind) Number() protoreflect.EnumNumber {
@@ -134,7 +240,7 @@ func (x OverlayKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use OverlayKind.Descriptor instead.
 func (OverlayKind) EnumDescriptor() ([]byte, []int) {
-	return file_screens_v1_state_proto_rawDescGZIP(), []int{1}
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{3}
 }
 
 // LayerKind is the type of a layer, it decides which fields of the layer apply.
@@ -177,11 +283,11 @@ func (x LayerKind) String() string {
 }
 
 func (LayerKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_screens_v1_state_proto_enumTypes[2].Descriptor()
+	return file_screens_v1_state_proto_enumTypes[4].Descriptor()
 }
 
 func (LayerKind) Type() protoreflect.EnumType {
-	return &file_screens_v1_state_proto_enumTypes[2]
+	return &file_screens_v1_state_proto_enumTypes[4]
 }
 
 func (x LayerKind) Number() protoreflect.EnumNumber {
@@ -190,7 +296,7 @@ func (x LayerKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use LayerKind.Descriptor instead.
 func (LayerKind) EnumDescriptor() ([]byte, []int) {
-	return file_screens_v1_state_proto_rawDescGZIP(), []int{2}
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{4}
 }
 
 // EntityKind is the role an entity plays in a scene.
@@ -233,11 +339,11 @@ func (x EntityKind) String() string {
 }
 
 func (EntityKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_screens_v1_state_proto_enumTypes[3].Descriptor()
+	return file_screens_v1_state_proto_enumTypes[5].Descriptor()
 }
 
 func (EntityKind) Type() protoreflect.EnumType {
-	return &file_screens_v1_state_proto_enumTypes[3]
+	return &file_screens_v1_state_proto_enumTypes[5]
 }
 
 func (x EntityKind) Number() protoreflect.EnumNumber {
@@ -246,7 +352,7 @@ func (x EntityKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use EntityKind.Descriptor instead.
 func (EntityKind) EnumDescriptor() ([]byte, []int) {
-	return file_screens_v1_state_proto_rawDescGZIP(), []int{3}
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{5}
 }
 
 // ScreenState is everything a screen renders. It is sent as a full snapshot that replaces whatever
@@ -255,10 +361,13 @@ type ScreenState struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Environment   *Environment           `protobuf:"bytes,1,opt,name=environment,proto3" json:"environment,omitempty"`
 	Grid          *GridSettings          `protobuf:"bytes,2,opt,name=grid,proto3" json:"grid,omitempty"`
-	Layer         []*Layer               `protobuf:"bytes,3,rep,name=layer,proto3" json:"layer,omitempty"`   // Rendered in order, the first layer at the bottom
-	View          *View                  `protobuf:"bytes,4,opt,name=view,proto3" json:"view,omitempty"`     // What the screen shows
-	Camera        *Camera                `protobuf:"bytes,5,opt,name=camera,proto3" json:"camera,omitempty"` // Which part of the view is visible
-	Fog           *Fog                   `protobuf:"bytes,6,opt,name=fog,proto3" json:"fog,omitempty"`       // Fog of war over a battle map, unset without
+	Layer         []*Layer               `protobuf:"bytes,3,rep,name=layer,proto3" json:"layer,omitempty"`                            // Rendered in order, the first layer at the bottom
+	View          *View                  `protobuf:"bytes,4,opt,name=view,proto3" json:"view,omitempty"`                              // What the screen shows
+	Camera        *Camera                `protobuf:"bytes,5,opt,name=camera,proto3" json:"camera,omitempty"`                          // Which part of the view is visible
+	Fog           *Fog                   `protobuf:"bytes,6,opt,name=fog,proto3" json:"fog,omitempty"`                                // Fog of war over a battle map, unset without
+	Touch         TouchMode              `protobuf:"varint,7,opt,name=touch,proto3,enum=screens.v1.TouchMode" json:"touch,omitempty"` // What the screen's own touch input may do, ignored by the screens of logged in users
+	Ruler         *Ruler                 `protobuf:"bytes,8,opt,name=ruler,proto3" json:"ruler,omitempty"`                            // How distances on a battle map are counted, unset without one
+	MapId         string                 `protobuf:"bytes,9,opt,name=map_id,json=mapId,proto3" json:"map_id,omitempty"`               // Which battle map is shown, the same while it is only drawn again
 	SplashScreen  *SplashScreen          `protobuf:"bytes,20,opt,name=splash_screen,json=splashScreen,proto3,oneof" json:"splash_screen,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -334,6 +443,27 @@ func (x *ScreenState) GetFog() *Fog {
 		return x.Fog
 	}
 	return nil
+}
+
+func (x *ScreenState) GetTouch() TouchMode {
+	if x != nil {
+		return x.Touch
+	}
+	return TouchMode_TOUCH_MODE_UNSPECIFIED
+}
+
+func (x *ScreenState) GetRuler() *Ruler {
+	if x != nil {
+		return x.Ruler
+	}
+	return nil
+}
+
+func (x *ScreenState) GetMapId() string {
+	if x != nil {
+		return x.MapId
+	}
+	return ""
 }
 
 func (x *ScreenState) GetSplashScreen() *SplashScreen {
@@ -511,6 +641,59 @@ func (x *GridSettings) GetRows() int32 {
 	return 0
 }
 
+// Ruler is how the campaign being played measures distance.
+type Ruler struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	DiagonalRule  DiagonalRule           `protobuf:"varint,1,opt,name=diagonal_rule,json=diagonalRule,proto3,enum=screens.v1.DiagonalRule" json:"diagonal_rule,omitempty"`
+	FeetPerSquare float64                `protobuf:"fixed64,2,opt,name=feet_per_square,json=feetPerSquare,proto3" json:"feet_per_square,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Ruler) Reset() {
+	*x = Ruler{}
+	mi := &file_screens_v1_state_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Ruler) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Ruler) ProtoMessage() {}
+
+func (x *Ruler) ProtoReflect() protoreflect.Message {
+	mi := &file_screens_v1_state_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Ruler.ProtoReflect.Descriptor instead.
+func (*Ruler) Descriptor() ([]byte, []int) {
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *Ruler) GetDiagonalRule() DiagonalRule {
+	if x != nil {
+		return x.DiagonalRule
+	}
+	return DiagonalRule_DIAGONAL_RULE_UNSPECIFIED
+}
+
+func (x *Ruler) GetFeetPerSquare() float64 {
+	if x != nil {
+		return x.FeetPerSquare
+	}
+	return 0
+}
+
 // View is the view a screen shows, with the overlays drawn on top of it.
 type View struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -526,7 +709,7 @@ type View struct {
 
 func (x *View) Reset() {
 	*x = View{}
-	mi := &file_screens_v1_state_proto_msgTypes[3]
+	mi := &file_screens_v1_state_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -538,7 +721,7 @@ func (x *View) String() string {
 func (*View) ProtoMessage() {}
 
 func (x *View) ProtoReflect() protoreflect.Message {
-	mi := &file_screens_v1_state_proto_msgTypes[3]
+	mi := &file_screens_v1_state_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -551,7 +734,7 @@ func (x *View) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use View.ProtoReflect.Descriptor instead.
 func (*View) Descriptor() ([]byte, []int) {
-	return file_screens_v1_state_proto_rawDescGZIP(), []int{3}
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *View) GetKind() ViewKind {
@@ -607,7 +790,7 @@ type InfoBoard struct {
 
 func (x *InfoBoard) Reset() {
 	*x = InfoBoard{}
-	mi := &file_screens_v1_state_proto_msgTypes[4]
+	mi := &file_screens_v1_state_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -619,7 +802,7 @@ func (x *InfoBoard) String() string {
 func (*InfoBoard) ProtoMessage() {}
 
 func (x *InfoBoard) ProtoReflect() protoreflect.Message {
-	mi := &file_screens_v1_state_proto_msgTypes[4]
+	mi := &file_screens_v1_state_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -632,7 +815,7 @@ func (x *InfoBoard) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InfoBoard.ProtoReflect.Descriptor instead.
 func (*InfoBoard) Descriptor() ([]byte, []int) {
-	return file_screens_v1_state_proto_rawDescGZIP(), []int{4}
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *InfoBoard) GetEntry() []*InfoBoardEntry {
@@ -659,7 +842,7 @@ type InfoBoardEntry struct {
 
 func (x *InfoBoardEntry) Reset() {
 	*x = InfoBoardEntry{}
-	mi := &file_screens_v1_state_proto_msgTypes[5]
+	mi := &file_screens_v1_state_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -671,7 +854,7 @@ func (x *InfoBoardEntry) String() string {
 func (*InfoBoardEntry) ProtoMessage() {}
 
 func (x *InfoBoardEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_screens_v1_state_proto_msgTypes[5]
+	mi := &file_screens_v1_state_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -684,7 +867,7 @@ func (x *InfoBoardEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InfoBoardEntry.ProtoReflect.Descriptor instead.
 func (*InfoBoardEntry) Descriptor() ([]byte, []int) {
-	return file_screens_v1_state_proto_rawDescGZIP(), []int{5}
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *InfoBoardEntry) GetId() string {
@@ -713,7 +896,7 @@ type InfoBoardHandout struct {
 
 func (x *InfoBoardHandout) Reset() {
 	*x = InfoBoardHandout{}
-	mi := &file_screens_v1_state_proto_msgTypes[6]
+	mi := &file_screens_v1_state_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -725,7 +908,7 @@ func (x *InfoBoardHandout) String() string {
 func (*InfoBoardHandout) ProtoMessage() {}
 
 func (x *InfoBoardHandout) ProtoReflect() protoreflect.Message {
-	mi := &file_screens_v1_state_proto_msgTypes[6]
+	mi := &file_screens_v1_state_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -738,7 +921,7 @@ func (x *InfoBoardHandout) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InfoBoardHandout.ProtoReflect.Descriptor instead.
 func (*InfoBoardHandout) Descriptor() ([]byte, []int) {
-	return file_screens_v1_state_proto_rawDescGZIP(), []int{6}
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *InfoBoardHandout) GetId() string {
@@ -780,7 +963,7 @@ type Overlay struct {
 
 func (x *Overlay) Reset() {
 	*x = Overlay{}
-	mi := &file_screens_v1_state_proto_msgTypes[7]
+	mi := &file_screens_v1_state_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -792,7 +975,7 @@ func (x *Overlay) String() string {
 func (*Overlay) ProtoMessage() {}
 
 func (x *Overlay) ProtoReflect() protoreflect.Message {
-	mi := &file_screens_v1_state_proto_msgTypes[7]
+	mi := &file_screens_v1_state_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -805,7 +988,7 @@ func (x *Overlay) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Overlay.ProtoReflect.Descriptor instead.
 func (*Overlay) Descriptor() ([]byte, []int) {
-	return file_screens_v1_state_proto_rawDescGZIP(), []int{7}
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *Overlay) GetKind() OverlayKind {
@@ -840,7 +1023,7 @@ type Camera struct {
 
 func (x *Camera) Reset() {
 	*x = Camera{}
-	mi := &file_screens_v1_state_proto_msgTypes[8]
+	mi := &file_screens_v1_state_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -852,7 +1035,7 @@ func (x *Camera) String() string {
 func (*Camera) ProtoMessage() {}
 
 func (x *Camera) ProtoReflect() protoreflect.Message {
-	mi := &file_screens_v1_state_proto_msgTypes[8]
+	mi := &file_screens_v1_state_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -865,7 +1048,7 @@ func (x *Camera) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Camera.ProtoReflect.Descriptor instead.
 func (*Camera) Descriptor() ([]byte, []int) {
-	return file_screens_v1_state_proto_rawDescGZIP(), []int{8}
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *Camera) GetCenter() *Vector2 {
@@ -904,7 +1087,7 @@ type Layer struct {
 
 func (x *Layer) Reset() {
 	*x = Layer{}
-	mi := &file_screens_v1_state_proto_msgTypes[9]
+	mi := &file_screens_v1_state_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -916,7 +1099,7 @@ func (x *Layer) String() string {
 func (*Layer) ProtoMessage() {}
 
 func (x *Layer) ProtoReflect() protoreflect.Message {
-	mi := &file_screens_v1_state_proto_msgTypes[9]
+	mi := &file_screens_v1_state_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -929,7 +1112,7 @@ func (x *Layer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Layer.ProtoReflect.Descriptor instead.
 func (*Layer) Descriptor() ([]byte, []int) {
-	return file_screens_v1_state_proto_rawDescGZIP(), []int{9}
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *Layer) GetEntity() []*Entity {
@@ -1040,7 +1223,7 @@ type Polygon struct {
 
 func (x *Polygon) Reset() {
 	*x = Polygon{}
-	mi := &file_screens_v1_state_proto_msgTypes[10]
+	mi := &file_screens_v1_state_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1052,7 +1235,7 @@ func (x *Polygon) String() string {
 func (*Polygon) ProtoMessage() {}
 
 func (x *Polygon) ProtoReflect() protoreflect.Message {
-	mi := &file_screens_v1_state_proto_msgTypes[10]
+	mi := &file_screens_v1_state_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1065,7 +1248,7 @@ func (x *Polygon) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Polygon.ProtoReflect.Descriptor instead.
 func (*Polygon) Descriptor() ([]byte, []int) {
-	return file_screens_v1_state_proto_rawDescGZIP(), []int{10}
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *Polygon) GetPoint() []*Vector2 {
@@ -1088,7 +1271,7 @@ type InstanceGroup struct {
 
 func (x *InstanceGroup) Reset() {
 	*x = InstanceGroup{}
-	mi := &file_screens_v1_state_proto_msgTypes[11]
+	mi := &file_screens_v1_state_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1100,7 +1283,7 @@ func (x *InstanceGroup) String() string {
 func (*InstanceGroup) ProtoMessage() {}
 
 func (x *InstanceGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_screens_v1_state_proto_msgTypes[11]
+	mi := &file_screens_v1_state_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1113,7 +1296,7 @@ func (x *InstanceGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InstanceGroup.ProtoReflect.Descriptor instead.
 func (*InstanceGroup) Descriptor() ([]byte, []int) {
-	return file_screens_v1_state_proto_rawDescGZIP(), []int{11}
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *InstanceGroup) GetId() string {
@@ -1160,7 +1343,7 @@ type Instance struct {
 
 func (x *Instance) Reset() {
 	*x = Instance{}
-	mi := &file_screens_v1_state_proto_msgTypes[12]
+	mi := &file_screens_v1_state_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1172,7 +1355,7 @@ func (x *Instance) String() string {
 func (*Instance) ProtoMessage() {}
 
 func (x *Instance) ProtoReflect() protoreflect.Message {
-	mi := &file_screens_v1_state_proto_msgTypes[12]
+	mi := &file_screens_v1_state_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1185,7 +1368,7 @@ func (x *Instance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Instance.ProtoReflect.Descriptor instead.
 func (*Instance) Descriptor() ([]byte, []int) {
-	return file_screens_v1_state_proto_rawDescGZIP(), []int{12}
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *Instance) GetX() float64 {
@@ -1254,7 +1437,7 @@ type Entity struct {
 
 func (x *Entity) Reset() {
 	*x = Entity{}
-	mi := &file_screens_v1_state_proto_msgTypes[13]
+	mi := &file_screens_v1_state_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1266,7 +1449,7 @@ func (x *Entity) String() string {
 func (*Entity) ProtoMessage() {}
 
 func (x *Entity) ProtoReflect() protoreflect.Message {
-	mi := &file_screens_v1_state_proto_msgTypes[13]
+	mi := &file_screens_v1_state_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1279,7 +1462,7 @@ func (x *Entity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Entity.ProtoReflect.Descriptor instead.
 func (*Entity) Descriptor() ([]byte, []int) {
-	return file_screens_v1_state_proto_rawDescGZIP(), []int{13}
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *Entity) GetId() string {
@@ -1357,7 +1540,7 @@ type Asset struct {
 
 func (x *Asset) Reset() {
 	*x = Asset{}
-	mi := &file_screens_v1_state_proto_msgTypes[14]
+	mi := &file_screens_v1_state_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1369,7 +1552,7 @@ func (x *Asset) String() string {
 func (*Asset) ProtoMessage() {}
 
 func (x *Asset) ProtoReflect() protoreflect.Message {
-	mi := &file_screens_v1_state_proto_msgTypes[14]
+	mi := &file_screens_v1_state_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1382,7 +1565,7 @@ func (x *Asset) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Asset.ProtoReflect.Descriptor instead.
 func (*Asset) Descriptor() ([]byte, []int) {
-	return file_screens_v1_state_proto_rawDescGZIP(), []int{14}
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *Asset) GetName() string {
@@ -1423,7 +1606,7 @@ type Vector2 struct {
 
 func (x *Vector2) Reset() {
 	*x = Vector2{}
-	mi := &file_screens_v1_state_proto_msgTypes[15]
+	mi := &file_screens_v1_state_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1435,7 +1618,7 @@ func (x *Vector2) String() string {
 func (*Vector2) ProtoMessage() {}
 
 func (x *Vector2) ProtoReflect() protoreflect.Message {
-	mi := &file_screens_v1_state_proto_msgTypes[15]
+	mi := &file_screens_v1_state_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1448,7 +1631,7 @@ func (x *Vector2) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Vector2.ProtoReflect.Descriptor instead.
 func (*Vector2) Descriptor() ([]byte, []int) {
-	return file_screens_v1_state_proto_rawDescGZIP(), []int{15}
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *Vector2) GetX() float64 {
@@ -1478,7 +1661,7 @@ type Fog struct {
 
 func (x *Fog) Reset() {
 	*x = Fog{}
-	mi := &file_screens_v1_state_proto_msgTypes[16]
+	mi := &file_screens_v1_state_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1490,7 +1673,7 @@ func (x *Fog) String() string {
 func (*Fog) ProtoMessage() {}
 
 func (x *Fog) ProtoReflect() protoreflect.Message {
-	mi := &file_screens_v1_state_proto_msgTypes[16]
+	mi := &file_screens_v1_state_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1503,7 +1686,7 @@ func (x *Fog) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Fog.ProtoReflect.Descriptor instead.
 func (*Fog) Descriptor() ([]byte, []int) {
-	return file_screens_v1_state_proto_rawDescGZIP(), []int{16}
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *Fog) GetEnabled() bool {
@@ -1545,7 +1728,7 @@ type FogShape struct {
 
 func (x *FogShape) Reset() {
 	*x = FogShape{}
-	mi := &file_screens_v1_state_proto_msgTypes[17]
+	mi := &file_screens_v1_state_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1557,7 +1740,7 @@ func (x *FogShape) String() string {
 func (*FogShape) ProtoMessage() {}
 
 func (x *FogShape) ProtoReflect() protoreflect.Message {
-	mi := &file_screens_v1_state_proto_msgTypes[17]
+	mi := &file_screens_v1_state_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1570,7 +1753,7 @@ func (x *FogShape) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FogShape.ProtoReflect.Descriptor instead.
 func (*FogShape) Descriptor() ([]byte, []int) {
-	return file_screens_v1_state_proto_rawDescGZIP(), []int{17}
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *FogShape) GetReveal() bool {
@@ -1599,7 +1782,7 @@ type Room struct {
 
 func (x *Room) Reset() {
 	*x = Room{}
-	mi := &file_screens_v1_state_proto_msgTypes[18]
+	mi := &file_screens_v1_state_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1611,7 +1794,7 @@ func (x *Room) String() string {
 func (*Room) ProtoMessage() {}
 
 func (x *Room) ProtoReflect() protoreflect.Message {
-	mi := &file_screens_v1_state_proto_msgTypes[18]
+	mi := &file_screens_v1_state_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1624,7 +1807,7 @@ func (x *Room) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Room.ProtoReflect.Descriptor instead.
 func (*Room) Descriptor() ([]byte, []int) {
-	return file_screens_v1_state_proto_rawDescGZIP(), []int{18}
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *Room) GetId() string {
@@ -1653,14 +1836,17 @@ var File_screens_v1_state_proto protoreflect.FileDescriptor
 const file_screens_v1_state_proto_rawDesc = "" +
 	"\n" +
 	"\x16screens/v1/state.proto\x12\n" +
-	"screens.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1escreens/v1/splash_screen.proto\"\xea\x02\n" +
+	"screens.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1escreens/v1/splash_screen.proto\"\xd7\x03\n" +
 	"\vScreenState\x129\n" +
 	"\venvironment\x18\x01 \x01(\v2\x17.screens.v1.EnvironmentR\venvironment\x12,\n" +
 	"\x04grid\x18\x02 \x01(\v2\x18.screens.v1.GridSettingsR\x04grid\x12'\n" +
 	"\x05layer\x18\x03 \x03(\v2\x11.screens.v1.LayerR\x05layer\x12$\n" +
 	"\x04view\x18\x04 \x01(\v2\x10.screens.v1.ViewR\x04view\x12*\n" +
 	"\x06camera\x18\x05 \x01(\v2\x12.screens.v1.CameraR\x06camera\x12!\n" +
-	"\x03fog\x18\x06 \x01(\v2\x0f.screens.v1.FogR\x03fog\x12B\n" +
+	"\x03fog\x18\x06 \x01(\v2\x0f.screens.v1.FogR\x03fog\x12+\n" +
+	"\x05touch\x18\a \x01(\x0e2\x15.screens.v1.TouchModeR\x05touch\x12'\n" +
+	"\x05ruler\x18\b \x01(\v2\x11.screens.v1.RulerR\x05ruler\x12\x15\n" +
+	"\x06map_id\x18\t \x01(\tR\x05mapId\x12B\n" +
 	"\rsplash_screen\x18\x14 \x01(\v2\x18.screens.v1.SplashScreenH\x00R\fsplashScreen\x88\x01\x01B\x10\n" +
 	"\x0e_splash_screen\"\xa0\x01\n" +
 	"\vEnvironment\x12=\n" +
@@ -1677,7 +1863,10 @@ const file_screens_v1_state_proto_rawDesc = "" +
 	"\n" +
 	"line_color\x18\a \x01(\tR\tlineColor\x12\x18\n" +
 	"\acolumns\x18\b \x01(\x05R\acolumns\x12\x12\n" +
-	"\x04rows\x18\t \x01(\x05R\x04rows\"\x83\x03\n" +
+	"\x04rows\x18\t \x01(\x05R\x04rows\"n\n" +
+	"\x05Ruler\x12=\n" +
+	"\rdiagonal_rule\x18\x01 \x01(\x0e2\x18.screens.v1.DiagonalRuleR\fdiagonalRule\x12&\n" +
+	"\x0ffeet_per_square\x18\x02 \x01(\x01R\rfeetPerSquare\"\x83\x03\n" +
 	"\x04View\x12(\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x14.screens.v1.ViewKindR\x04kind\x12,\n" +
 	"\x05asset\x18\x02 \x01(\v2\x11.screens.v1.AssetH\x00R\x05asset\x88\x01\x01\x12!\n" +
@@ -1782,7 +1971,17 @@ const file_screens_v1_state_proto_rawDesc = "" +
 	"\x04Room\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12)\n" +
-	"\x05point\x18\x03 \x03(\v2\x13.screens.v1.Vector2R\x05point*\xaf\x01\n" +
+	"\x05point\x18\x03 \x03(\v2\x13.screens.v1.Vector2R\x05point*\x86\x01\n" +
+	"\fDiagonalRule\x12\x1d\n" +
+	"\x19DIAGONAL_RULE_UNSPECIFIED\x10\x00\x12\x1c\n" +
+	"\x18DIAGONAL_RULE_ONE_SQUARE\x10\x01\x12\x1d\n" +
+	"\x19DIAGONAL_RULE_ALTERNATING\x10\x02\x12\x1a\n" +
+	"\x16DIAGONAL_RULE_STRAIGHT\x10\x03*i\n" +
+	"\tTouchMode\x12\x1a\n" +
+	"\x16TOUCH_MODE_UNSPECIFIED\x10\x00\x12\x13\n" +
+	"\x0fTOUCH_MODE_NONE\x10\x01\x12\x13\n" +
+	"\x0fTOUCH_MODE_VIEW\x10\x02\x12\x16\n" +
+	"\x12TOUCH_MODE_CONTROL\x10\x03*\xaf\x01\n" +
 	"\bViewKind\x12\x19\n" +
 	"\x15VIEW_KIND_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13VIEW_KIND_BATTLEMAP\x10\x01\x12\x15\n" +
@@ -1822,82 +2021,88 @@ func file_screens_v1_state_proto_rawDescGZIP() []byte {
 	return file_screens_v1_state_proto_rawDescData
 }
 
-var file_screens_v1_state_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_screens_v1_state_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_screens_v1_state_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
+var file_screens_v1_state_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_screens_v1_state_proto_goTypes = []any{
-	(ViewKind)(0),                 // 0: screens.v1.ViewKind
-	(OverlayKind)(0),              // 1: screens.v1.OverlayKind
-	(LayerKind)(0),                // 2: screens.v1.LayerKind
-	(EntityKind)(0),               // 3: screens.v1.EntityKind
-	(*ScreenState)(nil),           // 4: screens.v1.ScreenState
-	(*Environment)(nil),           // 5: screens.v1.Environment
-	(*GridSettings)(nil),          // 6: screens.v1.GridSettings
-	(*View)(nil),                  // 7: screens.v1.View
-	(*InfoBoard)(nil),             // 8: screens.v1.InfoBoard
-	(*InfoBoardEntry)(nil),        // 9: screens.v1.InfoBoardEntry
-	(*InfoBoardHandout)(nil),      // 10: screens.v1.InfoBoardHandout
-	(*Overlay)(nil),               // 11: screens.v1.Overlay
-	(*Camera)(nil),                // 12: screens.v1.Camera
-	(*Layer)(nil),                 // 13: screens.v1.Layer
-	(*Polygon)(nil),               // 14: screens.v1.Polygon
-	(*InstanceGroup)(nil),         // 15: screens.v1.InstanceGroup
-	(*Instance)(nil),              // 16: screens.v1.Instance
-	(*Entity)(nil),                // 17: screens.v1.Entity
-	(*Asset)(nil),                 // 18: screens.v1.Asset
-	(*Vector2)(nil),               // 19: screens.v1.Vector2
-	(*Fog)(nil),                   // 20: screens.v1.Fog
-	(*FogShape)(nil),              // 21: screens.v1.FogShape
-	(*Room)(nil),                  // 22: screens.v1.Room
-	nil,                           // 23: screens.v1.View.ParamsEntry
-	nil,                           // 24: screens.v1.Overlay.ParamsEntry
-	(*SplashScreen)(nil),          // 25: screens.v1.SplashScreen
-	(*timestamppb.Timestamp)(nil), // 26: google.protobuf.Timestamp
+	(DiagonalRule)(0),             // 0: screens.v1.DiagonalRule
+	(TouchMode)(0),                // 1: screens.v1.TouchMode
+	(ViewKind)(0),                 // 2: screens.v1.ViewKind
+	(OverlayKind)(0),              // 3: screens.v1.OverlayKind
+	(LayerKind)(0),                // 4: screens.v1.LayerKind
+	(EntityKind)(0),               // 5: screens.v1.EntityKind
+	(*ScreenState)(nil),           // 6: screens.v1.ScreenState
+	(*Environment)(nil),           // 7: screens.v1.Environment
+	(*GridSettings)(nil),          // 8: screens.v1.GridSettings
+	(*Ruler)(nil),                 // 9: screens.v1.Ruler
+	(*View)(nil),                  // 10: screens.v1.View
+	(*InfoBoard)(nil),             // 11: screens.v1.InfoBoard
+	(*InfoBoardEntry)(nil),        // 12: screens.v1.InfoBoardEntry
+	(*InfoBoardHandout)(nil),      // 13: screens.v1.InfoBoardHandout
+	(*Overlay)(nil),               // 14: screens.v1.Overlay
+	(*Camera)(nil),                // 15: screens.v1.Camera
+	(*Layer)(nil),                 // 16: screens.v1.Layer
+	(*Polygon)(nil),               // 17: screens.v1.Polygon
+	(*InstanceGroup)(nil),         // 18: screens.v1.InstanceGroup
+	(*Instance)(nil),              // 19: screens.v1.Instance
+	(*Entity)(nil),                // 20: screens.v1.Entity
+	(*Asset)(nil),                 // 21: screens.v1.Asset
+	(*Vector2)(nil),               // 22: screens.v1.Vector2
+	(*Fog)(nil),                   // 23: screens.v1.Fog
+	(*FogShape)(nil),              // 24: screens.v1.FogShape
+	(*Room)(nil),                  // 25: screens.v1.Room
+	nil,                           // 26: screens.v1.View.ParamsEntry
+	nil,                           // 27: screens.v1.Overlay.ParamsEntry
+	(*SplashScreen)(nil),          // 28: screens.v1.SplashScreen
+	(*timestamppb.Timestamp)(nil), // 29: google.protobuf.Timestamp
 }
 var file_screens_v1_state_proto_depIdxs = []int32{
-	5,  // 0: screens.v1.ScreenState.environment:type_name -> screens.v1.Environment
-	6,  // 1: screens.v1.ScreenState.grid:type_name -> screens.v1.GridSettings
-	13, // 2: screens.v1.ScreenState.layer:type_name -> screens.v1.Layer
-	7,  // 3: screens.v1.ScreenState.view:type_name -> screens.v1.View
-	12, // 4: screens.v1.ScreenState.camera:type_name -> screens.v1.Camera
-	20, // 5: screens.v1.ScreenState.fog:type_name -> screens.v1.Fog
-	25, // 6: screens.v1.ScreenState.splash_screen:type_name -> screens.v1.SplashScreen
-	26, // 7: screens.v1.Environment.current_time:type_name -> google.protobuf.Timestamp
-	0,  // 8: screens.v1.View.kind:type_name -> screens.v1.ViewKind
-	18, // 9: screens.v1.View.asset:type_name -> screens.v1.Asset
-	23, // 10: screens.v1.View.params:type_name -> screens.v1.View.ParamsEntry
-	11, // 11: screens.v1.View.overlay:type_name -> screens.v1.Overlay
-	8,  // 12: screens.v1.View.info_board:type_name -> screens.v1.InfoBoard
-	9,  // 13: screens.v1.InfoBoard.entry:type_name -> screens.v1.InfoBoardEntry
-	10, // 14: screens.v1.InfoBoard.handout:type_name -> screens.v1.InfoBoardHandout
-	18, // 15: screens.v1.InfoBoardHandout.image:type_name -> screens.v1.Asset
-	1,  // 16: screens.v1.Overlay.kind:type_name -> screens.v1.OverlayKind
-	24, // 17: screens.v1.Overlay.params:type_name -> screens.v1.Overlay.ParamsEntry
-	19, // 18: screens.v1.Camera.center:type_name -> screens.v1.Vector2
-	17, // 19: screens.v1.Layer.entity:type_name -> screens.v1.Entity
-	2,  // 20: screens.v1.Layer.kind:type_name -> screens.v1.LayerKind
-	18, // 21: screens.v1.Layer.asset:type_name -> screens.v1.Asset
-	19, // 22: screens.v1.Layer.position:type_name -> screens.v1.Vector2
-	19, // 23: screens.v1.Layer.size:type_name -> screens.v1.Vector2
-	15, // 24: screens.v1.Layer.instance_group:type_name -> screens.v1.InstanceGroup
-	19, // 25: screens.v1.Layer.point:type_name -> screens.v1.Vector2
-	14, // 26: screens.v1.Layer.hole:type_name -> screens.v1.Polygon
-	19, // 27: screens.v1.Polygon.point:type_name -> screens.v1.Vector2
-	18, // 28: screens.v1.InstanceGroup.asset:type_name -> screens.v1.Asset
-	19, // 29: screens.v1.InstanceGroup.size:type_name -> screens.v1.Vector2
-	16, // 30: screens.v1.InstanceGroup.instance:type_name -> screens.v1.Instance
-	18, // 31: screens.v1.Entity.asset:type_name -> screens.v1.Asset
-	19, // 32: screens.v1.Entity.position:type_name -> screens.v1.Vector2
-	19, // 33: screens.v1.Entity.size:type_name -> screens.v1.Vector2
-	3,  // 34: screens.v1.Entity.kind:type_name -> screens.v1.EntityKind
-	21, // 35: screens.v1.Fog.shape:type_name -> screens.v1.FogShape
-	22, // 36: screens.v1.Fog.room:type_name -> screens.v1.Room
-	19, // 37: screens.v1.FogShape.point:type_name -> screens.v1.Vector2
-	19, // 38: screens.v1.Room.point:type_name -> screens.v1.Vector2
-	39, // [39:39] is the sub-list for method output_type
-	39, // [39:39] is the sub-list for method input_type
-	39, // [39:39] is the sub-list for extension type_name
-	39, // [39:39] is the sub-list for extension extendee
-	0,  // [0:39] is the sub-list for field type_name
+	7,  // 0: screens.v1.ScreenState.environment:type_name -> screens.v1.Environment
+	8,  // 1: screens.v1.ScreenState.grid:type_name -> screens.v1.GridSettings
+	16, // 2: screens.v1.ScreenState.layer:type_name -> screens.v1.Layer
+	10, // 3: screens.v1.ScreenState.view:type_name -> screens.v1.View
+	15, // 4: screens.v1.ScreenState.camera:type_name -> screens.v1.Camera
+	23, // 5: screens.v1.ScreenState.fog:type_name -> screens.v1.Fog
+	1,  // 6: screens.v1.ScreenState.touch:type_name -> screens.v1.TouchMode
+	9,  // 7: screens.v1.ScreenState.ruler:type_name -> screens.v1.Ruler
+	28, // 8: screens.v1.ScreenState.splash_screen:type_name -> screens.v1.SplashScreen
+	29, // 9: screens.v1.Environment.current_time:type_name -> google.protobuf.Timestamp
+	0,  // 10: screens.v1.Ruler.diagonal_rule:type_name -> screens.v1.DiagonalRule
+	2,  // 11: screens.v1.View.kind:type_name -> screens.v1.ViewKind
+	21, // 12: screens.v1.View.asset:type_name -> screens.v1.Asset
+	26, // 13: screens.v1.View.params:type_name -> screens.v1.View.ParamsEntry
+	14, // 14: screens.v1.View.overlay:type_name -> screens.v1.Overlay
+	11, // 15: screens.v1.View.info_board:type_name -> screens.v1.InfoBoard
+	12, // 16: screens.v1.InfoBoard.entry:type_name -> screens.v1.InfoBoardEntry
+	13, // 17: screens.v1.InfoBoard.handout:type_name -> screens.v1.InfoBoardHandout
+	21, // 18: screens.v1.InfoBoardHandout.image:type_name -> screens.v1.Asset
+	3,  // 19: screens.v1.Overlay.kind:type_name -> screens.v1.OverlayKind
+	27, // 20: screens.v1.Overlay.params:type_name -> screens.v1.Overlay.ParamsEntry
+	22, // 21: screens.v1.Camera.center:type_name -> screens.v1.Vector2
+	20, // 22: screens.v1.Layer.entity:type_name -> screens.v1.Entity
+	4,  // 23: screens.v1.Layer.kind:type_name -> screens.v1.LayerKind
+	21, // 24: screens.v1.Layer.asset:type_name -> screens.v1.Asset
+	22, // 25: screens.v1.Layer.position:type_name -> screens.v1.Vector2
+	22, // 26: screens.v1.Layer.size:type_name -> screens.v1.Vector2
+	18, // 27: screens.v1.Layer.instance_group:type_name -> screens.v1.InstanceGroup
+	22, // 28: screens.v1.Layer.point:type_name -> screens.v1.Vector2
+	17, // 29: screens.v1.Layer.hole:type_name -> screens.v1.Polygon
+	22, // 30: screens.v1.Polygon.point:type_name -> screens.v1.Vector2
+	21, // 31: screens.v1.InstanceGroup.asset:type_name -> screens.v1.Asset
+	22, // 32: screens.v1.InstanceGroup.size:type_name -> screens.v1.Vector2
+	19, // 33: screens.v1.InstanceGroup.instance:type_name -> screens.v1.Instance
+	21, // 34: screens.v1.Entity.asset:type_name -> screens.v1.Asset
+	22, // 35: screens.v1.Entity.position:type_name -> screens.v1.Vector2
+	22, // 36: screens.v1.Entity.size:type_name -> screens.v1.Vector2
+	5,  // 37: screens.v1.Entity.kind:type_name -> screens.v1.EntityKind
+	24, // 38: screens.v1.Fog.shape:type_name -> screens.v1.FogShape
+	25, // 39: screens.v1.Fog.room:type_name -> screens.v1.Room
+	22, // 40: screens.v1.FogShape.point:type_name -> screens.v1.Vector2
+	22, // 41: screens.v1.Room.point:type_name -> screens.v1.Vector2
+	42, // [42:42] is the sub-list for method output_type
+	42, // [42:42] is the sub-list for method input_type
+	42, // [42:42] is the sub-list for extension type_name
+	42, // [42:42] is the sub-list for extension extendee
+	0,  // [0:42] is the sub-list for field type_name
 }
 
 func init() { file_screens_v1_state_proto_init() }
@@ -1907,18 +2112,18 @@ func file_screens_v1_state_proto_init() {
 	}
 	file_screens_v1_splash_screen_proto_init()
 	file_screens_v1_state_proto_msgTypes[0].OneofWrappers = []any{}
-	file_screens_v1_state_proto_msgTypes[3].OneofWrappers = []any{}
 	file_screens_v1_state_proto_msgTypes[4].OneofWrappers = []any{}
-	file_screens_v1_state_proto_msgTypes[6].OneofWrappers = []any{}
+	file_screens_v1_state_proto_msgTypes[5].OneofWrappers = []any{}
 	file_screens_v1_state_proto_msgTypes[7].OneofWrappers = []any{}
-	file_screens_v1_state_proto_msgTypes[9].OneofWrappers = []any{}
+	file_screens_v1_state_proto_msgTypes[8].OneofWrappers = []any{}
+	file_screens_v1_state_proto_msgTypes[10].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_screens_v1_state_proto_rawDesc), len(file_screens_v1_state_proto_rawDesc)),
-			NumEnums:      4,
-			NumMessages:   21,
+			NumEnums:      6,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

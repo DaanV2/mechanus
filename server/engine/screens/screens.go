@@ -158,7 +158,9 @@ func (s *ScreenHandler) HandleMessage(ctx context.Context, listener *ScreenConn,
 
 	switch v := act.(type) {
 	case *screensv1.ClientMessage_Ping:
-		response, err = s.HandlePingRequest(ctx, v)
+		response = s.HandlePing(ctx, listener, v.Ping)
+	case *screensv1.ClientMessage_Measure:
+		response = s.HandleMeasure(ctx, listener, v.Measure)
 	case *screensv1.ClientMessage_InitialSetupRequest:
 		// The response carries the state: the lock is held until it is queued, so a newer state can't
 		// be queued before this older one

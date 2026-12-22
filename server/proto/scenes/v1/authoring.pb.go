@@ -1524,6 +1524,9 @@ type DeviceConfig struct {
 	Integration   string                 `protobuf:"bytes,4,opt,name=integration,proto3" json:"integration,omitempty"`
 	Config        map[string]string      `protobuf:"bytes,5,rep,name=config,proto3" json:"config,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // Integration specific settings
 	PlayerAccess  bool                   `protobuf:"varint,6,opt,name=player_access,json=playerAccess,proto3" json:"player_access,omitempty"`
+	Touch         string                 `protobuf:"bytes,7,opt,name=touch,proto3" json:"touch,omitempty"`                          // none, view or control, empty for view
+	TouchUser     string                 `protobuf:"bytes,8,opt,name=touch_user,json=touchUser,proto3" json:"touch_user,omitempty"` // The account ID control acts as
+	TouchRole     string                 `protobuf:"bytes,9,opt,name=touch_role,json=touchRole,proto3" json:"touch_role,omitempty"` // gm to let control move every token, instead of touch_user
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1598,6 +1601,27 @@ func (x *DeviceConfig) GetPlayerAccess() bool {
 		return x.PlayerAccess
 	}
 	return false
+}
+
+func (x *DeviceConfig) GetTouch() string {
+	if x != nil {
+		return x.Touch
+	}
+	return ""
+}
+
+func (x *DeviceConfig) GetTouchUser() string {
+	if x != nil {
+		return x.TouchUser
+	}
+	return ""
+}
+
+func (x *DeviceConfig) GetTouchRole() string {
+	if x != nil {
+		return x.TouchRole
+	}
+	return ""
 }
 
 type DeviceList struct {
@@ -1790,14 +1814,19 @@ const file_scenes_v1_authoring_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\v2\x17.scenes.v1.DeviceConfigR\x05value:\x028\x01\x1aR\n" +
 	"\rBindingsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12+\n" +
-	"\x05value\x18\x02 \x01(\v2\x15.scenes.v1.DeviceListR\x05value:\x028\x01\"\x85\x02\n" +
+	"\x05value\x18\x02 \x01(\v2\x15.scenes.v1.DeviceListR\x05value:\x028\x01\"\xd9\x02\n" +
 	"\fDeviceConfig\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
 	"\x04kind\x18\x03 \x01(\tR\x04kind\x12 \n" +
 	"\vintegration\x18\x04 \x01(\tR\vintegration\x12;\n" +
 	"\x06config\x18\x05 \x03(\v2#.scenes.v1.DeviceConfig.ConfigEntryR\x06config\x12#\n" +
-	"\rplayer_access\x18\x06 \x01(\bR\fplayerAccess\x1a9\n" +
+	"\rplayer_access\x18\x06 \x01(\bR\fplayerAccess\x12\x14\n" +
+	"\x05touch\x18\a \x01(\tR\x05touch\x12\x1d\n" +
+	"\n" +
+	"touch_user\x18\b \x01(\tR\ttouchUser\x12\x1d\n" +
+	"\n" +
+	"touch_role\x18\t \x01(\tR\ttouchRole\x1a9\n" +
 	"\vConfigEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"+\n" +

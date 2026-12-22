@@ -86,6 +86,7 @@ func (s *SceneService) AfterInitialize(ctx context.Context) error {
 	}
 
 	s.board = s.readBoard(ctx, campaignID)
+	s.ruler = s.readRuler(ctx, campaignID)
 	s.looks = s.readLooks(ctx, next)
 	t, err := s.transition(ctx, scenes.Ref{}, scenes.Instructions{}, next)
 	switch {
@@ -112,13 +113,18 @@ func (s *SceneService) switchCampaign(ctx context.Context, campaignID string) (*
 		return nil, err
 	}
 	var from scenes.Ref
+	relock := s.liftTouchLock(ctx)
 	if s.active != nil {
 		from = s.active.Ref()
 		if err := s.save(ctx, s.active.State); err != nil {
+			relock()
+
 			return nil, err
 		}
 	}
 	if err := s.states.SetCurrentCampaign(ctx, campaignID); err != nil {
+		relock()
+
 		err = fmt.Errorf("saving the current campaign: %w", err)
 		xtrace.Fail(trace.SpanFromContext(ctx), err)
 
@@ -134,6 +140,7 @@ func (s *SceneService) switchCampaign(ctx context.Context, campaignID string) (*
 	}
 
 	s.board = s.readBoard(ctx, campaignID)
+	s.ruler = s.readRuler(ctx, campaignID)
 	s.looks = s.readLooks(ctx, next)
 
 	// No previous instructions: every device is instructed, the state of the scene differs per campaign

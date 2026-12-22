@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file screens/v1/state.proto.
  */
 export const file_screens_v1_state: GenFile = /*@__PURE__*/
-  fileDesc("ChZzY3JlZW5zL3YxL3N0YXRlLnByb3RvEgpzY3JlZW5zLnYxIq8CCgtTY3JlZW5TdGF0ZRIsCgtlbnZpcm9ubWVudBgBIAEoCzIXLnNjcmVlbnMudjEuRW52aXJvbm1lbnQSJgoEZ3JpZBgCIAEoCzIYLnNjcmVlbnMudjEuR3JpZFNldHRpbmdzEiAKBWxheWVyGAMgAygLMhEuc2NyZWVucy52MS5MYXllchIeCgR2aWV3GAQgASgLMhAuc2NyZWVucy52MS5WaWV3EiIKBmNhbWVyYRgFIAEoCzISLnNjcmVlbnMudjEuQ2FtZXJhEhwKA2ZvZxgGIAEoCzIPLnNjcmVlbnMudjEuRm9nEjQKDXNwbGFzaF9zY3JlZW4YFCABKAsyGC5zY3JlZW5zLnYxLlNwbGFzaFNjcmVlbkgAiAEBQhAKDl9zcGxhc2hfc2NyZWVuInIKC0Vudmlyb25tZW50EjAKDGN1cnJlbnRfdGltZRgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGAoQYmFja2dyb3VuZF9jb2xvchgCIAEoCRIXCg9saWdodF9pbnRlbnNpdHkYAyABKAEiqAEKDEdyaWRTZXR0aW5ncxIQCgh4X29mZnNldBgBIAEoBRIQCgh5X29mZnNldBgCIAEoBRIPCgd4X3JhdGlvGAMgASgFEg8KB3lfcmF0aW8YBCABKAUSDAoEc2hvdxgFIAEoCBIRCgljZWxsX3NpemUYBiABKAESEgoKbGluZV9jb2xvchgHIAEoCRIPCgdjb2x1bW5zGAggASgFEgwKBHJvd3MYCSABKAUiwwIKBFZpZXcSIgoEa2luZBgBIAEoDjIULnNjcmVlbnMudjEuVmlld0tpbmQSJQoFYXNzZXQYAiABKAsyES5zY3JlZW5zLnYxLkFzc2V0SACIAQESFgoJY29tcG9uZW50GAMgASgJSAGIAQESLAoGcGFyYW1zGAQgAygLMhwuc2NyZWVucy52MS5WaWV3LlBhcmFtc0VudHJ5EiQKB292ZXJsYXkYBSADKAsyEy5zY3JlZW5zLnYxLk92ZXJsYXkSLgoKaW5mb19ib2FyZBgGIAEoCzIVLnNjcmVlbnMudjEuSW5mb0JvYXJkSAKIAQEaLQoLUGFyYW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIICgZfYXNzZXRCDAoKX2NvbXBvbmVudEINCgtfaW5mb19ib2FyZCJ2CglJbmZvQm9hcmQSKQoFZW50cnkYASADKAsyGi5zY3JlZW5zLnYxLkluZm9Cb2FyZEVudHJ5EjIKB2hhbmRvdXQYAiABKAsyHC5zY3JlZW5zLnYxLkluZm9Cb2FyZEhhbmRvdXRIAIgBAUIKCghfaGFuZG91dCIrCg5JbmZvQm9hcmRFbnRyeRIKCgJpZBgBIAEoCRINCgV0aXRsZRgCIAEoCSJsChBJbmZvQm9hcmRIYW5kb3V0EgoKAmlkGAEgASgJEg0KBXRpdGxlGAIgASgJEgwKBHRleHQYAyABKAkSJQoFaW1hZ2UYBCABKAsyES5zY3JlZW5zLnYxLkFzc2V0SACIAQFCCAoGX2ltYWdlIrYBCgdPdmVybGF5EiUKBGtpbmQYASABKA4yFy5zY3JlZW5zLnYxLk92ZXJsYXlLaW5kEhYKCWNvbXBvbmVudBgCIAEoCUgAiAEBEi8KBnBhcmFtcxgDIAMoCzIfLnNjcmVlbnMudjEuT3ZlcmxheS5QYXJhbXNFbnRyeRotCgtQYXJhbXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBQgwKCl9jb21wb25lbnQiOwoGQ2FtZXJhEiMKBmNlbnRlchgBIAEoCzITLnNjcmVlbnMudjEuVmVjdG9yMhIMCgR6b29tGAIgASgBIrUDCgVMYXllchIiCgZlbnRpdHkYASADKAsyEi5zY3JlZW5zLnYxLkVudGl0eRIKCgJpZBgCIAEoCRIjCgRraW5kGAMgASgOMhUuc2NyZWVucy52MS5MYXllcktpbmQSJQoFYXNzZXQYBCABKAsyES5zY3JlZW5zLnYxLkFzc2V0SACIAQESJQoIcG9zaXRpb24YBSABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISJgoEc2l6ZRgGIAEoCzITLnNjcmVlbnMudjEuVmVjdG9yMkgBiAEBEg8KB29wYWNpdHkYByABKAESMQoOaW5zdGFuY2VfZ3JvdXAYCCADKAsyGS5zY3JlZW5zLnYxLkluc3RhbmNlR3JvdXASIgoFcG9pbnQYCSADKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISIQoEaG9sZRgKIAMoCzITLnNjcmVlbnMudjEuUG9seWdvbhINCgVjb2xvchgLIAEoCRIXCg90ZXhlbHNfcGVyX2NlbGwYDCABKAESDQoFd2lkdGgYDSABKAESDAoEbG9vcBgOIAEoCEIICgZfYXNzZXRCBwoFX3NpemUiLQoHUG9seWdvbhIiCgVwb2ludBgBIAMoCzITLnNjcmVlbnMudjEuVmVjdG9yMiKIAQoNSW5zdGFuY2VHcm91cBIKCgJpZBgBIAEoCRIgCgVhc3NldBgCIAEoCzIRLnNjcmVlbnMudjEuQXNzZXQSIQoEc2l6ZRgDIAEoCzITLnNjcmVlbnMudjEuVmVjdG9yMhImCghpbnN0YW5jZRgEIAMoCzIULnNjcmVlbnMudjEuSW5zdGFuY2UicwoISW5zdGFuY2USCQoBeBgBIAEoARIJCgF5GAIgASgBEhAKCHJvdGF0aW9uGAMgASgBEg8KB3NjYWxlX3gYBCABKAESDwoHc2NhbGVfeRgFIAEoARIOCgZtaXJyb3IYBiABKAgSDQoFY29sb3IYByABKAki6QEKBkVudGl0eRIKCgJpZBgBIAEoCRIgCgVhc3NldBgCIAEoCzIRLnNjcmVlbnMudjEuQXNzZXQSJQoIcG9zaXRpb24YAyABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISIQoEc2l6ZRgEIAEoCzITLnNjcmVlbnMudjEuVmVjdG9yMhIQCghyb3RhdGlvbhgFIAEoARIMCgRuYW1lGAYgASgJEiQKBGtpbmQYByABKA4yFi5zY3JlZW5zLnYxLkVudGl0eUtpbmQSDgoGaGlkZGVuGAggASgIEhEKCWFib3ZlX2ZvZxgJIAEoCCJCCgVBc3NldBIMCgRuYW1lGAEgASgJEgsKA3VybBgCIAEoCRIKCgJpZBgDIAEoCRISCgptZWRpYV90eXBlGAQgASgJIh8KB1ZlY3RvcjISCQoBeBgBIAEoARIJCgF5GAIgASgBIm0KA0ZvZxIPCgdlbmFibGVkGAEgASgIEiMKBXNoYXBlGAIgAygLMhQuc2NyZWVucy52MS5Gb2dTaGFwZRIeCgRyb29tGAMgAygLMhAuc2NyZWVucy52MS5Sb29tEhAKCGVkaXRhYmxlGAQgASgIIj4KCEZvZ1NoYXBlEg4KBnJldmVhbBgBIAEoCBIiCgVwb2ludBgCIAMoCzITLnNjcmVlbnMudjEuVmVjdG9yMiJECgRSb29tEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSIgoFcG9pbnQYAyADKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjIqrwEKCFZpZXdLaW5kEhkKFVZJRVdfS0lORF9VTlNQRUNJRklFRBAAEhcKE1ZJRVdfS0lORF9CQVRUTEVNQVAQARIVChFWSUVXX0tJTkRfU0NFTkVSWRACEhcKE1ZJRVdfS0lORF9JTkZPQk9BUkQQAxIUChBWSUVXX0tJTkRfQ1VTVE9NEAQSFAoQVklFV19LSU5EX1NQTEFTSBAFEhMKD1ZJRVdfS0lORF9CTEFOSxAGKnwKC092ZXJsYXlLaW5kEhwKGE9WRVJMQVlfS0lORF9VTlNQRUNJRklFRBAAEhsKF09WRVJMQVlfS0lORF9JTklUSUFUSVZFEAESGQoVT1ZFUkxBWV9LSU5EX0VOVElUSUVTEAISFwoTT1ZFUkxBWV9LSU5EX0NVU1RPTRADKoMBCglMYXllcktpbmQSGgoWTEFZRVJfS0lORF9VTlNQRUNJRklFRBAAEhQKEExBWUVSX0tJTkRfSU1BR0UQARIXChNMQVlFUl9LSU5EX0VOVElUSUVTEAISFgoSTEFZRVJfS0lORF9QT0xZR09OEAMSEwoPTEFZRVJfS0lORF9QQVRIEAQqhQEKCkVudGl0eUtpbmQSGwoXRU5USVRZX0tJTkRfVU5TUEVDSUZJRUQQABIWChJFTlRJVFlfS0lORF9QTEFZRVIQARITCg9FTlRJVFlfS0lORF9OUEMQAhIVChFFTlRJVFlfS0lORF9FTkVNWRADEhYKEkVOVElUWV9LSU5EX09CSkVDVBAEQj5aPGdpdGh1Yi5jb20vRGFhblYyL21lY2hhbnVzL3NlcnZlci9wcm90by9zY3JlZW5zL3YxO3NjcmVlbnN2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_screens_v1_splash_screen]);
+  fileDesc("ChZzY3JlZW5zL3YxL3N0YXRlLnByb3RvEgpzY3JlZW5zLnYxIocDCgtTY3JlZW5TdGF0ZRIsCgtlbnZpcm9ubWVudBgBIAEoCzIXLnNjcmVlbnMudjEuRW52aXJvbm1lbnQSJgoEZ3JpZBgCIAEoCzIYLnNjcmVlbnMudjEuR3JpZFNldHRpbmdzEiAKBWxheWVyGAMgAygLMhEuc2NyZWVucy52MS5MYXllchIeCgR2aWV3GAQgASgLMhAuc2NyZWVucy52MS5WaWV3EiIKBmNhbWVyYRgFIAEoCzISLnNjcmVlbnMudjEuQ2FtZXJhEhwKA2ZvZxgGIAEoCzIPLnNjcmVlbnMudjEuRm9nEiQKBXRvdWNoGAcgASgOMhUuc2NyZWVucy52MS5Ub3VjaE1vZGUSIAoFcnVsZXIYCCABKAsyES5zY3JlZW5zLnYxLlJ1bGVyEg4KBm1hcF9pZBgJIAEoCRI0Cg1zcGxhc2hfc2NyZWVuGBQgASgLMhguc2NyZWVucy52MS5TcGxhc2hTY3JlZW5IAIgBAUIQCg5fc3BsYXNoX3NjcmVlbiJyCgtFbnZpcm9ubWVudBIwCgxjdXJyZW50X3RpbWUYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhgKEGJhY2tncm91bmRfY29sb3IYAiABKAkSFwoPbGlnaHRfaW50ZW5zaXR5GAMgASgBIqgBCgxHcmlkU2V0dGluZ3MSEAoIeF9vZmZzZXQYASABKAUSEAoIeV9vZmZzZXQYAiABKAUSDwoHeF9yYXRpbxgDIAEoBRIPCgd5X3JhdGlvGAQgASgFEgwKBHNob3cYBSABKAgSEQoJY2VsbF9zaXplGAYgASgBEhIKCmxpbmVfY29sb3IYByABKAkSDwoHY29sdW1ucxgIIAEoBRIMCgRyb3dzGAkgASgFIlEKBVJ1bGVyEi8KDWRpYWdvbmFsX3J1bGUYASABKA4yGC5zY3JlZW5zLnYxLkRpYWdvbmFsUnVsZRIXCg9mZWV0X3Blcl9zcXVhcmUYAiABKAEiwwIKBFZpZXcSIgoEa2luZBgBIAEoDjIULnNjcmVlbnMudjEuVmlld0tpbmQSJQoFYXNzZXQYAiABKAsyES5zY3JlZW5zLnYxLkFzc2V0SACIAQESFgoJY29tcG9uZW50GAMgASgJSAGIAQESLAoGcGFyYW1zGAQgAygLMhwuc2NyZWVucy52MS5WaWV3LlBhcmFtc0VudHJ5EiQKB292ZXJsYXkYBSADKAsyEy5zY3JlZW5zLnYxLk92ZXJsYXkSLgoKaW5mb19ib2FyZBgGIAEoCzIVLnNjcmVlbnMudjEuSW5mb0JvYXJkSAKIAQEaLQoLUGFyYW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIICgZfYXNzZXRCDAoKX2NvbXBvbmVudEINCgtfaW5mb19ib2FyZCJ2CglJbmZvQm9hcmQSKQoFZW50cnkYASADKAsyGi5zY3JlZW5zLnYxLkluZm9Cb2FyZEVudHJ5EjIKB2hhbmRvdXQYAiABKAsyHC5zY3JlZW5zLnYxLkluZm9Cb2FyZEhhbmRvdXRIAIgBAUIKCghfaGFuZG91dCIrCg5JbmZvQm9hcmRFbnRyeRIKCgJpZBgBIAEoCRINCgV0aXRsZRgCIAEoCSJsChBJbmZvQm9hcmRIYW5kb3V0EgoKAmlkGAEgASgJEg0KBXRpdGxlGAIgASgJEgwKBHRleHQYAyABKAkSJQoFaW1hZ2UYBCABKAsyES5zY3JlZW5zLnYxLkFzc2V0SACIAQFCCAoGX2ltYWdlIrYBCgdPdmVybGF5EiUKBGtpbmQYASABKA4yFy5zY3JlZW5zLnYxLk92ZXJsYXlLaW5kEhYKCWNvbXBvbmVudBgCIAEoCUgAiAEBEi8KBnBhcmFtcxgDIAMoCzIfLnNjcmVlbnMudjEuT3ZlcmxheS5QYXJhbXNFbnRyeRotCgtQYXJhbXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBQgwKCl9jb21wb25lbnQiOwoGQ2FtZXJhEiMKBmNlbnRlchgBIAEoCzITLnNjcmVlbnMudjEuVmVjdG9yMhIMCgR6b29tGAIgASgBIrUDCgVMYXllchIiCgZlbnRpdHkYASADKAsyEi5zY3JlZW5zLnYxLkVudGl0eRIKCgJpZBgCIAEoCRIjCgRraW5kGAMgASgOMhUuc2NyZWVucy52MS5MYXllcktpbmQSJQoFYXNzZXQYBCABKAsyES5zY3JlZW5zLnYxLkFzc2V0SACIAQESJQoIcG9zaXRpb24YBSABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISJgoEc2l6ZRgGIAEoCzITLnNjcmVlbnMudjEuVmVjdG9yMkgBiAEBEg8KB29wYWNpdHkYByABKAESMQoOaW5zdGFuY2VfZ3JvdXAYCCADKAsyGS5zY3JlZW5zLnYxLkluc3RhbmNlR3JvdXASIgoFcG9pbnQYCSADKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISIQoEaG9sZRgKIAMoCzITLnNjcmVlbnMudjEuUG9seWdvbhINCgVjb2xvchgLIAEoCRIXCg90ZXhlbHNfcGVyX2NlbGwYDCABKAESDQoFd2lkdGgYDSABKAESDAoEbG9vcBgOIAEoCEIICgZfYXNzZXRCBwoFX3NpemUiLQoHUG9seWdvbhIiCgVwb2ludBgBIAMoCzITLnNjcmVlbnMudjEuVmVjdG9yMiKIAQoNSW5zdGFuY2VHcm91cBIKCgJpZBgBIAEoCRIgCgVhc3NldBgCIAEoCzIRLnNjcmVlbnMudjEuQXNzZXQSIQoEc2l6ZRgDIAEoCzITLnNjcmVlbnMudjEuVmVjdG9yMhImCghpbnN0YW5jZRgEIAMoCzIULnNjcmVlbnMudjEuSW5zdGFuY2UicwoISW5zdGFuY2USCQoBeBgBIAEoARIJCgF5GAIgASgBEhAKCHJvdGF0aW9uGAMgASgBEg8KB3NjYWxlX3gYBCABKAESDwoHc2NhbGVfeRgFIAEoARIOCgZtaXJyb3IYBiABKAgSDQoFY29sb3IYByABKAki6QEKBkVudGl0eRIKCgJpZBgBIAEoCRIgCgVhc3NldBgCIAEoCzIRLnNjcmVlbnMudjEuQXNzZXQSJQoIcG9zaXRpb24YAyABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISIQoEc2l6ZRgEIAEoCzITLnNjcmVlbnMudjEuVmVjdG9yMhIQCghyb3RhdGlvbhgFIAEoARIMCgRuYW1lGAYgASgJEiQKBGtpbmQYByABKA4yFi5zY3JlZW5zLnYxLkVudGl0eUtpbmQSDgoGaGlkZGVuGAggASgIEhEKCWFib3ZlX2ZvZxgJIAEoCCJCCgVBc3NldBIMCgRuYW1lGAEgASgJEgsKA3VybBgCIAEoCRIKCgJpZBgDIAEoCRISCgptZWRpYV90eXBlGAQgASgJIh8KB1ZlY3RvcjISCQoBeBgBIAEoARIJCgF5GAIgASgBIm0KA0ZvZxIPCgdlbmFibGVkGAEgASgIEiMKBXNoYXBlGAIgAygLMhQuc2NyZWVucy52MS5Gb2dTaGFwZRIeCgRyb29tGAMgAygLMhAuc2NyZWVucy52MS5Sb29tEhAKCGVkaXRhYmxlGAQgASgIIj4KCEZvZ1NoYXBlEg4KBnJldmVhbBgBIAEoCBIiCgVwb2ludBgCIAMoCzITLnNjcmVlbnMudjEuVmVjdG9yMiJECgRSb29tEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSIgoFcG9pbnQYAyADKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjIqhgEKDERpYWdvbmFsUnVsZRIdChlESUFHT05BTF9SVUxFX1VOU1BFQ0lGSUVEEAASHAoYRElBR09OQUxfUlVMRV9PTkVfU1FVQVJFEAESHQoZRElBR09OQUxfUlVMRV9BTFRFUk5BVElORxACEhoKFkRJQUdPTkFMX1JVTEVfU1RSQUlHSFQQAyppCglUb3VjaE1vZGUSGgoWVE9VQ0hfTU9ERV9VTlNQRUNJRklFRBAAEhMKD1RPVUNIX01PREVfTk9ORRABEhMKD1RPVUNIX01PREVfVklFVxACEhYKElRPVUNIX01PREVfQ09OVFJPTBADKq8BCghWaWV3S2luZBIZChVWSUVXX0tJTkRfVU5TUEVDSUZJRUQQABIXChNWSUVXX0tJTkRfQkFUVExFTUFQEAESFQoRVklFV19LSU5EX1NDRU5FUlkQAhIXChNWSUVXX0tJTkRfSU5GT0JPQVJEEAMSFAoQVklFV19LSU5EX0NVU1RPTRAEEhQKEFZJRVdfS0lORF9TUExBU0gQBRITCg9WSUVXX0tJTkRfQkxBTksQBip8CgtPdmVybGF5S2luZBIcChhPVkVSTEFZX0tJTkRfVU5TUEVDSUZJRUQQABIbChdPVkVSTEFZX0tJTkRfSU5JVElBVElWRRABEhkKFU9WRVJMQVlfS0lORF9FTlRJVElFUxACEhcKE09WRVJMQVlfS0lORF9DVVNUT00QAyqDAQoJTGF5ZXJLaW5kEhoKFkxBWUVSX0tJTkRfVU5TUEVDSUZJRUQQABIUChBMQVlFUl9LSU5EX0lNQUdFEAESFwoTTEFZRVJfS0lORF9FTlRJVElFUxACEhYKEkxBWUVSX0tJTkRfUE9MWUdPThADEhMKD0xBWUVSX0tJTkRfUEFUSBAEKoUBCgpFbnRpdHlLaW5kEhsKF0VOVElUWV9LSU5EX1VOU1BFQ0lGSUVEEAASFgoSRU5USVRZX0tJTkRfUExBWUVSEAESEwoPRU5USVRZX0tJTkRfTlBDEAISFQoRRU5USVRZX0tJTkRfRU5FTVkQAxIWChJFTlRJVFlfS0lORF9PQkpFQ1QQBEI+WjxnaXRodWIuY29tL0RhYW5WMi9tZWNoYW51cy9zZXJ2ZXIvcHJvdG8vc2NyZWVucy92MTtzY3JlZW5zdjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_screens_v1_splash_screen]);
 
 /**
  * ScreenState is everything a screen renders. It is sent as a full snapshot that replaces whatever
@@ -60,6 +60,27 @@ export type ScreenState = Message<"screens.v1.ScreenState"> & {
    * @generated from field: screens.v1.Fog fog = 6;
    */
   fog?: Fog | undefined;
+
+  /**
+   * What the screen's own touch input may do, ignored by the screens of logged in users
+   *
+   * @generated from field: screens.v1.TouchMode touch = 7;
+   */
+  touch: TouchMode;
+
+  /**
+   * How distances on a battle map are counted, unset without one
+   *
+   * @generated from field: screens.v1.Ruler ruler = 8;
+   */
+  ruler?: Ruler | undefined;
+
+  /**
+   * Which battle map is shown, the same while it is only drawn again
+   *
+   * @generated from field: string map_id = 9;
+   */
+  mapId: string;
 
   /**
    * @generated from field: optional screens.v1.SplashScreen splash_screen = 20;
@@ -181,6 +202,30 @@ export const GridSettingsSchema: GenMessage<GridSettings> = /*@__PURE__*/
   messageDesc(file_screens_v1_state, 2);
 
 /**
+ * Ruler is how the campaign being played measures distance.
+ *
+ * @generated from message screens.v1.Ruler
+ */
+export type Ruler = Message<"screens.v1.Ruler"> & {
+  /**
+   * @generated from field: screens.v1.DiagonalRule diagonal_rule = 1;
+   */
+  diagonalRule: DiagonalRule;
+
+  /**
+   * @generated from field: double feet_per_square = 2;
+   */
+  feetPerSquare: number;
+};
+
+/**
+ * Describes the message screens.v1.Ruler.
+ * Use `create(RulerSchema)` to create a new message.
+ */
+export const RulerSchema: GenMessage<Ruler> = /*@__PURE__*/
+  messageDesc(file_screens_v1_state, 3);
+
+/**
  * View is the view a screen shows, with the overlays drawn on top of it.
  *
  * @generated from message screens.v1.View
@@ -232,7 +277,7 @@ export type View = Message<"screens.v1.View"> & {
  * Use `create(ViewSchema)` to create a new message.
  */
 export const ViewSchema: GenMessage<View> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 3);
+  messageDesc(file_screens_v1_state, 4);
 
 /**
  * InfoBoard is what a campaign's journal puts on a screen. Nothing of hidden entries is in it.
@@ -260,7 +305,7 @@ export type InfoBoard = Message<"screens.v1.InfoBoard"> & {
  * Use `create(InfoBoardSchema)` to create a new message.
  */
 export const InfoBoardSchema: GenMessage<InfoBoard> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 4);
+  messageDesc(file_screens_v1_state, 5);
 
 /**
  * @generated from message screens.v1.InfoBoardEntry
@@ -284,7 +329,7 @@ export type InfoBoardEntry = Message<"screens.v1.InfoBoardEntry"> & {
  * Use `create(InfoBoardEntrySchema)` to create a new message.
  */
 export const InfoBoardEntrySchema: GenMessage<InfoBoardEntry> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 5);
+  messageDesc(file_screens_v1_state, 6);
 
 /**
  * @generated from message screens.v1.InfoBoardHandout
@@ -320,7 +365,7 @@ export type InfoBoardHandout = Message<"screens.v1.InfoBoardHandout"> & {
  * Use `create(InfoBoardHandoutSchema)` to create a new message.
  */
 export const InfoBoardHandoutSchema: GenMessage<InfoBoardHandout> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 6);
+  messageDesc(file_screens_v1_state, 7);
 
 /**
  * @generated from message screens.v1.Overlay
@@ -351,7 +396,7 @@ export type Overlay = Message<"screens.v1.Overlay"> & {
  * Use `create(OverlaySchema)` to create a new message.
  */
 export const OverlaySchema: GenMessage<Overlay> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 7);
+  messageDesc(file_screens_v1_state, 8);
 
 /**
  * Camera is the part of the view that is visible on the screen.
@@ -379,7 +424,7 @@ export type Camera = Message<"screens.v1.Camera"> & {
  * Use `create(CameraSchema)` to create a new message.
  */
 export const CameraSchema: GenMessage<Camera> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 8);
+  messageDesc(file_screens_v1_state, 9);
 
 /**
  * @generated from message screens.v1.Layer
@@ -487,7 +532,7 @@ export type Layer = Message<"screens.v1.Layer"> & {
  * Use `create(LayerSchema)` to create a new message.
  */
 export const LayerSchema: GenMessage<Layer> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 9);
+  messageDesc(file_screens_v1_state, 10);
 
 /**
  * Polygon is a closed outline.
@@ -508,7 +553,7 @@ export type Polygon = Message<"screens.v1.Polygon"> & {
  * Use `create(PolygonSchema)` to create a new message.
  */
 export const PolygonSchema: GenMessage<Polygon> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 10);
+  messageDesc(file_screens_v1_state, 11);
 
 /**
  * InstanceGroup is one asset drawn at many positions.
@@ -548,7 +593,7 @@ export type InstanceGroup = Message<"screens.v1.InstanceGroup"> & {
  * Use `create(InstanceGroupSchema)` to create a new message.
  */
 export const InstanceGroupSchema: GenMessage<InstanceGroup> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 11);
+  messageDesc(file_screens_v1_state, 12);
 
 /**
  * Instance is one position of an instance group.
@@ -611,7 +656,7 @@ export type Instance = Message<"screens.v1.Instance"> & {
  * Use `create(InstanceSchema)` to create a new message.
  */
 export const InstanceSchema: GenMessage<Instance> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 12);
+  messageDesc(file_screens_v1_state, 13);
 
 /**
  * @generated from message screens.v1.Entity
@@ -684,7 +729,7 @@ export type Entity = Message<"screens.v1.Entity"> & {
  * Use `create(EntitySchema)` to create a new message.
  */
 export const EntitySchema: GenMessage<Entity> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 13);
+  messageDesc(file_screens_v1_state, 14);
 
 /**
  * @generated from message screens.v1.Asset
@@ -724,7 +769,7 @@ export type Asset = Message<"screens.v1.Asset"> & {
  * Use `create(AssetSchema)` to create a new message.
  */
 export const AssetSchema: GenMessage<Asset> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 14);
+  messageDesc(file_screens_v1_state, 15);
 
 /**
  * @generated from message screens.v1.Vector2
@@ -746,7 +791,7 @@ export type Vector2 = Message<"screens.v1.Vector2"> & {
  * Use `create(Vector2Schema)` to create a new message.
  */
 export const Vector2Schema: GenMessage<Vector2> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 15);
+  messageDesc(file_screens_v1_state, 16);
 
 /**
  * Fog is the fog of war of a battle map. While enabled the whole map is covered, except what the shapes reveal.
@@ -786,7 +831,7 @@ export type Fog = Message<"screens.v1.Fog"> & {
  * Use `create(FogSchema)` to create a new message.
  */
 export const FogSchema: GenMessage<Fog> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 16);
+  messageDesc(file_screens_v1_state, 17);
 
 /**
  * FogShape reveals, or fogs again, the area inside a polygon.
@@ -812,7 +857,7 @@ export type FogShape = Message<"screens.v1.FogShape"> & {
  * Use `create(FogShapeSchema)` to create a new message.
  */
 export const FogShapeSchema: GenMessage<FogShape> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 17);
+  messageDesc(file_screens_v1_state, 18);
 
 /**
  * Room is a named area of the map that can be revealed at once.
@@ -843,7 +888,89 @@ export type Room = Message<"screens.v1.Room"> & {
  * Use `create(RoomSchema)` to create a new message.
  */
 export const RoomSchema: GenMessage<Room> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 18);
+  messageDesc(file_screens_v1_state, 19);
+
+/**
+ * DiagonalRule is how a ruler counts squares.
+ *
+ * @generated from enum screens.v1.DiagonalRule
+ */
+export enum DiagonalRule {
+  /**
+   * The default: one square
+   *
+   * @generated from enum value: DIAGONAL_RULE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Every diagonal step is one square (D&D 5e)
+   *
+   * @generated from enum value: DIAGONAL_RULE_ONE_SQUARE = 1;
+   */
+  ONE_SQUARE = 1,
+
+  /**
+   * Diagonal steps count 1, 2, 1, 2, ...
+   *
+   * @generated from enum value: DIAGONAL_RULE_ALTERNATING = 2;
+   */
+  ALTERNATING = 2,
+
+  /**
+   * The straight line
+   *
+   * @generated from enum value: DIAGONAL_RULE_STRAIGHT = 3;
+   */
+  STRAIGHT = 3,
+}
+
+/**
+ * Describes the enum screens.v1.DiagonalRule.
+ */
+export const DiagonalRuleSchema: GenEnum<DiagonalRule> = /*@__PURE__*/
+  enumDesc(file_screens_v1_state, 0);
+
+/**
+ * TouchMode is what a paired device may do with its touch screen.
+ *
+ * @generated from enum screens.v1.TouchMode
+ */
+export enum TouchMode {
+  /**
+   * The default: view
+   *
+   * @generated from enum value: TOUCH_MODE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Touch is ignored: the room file says so, or the GM locked it
+   *
+   * @generated from enum value: TOUCH_MODE_NONE = 1;
+   */
+  NONE = 1,
+
+  /**
+   * Pan and zoom
+   *
+   * @generated from enum value: TOUCH_MODE_VIEW = 2;
+   */
+  VIEW = 2,
+
+  /**
+   * Also move tokens
+   *
+   * @generated from enum value: TOUCH_MODE_CONTROL = 3;
+   */
+  CONTROL = 3,
+}
+
+/**
+ * Describes the enum screens.v1.TouchMode.
+ */
+export const TouchModeSchema: GenEnum<TouchMode> = /*@__PURE__*/
+  enumDesc(file_screens_v1_state, 1);
 
 /**
  * ViewKind is the type of view a screen shows.
@@ -903,7 +1030,7 @@ export enum ViewKind {
  * Describes the enum screens.v1.ViewKind.
  */
 export const ViewKindSchema: GenEnum<ViewKind> = /*@__PURE__*/
-  enumDesc(file_screens_v1_state, 0);
+  enumDesc(file_screens_v1_state, 2);
 
 /**
  * OverlayKind is the type of widget drawn on top of a view.
@@ -942,7 +1069,7 @@ export enum OverlayKind {
  * Describes the enum screens.v1.OverlayKind.
  */
 export const OverlayKindSchema: GenEnum<OverlayKind> = /*@__PURE__*/
-  enumDesc(file_screens_v1_state, 1);
+  enumDesc(file_screens_v1_state, 3);
 
 /**
  * LayerKind is the type of a layer, it decides which fields of the layer apply.
@@ -988,7 +1115,7 @@ export enum LayerKind {
  * Describes the enum screens.v1.LayerKind.
  */
 export const LayerKindSchema: GenEnum<LayerKind> = /*@__PURE__*/
-  enumDesc(file_screens_v1_state, 2);
+  enumDesc(file_screens_v1_state, 4);
 
 /**
  * EntityKind is the role an entity plays in a scene.
@@ -1026,5 +1153,5 @@ export enum EntityKind {
  * Describes the enum screens.v1.EntityKind.
  */
 export const EntityKindSchema: GenEnum<EntityKind> = /*@__PURE__*/
-  enumDesc(file_screens_v1_state, 3);
+  enumDesc(file_screens_v1_state, 5);
 

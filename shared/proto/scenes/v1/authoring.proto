@@ -183,6 +183,9 @@ message DeviceConfig {
   string integration = 4;
   map<string, string> config = 5; // Integration specific settings
   bool player_access = 6;
+  string touch = 7; // none, view or control, empty for view
+  string touch_user = 8; // The account ID control acts as
+  string touch_role = 9; // gm to let control move every token, instead of touch_user
 }
 
 message DeviceList {

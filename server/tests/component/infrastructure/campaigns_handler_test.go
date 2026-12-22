@@ -11,6 +11,7 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
 	campaignsv1 "github.com/DaanV2/mechanus/server/proto/campaigns/v1"
+	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 	util_test "github.com/DaanV2/mechanus/server/tests/util"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -178,6 +179,37 @@ var _ = Describe("CampaignServiceHandler", func() {
 			Expect(updated.GetName()).To(Equal("Return of the King"))
 			Expect(updated.GetDescription()).To(BeEmpty())
 		})
+
+		It("keeps the distance settings an update doesn't give", func(ctx SpecContext) {
+			campaign := create(aliceContext(ctx), "Fellowship")
+			Expect(campaign.GetDiagonalRule()).To(Equal(screensv1.DiagonalRule_DIAGONAL_RULE_ONE_SQUARE))
+			Expect(campaign.GetFeetPerSquare()).To(Equal(5.0))
+
+			rule, feet := screensv1.DiagonalRule_DIAGONAL_RULE_STRAIGHT, 10.0
+			_, err := handler.Update(aliceContext(ctx), connect.NewRequest(&campaignsv1.UpdateCampaignRequest{
+				Id: campaign.GetId(), Name: "Fellowship", DiagonalRule: &rule, FeetPerSquare: &feet,
+			}))
+			Expect(err).ToNot(HaveOccurred())
+
+			updated, err := update(aliceContext(ctx), campaign.GetId(), "Two Towers", "")
+			Expect(err).ToNot(HaveOccurred())
+			Expect(updated.GetDiagonalRule()).To(Equal(rule))
+			Expect(updated.GetFeetPerSquare()).To(Equal(feet))
+		})
+
+		DescribeTable("refuses distance settings that make no sense",
+			func(ctx SpecContext, rule screensv1.DiagonalRule, feet float64) {
+				campaign := create(aliceContext(ctx), "Fellowship")
+
+				_, err := handler.Update(aliceContext(ctx), connect.NewRequest(&campaignsv1.UpdateCampaignRequest{
+					Id: campaign.GetId(), Name: "Fellowship", DiagonalRule: &rule, FeetPerSquare: &feet,
+				}))
+				Expect(connect.CodeOf(err)).To(Equal(connect.CodeInvalidArgument))
+			},
+			Entry("an unknown rule", screensv1.DiagonalRule(99), 5.0),
+			Entry("no size", screensv1.DiagonalRule_DIAGONAL_RULE_STRAIGHT, 0.0),
+			Entry("a huge size", screensv1.DiagonalRule_DIAGONAL_RULE_STRAIGHT, 1e9),
+		)
 
 		It("refuses players that aren't the owner", func(ctx SpecContext) {
 			campaign := create(aliceContext(ctx), "Fellowship")

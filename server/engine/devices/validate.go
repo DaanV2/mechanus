@@ -34,6 +34,9 @@ func (r *Room) Validate() error {
 		if strings.TrimSpace(d.Integration) == "" {
 			fail("device %q: no integration", id)
 		}
+		if err := d.ValidateTouch(); err != nil {
+			fail("device %q: %w", id, err)
+		}
 	}
 
 	for _, target := range slices.Sorted(maps.Keys(r.Bindings)) {

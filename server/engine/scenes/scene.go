@@ -93,6 +93,8 @@ func (s *Scene) Instructions() (Instructions, error) {
 	ins = ins.Merge(s.State.Overrides)
 	for target := range ins.Screens {
 		screen := ins.Screens[target]
+		screen.TouchLocked = s.State.TouchLocked
+		ins.Screens[target] = screen
 		if screen.View == ViewInfoBoard && s.State.Handout != nil {
 			screen.Handout = *s.State.Handout
 			ins.Screens[target] = screen

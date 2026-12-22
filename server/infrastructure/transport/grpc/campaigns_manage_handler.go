@@ -9,6 +9,8 @@ import (
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
+	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/engine/screens/state"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
@@ -53,8 +55,28 @@ func (c *CampaignServiceHandler) Update(ctx context.Context, req *connect.Reques
 
 	campaign.Name = name
 	campaign.Description = strings.TrimSpace(req.Msg.GetDescription())
+	if err := applyRuler(campaign, req.Msg); err != nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+	}
 
 	return c.update(ctx, jwt, campaign)
+}
+
+// applyRuler sets the distance settings the request gives, the others stay as they are.
+func applyRuler(campaign *models.Campaign, req *campaignsv1.UpdateCampaignRequest) error {
+	ruler := scenes.NewRuler(scenes.DiagonalRule(campaign.DiagonalRule), campaign.FeetPerSquare)
+	if req.DiagonalRule != nil {
+		ruler.Diagonal = state.DiagonalRule(req.GetDiagonalRule())
+	}
+	if req.FeetPerSquare != nil {
+		ruler.FeetPerSquare = req.GetFeetPerSquare()
+	}
+	if err := ruler.Validate(); err != nil {
+		return err
+	}
+	campaign.DiagonalRule, campaign.FeetPerSquare = string(ruler.Diagonal), ruler.FeetPerSquare
+
+	return nil
 }
 
 // update saves the campaign, the caller has done the checks.

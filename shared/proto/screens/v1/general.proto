@@ -3,8 +3,22 @@ package screens.v1;
 
 option go_package = "github.com/DaanV2/mechanus/server/proto/screens/v1;screensv1";
 
+// Ping points at a spot of the battle map. It is shown on every screen showing that map.
 message Ping {
-  float x = 1; // Coordinates
-  float y = 2; // Coordinates
-  string initiator_id = 3; // The player/device that initiated the ping
+  float x = 1; // In grid units
+  float y = 2; // In grid units
+  string initiator_id = 3; // The user or device that pinged, set by the server
+  string name = 4; // Their name, set by the server
+}
+
+// Measure is a ruler its owner shows to others, shown on every screen showing that battle map. It is sent again
+// while held, and once with done when released. A ruler that stops being sent is dropped by the screens.
+message Measure {
+  string id = 1; // Chosen by the sender, one per drag
+  double start_x = 2; // In grid units
+  double start_y = 3;
+  double end_x = 4;
+  double end_y = 5;
+  bool done = 6; // The ruler was let go
+  string name = 7; // Who measures, set by the server
 }

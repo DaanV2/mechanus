@@ -4,11 +4,51 @@ import (
 	"maps"
 	"slices"
 
+	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
+
+var touchModes = map[devices.TouchMode]screensv1.TouchMode{
+	devices.TouchNone:    screensv1.TouchMode_TOUCH_MODE_NONE,
+	devices.TouchView:    screensv1.TouchMode_TOUCH_MODE_VIEW,
+	devices.TouchControl: screensv1.TouchMode_TOUCH_MODE_CONTROL,
+}
+
+var diagonalRules = map[scenes.DiagonalRule]screensv1.DiagonalRule{
+	scenes.DiagonalOneSquare:   screensv1.DiagonalRule_DIAGONAL_RULE_ONE_SQUARE,
+	scenes.DiagonalAlternating: screensv1.DiagonalRule_DIAGONAL_RULE_ALTERNATING,
+	scenes.DiagonalStraight:    screensv1.DiagonalRule_DIAGONAL_RULE_STRAIGHT,
+}
+
+// DiagonalRuleProto converts a diagonal rule to its message value.
+func DiagonalRuleProto(rule scenes.DiagonalRule) screensv1.DiagonalRule {
+	return diagonalRules[rule]
+}
+
+// DiagonalRule converts a message value to a diagonal rule, the default when unspecified and empty when unknown.
+func DiagonalRule(rule screensv1.DiagonalRule) scenes.DiagonalRule {
+	if rule == screensv1.DiagonalRule_DIAGONAL_RULE_UNSPECIFIED {
+		return scenes.DiagonalOneSquare
+	}
+	for r, p := range diagonalRules {
+		if p == rule {
+			return r
+		}
+	}
+
+	return ""
+}
+
+func rulerProto(r *scenes.Ruler) *screensv1.Ruler {
+	if r == nil {
+		return nil
+	}
+
+	return &screensv1.Ruler{DiagonalRule: DiagonalRuleProto(r.Diagonal), FeetPerSquare: r.FeetPerSquare}
+}
 
 var viewKinds = map[scenes.ViewKind]screensv1.ViewKind{
 	scenes.ViewBattleMap: screensv1.ViewKind_VIEW_KIND_BATTLEMAP,
@@ -76,6 +116,9 @@ func (s *ScreenState) toProto(shown func(*Entity) bool) *screensv1.ScreenState {
 	}
 
 	return &screensv1.ScreenState{
+		Touch:        touchModes[s.Touch],
+		Ruler:        rulerProto(s.Ruler),
+		MapId:        s.MapID,
 		Environment:  s.Environment.ToProto(),
 		Grid:         s.Grid.ToProto(),
 		Layer:        layers,

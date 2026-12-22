@@ -1,5 +1,7 @@
 package devices
 
+import "github.com/DaanV2/mechanus/server/engine/authentication/roles"
+
 const maxIDLength = 128
 
 // ValidID reports whether a client supplied device ID or target name is usable: it ends up in URLs and file names,
@@ -28,4 +30,10 @@ type Device struct {
 	Config      map[string]string `json:"config,omitempty"` // Integration specific settings (address, entity id, topic, ...)
 	// PlayerAccess lets users without the gm role open the screen of this device
 	PlayerAccess bool `json:"player_access,omitempty"`
+	// Touch is what the touch screen of a paired screen device may do, empty for [TouchView]
+	Touch TouchMode `json:"touch,omitempty"`
+	// TouchUser is the account whose tokens can be moved by touch in [TouchControl]
+	TouchUser string `json:"touch_user,omitempty"`
+	// TouchRole is "gm" to move every token by touch in [TouchControl], instead of a TouchUser
+	TouchRole roles.Role `json:"touch_role,omitempty"`
 }

@@ -1,0 +1,33 @@
+# The example room with screens for the touch tests, copied over docs/examples/battlemap/rooms/room.yaml
+version: 1
+id: room
+name: Development room
+devices:
+  example-tv:
+    id: example-tv
+    name: Table TV
+    kind: screen
+    integration: screen
+  # A screen players may open (/views/devices/?device=players), to move the tokens they control
+  players:
+    id: players
+    name: Player view
+    kind: screen
+    integration: screen
+    player_access: true
+  # Moves tokens by touch, with the rights of the GM
+  touch-control:
+    id: touch-control
+    name: Touch table
+    kind: screen
+    integration: screen
+    touch: control
+    touch_role: gm
+  touch-off:
+    id: touch-off
+    name: Untouchable
+    kind: screen
+    integration: screen
+    touch: none
+bindings:
+  table: [example-tv, players, touch-control, touch-off]

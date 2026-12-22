@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"time"
 
+	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	scenesv1 "github.com/DaanV2/mechanus/server/proto/scenes/v1"
@@ -166,6 +167,7 @@ func toRoomConfig(room *devices.Room) *scenesv1.RoomConfig {
 
 			return &scenesv1.DeviceConfig{
 				Id: d.ID, Name: d.Name, Kind: string(d.Kind), Integration: d.Integration, Config: d.Config, PlayerAccess: d.PlayerAccess,
+				Touch: string(d.Touch), TouchUser: d.TouchUser, TouchRole: string(d.TouchRole),
 			}
 		}),
 		Bindings: convertMap(room.Bindings, func(ids []string) *scenesv1.DeviceList {
@@ -180,6 +182,7 @@ func fromRoomConfig(msg *scenesv1.RoomConfig) *devices.Room {
 		room.Devices[id] = &devices.Device{
 			ID: d.GetId(), Name: d.GetName(), Kind: devices.Kind(d.GetKind()), Integration: d.GetIntegration(),
 			Config: d.GetConfig(), PlayerAccess: d.GetPlayerAccess(),
+			Touch: devices.TouchMode(d.GetTouch()), TouchUser: d.GetTouchUser(), TouchRole: roles.Role(d.GetTouchRole()),
 		}
 	}
 	for target, list := range msg.GetBindings() {

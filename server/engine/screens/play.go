@@ -22,6 +22,8 @@ type SceneController interface {
 	MoveEntity(ctx context.Context, conn *ConnectionInfo, screenID, entityID string, position vectors.Vector2D) error
 	SetCamera(ctx context.Context, conn *ConnectionInfo, screenID string, camera state.Camera) error
 	ChangeFog(ctx context.Context, conn *ConnectionInfo, screenID string, change FogChange) error
+	Ping(ctx context.Context, conn *ConnectionInfo, screenID string, position vectors.Vector2D) error
+	Measure(ctx context.Context, conn *ConnectionInfo, screenID string, measurement scenes.Measurement) error
 }
 
 // RefusedError is an action that was refused, with the reason the client is told.
@@ -102,6 +104,33 @@ func (s *ScreenHandler) HandleChangeFog(ctx context.Context, listener *ScreenCon
 	}
 
 	return s.actionResult(ctx, "change fog", ctrl.ChangeFog(ctx, listener.info, s.id, change))
+}
+
+// HandlePing hands a ping to the scene controller. Who pinged is up to the server, not the message.
+func (s *ScreenHandler) HandlePing(ctx context.Context, listener *ScreenConn, msg *screensv1.Ping) []*screensv1.ServerMessage {
+	ctrl := s.control()
+	if ctrl == nil {
+		return actionError(Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_FAILED_PRECONDITION, errNoController))
+	}
+	err := ctrl.Ping(ctx, listener.info, s.id, vectors.Vector2D{X: float64(msg.GetX()), Y: float64(msg.GetY())})
+
+	return s.actionResult(ctx, "ping", err)
+}
+
+// HandleMeasure hands a ruler to the scene controller.
+func (s *ScreenHandler) HandleMeasure(ctx context.Context, listener *ScreenConn, msg *screensv1.Measure) []*screensv1.ServerMessage {
+	ctrl := s.control()
+	if ctrl == nil {
+		return actionError(Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_FAILED_PRECONDITION, errNoController))
+	}
+	err := ctrl.Measure(ctx, listener.info, s.id, scenes.Measurement{
+		ID:    msg.GetId(),
+		Start: vectors.Vector2D{X: msg.GetStartX(), Y: msg.GetStartY()},
+		End:   vectors.Vector2D{X: msg.GetEndX(), Y: msg.GetEndY()},
+		Done:  msg.GetDone(),
+	})
+
+	return s.actionResult(ctx, "measure", err)
 }
 
 func (s *ScreenHandler) actionResult(ctx context.Context, action string, err error) []*screensv1.ServerMessage {

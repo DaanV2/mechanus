@@ -70,6 +70,7 @@ var _ = Describe("Controller", func() {
 		user       *screens.ConnectionInfo
 		device     *screens.ConnectionInfo
 		svc        *application.SceneService
+		roomConfig fixedRoom
 	)
 
 	BeforeEach(func(ctx SpecContext) {
@@ -79,6 +80,7 @@ var _ = Describe("Controller", func() {
 		Expect(room.Bind("table", "tv")).To(Succeed())
 		Expect(room.Bind("wall", "wall")).To(Succeed())
 
+		roomConfig = fixedRoom{room}
 		manager = screens.NewScreenManager()
 		driver := screen.NewDriver(manager, assets.NewStore(fstest.MapFS{"scenes/tavern/map.png": {Data: []byte("map")}}))
 		svc = application.NewSceneService(oneScene{&scenes.Config{
@@ -95,7 +97,7 @@ var _ = Describe("Controller", func() {
 		_, err = svc.Activate(ctx, "tavern", "")
 		Expect(err).ToNot(HaveOccurred())
 
-		controller = screen.NewController(svc)
+		controller = screen.NewController(svc, fixedRoom{room})
 		user = &screens.ConnectionInfo{ID: "user-1", Type: devices.DeviceTypeUser, Roles: []string{roles.User.String()}}
 		device = &screens.ConnectionInfo{ID: "tv", DeviceID: "tv", Type: devices.DeviceTypeDevice, Roles: []string{roles.Device.String()}}
 		_, err = svc.SetEntityControllers(ctx, "hero", []string{user.ID})
@@ -203,8 +205,11 @@ var _ = Describe("Controller", func() {
 	})
 
 	Describe("SetCamera", func() {
-		It("lets users and the screen's own device pan and zoom", func(ctx SpecContext) {
-			Expect(controller.SetCamera(ctx, user, "tv", state.Camera{Zoom: 2})).To(Succeed())
+		It("lets the GM and the screen's own device pan and zoom", func(ctx SpecContext) {
+			gm := &screens.ConnectionInfo{ID: "gm-1", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
+			Expect(refusedCode(controller.SetCamera(ctx, user, "tv", state.Camera{Zoom: 2}))).
+				To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED))
+			Expect(controller.SetCamera(ctx, gm, "tv", state.Camera{Zoom: 2})).To(Succeed())
 			Expect(controller.SetCamera(ctx, device, "tv", state.Camera{Center: vectors.Vector2D{X: 1, Y: 1}, Zoom: 3})).To(Succeed())
 
 			handler, _ := manager.Get("tv")
@@ -212,11 +217,92 @@ var _ = Describe("Controller", func() {
 		})
 
 		It("refuses invalid cameras and screens without a battle map", func(ctx SpecContext) {
-			err := controller.SetCamera(ctx, user, "tv", state.Camera{Zoom: 0})
+			gm := &screens.ConnectionInfo{ID: "gm-1", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
+			err := controller.SetCamera(ctx, gm, "tv", state.Camera{Zoom: 0})
 			Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_INVALID_ARGUMENT))
 
-			err = controller.SetCamera(ctx, user, "wall", state.Camera{Zoom: 1})
+			err = controller.SetCamera(ctx, gm, "wall", state.Camera{Zoom: 1})
 			Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_FAILED_PRECONDITION))
+		})
+	})
+
+	Describe("touch", func() {
+		var tv *devices.Device
+		position := vectors.Vector2D{X: 2, Y: 3}
+		camera := state.Camera{Zoom: 2}
+
+		BeforeEach(func(ctx SpecContext) {
+			room, err := roomConfig.CurrentRoom(ctx)
+			Expect(err).ToNot(HaveOccurred())
+			tv = room.Devices["tv"]
+			_, err = svc.SpawnEntity(ctx, &scenes.Entity{ID: "goblin", Kind: scenes.EntityEnemy, Name: "Goblin"}, &vectors.Vector2D{})
+			Expect(err).ToNot(HaveOccurred())
+		})
+
+		screenTouch := func() screensv1.TouchMode {
+			GinkgoHelper()
+			handler, ok := manager.Get("tv")
+			Expect(ok).To(BeTrue())
+
+			return handler.State().GetTouch()
+		}
+
+		It("pans and zooms but moves no tokens without a setting", func(ctx SpecContext) {
+			Expect(controller.SetCamera(ctx, device, "tv", camera)).To(Succeed())
+			err := controller.MoveEntity(ctx, device, "tv", "hero", position)
+			Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED))
+			Expect(screenTouch()).To(Equal(screensv1.TouchMode_TOUCH_MODE_VIEW))
+		})
+
+		It("ignores a device with touch off", func(ctx SpecContext) {
+			tv.Touch = devices.TouchNone
+
+			err := controller.SetCamera(ctx, device, "tv", camera)
+			Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED))
+			err = controller.MoveEntity(ctx, device, "tv", "hero", position)
+			Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED))
+		})
+
+		It("moves the tokens of the configured user, unless movement is locked", func(ctx SpecContext) {
+			tv.Touch, tv.TouchUser = devices.TouchControl, user.ID
+
+			Expect(controller.MoveEntity(ctx, device, "tv", "hero", position)).To(Succeed())
+			err := controller.MoveEntity(ctx, device, "tv", "goblin", position)
+			Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED))
+
+			_, err = svc.SetMovementLock(ctx, true)
+			Expect(err).ToNot(HaveOccurred())
+			err = controller.MoveEntity(ctx, device, "tv", "hero", position)
+			Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_FAILED_PRECONDITION))
+		})
+
+		It("moves every token as the gm role, without becoming a gm", func(ctx SpecContext) {
+			tv.Touch, tv.TouchRole = devices.TouchControl, roles.GM
+
+			Expect(controller.MoveEntity(ctx, device, "tv", "goblin", position)).To(Succeed())
+			Expect(device.IsGM()).To(BeFalse())
+			enabled := true
+			err := controller.ChangeFog(ctx, device, "tv", screens.FogChange{Enabled: &enabled})
+			Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED))
+		})
+
+		It("is locked for devices, and only for them", func(ctx SpecContext) {
+			tv.Touch, tv.TouchRole = devices.TouchControl, roles.GM
+			_, err := svc.SetTouchLock(ctx, true)
+			Expect(err).ToNot(HaveOccurred())
+			Expect(screenTouch()).To(Equal(screensv1.TouchMode_TOUCH_MODE_NONE))
+
+			err = controller.SetCamera(ctx, device, "tv", camera)
+			Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_FAILED_PRECONDITION))
+			err = controller.MoveEntity(ctx, device, "tv", "hero", position)
+			Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_FAILED_PRECONDITION))
+			Expect(controller.SetCamera(ctx, &screens.ConnectionInfo{ID: "gm-1", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}, "tv", camera)).To(Succeed())
+			Expect(controller.MoveEntity(ctx, user, "tv", "hero", position)).To(Succeed())
+
+			_, err = svc.SetTouchLock(ctx, false)
+			Expect(err).ToNot(HaveOccurred())
+			Expect(screenTouch()).To(Equal(screensv1.TouchMode_TOUCH_MODE_CONTROL))
+			Expect(controller.MoveEntity(ctx, device, "tv", "hero", position)).To(Succeed())
 		})
 	})
 })

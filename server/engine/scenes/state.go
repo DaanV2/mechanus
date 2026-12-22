@@ -81,6 +81,8 @@ type State struct {
 	Cameras   map[string]Camera      `json:"cameras,omitempty"`    // Camera per screen target, a target without one shows the whole map
 	// The GM froze token movement by players
 	MovementLocked bool `json:"movement_locked,omitempty"`
+	// TouchLocked makes paired devices ignore their touch screens
+	TouchLocked bool `json:"touch_locked,omitempty"`
 	// LayerGroups is whether the GM shows (true) or hides (false) a group of battle map layers. A group without an entry
 	// is shown, or hidden when the map says it starts hidden.
 	LayerGroups map[string]bool `json:"layer_groups,omitempty"`

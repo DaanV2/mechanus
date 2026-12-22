@@ -214,6 +214,7 @@ func connectionInfo(identity *authentication.Identity) *screens.ConnectionInfo {
 	case authentication.IdentityUser:
 		info.Type = devices.DeviceTypeUser
 		info.Roles = identity.Claims.User.Roles
+		info.Name = identity.Claims.User.Name
 	case authentication.IdentityDevice:
 		info.Type = devices.DeviceTypeDevice
 		info.Roles = []string{roles.Device.String()}

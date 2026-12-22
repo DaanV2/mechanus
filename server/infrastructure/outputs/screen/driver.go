@@ -2,6 +2,8 @@ package screen
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -14,6 +16,7 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/screens/state"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
+	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 )
 
 var (
@@ -63,6 +66,11 @@ func (d *Driver) Apply(ctx context.Context, scene scenes.Ref, _ string, device *
 	if board := st.View.InfoBoard; board != nil && board.Handout != nil && board.Handout.Image == nil && ins.InfoBoard.Handout.Image != "" {
 		ControllerLogger.From(ctx, "sceneId", scene.SceneID, "deviceId", device.ID, "entryId", board.Handout.ID).
 			Warn("handout shown without its image, the asset is not available")
+	}
+	// Per device, where the instruction is per target
+	st.Touch = device.TouchMode()
+	if ins.TouchLocked {
+		st.Touch = devices.TouchNone
 	}
 	warnMissingArt(ctx, scene.SceneID, device.ID, st, ins.Entities)
 	d.screens.GetOrCreate(device.ID).SetState(ctx, st)
@@ -117,6 +125,8 @@ func (d *Driver) State(scene scenes.Ref, ins *scenes.ScreenInstruction) (*state.
 		st.Camera = &state.Camera{Center: ins.Camera.Center, Zoom: ins.Camera.Zoom}
 	}
 	if ins.View == scenes.ViewBattleMap {
+		st.Ruler = ins.Ruler
+		st.MapID = mapID(scene.SceneID, ins.Asset)
 		if err := d.applyBattleMap(st, scene.SceneID, ins); err != nil {
 			return nil, err
 		}
@@ -137,6 +147,14 @@ func (d *Driver) State(scene scenes.Ref, ins *scenes.ScreenInstruction) (*state.
 	}
 
 	return st, nil
+}
+
+// mapID tells battle maps apart, so a screen knows whether it was only drawn again. It is hashed, as the names of
+// scenes and files may give away what is to come.
+func mapID(sceneID, asset string) string {
+	sum := sha256.Sum256([]byte(sceneID + "\x00" + asset))
+
+	return hex.EncodeToString(sum[:8])
 }
 
 // infoBoard builds the content of an info board. A handout whose image is gone is shown without it: failing
@@ -298,6 +316,28 @@ func (d *Driver) MoveEntity(ctx context.Context, _ scenes.Ref, device *devices.D
 func (d *Driver) SetFog(ctx context.Context, _ scenes.Ref, device *devices.Device, fog scenes.Fog) error {
 	if screen, ok := d.screens.Get(device.ID); ok {
 		screen.SetFog(ctx, fog)
+	}
+
+	return nil
+}
+
+// Ping implements application.BattleMapDriver.
+func (d *Driver) Ping(ctx context.Context, device *devices.Device, ping scenes.Ping) error {
+	if screen, ok := d.screens.Get(device.ID); ok {
+		screen.Broadcast(ctx, &screensv1.ServerMessage{Action: &screensv1.ServerMessage_Ping{Ping: &screensv1.Ping{
+			X: float32(ping.Position.X), Y: float32(ping.Position.Y), InitiatorId: ping.InitiatorID, Name: ping.Name,
+		}}})
+	}
+
+	return nil
+}
+
+// Measure implements application.BattleMapDriver.
+func (d *Driver) Measure(ctx context.Context, device *devices.Device, m scenes.Measurement) error {
+	if screen, ok := d.screens.Get(device.ID); ok {
+		screen.Broadcast(ctx, &screensv1.ServerMessage{Action: &screensv1.ServerMessage_MeasureUpdate{MeasureUpdate: &screensv1.Measure{
+			Id: m.ID, StartX: m.Start.X, StartY: m.Start.Y, EndX: m.End.X, EndY: m.End.Y, Done: m.Done, Name: m.Name,
+		}}})
 	}
 
 	return nil

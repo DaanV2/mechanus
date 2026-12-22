@@ -120,6 +120,13 @@ export class BattleMapView implements ViewContent {
     this.guides.addChild(createFogGuides(rooms, draft, this.space));
   }
 
+  /** Converts grid units to a point on the screen. */
+  toScreen(point: GridPoint): GridPoint {
+    const p = this.root.toGlobal(new Point(this.space.x(point.x), this.space.y(point.y)));
+
+    return { x: p.x, y: p.y };
+  }
+
   /** Converts a point on the screen to grid units. */
   toGrid(x: number, y: number): GridPoint {
     const p = this.toMap(x, y);
