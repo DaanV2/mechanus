@@ -20,10 +20,9 @@ jobs:
           fetch-depth: 0 # GoReleaser derives the version from tags
 
       - name: ⚒️ Setup Go
-        uses: actions/setup-go@v7
+        uses: ./.github/actions/setup-go
         with:
-          go-version-file: ./server/go.mod
-          cache: false # restored below
+          cache: "false" # restored below
 
       # setup-go shares one cache per go.sum with the server checks, which only build for the runner
       # (cgo, no -trimpath): the cross-compiled release builds cannot reuse its build cache. This
@@ -76,7 +75,7 @@ jobs:
           cd smoke
           # no flags: the binary writes its embedded web client to web/ and serves it
           ./mechanus server > server.log 2>&1 &
-          for i in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             curl -sf http://localhost:8080/ > /dev/null && break
             sleep 1
           done

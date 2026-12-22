@@ -1,0 +1,48 @@
+name: 🚦 Results
+
+# Reports the jobs of the calling workflow and fails unless every one succeeded or was skipped.
+# Reports as `<calling job> / 🚦 Verdict`. Needs no checkout and no permissions.
+on:
+  workflow_call:
+    inputs:
+      needs:
+        description: The caller's `needs` context, as `toJSON(needs)`
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  verdict:
+    name: 🚦 Verdict
+    runs-on: ubuntu-latest
+    steps:
+      # Failed jobs first. Skipped jobs are left out.
+      - name: 📝 Summary
+        env:
+          NEEDS: ${{ inputs.needs }}
+        run: |
+          jq -r '
+            (to_entries | map(select(.value.result != "skipped"))) as $ran
+            | ($ran | map(select(.value.result == "success"))) as $passed
+            | ($ran - $passed) as $failed
+            | "## Checks: \($passed | length) successful, \($failed | length) failed",
+              (if $failed == [] then empty else "\n### Failed\n", ($failed[] | "- ❌ \(.key): \(.value.result)") end),
+              (if $passed == [] then empty else "\n### Successful\n", ($passed[] | "- ✅ \(.key)") end)
+          ' <<< "$NEEDS" >> "$GITHUB_STEP_SUMMARY"
+
+      # When there is a `changes` job it must have succeeded: if it fails, everything that depends
+      # on it is skipped.
+      - name: 🚦 Block on failed checks
+        if: always()
+        env:
+          NEEDS: ${{ inputs.needs }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
+          jq -e '
+            (if has("changes") then .changes.result == "success" else true end)
+            and all(.[]; .result == "success" or .result == "skipped")
+          ' <<< "$NEEDS" > /dev/null || {
+            echo "::error::Not every check succeeded, see the summary"
+            exit 1
+          }
