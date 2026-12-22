@@ -112,13 +112,18 @@ func (s *SceneService) switchCampaign(ctx context.Context, campaignID string) (*
 		return nil, err
 	}
 	var from scenes.Ref
+	relock := s.liftTouchLock(ctx)
 	if s.active != nil {
 		from = s.active.Ref()
 		if err := s.save(ctx, s.active.State); err != nil {
+			relock()
+
 			return nil, err
 		}
 	}
 	if err := s.states.SetCurrentCampaign(ctx, campaignID); err != nil {
+		relock()
+
 		err = fmt.Errorf("saving the current campaign: %w", err)
 		xtrace.Fail(trace.SpanFromContext(ctx), err)
 

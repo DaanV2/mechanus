@@ -20,6 +20,10 @@ The system SHALL apply a per-device `touch` setting: `none` ignores touch, `view
 ### Requirement: Touch lock
 The system SHALL let the GM disable touch input on screens live, for the active scene.
 
+#### Scenario: Scene switch lifts the lock
+- **WHEN** the GM switches scene or campaign while touch is locked, and later switches back
+- **THEN** touch screens are not locked
+
 #### Scenario: Lock touch
 - **WHEN** the GM locks touch
 - **THEN** touch input on screens is ignored until unlocked or another scene is activated

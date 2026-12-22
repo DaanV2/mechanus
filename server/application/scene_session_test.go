@@ -79,6 +79,35 @@ var _ = Describe("SceneService campaigns", func() {
 		Expect(screen.applied).ToNot(BeEmpty(), "the devices are instructed again, although the scene is the same")
 	})
 
+	It("lifts the touch lock when the scene or the campaign is switched, not on a restart", func(ctx SpecContext) {
+		play(ctx, svc, "a")
+		lock := func() {
+			GinkgoHelper()
+			_, err := svc.Activate(ctx, "tavern", "")
+			Expect(err).ToNot(HaveOccurred())
+			_, err = svc.SetTouchLock(ctx, true)
+			Expect(err).ToNot(HaveOccurred())
+		}
+
+		lock()
+		_, err := svc.Activate(ctx, "road", "")
+		Expect(err).ToNot(HaveOccurred())
+		_, err = svc.Activate(ctx, "tavern", "")
+		Expect(err).ToNot(HaveOccurred())
+		Expect(svc.TouchLocked()).To(BeFalse(), "coming back to the scene")
+
+		lock()
+		play(ctx, svc, "b")
+		play(ctx, svc, "a")
+		Expect(svc.TouchLocked()).To(BeFalse(), "coming back to the campaign")
+
+		lock()
+		Expect(svc.Exit(ctx)).To(Succeed())
+		_, err = svc.Activate(ctx, "tavern", "")
+		Expect(err).ToNot(HaveOccurred())
+		Expect(svc.TouchLocked()).To(BeTrue(), "the server shutting down is no switch")
+	})
+
 	It("keeps the live state when switching to the campaign already being played", func(ctx SpecContext) {
 		play(ctx, svc, "a")
 		_, err := svc.Activate(ctx, "tavern", "")

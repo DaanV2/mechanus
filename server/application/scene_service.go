@@ -206,7 +206,10 @@ func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) 
 	if s.active != nil {
 		from = s.active.Ref()
 	}
+	relock := s.liftTouchLock(ctx)
 	if err := s.exit(ctx); err != nil {
+		relock()
+
 		return nil, err
 	}
 	if err := s.save(ctx, next.State); err != nil {
@@ -787,6 +790,19 @@ func (s *SceneService) currentRoom(ctx context.Context) (*devices.Room, error) {
 	}
 
 	return room, nil
+}
+
+// liftTouchLock unlocks the touch screens in the scene that is switched away from, so coming back to it finds
+// them unlocked. Call it before saving that scene, and what it returns when the switch doesn't happen after all.
+func (s *SceneService) liftTouchLock(ctx context.Context) (relock func()) {
+	if s.active == nil || !s.active.State.TouchLocked {
+		return func() {}
+	}
+	state := s.active.State
+	state.TouchLocked = false
+	SceneLogger.From(ctx, "sceneId", s.active.ID()).Info("lifted the touch lock of the scene that is switched away from")
+
+	return func() { state.TouchLocked = true }
 }
 
 func (s *SceneService) exit(ctx context.Context) error {

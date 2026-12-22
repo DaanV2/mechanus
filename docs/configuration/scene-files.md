@@ -133,7 +133,7 @@ devices:
   gm-table: { id: gm-table, name: GM table, kind: screen, integration: screen, touch: control, touch_role: gm }
 ```
 
-`control` needs exactly one of `touch_user` (an account ID) and `touch_role` (only `gm`). `touch_role: gm` only gives the right to move tokens: the screen still hides what players may not see, fog included. A room file with any other combination is invalid. The GM can lock all touch screens from the GM view, per scene. Neither setting applies to a logged in user looking at the screen, who acts with their own rights. A changed setting reaches a screen with its next instruction; the server enforces it right away.
+`control` needs exactly one of `touch_user` (an account ID) and `touch_role` (only `gm`). `touch_role: gm` only gives the right to move tokens: the screen still hides what players may not see, fog included. A room file with any other combination is invalid. The GM can lock all touch screens from the GM view. Switching scene or campaign, or resetting the scene, lifts the lock. Neither setting applies to a logged in user looking at the screen, who acts with their own rights. A changed setting reaches a screen with its next instruction; the server enforces it right away.
 
 Paired screens are registered in the database and can be bound to targets from the app; those bindings are added to the ones in the file. See [integrations.md](./integrations.md) for each integration's `config`.
 

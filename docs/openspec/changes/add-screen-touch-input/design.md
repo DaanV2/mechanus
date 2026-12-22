@@ -16,8 +16,9 @@
 
 - **Own view.** A user's own device pans and zooms by itself; it follows the target's camera until then, with "Follow table" to go back. The GM has a "Move the table" toggle, off by default and not remembered, as screen view panning is the only way to frame a table remotely. Paired screens move the camera of their target as before. The server refuses camera changes of users who are not GMs.
 
+- **Lock across scenes.** Switching to another scene or campaign, or resetting the scene, lifts the lock, and coming back does not restore it. A variant switch or a server restart keeps it.
+
 ## Open Questions
 
 - **Other roles.** Should `touch_role` accept `player` (any token some player controls), for a table all players share? Today it takes one account or the GM.
 - **Naming the account.** `touch_user` takes an account ID, which `users.v1.UserService/List` returns but the app does not show. Should it take a username instead?
-- **Lock across scenes.** The lock belongs to the active scene, so activating another scene or resetting this one lifts it. Should it stay on until the GM unlocks it?
