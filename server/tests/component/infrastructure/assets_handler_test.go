@@ -3,6 +3,7 @@ package infrastructure_test
 import (
 	"context"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"connectrpc.com/connect"
@@ -20,10 +21,12 @@ var _ = Describe("AssetServiceHandler", func() {
 		handler     *grpc.AssetServiceHandler
 		manager     *assets.Manager
 		userContext func(context.Context) context.Context
+		dir         string
 	)
 
 	BeforeEach(func(setupCtx SpecContext) {
-		configStore, dir := util_test.CreateConfigStore(setupCtx, nil, &scenes.Config{ID: "cave"})
+		configStore, configDir := util_test.CreateConfigStore(setupCtx, nil, &scenes.Config{ID: "cave"})
+		dir = configDir
 		manager = assets.NewManager(dir, assets.NewStore(os.DirFS(dir)), configStore, 1024)
 		handler = grpc.NewAssetServiceHandler(manager)
 		userContext = withUser(util_test.CreateGM())
@@ -54,6 +57,29 @@ var _ = Describe("AssetServiceHandler", func() {
 
 		return err
 	}
+
+	It("manages the shared assets of a content pack", func(ctx SpecContext) {
+		util_test.WriteRawFile(dir, "packs/goblins/shared/barrel.png", "barrel")
+		upload(ctx, "", "tree.png")
+		userCtx := userContext(ctx)
+
+		resp, err := handler.List(userCtx, connect.NewRequest(&assetsv1.ListAssetsRequest{Pack: "goblins"}))
+		Expect(err).ToNot(HaveOccurred())
+		Expect(resp.Msg.GetPacks()).To(Equal([]string{"goblins"}))
+		Expect(resp.Msg.GetAssets()).To(HaveLen(1))
+		Expect(resp.Msg.GetAssets()[0].GetPack()).To(Equal("goblins"))
+		Expect(resp.Msg.GetAssets()[0].GetReference()).To(Equal("goblins:shared:/barrel.png"))
+
+		_, err = handler.Rename(userCtx, connect.NewRequest(&assetsv1.RenameAssetRequest{Pack: "goblins", Path: "barrel.png", NewPath: "cask.png"}))
+		Expect(err).ToNot(HaveOccurred())
+		_, err = handler.Delete(userCtx, connect.NewRequest(&assetsv1.DeleteAssetRequest{Pack: "goblins", Path: "cask.png"}))
+		Expect(err).ToNot(HaveOccurred())
+		Expect(filepath.Join(dir, "packs", "goblins", "shared", "cask.png")).ToNot(BeAnExistingFile())
+		Expect(list(userCtx, "").GetAssets()).To(HaveLen(1))
+
+		_, err = handler.List(userCtx, connect.NewRequest(&assetsv1.ListAssetsRequest{Pack: "trolls"}))
+		Expect(connect.CodeOf(err)).To(Equal(connect.CodeNotFound))
+	})
 
 	It("lists, renames and deletes assets", func(ctx SpecContext) {
 		upload(ctx, "cave", "maps/cave.webp")

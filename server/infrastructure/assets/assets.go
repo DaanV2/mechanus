@@ -83,11 +83,17 @@ func (s *Store) Resolve(sceneID, ref string) (*Resolved, error) {
 		return &Resolved{URL: ref, MediaType: mediaType(ref)}, nil
 	}
 
-	p, err := filePath(sceneID, ref)
+	candidates, err := filePaths(sceneID, ref)
 	if err != nil {
 		return nil, err
 	}
-	hash, err := s.hash(p)
+	var p, hash string
+	for _, p = range candidates {
+		// A pack without the file falls back to the GM's
+		if hash, err = s.hash(p); !errors.Is(err, fs.ErrNotExist) {
+			break
+		}
+	}
 	if err != nil {
 		return nil, fmt.Errorf("asset %q of scene %q: %w", ref, sceneID, err)
 	}
@@ -100,11 +106,19 @@ func (s *Store) Resolve(sceneID, ref string) (*Resolved, error) {
 // Open opens the file an asset reference of the given scene points to, for files the server reads
 // itself such as battle maps. Absolute URLs are not supported.
 func (s *Store) Open(sceneID, ref string) (fs.File, error) {
-	p, err := filePath(sceneID, ref)
+	candidates, err := filePaths(sceneID, ref)
 	if err != nil {
 		return nil, err
 	}
-	f, err := s.root.Open(p)
+	var f fs.File
+	for _, p := range candidates {
+		if !linkFree(s.root, p) {
+			return nil, fmt.Errorf("asset %q of scene %q: %w", ref, sceneID, ErrInvalidAsset)
+		}
+		if f, err = s.root.Open(p); !errors.Is(err, fs.ErrNotExist) {
+			break
+		}
+	}
 	if err != nil {
 		return nil, fmt.Errorf("asset %q of scene %q: %w", ref, sceneID, err)
 	}
@@ -112,26 +126,9 @@ func (s *Store) Open(sceneID, ref string) (fs.File, error) {
 	return f, nil
 }
 
-// filePath maps a reference to a path in the asset file system.
-func filePath(sceneID, ref string) (string, error) {
-	var p string
-	if rest, ok := strings.CutPrefix(ref, SharedPrefix); ok {
-		p = path.Join(sharedDir, rest)
-	} else {
-		if sceneID == "" || !fs.ValidPath(sceneID) || strings.Contains(sceneID, "/") {
-			return "", fmt.Errorf("scene %q: %w", sceneID, ErrInvalidAsset)
-		}
-		p = path.Join(scenesDir, sceneID, ref)
-	}
-	if !servable(p) {
-		return "", fmt.Errorf("%q: %w", ref, ErrInvalidAsset)
-	}
-
-	return p, nil
-}
-
 // servable reports whether a file path may be served: only files inside a scene's folder or the
-// shared folder. This keeps scene configs (scenes/<id>.dat) and everything else private.
+// shared folder, of the GM or of a content pack. This keeps scene configs (scenes/<id>.dat) and everything
+// else private.
 func servable(p string) bool {
 	if !fs.ValidPath(p) {
 		return false
@@ -142,12 +139,18 @@ func servable(p string) bool {
 		return len(parts) >= 2
 	case scenesDir:
 		return len(parts) >= 3
+	case scenes.PacksFolder:
+		// The same two folders, below the pack's own
+		return len(parts) >= 4 && scenes.ValidID(parts[1]) && parts[2] != scenes.PacksFolder && servable(strings.Join(parts[2:], "/"))
 	default:
 		return false
 	}
 }
 
 func (s *Store) hash(p string) (string, error) {
+	if !linkFree(s.root, p) {
+		return "", fmt.Errorf("%q is a link: %w", p, ErrInvalidAsset)
+	}
 	info, err := fs.Stat(s.root, p)
 	if err != nil {
 		return "", err
@@ -219,7 +222,7 @@ func (s *Store) forget(p string) {
 // forever, as a changed file gets a new hash.
 func (s *Store) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	p, ok := strings.CutPrefix(r.URL.Path, RoutePrefix)
-	if !ok || !servable(p) {
+	if !ok || !servable(p) || !linkFree(s.root, p) {
 		http.NotFound(w, r)
 
 		return

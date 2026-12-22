@@ -663,6 +663,7 @@ type Scene struct {
 	Description    string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
 	Variants       []*Variant             `protobuf:"bytes,4,rep,name=variants,proto3" json:"variants,omitempty"`
 	DefaultVariant string                 `protobuf:"bytes,5,opt,name=default_variant,json=defaultVariant,proto3" json:"default_variant,omitempty"` // Empty when the scene's base instructions are the default
+	Pack           string                 `protobuf:"bytes,6,opt,name=pack,proto3" json:"pack,omitempty"`                                           // The content pack the scene is from, empty for the GM's own. Its id is <pack>:<scene>
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -728,6 +729,13 @@ func (x *Scene) GetVariants() []*Variant {
 func (x *Scene) GetDefaultVariant() string {
 	if x != nil {
 		return x.DefaultVariant
+	}
+	return ""
+}
+
+func (x *Scene) GetPack() string {
+	if x != nil {
+		return x.Pack
 	}
 	return ""
 }
@@ -3063,13 +3071,14 @@ const file_scenes_v1_scenes_proto_rawDesc = "" +
 	"\x15GetActiveSceneRequest\"X\n" +
 	"\x16GetActiveSceneResponse\x123\n" +
 	"\x06active\x18\x01 \x01(\v2\x16.scenes.v1.ActiveSceneH\x00R\x06active\x88\x01\x01B\t\n" +
-	"\a_active\"\xa6\x01\n" +
+	"\a_active\"\xba\x01\n" +
 	"\x05Scene\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\x12.\n" +
 	"\bvariants\x18\x04 \x03(\v2\x12.scenes.v1.VariantR\bvariants\x12'\n" +
-	"\x0fdefault_variant\x18\x05 \x01(\tR\x0edefaultVariant\"\x98\x01\n" +
+	"\x0fdefault_variant\x18\x05 \x01(\tR\x0edefaultVariant\x12\x12\n" +
+	"\x04pack\x18\x06 \x01(\tR\x04pack\"\x98\x01\n" +
 	"\aVariant\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x120\n" +

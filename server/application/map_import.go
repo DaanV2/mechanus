@@ -211,6 +211,10 @@ func importTarget(in MapImport) (*ImportedMap, string, error) {
 	}
 
 	result := &ImportedMap{SceneID: in.SceneID}
+	// Maps can't be imported into the scenes of a content pack
+	if result.SceneID != "" && !scenes.ValidID(result.SceneID) {
+		return nil, "", fmt.Errorf("%w: %q", ErrImportSceneID, result.SceneID)
+	}
 	if result.SceneID == "" {
 		result.SceneID = scenes.IDFromName(stem)
 		result.AdaptedSceneID = result.SceneID != stem

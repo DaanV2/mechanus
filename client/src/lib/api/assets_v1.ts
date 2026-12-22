@@ -21,15 +21,17 @@ export function assetSource(asset: Pick<Asset, 'url'>): string {
  * Uploads a file as a new asset. This is a plain HTTP request rather than an RPC: files can be large,
  * and take longer than an RPC may.
  * @param sceneId The scene to upload to, empty for the shared assets
+ * @param pack With an empty sceneId: the content pack to upload to the shared assets of
  * @param path The path of the new asset in that folder, e.g. maps/cave.webp
  */
 export async function uploadAsset(
   sceneId: string,
+  pack: string,
   path: string,
   file: Blob
 ): Promise<Asset | undefined> {
   const url = new URL('/api/assets/upload', server_grpc_url());
-  url.search = new URLSearchParams({ scene_id: sceneId, path }).toString();
+  url.search = new URLSearchParams({ scene_id: sceneId, pack, path }).toString();
 
   const send = () => {
     const token = Session.accessToken();

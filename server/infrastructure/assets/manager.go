@@ -46,18 +46,19 @@ type Asset struct {
 	Resolved
 
 	SceneID   string // Empty for a shared asset
+	Pack      string // The content pack the asset is from, empty for the GM's own
 	Path      string // Relative to the scene's folder or the shared folder, with forward slashes
 	Reference string // How scene config refers to it
 	Size      int64
 	ModTime   time.Time
 }
 
-// Manager lists and changes the asset files of scenes and the shared folder. It manages images and videos:
+// Manager lists and changes the asset files of scenes and the shared folders. It manages images and videos:
 // everything else in those folders is left alone, apart from [Manager.WriteBattleMap] importing battle maps.
 // Safe for concurrent use.
 //
-// Every method takes the scene the asset belongs to, empty for the shared folder, and paths relative to that
-// folder. File access is confined to the folder, also through symbolic links.
+// Every method takes the location of the asset, see [Location]: the scene it belongs to, empty for the shared folder,
+// and paths relative to that folder. File access is confined to the folder, also through symbolic links.
 type Manager struct {
 	dir           string // The app config dir
 	store         *Store
@@ -158,6 +159,9 @@ func (m *Manager) Save(ctx context.Context, sceneID, p string, content io.Reader
 	if err != nil {
 		return nil, err
 	}
+	if err := m.checkLinks(folder, p); err != nil {
+		return nil, err
+	}
 	if err := os.MkdirAll(filepath.Join(m.dir, folder), 0o750); err != nil {
 		return nil, fmt.Errorf("creating %q: %w", folder, err)
 	}
@@ -199,6 +203,10 @@ func (m *Manager) Rename(ctx context.Context, sceneID, from, to string) (*Asset,
 	}
 	defer func() { _ = root.Close() }()
 
+	if err := m.checkLinks(folder, from, to); err != nil {
+		return nil, err
+	}
+
 	m.lock.Lock()
 	defer m.lock.Unlock()
 
@@ -231,6 +239,10 @@ func (m *Manager) Delete(ctx context.Context, sceneID, p string) error {
 	}
 	defer func() { _ = root.Close() }()
 
+	if err := m.checkLinks(folder, p); err != nil {
+		return err
+	}
+
 	m.lock.Lock()
 	defer m.lock.Unlock()
 
@@ -245,19 +257,28 @@ func (m *Manager) Delete(ctx context.Context, sceneID, p string) error {
 	return nil
 }
 
-// folder returns the asset folder of a scene, or the shared folder, relative to the app config dir.
-func (m *Manager) folder(ctx context.Context, sceneID string) (string, error) {
-	if sceneID == "" {
-		return sharedDir, nil
-	}
-	if !validName(sceneID) || strings.Contains(sceneID, "/") {
-		return "", fmt.Errorf("scene %q: %w", sceneID, ErrInvalidAsset)
-	}
-	if _, err := m.scenes.GetSceneConfig(ctx, sceneID); err != nil {
-		return "", fmt.Errorf("assets of scene: %w", err)
+// folder returns the asset folder of a location, relative to the app config dir. The scene or pack has to exist.
+func (m *Manager) folder(ctx context.Context, location string) (string, error) {
+	pack, scene, err := splitLocation(location)
+	if err != nil {
+		return "", err
 	}
 
-	return path.Join(scenesDir, sceneID), nil
+	folder := sharedFolder(pack)
+	if scene != "" {
+		if _, err := m.scenes.GetSceneConfig(ctx, location); err != nil {
+			return "", fmt.Errorf("assets of scene: %w", err)
+		}
+		folder = sceneFolder(pack, scene)
+	} else if pack != "" && !m.hasPack(pack) {
+		return "", fmt.Errorf("pack %q: %w", pack, ErrPackNotFound)
+	}
+	// Also the folder itself can't be a link, when it is in a pack
+	if err := m.checkLinks(folder, "."); err != nil {
+		return "", err
+	}
+
+	return folder, nil
 }
 
 // openFolder opens an asset folder, confining file access to it. The folder itself may be a symbolic link.
@@ -328,18 +349,27 @@ func (m *Manager) move(root *os.Root, sceneID, folder, from, to string) (*Asset,
 }
 
 func (m *Manager) describe(sceneID, p string, info fs.FileInfo) (*Asset, error) {
-	ref := p
-	if sceneID == "" {
-		ref = SharedPrefix + p
+	pack, scene, err := splitLocation(sceneID)
+	if err != nil {
+		return nil, err
 	}
-	resolved, err := m.store.Resolve(sceneID, ref)
+	ref, of := p, sceneID
+	if scene == "" {
+		// A shared asset, referred to with the pack it is in
+		ref, of = SharedPrefix+p, ""
+		if pack != "" {
+			ref = scenes.JoinID(pack, ref)
+		}
+	}
+	resolved, err := m.store.Resolve(of, ref)
 	if err != nil {
 		return nil, err
 	}
 
 	return &Asset{
 		Resolved:  *resolved,
-		SceneID:   sceneID,
+		SceneID:   of,
+		Pack:      pack,
 		Path:      p,
 		Reference: ref,
 		Size:      info.Size(),

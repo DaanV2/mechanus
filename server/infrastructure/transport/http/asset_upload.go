@@ -21,6 +21,8 @@ const (
 	AssetUploadRoute = "/api/assets/upload"
 	// AssetUploadSceneQuery is the query parameter with the scene to upload to, empty for the shared folder.
 	AssetUploadSceneQuery = "scene_id"
+	// AssetUploadPackQuery is the query parameter with the content pack to upload to the shared folder of.
+	AssetUploadPackQuery = "pack"
 	// AssetUploadPathQuery is the query parameter with the path of the new asset.
 	AssetUploadPathQuery = "path"
 
@@ -83,10 +85,14 @@ func (h *AssetUploadHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 // upload saves the body as a new asset, the caller has done the checks.
 func (h *AssetUploadHandler) upload(w http.ResponseWriter, r *http.Request, identity *authentication.Identity) {
 	query := r.URL.Query()
-	sceneID, p := query.Get(AssetUploadSceneQuery), query.Get(AssetUploadPathQuery)
-	logger := assetUploadLogger.From(r.Context(), "userId", identity.ID, "sceneId", sceneID, "path", p)
+	sceneID, pack, p := query.Get(AssetUploadSceneQuery), query.Get(AssetUploadPackQuery), query.Get(AssetUploadPathQuery)
+	logger := assetUploadLogger.From(r.Context(), "userId", identity.ID, "sceneId", sceneID, "pack", pack, "path", p)
 
-	asset, err := h.assets.Save(r.Context(), sceneID, p, r.Body)
+	var asset *assets.Asset
+	location, err := assets.Location(pack, sceneID)
+	if err == nil {
+		asset, err = h.assets.Save(r.Context(), location, p, r.Body)
+	}
 	if err != nil {
 		status := uploadStatus(err)
 		message := err.Error()
@@ -124,7 +130,7 @@ func uploadStatus(err error) int {
 		return http.StatusUnsupportedMediaType
 	case errors.Is(err, assets.ErrInvalidAsset), errors.Is(err, scenestore.ErrInvalidID):
 		return http.StatusBadRequest
-	case errors.Is(err, scenes.ErrSceneNotFound):
+	case errors.Is(err, scenes.ErrSceneNotFound), errors.Is(err, assets.ErrPackNotFound):
 		return http.StatusNotFound
 	case errors.Is(err, assets.ErrAssetExists):
 		return http.StatusConflict

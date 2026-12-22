@@ -219,12 +219,15 @@ func toScene(cfg *scenes.Config) *scenesv1.Scene {
 		variants = append(variants, &scenesv1.Variant{Id: v.ID, Name: v.Name, Tags: v.Tags})
 	}
 
+	pack, _ := scenes.SplitID(cfg.ID)
+
 	return &scenesv1.Scene{
 		Id:             cfg.ID,
 		Name:           cfg.Name,
 		Description:    cfg.Description,
 		Variants:       variants,
 		DefaultVariant: cfg.DefaultVariant,
+		Pack:           pack,
 	}
 }
 

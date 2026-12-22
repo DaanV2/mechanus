@@ -91,6 +91,7 @@ message Scene {
   string description = 3;
   repeated Variant variants = 4;
   string default_variant = 5; // Empty when the scene's base instructions are the default
+  string pack = 6; // The content pack the scene is from, empty for the GM's own. Its id is <pack>:<scene>
 }
 
 // An alternative state of a scene (night, rain, combat, ...)

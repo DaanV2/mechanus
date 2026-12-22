@@ -1,0 +1,7 @@
+schema: spec-driven
+created: 2026-12-22
+goal: Draw many placements of one texture together, so large imported maps cost fewer draw calls on any device
+affected_areas:
+  - server
+  - client
+skip_specs: true
