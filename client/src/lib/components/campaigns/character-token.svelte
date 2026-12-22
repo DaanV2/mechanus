@@ -105,8 +105,10 @@
             size="xs"
             disabled={busy}
             aria-label={`Delete image ${image.name}`}
-            onclick={() => remove(image.name)}>Delete</ActionButton
+            onclick={() => remove(image.name)}
           >
+            Delete
+          </ActionButton>
         </li>
       {/each}
     </ul>

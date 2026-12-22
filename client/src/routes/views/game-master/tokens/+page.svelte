@@ -135,15 +135,19 @@
                   color="alternative"
                   disabled={busy}
                   aria-label={`Edit ${token.id}`}
-                  onclick={() => edit(token)}>Edit</Button
+                  onclick={() => edit(token)}
                 >
+                  Edit
+                </Button>
                 <ActionButton
                   intent="delete"
                   size="xs"
                   disabled={busy}
                   aria-label={`Delete ${token.id}`}
-                  onclick={() => askDelete(token)}>Delete</ActionButton
+                  onclick={() => askDelete(token)}
                 >
+                  Delete
+                </ActionButton>
               </span>
             {:else}
               <span class="text-muted text-sm">From a content pack</span>
@@ -151,15 +155,15 @@
           </div>
         </ListgroupItem>
       {:else}
-        <ListgroupItem class="text-muted"
-          >{tokens ? 'No shared tokens yet' : 'Loading...'}</ListgroupItem
-        >
+        <ListgroupItem class="text-muted">
+          {tokens ? 'No shared tokens yet' : 'Loading...'}
+        </ListgroupItem>
       {/each}
     </Listgroup>
 
-    <ActionButton intent="create" disabled={busy || !tokens} onclick={() => edit()}
-      >New token</ActionButton
-    >
+    <ActionButton intent="create" disabled={busy || !tokens} onclick={() => edit()}>
+      New token
+    </ActionButton>
 
     {#if editing}
       <section class="panel space-y-3" aria-label={editing.create ? 'New token' : 'Edit token'}>

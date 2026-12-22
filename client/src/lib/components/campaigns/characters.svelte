@@ -105,8 +105,9 @@
                   aria-label={`Edit the token of ${character.name}`}
                   aria-expanded={tokenOf === character.id}
                   onclick={() => (tokenOf = tokenOf === character.id ? '' : character.id)}
-                  >Token</Button
                 >
+                  Token
+                </Button>
                 <Button
                   size="xs"
                   color="alternative"
