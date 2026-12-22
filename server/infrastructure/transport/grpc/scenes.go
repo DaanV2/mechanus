@@ -47,16 +47,18 @@ type SceneServiceHandler struct {
 	configErrors ConfigErrors
 	characters   *application.CharacterService
 	users        *application.UserService
+	campaigns    *application.CampaignService
 }
 
 // NewSceneServiceHandler creates a new SceneServiceHandler.
-func NewSceneServiceHandler(sceneService *application.SceneService, deviceStatuses DeviceStatuses, configErrors ConfigErrors, characters *application.CharacterService, users *application.UserService) *SceneServiceHandler {
+func NewSceneServiceHandler(sceneService *application.SceneService, deviceStatuses DeviceStatuses, configErrors ConfigErrors, characters *application.CharacterService, users *application.UserService, campaigns *application.CampaignService) *SceneServiceHandler {
 	return &SceneServiceHandler{
 		scenes:       sceneService,
 		devices:      deviceStatuses,
 		configErrors: configErrors,
 		characters:   characters,
 		users:        users,
+		campaigns:    campaigns,
 	}
 }
 
@@ -89,6 +91,45 @@ func (s *SceneServiceHandler) list(ctx context.Context) (*connect.Response[scene
 	}
 
 	return connect.NewResponse(&scenesv1.ListScenesResponse{Scenes: result, ConfigErrors: configErrs}), nil
+}
+
+// SwitchCampaign implements scenesv1connect.SceneServiceHandler.
+func (s *SceneServiceHandler) SwitchCampaign(ctx context.Context, req *connect.Request[scenesv1.SwitchCampaignRequest]) (*connect.Response[scenesv1.SwitchCampaignResponse], error) {
+	if _, err := requireRole(ctx, roles.GM); err != nil {
+		return nil, err
+	}
+
+	campaignID := strings.TrimSpace(req.Msg.GetCampaignId())
+	if campaignID == "" {
+		return nil, connect.NewError(connect.CodeInvalidArgument, application.ErrNoCampaign)
+	}
+	if _, err := s.campaigns.Get(ctx, campaignID); err != nil {
+		if persistence.IsNotExist(err) {
+			return nil, connect.NewError(connect.CodeNotFound, ErrCampaignNotFound)
+		}
+		SceneLogger.From(ctx, "campaignId", campaignID).Error("could not read the campaign", "error", err)
+
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+
+	return s.switchCampaign(ctx, campaignID)
+}
+
+// switchCampaign starts playing the campaign, the caller has done the checks.
+func (s *SceneServiceHandler) switchCampaign(ctx context.Context, campaignID string) (*connect.Response[scenesv1.SwitchCampaignResponse], error) {
+	logger := SceneLogger.From(ctx, "campaignId", campaignID)
+
+	t, err := s.scenes.SwitchCampaign(ctx, campaignID)
+	deviceErrs, err := splitDeviceErrors(t, err)
+	if err != nil {
+		failed := sceneError(err)
+		logger.Log(failureLevel(failed), "could not switch campaign", "error", err)
+
+		return nil, failed
+	}
+	logger.Info("switched campaign", "deviceErrors", len(deviceErrs))
+
+	return connect.NewResponse(&scenesv1.SwitchCampaignResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
 }
 
 // Activate implements scenesv1connect.SceneServiceHandler.
@@ -149,7 +190,7 @@ func (s *SceneServiceHandler) GetActive(ctx context.Context, _ *connect.Request[
 		return nil, err
 	}
 
-	return connect.NewResponse(&scenesv1.GetActiveSceneResponse{Active: s.active(ctx)}), nil
+	return connect.NewResponse(&scenesv1.GetActiveSceneResponse{Active: s.active(ctx), CampaignId: s.scenes.CurrentCampaign()}), nil
 }
 
 // active returns the active scene as it is now, nil when no scene is active.
@@ -201,7 +242,7 @@ func sceneError(err error) error {
 		return connect.NewError(connect.CodeAlreadyExists, err)
 	case errors.Is(err, scenestore.ErrInvalidID), errors.Is(err, scenes.ErrInvalidEntity), errors.Is(err, scenes.ErrInvalidPosition), errors.Is(err, scenes.ErrInvalidLayerGroup), errors.Is(err, scenes.ErrInvalidAdjustment):
 		return connect.NewError(connect.CodeInvalidArgument, err)
-	case errors.Is(err, application.ErrNoActiveScene):
+	case errors.Is(err, application.ErrNoActiveScene), errors.Is(err, application.ErrNoCampaign):
 		return connect.NewError(connect.CodeFailedPrecondition, err)
 	default:
 		return connect.NewError(connect.CodeInternal, err)

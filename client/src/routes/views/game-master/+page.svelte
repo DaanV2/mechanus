@@ -43,6 +43,7 @@
     type Entity,
     type Scene
   } from '../../../proto/scenes/v1/scenes_pb';
+  import type { Campaign } from '../../../proto/campaigns/v1/campaign_pb';
 
   const KINDS = [
     { value: EntityKind.ENEMY, name: 'Enemy' },
@@ -57,6 +58,9 @@
   let deviceErrors = $state<string[]>([]);
   let configErrors = $state<ConfigFileError[]>([]);
   let busy = $state(false);
+  // Scenes are played by a campaign: each one keeps its own state of them, empty until one is selected
+  let campaigns = $state<Campaign[]>([]);
+  let campaignId = $state('');
   let errorObj = $state<MechanusError>(null);
 
   // Device statuses: refreshed after every change and on a timer, since devices also drop out on their own
@@ -82,15 +86,16 @@
   let characterItems = $state<{ value: string; name: string }[]>([]);
 
   async function loadCharacters() {
-    const [characters, campaigns] = await Promise.all([
+    const [characters, list] = await Promise.all([
       createCharacterClient().list({}),
       createCampaignClient().list({})
     ]);
+    campaigns = list.campaigns;
     characterItems = [
       { value: '', name: 'None' },
       ...characters.characters.map((character) => ({
         value: character.id,
-        name: `${character.name} (${campaigns.campaigns.find((c) => c.id === character.campaignId)?.name ?? '?'})`
+        name: `${character.name} (${campaigns.find((c) => c.id === character.campaignId)?.name ?? '?'})`
       }))
     ];
   }
@@ -109,6 +114,7 @@
     scenes = list.scenes;
     configErrors = list.configErrors;
     active = current.active;
+    campaignId = current.campaignId;
   }
 
   async function run(action: () => Promise<{ active?: ActiveScene; deviceErrors: string[] }>) {
@@ -123,6 +129,16 @@
       errorObj = err instanceof Error ? err : new Error('An unexpected error occurred.');
     } finally {
       busy = false;
+    }
+  }
+
+  async function switchCampaign(select: HTMLSelectElement) {
+    const next = select.value;
+    await run(() => createSceneClient().switchCampaign({ campaignId: next }));
+    if (errorObj) {
+      select.value = campaignId;
+    } else {
+      campaignId = next;
     }
   }
 
@@ -211,7 +227,22 @@
 
 <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
   <Heading tag="h2" class="w-auto">Scenes</Heading>
-  <Button size="sm" color="alternative" href="/views/game-master/assets">Manage assets</Button>
+  <div class="flex flex-wrap items-center gap-2">
+    <Label class="flex items-center gap-2">
+      <span>Campaign</span>
+      <Select
+        size="sm"
+        class="w-56"
+        data-testid="campaign-switcher"
+        items={campaigns.map((campaign) => ({ value: campaign.id, name: campaign.name }))}
+        placeholder="Select a campaign"
+        value={campaignId}
+        disabled={busy}
+        onchange={(event) => switchCampaign(event.currentTarget)}
+      />
+    </Label>
+    <Button size="sm" color="alternative" href="/views/game-master/assets">Manage assets</Button>
+  </div>
 </div>
 <Hr />
 
@@ -234,6 +265,16 @@
         {/each}
       </ul>
     </section>
+  {/if}
+
+  {#if scenes !== undefined && !campaignId}
+    <p class="text-muted p-4" role="status">
+      {#if campaigns.length === 0}
+        <a class="underline" href="/campaigns">Create a campaign</a> to play scenes.
+      {:else}
+        Select a campaign to play scenes.
+      {/if}
+    </p>
   {/if}
 
   {#if active?.scene}
@@ -444,9 +485,14 @@
             {#if active?.scene?.id === scene.id}
               <Badge color="green">Active</Badge>
             {:else}
-              <Button size="sm" disabled={busy} onclick={() => activate(scene)}>Activate</Button>
-              <Button size="sm" color="alternative" disabled={busy} onclick={() => askReset(scene)}
-                >Reset</Button
+              <Button size="sm" disabled={busy || !campaignId} onclick={() => activate(scene)}
+                >Activate</Button
+              >
+              <Button
+                size="sm"
+                color="alternative"
+                disabled={busy || !campaignId}
+                onclick={() => askReset(scene)}>Reset</Button
               >
             {/if}
             {#if scene.variants.length > 0}
@@ -502,9 +548,9 @@
 
 <Modal title="Reset scene" bind:open={resetOpen} size="sm">
   <p>
-    Reset <strong>{resetScene?.name || resetScene?.id}</strong> to how it is configured? Spawned entities
-    are gone, moved, hidden and removed entities go back to their start, live adjustments and cameras
-    are cleared and the default variant is active. This can't be undone.
+    Reset <strong>{resetScene?.name || resetScene?.id}</strong> to how it is configured, for this campaign?
+    Spawned entities are gone, moved, hidden and removed entities go back to their start, live adjustments
+    and cameras are cleared and the default variant is active. This can't be undone.
   </p>
   <div class="flex gap-2">
     <Button color="red" onclick={reset}>Reset</Button>

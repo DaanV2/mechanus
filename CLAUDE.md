@@ -24,7 +24,7 @@ Read `docs/architecture/README.md` for a full overview. Short version:
 
 - **Server** follows Clean Architecture: `engine` (domain) → `application` (use cases) → `infrastructure` (adapters). `components` is the DI root that wires everything.
 - **Client** is a SvelteKit SPA with three view types: GM, player, device/TV. Pixi.js handles 2D canvas rendering. ConnectRPC + WebSocket for server communication.
-- **Proto3** is the contract between client and server. Files live in `server/proto/`, generated with Buf.
+- **Proto3** is the contract between client and server. Files live in `shared/proto/`, the generated code in `server/proto/` and `client/src/proto/`.
 - **Single binary in production**: the Go server serves both the API and the compiled SvelteKit SPA.
 
 Key architecture docs:
@@ -101,7 +101,7 @@ npm run check       # svelte-check + tsc
 
 ## Adding a new gRPC service
 
-1. Add `.proto` file in `server/proto/<domain>/v1/`
+1. Add `.proto` file in `shared/proto/<domain>/v1/`
 2. Run `just proto` from the repo root to generate Go + TypeScript stubs
 3. Implement the service interface in `server/application/` or `server/infrastructure/`
 4. Register the handler in `server/components/servers.go` (`CreateRouter`)

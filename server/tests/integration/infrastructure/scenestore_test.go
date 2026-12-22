@@ -17,7 +17,7 @@ var _ = Describe("scenestore StateStore", func() {
 		store, err := scenestore.NewDBStateStore(util_test.CreateIntegrationDatabase(ctx))
 		Expect(err).ToNot(HaveOccurred())
 
-		_, err = store.LoadSceneState(ctx, "cave")
+		_, err = store.LoadSceneState(ctx, "a", "cave")
 		Expect(err).To(MatchError(scenes.ErrStateNotFound))
 
 		state := &scenes.State{
@@ -30,10 +30,29 @@ var _ = Describe("scenestore StateStore", func() {
 				{Reveal: true, Points: []vectors.Vector2D{{}, {X: 4}, {Y: 4}}},
 			}},
 		}
-		Expect(store.SaveSceneState(ctx, state)).To(Succeed())
+		Expect(store.SaveSceneState(ctx, "a", state)).To(Succeed())
 
-		loaded, err := store.LoadSceneState(ctx, "cave")
+		loaded, err := store.LoadSceneState(ctx, "a", "cave")
 		Expect(err).ToNot(HaveOccurred())
 		Expect(loaded).To(Equal(state))
+
+		_, err = store.LoadSceneState(ctx, "b", "cave")
+		Expect(err).To(MatchError(scenes.ErrStateNotFound), "another campaign has not played the scene")
+	})
+
+	It("stores the current campaign and the session of each campaign", func(ctx SpecContext) {
+		store, err := scenestore.NewDBStateStore(util_test.CreateIntegrationDatabase(ctx))
+		Expect(err).ToNot(HaveOccurred())
+
+		Expect(store.CurrentCampaign(ctx)).To(BeEmpty())
+		Expect(store.LoadSession(ctx, "a")).To(Equal(scenes.Session{CampaignID: "a"}))
+
+		Expect(store.SetCurrentCampaign(ctx, "a")).To(Succeed())
+		Expect(store.SetCurrentCampaign(ctx, "b")).To(Succeed())
+		Expect(store.SaveSession(ctx, scenes.Session{CampaignID: "a", SceneID: "road"})).To(Succeed())
+		Expect(store.SaveSession(ctx, scenes.Session{CampaignID: "a", SceneID: "cave"})).To(Succeed())
+
+		Expect(store.CurrentCampaign(ctx)).To(Equal("b"))
+		Expect(store.LoadSession(ctx, "a")).To(Equal(scenes.Session{CampaignID: "a", SceneID: "cave"}))
 	})
 })

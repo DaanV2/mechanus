@@ -28,25 +28,63 @@ func (c configStore) ListSceneConfigs(context.Context) ([]*scenes.Config, error)
 	return slices.SortedFunc(maps.Values(c), func(a, b *scenes.Config) int { return cmp.Compare(a.ID, b.ID) }), nil
 }
 
+// campaign is the campaign the specs play.
+const campaign = "campaign"
+
+// play selects the campaign, scenes can only be activated in one.
+func play(ctx context.Context, svc *application.SceneService, campaignID string) {
+	GinkgoHelper()
+	_, err := svc.SwitchCampaign(ctx, campaignID)
+	Expect(err).ToNot(HaveOccurred())
+}
+
 type stateStore struct {
 	saved map[string]scenes.State // stored by value, as a database would
 	saves int
 	err   error // returned by every save when set
+
+	current  string
+	sessions map[string]scenes.Session
 }
 
-func (s *stateStore) LoadSceneState(_ context.Context, id string) (*scenes.State, error) {
-	if st, ok := s.saved[id]; ok {
+func (s *stateStore) CurrentCampaign(context.Context) (string, error) { return s.current, nil }
+
+func (s *stateStore) SetCurrentCampaign(_ context.Context, id string) error {
+	s.current = id
+
+	return nil
+}
+
+func (s *stateStore) LoadSession(_ context.Context, campaignID string) (scenes.Session, error) {
+	if session, ok := s.sessions[campaignID]; ok {
+		return session, nil
+	}
+
+	return scenes.Session{CampaignID: campaignID}, nil
+}
+
+func (s *stateStore) SaveSession(_ context.Context, session scenes.Session) error {
+	if s.sessions == nil {
+		s.sessions = map[string]scenes.Session{}
+	}
+	s.sessions[session.CampaignID] = session
+
+	return nil
+}
+
+func (s *stateStore) LoadSceneState(_ context.Context, campaignID, id string) (*scenes.State, error) {
+	if st, ok := s.saved[campaignID+"/"+id]; ok {
 		return &st, nil
 	}
 
 	return nil, scenes.ErrStateNotFound
 }
 
-func (s *stateStore) SaveSceneState(_ context.Context, st *scenes.State) error {
+func (s *stateStore) SaveSceneState(_ context.Context, campaignID string, st *scenes.State) error {
 	if s.err != nil {
 		return s.err
 	}
-	s.saved[st.SceneID] = *st
+	s.saved[campaignID+"/"+st.SceneID] = *st
 	s.saves++
 
 	return nil
@@ -88,7 +126,7 @@ var _ = Describe("SceneService", func() {
 		svc    *application.SceneService
 	)
 
-	BeforeEach(func() {
+	BeforeEach(func(ctx SpecContext) {
 		room = devices.NewRoom("room", "Living room")
 		room.AddDevice(&devices.Device{ID: "tv", Kind: devices.KindScreen, Integration: devices.IntegrationScreen})
 		room.AddDevice(&devices.Device{ID: "lamp", Kind: devices.KindLight, Integration: devices.IntegrationHue})
@@ -122,6 +160,7 @@ var _ = Describe("SceneService", func() {
 		screen = &recordingDriver{integration: devices.IntegrationScreen}
 		hue = &recordingDriver{integration: devices.IntegrationHue}
 		svc = application.NewSceneService(configs, states, staticRoom{room}, screen, hue)
+		play(ctx, svc, campaign)
 	})
 
 	It("instructs bound devices through their driver", func(ctx SpecContext) {
@@ -172,15 +211,15 @@ var _ = Describe("SceneService", func() {
 	It("saves state on load and exit, and restores it on the next load", func(ctx SpecContext) {
 		_, err := svc.Activate(ctx, "cave", "collapse")
 		Expect(err).ToNot(HaveOccurred())
-		Expect(states.saved).To(HaveKey("cave"), "saved on load")
+		Expect(states.saved).To(HaveKey(campaign+"/cave"), "saved on load")
 
 		_, err = svc.Adjust(ctx, scenes.Instructions{Lights: map[string]scenes.LightInstruction{"ambient": {On: false}}})
 		Expect(err).ToNot(HaveOccurred())
 
 		_, err = svc.Activate(ctx, "road", "")
 		Expect(err).ToNot(HaveOccurred())
-		Expect(states.saved["cave"].VariantID).To(Equal("collapse"))
-		Expect(states.saved["cave"].Overrides.Lights).To(HaveKey("ambient"), "saved on exit")
+		Expect(states.saved[campaign+"/cave"].VariantID).To(Equal("collapse"))
+		Expect(states.saved[campaign+"/cave"].Overrides.Lights).To(HaveKey("ambient"), "saved on exit")
 
 		_, err = svc.Activate(ctx, "cave", "")
 		Expect(err).ToNot(HaveOccurred())

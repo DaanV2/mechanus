@@ -2,7 +2,7 @@
 
 ## Why
 
-Milestone M4 (The room comes alive). When a scene change leaves a target without an instruction (`Transition.Released`), its device keeps whatever it was doing; there is no defined behaviour. Dropping a live adjustment of a custom target that only some variants instruct releases it too.
+Milestone M4 (The room comes alive). When a scene change leaves a target without an instruction (`Transition.Released`), its device keeps whatever it was doing; there is no defined behaviour. Dropping a live adjustment of a custom target that only some variants instruct releases it too. Switching to a campaign without an active scene, or deleting the campaign being played, leaves every target without an instruction as well, and the room keeps showing the previous campaign.
 
 ## What Changes
 

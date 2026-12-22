@@ -39,8 +39,10 @@ var _ = Describe("Logging a failed scene call", func() {
 		Expect(err).ToNot(HaveOccurred())
 		configStore, _ := util_test.CreateConfigStore(setupCtx, devices.NewRoom(scenestore.RoomID, "Living room"))
 		service := application.NewSceneService(configStore, stateStore, configStore)
+		_, err = service.SwitchCampaign(setupCtx, "campaign")
+		Expect(err).ToNot(HaveOccurred())
 		handler = grpc.NewSceneServiceHandler(service, brokenStatuses{}, configStore,
-			application.NewCharacterService(repositories.NewCharacterRepository(db)), application.NewUserService(repositories.NewUserRepository(db)))
+			application.NewCharacterService(repositories.NewCharacterRepository(db)), application.NewUserService(repositories.NewUserRepository(db)), application.NewCampaignService(repositories.NewCampaignRepository(db)))
 		asUser = withUser(util_test.CreateGM())
 	})
 

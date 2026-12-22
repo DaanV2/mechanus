@@ -33,8 +33,8 @@ State only records what differs from or adds to the configuration. That keeps th
 ```ascii
                     file storage                                      database
               ┌──────────────────────┐                        ┌──────────────────────┐
-              │ scenes/<id>.yaml     │                        │ state/scene/<id>     │
-              │ rooms/<id>.yaml      │                        │                      │
+              │ scenes/<id>.yaml     │                        │ state/scene/         │
+              │ rooms/<id>.yaml      │                        │   <campaign>/<id>    │
               └──────────┬───────────┘                        └───▲──────────┬───────┘
                          │ read only                       save   │          │ restore (or none
                          ▼                                        │          ▼  → NewState(config))
@@ -47,7 +47,18 @@ State only records what differs from or adds to the configuration. That keeps th
 
 1. **Load** (`SceneService.Activate`): read the `Config` from file storage, restore its `State` from the database (or create a fresh one from the config), save it, instruct the devices.
 2. **Play**: switching variants, live adjustments and entity changes only mutate the `State`.
-3. **Exit** (activating another scene, or `SceneService.Exit` on shutdown): save the `State` to the database. If saving fails, the switch is aborted so no state is lost.
+3. **Exit** (activating another scene, switching campaign, or `SceneService.Exit` on shutdown): save the `State` to the database. If saving fails, the switch is aborted so no state is lost.
+
+### Campaigns and sessions
+
+Scenes are authored independently of campaigns, but played by one. Every campaign has one session (`scenes.Session`) without a start or end: the scene it is playing, plus its own `State` of every scene it has visited. So two campaigns can use the same `tavern` scene without seeing each other's tokens.
+
+- The GM picks the campaign (`SceneService.SwitchCampaign`, the switcher in the GM view). The server plays one campaign at a time; activating or resetting a scene without one is refused (`ErrNoCampaign`).
+- Switching saves the active scene and resumes the other campaign's scene, instructing every device. A campaign that never activated a scene has none, and devices keep showing what they showed until one is activated (see [`handle-released-targets`](../openspec/changes/handle-released-targets/)).
+- Deleting the campaign being played leaves no campaign selected.
+- On startup (`AfterInitialize`) the current campaign's scene is restored and the devices are instructed again. A scene that is no longer configured is skipped, a failure is logged and never stops the server.
+
+State is saved when a scene is loaded and exited, not on every change: a server that stops without shutting down keeps the state from when the scene was loaded.
 
 ## Concepts
 
@@ -138,12 +149,13 @@ On battle maps, the state also holds where an entity was moved to during play (`
 | ------------------ | ------------ | ------------------------------------------------- |
 | `SceneConfigStore` | file storage | `GetSceneConfig(sceneID)`                         |
 | `RoomConfigStore`  | file storage, plus the bindings of paired devices (`DeviceService.Room`) | `CurrentRoom()` — devices and target bindings     |
-| `SceneStateStore`  | database     | `LoadSceneState` / `SaveSceneState`               |
+| `SceneStateStore`  | database     | `LoadSceneState` / `SaveSceneState` per campaign and scene, and the `SessionStore`: current campaign and `LoadSession` / `SaveSession` |
 | `OutputDriver`     | integrations | `Apply(scene, target, device, instruction)`, one per integration |
 | `SceneListener`    | integrations | `SceneChanged(transition)`, told about scene and variant switches (optional) |
 
 | Method                         | Effect                                                                  |
 | ------------------------------ | ----------------------------------------------------------------------- |
+| `SwitchCampaign(campaignID)`   | Save and leave the active scene, resume the campaign's scene (see [Campaigns and sessions](#campaigns-and-sessions)). |
 | `Activate(sceneID, variantID)` | Load (see [Lifecycle](#lifecycle)). Same scene → only switches variant. |
 | `SetVariant(variantID)`        | Switch variant of the active scene, clears live overrides.              |
 | `Adjust(overrides)`            | Apply whole instructions as live overrides to the active scene.                               |
@@ -200,7 +212,9 @@ Not covered by the framework: the Spotify OAuth flow on a LAN-only server is sti
 | Scene configs | `scenestore.ConfigStore` (YAML / JSON)       | `<app config dir>/scenes/<scene id>.yaml` |
 | Rooms         | `scenestore.ConfigStore` (YAML / JSON)       | `<app config dir>/rooms/<room id>.yaml`   |
 | Battle maps   | `assets.Store.Open`, read by the screen driver | `<app config dir>/scenes/<scene id>/.../*.map.json` |
-| Scene states  | `NamedDBStorage[*scenes.State](db, "scene")` | `key_values` row `state/scene/<scene id>` |
+| Scene states  | `NamedDBStorage(db, "scene")`                | `key_values` row `state/scene/<campaign id>/<scene id>` |
+| Sessions      | `NamedDBStorage(db, "session")`              | `key_values` row `state/session/<campaign id>` |
+| Current campaign | `NamedDBStorage(db, "campaign")`          | `key_values` row `state/campaign/current` |
 
 Config files are YAML or JSON (by extension) with a `version` field; older versions are migrated in memory (`scenestore.SceneMigrations` / `RoomMigrations`), see [scene-files.md](../configuration/scene-files.md). `ConfigStore` reads scene and room files on demand (`ListSceneConfigs` scans the folder, `GetSceneConfig` reads one file, so activating or resetting a scene uses the file as it is now; `CurrentRoom` checks the room file on every call and parses it again when its name, size or modification time changed); nothing is watched and the active scene is not re-instructed when its file changes. An invalid file is skipped and listed by `ConfigStore.Errors` (returned in `scenes/v1.ListScenesResponse.config_errors`). Rows contain JSON. Scene and room IDs are file names, so `ConfigStore` only accepts `[A-Za-z0-9_-]` IDs and checks that a file's `id`, when given, matches its name.
 
@@ -263,11 +277,13 @@ server/
 │   │   ├── adjust.go       Adjustment (live changes), Preset, Targets                                   [both]
 │   │   ├── state.go        State, EntityState (hidden / removed / position), Camera                  [state]
 │   │   ├── scene.go        Scene = Config + State, Load                                               [both]
+│   │   ├── session.go      Session: the scene a campaign is playing                                  [state]
 │   │   ├── instructions.go Instructions and the per-kind instruction types
 │   │   └── transition.go   Ref, Transition, NewTransition
 │   └── screens/            Screen WebSocket fan-out — the transport for the "screen" integration; play.go: SceneController port for token / camera moves
 ├── application/
 │   ├── scene_service.go    SceneService + ports: SceneConfigStore, RoomConfigStore, SceneStateStore, OutputDriver, SceneListener
+│   ├── scene_session.go    Campaign switching and restoring the active scene on startup + port: SessionStore
 │   └── device_monitor.go   DeviceMonitor (status per device, instruction timeout) + port: DeviceChecker
 └── infrastructure/
     ├── assets/             Resolves scene / shared asset references to hashed URLs, serves /assets/, manages the files
@@ -280,14 +296,14 @@ server/
 
 ## Status
 
-**Implemented**: the domain model above with the config / state split, variant resolution, live overrides, entity status tracking, transition change detection, `SceneService` with load / exit persistence, `scenestore` adapters for file storage and the database, and tests for each. `SceneService` is wired in `components` with the instance's single room (`rooms/room.yaml`, `scenestore.RoomID`; a missing room file is an empty room) and saves the active scene on `BeforeShutdown`. Paired devices (`application.DeviceService`) are registered in the database and can be bound to a target, those bindings are merged into the room when it is read. Battle map format v0 (`scenes.BattleMap`, [battle-maps.md](../configuration/battle-maps.md)) with an example scene in `docs/examples/battlemap`. The screen driver (`infrastructure/outputs/screen`) turns a `ScreenInstruction` into screen state (view, asset URL, and for battle maps the grid settings, layers, visible entities and instance groups) and pushes it to the device's screen; screens are keyed by device ID. The client draws it with the layer system in `client/src/lib/2d/layers`. `scenes/v1.SceneService` (ConnectRPC) lists scenes, activates them, switches variant, returns the active scene with its entities, and reveals / hides / spawns / removes / moves entities resets a scene to its config, and adjusts lights, music and custom presets live (`Adjust`, `ClearAdjustment`); the GM view (`/views/game-master/`) has the light, music and preset controls, the entity controls and a reset button per scene. Fog of war over battle maps, revealed by the GM from the screen, is kept in the scene state and filtered per connection. Token positions and a camera per target are kept in the scene state, and screens send token moves, pans and zooms over the screen WebSocket ([communication.md](./communication/websocket.md#supported-client-messages)), which are validated and sent to the screens of the scene without reloading the map. Scene and shared assets are served under `/assets/` with a content hash (`infrastructure/assets`), and the images and videos among them can be uploaded, listed, renamed and deleted (`assets/v1.AssetService` and an HTTP upload, see [communication.md](./communication/assets.md)) in the asset browser (`/views/game-master/assets/`). The [driver framework](#driver-framework) is in place with integration config sets and `DeviceMonitor` (device statuses in the GM view), and the MQTT driver (`infrastructure/outputs/mqtt`) delivers custom instructions, scene events and availability.
+**Implemented**: the domain model above with the config / state split, variant resolution, live overrides, entity status tracking, transition change detection, `SceneService` with load / exit persistence, `scenestore` adapters for file storage and the database, and tests for each. `SceneService` is wired in `components` with the instance's single room (`rooms/room.yaml`, `scenestore.RoomID`; a missing room file is an empty room) saves the active scene on `BeforeShutdown` and restores it on startup. Scene state is kept per campaign, with one [session](#campaigns-and-sessions) each. Paired devices (`application.DeviceService`) are registered in the database and can be bound to a target, those bindings are merged into the room when it is read. Battle map format v0 (`scenes.BattleMap`, [battle-maps.md](../configuration/battle-maps.md)) with an example scene in `docs/examples/battlemap`. The screen driver (`infrastructure/outputs/screen`) turns a `ScreenInstruction` into screen state (view, asset URL, and for battle maps the grid settings, layers, visible entities and instance groups) and pushes it to the device's screen; screens are keyed by device ID. The client draws it with the layer system in `client/src/lib/2d/layers`. `scenes/v1.SceneService` (ConnectRPC) lists scenes, activates them, switches variant, returns the active scene with its entities, and reveals / hides / spawns / removes / moves entities resets a scene to its config, and adjusts lights, music and custom presets live (`Adjust`, `ClearAdjustment`); the GM view (`/views/game-master/`) has the light, music and preset controls, the entity controls and a reset button per scene. Fog of war over battle maps, revealed by the GM from the screen, is kept in the scene state and filtered per connection. Token positions and a camera per target are kept in the scene state, and screens send token moves, pans and zooms over the screen WebSocket ([communication.md](./communication/websocket.md#supported-client-messages)), which are validated and sent to the screens of the scene without reloading the map. Scene and shared assets are served under `/assets/` with a content hash (`infrastructure/assets`), and the images and videos among them can be uploaded, listed, renamed and deleted (`assets/v1.AssetService` and an HTTP upload, see [communication.md](./communication/assets.md)) in the asset browser (`/views/game-master/assets/`). The [driver framework](#driver-framework) is in place with integration config sets and `DeviceMonitor` (device statuses in the GM view), and the MQTT driver (`infrastructure/outputs/mqtt`) delivers custom instructions, scene events and availability.
 
 **Not implemented yet**:
 
 - Battle map play: walls and other layer kinds ([M3](../openspec/README.md#m3--live-play-on-the-battle-map)). Only a GM can use the scene API; other users move only the tokens they control; paired devices can only pan and zoom. A spawned entity without a position isn't drawn until it is moved.
 - The `initiative` and `custom` overlays, and the `entities` overlay on views other than the battle map.
 - Authoring: no tooling or API to create / edit scene and room configs (files have to be written by hand). Their images and videos can be managed in the app, and `mechanus maps import` adds battle maps from Universal VTT files and from Dungeondraft's own map files, the latter drawn with textures that `mechanus maps import-assets` copies from an installed Dungeondraft.
-- Remembering which scene was active across a server restart.
+- Saving scene state during play, not only when a scene is loaded or exited ([`save-state-during-play`](../openspec/changes/save-state-during-play/)).
 - No drivers other than the screen and MQTT drivers: Hue, Matter, Home Assistant, Spotify, iTunes.
 - Device statuses are polled by the GM view, not pushed when a device drops out.
 - Handling of `Transition.Released`.
@@ -313,4 +329,4 @@ server/
 - Should variants be able to add / remove / reveal entities (an ambush at night), or only change outputs?
 - Should transitions between specific variants be restricted or have their own timing, or is per-instruction fade enough?
 - Player views: does a player's personal screen get a target per player, or a role-based view derived from the battle map?
-- Should old states be kept per session? (A scene's state can be reset to its config with `Reset`; only the latest state is kept.)
+- Should old states be kept per session? (A scene's state can be reset to its config with `Reset`; only the latest state per campaign is kept.)

@@ -23,6 +23,11 @@ const SPY = "#dc2626";
 // they changed
 test.describe.configure({ mode: "serial" });
 
+// Scenes are played by a campaign, so one is selected before anything is activated
+test.beforeAll(async ({ request }) => {
+  await Campaign.play(request, await apiLogin(request, User.createAdmin()));
+});
+
 type RGB = [number, number, number];
 
 /** The colours at the given screen positions, read from a screenshot of the canvas as the user sees it. */
@@ -298,6 +303,51 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
     });
   });
   // Here rather than in general/, as the tests in this file are the ones that activate scenes
+  test("the GM switches campaign and back, each keeps its own scene state", async ({ page, request }) => {
+    test.setTimeout(60000);
+    const first = await Campaign.create(request, token);
+    const second = await Campaign.create(request, token);
+    await login(page, User.createAdmin());
+    await page.goto("/views/game-master/");
+    const switcher = page.getByTestId("campaign-switcher");
+    const spy = page.getByTestId("entity-spy");
+    const activate = page.getByRole("button", { name: "Activate", exact: true });
+
+    async function switchTo(campaign: Campaign) {
+      await switcher.selectOption(campaign.id);
+      await expect(switcher).toBeEnabled();
+    }
+
+    async function activateExample() {
+      await callRPC(request, "scenes.v1.SceneService/Activate", { sceneId: SCENE }, token);
+      await page.reload();
+    }
+
+    await test.step("by revealing the spy in the first campaign", async () => {
+      await switchTo(first);
+      await expect(spy).toBeHidden();
+      await expect(activate.first()).toBeEnabled();
+      await activateExample();
+      await spy.getByRole("button", { name: "Reveal" }).click();
+      await expect(spy).toContainText("Visible");
+    });
+
+    await test.step("the second campaign starts without a scene, and has a hidden spy of its own", async () => {
+      await switchTo(second);
+      await expect(spy).toBeHidden();
+      await activateExample();
+      await expect(spy).toContainText("Hidden");
+    });
+
+    await test.step("back in the first campaign its scene is resumed as it was left", async () => {
+      await switchTo(first);
+      await expect(spy).toContainText("Visible");
+      await page.reload();
+      await expect(switcher).toHaveValue(first.id);
+      await expect(spy).toContainText("Visible");
+    });
+  });
+
   test("the GM links an entity to a character", async ({ page, request }) => {
     const token = await apiLogin(request, User.createAdmin());
     await callRPC(request, "scenes.v1.SceneService/Activate", { sceneId: SCENE }, token);

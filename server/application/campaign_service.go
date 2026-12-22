@@ -17,12 +17,13 @@ var (
 
 // CampaignService provides operations for managing campaigns in the application.
 type CampaignService struct {
-	repo *repositories.CampaignRepository
+	repo     *repositories.CampaignRepository
+	onDelete []func(ctx context.Context, campaignId string)
 }
 
 // NewCampaignService creates a new CampaignService with the provided repository.
 func NewCampaignService(repo *repositories.CampaignRepository) *CampaignService {
-	return &CampaignService{repo}
+	return &CampaignService{repo: repo}
 }
 
 // Create creates a new campaign in the database.
@@ -66,9 +67,22 @@ func (s *CampaignService) Update(ctx context.Context, campaign *models.Campaign)
 	return s.repo.Update(ctx, campaign)
 }
 
+// OnDelete registers a function called after a campaign was deleted, so it can let go of it. Register while
+// wiring the application, before it serves requests.
+func (s *CampaignService) OnDelete(f func(ctx context.Context, campaignId string)) {
+	s.onDelete = append(s.onDelete, f)
+}
+
 // Delete soft deletes the campaign: it disappears from lookups and lists, but stays in the database.
 func (s *CampaignService) Delete(ctx context.Context, campaignId string) error {
-	return s.repo.Delete(ctx, campaignId)
+	if err := s.repo.Delete(ctx, campaignId); err != nil {
+		return err
+	}
+	for _, f := range s.onDelete {
+		f(ctx, campaignId)
+	}
+
+	return nil
 }
 
 // AddUsers adds a user to a campaign and updates the relationships in both objects.

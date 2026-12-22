@@ -9,6 +9,9 @@ option go_package = "github.com/DaanV2/mechanus/server/proto/scenes/v1;scenesv1"
 service SceneService {
   // List the scenes that can be activated
   rpc List(ListScenesRequest) returns (ListScenesResponse) {}
+  // Play another campaign: the active scene is saved and left, and the campaign's own scene is resumed, if it had one.
+  // Requires the gm role
+  rpc SwitchCampaign(SwitchCampaignRequest) returns (SwitchCampaignResponse) {}
   // Activate a scene (or switch variant when the scene is already active); the room's devices follow
   rpc Activate(ActivateSceneRequest) returns (ActivateSceneResponse) {}
   // Switch the variant of the active scene
@@ -56,6 +59,15 @@ message ConfigFileError {
   string message = 2; // What is wrong with it
 }
 
+message SwitchCampaignRequest {
+  string campaign_id = 1; // The campaign to play
+}
+
+message SwitchCampaignResponse {
+  optional ActiveScene active = 1; // The scene the campaign resumed, not set when it has none
+  repeated string device_errors = 2; // Devices that could not be instructed; the campaign is switched regardless
+}
+
 message ActivateSceneRequest {
   string scene_id = 1; // The scene to activate
   string variant_id = 2; // Optional variant to switch to, empty for the saved or default variant
@@ -79,6 +91,7 @@ message GetActiveSceneRequest {}
 
 message GetActiveSceneResponse {
   optional ActiveScene active = 1; // Not set when no scene is active
+  string campaign_id = 2; // The campaign being played, empty when none is selected
 }
 
 // A scene as configured by the GM

@@ -375,6 +375,102 @@ func (x *ConfigFileError) GetMessage() string {
 	return ""
 }
 
+type SwitchCampaignRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CampaignId    string                 `protobuf:"bytes,1,opt,name=campaign_id,json=campaignId,proto3" json:"campaign_id,omitempty"` // The campaign to play
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SwitchCampaignRequest) Reset() {
+	*x = SwitchCampaignRequest{}
+	mi := &file_scenes_v1_scenes_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SwitchCampaignRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SwitchCampaignRequest) ProtoMessage() {}
+
+func (x *SwitchCampaignRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_scenes_v1_scenes_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SwitchCampaignRequest.ProtoReflect.Descriptor instead.
+func (*SwitchCampaignRequest) Descriptor() ([]byte, []int) {
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *SwitchCampaignRequest) GetCampaignId() string {
+	if x != nil {
+		return x.CampaignId
+	}
+	return ""
+}
+
+type SwitchCampaignResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Active        *ActiveScene           `protobuf:"bytes,1,opt,name=active,proto3,oneof" json:"active,omitempty"`                           // The scene the campaign resumed, not set when it has none
+	DeviceErrors  []string               `protobuf:"bytes,2,rep,name=device_errors,json=deviceErrors,proto3" json:"device_errors,omitempty"` // Devices that could not be instructed; the campaign is switched regardless
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SwitchCampaignResponse) Reset() {
+	*x = SwitchCampaignResponse{}
+	mi := &file_scenes_v1_scenes_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SwitchCampaignResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SwitchCampaignResponse) ProtoMessage() {}
+
+func (x *SwitchCampaignResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_scenes_v1_scenes_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SwitchCampaignResponse.ProtoReflect.Descriptor instead.
+func (*SwitchCampaignResponse) Descriptor() ([]byte, []int) {
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *SwitchCampaignResponse) GetActive() *ActiveScene {
+	if x != nil {
+		return x.Active
+	}
+	return nil
+}
+
+func (x *SwitchCampaignResponse) GetDeviceErrors() []string {
+	if x != nil {
+		return x.DeviceErrors
+	}
+	return nil
+}
+
 type ActivateSceneRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SceneId       string                 `protobuf:"bytes,1,opt,name=scene_id,json=sceneId,proto3" json:"scene_id,omitempty"`       // The scene to activate
@@ -385,7 +481,7 @@ type ActivateSceneRequest struct {
 
 func (x *ActivateSceneRequest) Reset() {
 	*x = ActivateSceneRequest{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[3]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -397,7 +493,7 @@ func (x *ActivateSceneRequest) String() string {
 func (*ActivateSceneRequest) ProtoMessage() {}
 
 func (x *ActivateSceneRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[3]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -410,7 +506,7 @@ func (x *ActivateSceneRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ActivateSceneRequest.ProtoReflect.Descriptor instead.
 func (*ActivateSceneRequest) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{3}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ActivateSceneRequest) GetSceneId() string {
@@ -437,7 +533,7 @@ type ActivateSceneResponse struct {
 
 func (x *ActivateSceneResponse) Reset() {
 	*x = ActivateSceneResponse{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[4]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -449,7 +545,7 @@ func (x *ActivateSceneResponse) String() string {
 func (*ActivateSceneResponse) ProtoMessage() {}
 
 func (x *ActivateSceneResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[4]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -462,7 +558,7 @@ func (x *ActivateSceneResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ActivateSceneResponse.ProtoReflect.Descriptor instead.
 func (*ActivateSceneResponse) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{4}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ActivateSceneResponse) GetActive() *ActiveScene {
@@ -488,7 +584,7 @@ type SetVariantRequest struct {
 
 func (x *SetVariantRequest) Reset() {
 	*x = SetVariantRequest{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[5]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -500,7 +596,7 @@ func (x *SetVariantRequest) String() string {
 func (*SetVariantRequest) ProtoMessage() {}
 
 func (x *SetVariantRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[5]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -513,7 +609,7 @@ func (x *SetVariantRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetVariantRequest.ProtoReflect.Descriptor instead.
 func (*SetVariantRequest) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{5}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *SetVariantRequest) GetVariantId() string {
@@ -533,7 +629,7 @@ type SetVariantResponse struct {
 
 func (x *SetVariantResponse) Reset() {
 	*x = SetVariantResponse{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[6]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -545,7 +641,7 @@ func (x *SetVariantResponse) String() string {
 func (*SetVariantResponse) ProtoMessage() {}
 
 func (x *SetVariantResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[6]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -558,7 +654,7 @@ func (x *SetVariantResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetVariantResponse.ProtoReflect.Descriptor instead.
 func (*SetVariantResponse) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{6}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *SetVariantResponse) GetActive() *ActiveScene {
@@ -583,7 +679,7 @@ type GetActiveSceneRequest struct {
 
 func (x *GetActiveSceneRequest) Reset() {
 	*x = GetActiveSceneRequest{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[7]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -595,7 +691,7 @@ func (x *GetActiveSceneRequest) String() string {
 func (*GetActiveSceneRequest) ProtoMessage() {}
 
 func (x *GetActiveSceneRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[7]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -608,19 +704,20 @@ func (x *GetActiveSceneRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetActiveSceneRequest.ProtoReflect.Descriptor instead.
 func (*GetActiveSceneRequest) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{7}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{9}
 }
 
 type GetActiveSceneResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Active        *ActiveScene           `protobuf:"bytes,1,opt,name=active,proto3,oneof" json:"active,omitempty"` // Not set when no scene is active
+	Active        *ActiveScene           `protobuf:"bytes,1,opt,name=active,proto3,oneof" json:"active,omitempty"`                     // Not set when no scene is active
+	CampaignId    string                 `protobuf:"bytes,2,opt,name=campaign_id,json=campaignId,proto3" json:"campaign_id,omitempty"` // The campaign being played, empty when none is selected
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetActiveSceneResponse) Reset() {
 	*x = GetActiveSceneResponse{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[8]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -632,7 +729,7 @@ func (x *GetActiveSceneResponse) String() string {
 func (*GetActiveSceneResponse) ProtoMessage() {}
 
 func (x *GetActiveSceneResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[8]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -645,7 +742,7 @@ func (x *GetActiveSceneResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetActiveSceneResponse.ProtoReflect.Descriptor instead.
 func (*GetActiveSceneResponse) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{8}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *GetActiveSceneResponse) GetActive() *ActiveScene {
@@ -653,6 +750,13 @@ func (x *GetActiveSceneResponse) GetActive() *ActiveScene {
 		return x.Active
 	}
 	return nil
+}
+
+func (x *GetActiveSceneResponse) GetCampaignId() string {
+	if x != nil {
+		return x.CampaignId
+	}
+	return ""
 }
 
 // A scene as configured by the GM
@@ -669,7 +773,7 @@ type Scene struct {
 
 func (x *Scene) Reset() {
 	*x = Scene{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[9]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -681,7 +785,7 @@ func (x *Scene) String() string {
 func (*Scene) ProtoMessage() {}
 
 func (x *Scene) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[9]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -694,7 +798,7 @@ func (x *Scene) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Scene.ProtoReflect.Descriptor instead.
 func (*Scene) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{9}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *Scene) GetId() string {
@@ -744,7 +848,7 @@ type Variant struct {
 
 func (x *Variant) Reset() {
 	*x = Variant{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[10]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -756,7 +860,7 @@ func (x *Variant) String() string {
 func (*Variant) ProtoMessage() {}
 
 func (x *Variant) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[10]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -769,7 +873,7 @@ func (x *Variant) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Variant.ProtoReflect.Descriptor instead.
 func (*Variant) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{10}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *Variant) GetId() string {
@@ -809,7 +913,7 @@ type ActiveScene struct {
 
 func (x *ActiveScene) Reset() {
 	*x = ActiveScene{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[11]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -821,7 +925,7 @@ func (x *ActiveScene) String() string {
 func (*ActiveScene) ProtoMessage() {}
 
 func (x *ActiveScene) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[11]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -834,7 +938,7 @@ func (x *ActiveScene) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ActiveScene.ProtoReflect.Descriptor instead.
 func (*ActiveScene) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{11}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ActiveScene) GetScene() *Scene {
@@ -904,7 +1008,7 @@ type LayerGroup struct {
 
 func (x *LayerGroup) Reset() {
 	*x = LayerGroup{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[12]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -916,7 +1020,7 @@ func (x *LayerGroup) String() string {
 func (*LayerGroup) ProtoMessage() {}
 
 func (x *LayerGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[12]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -929,7 +1033,7 @@ func (x *LayerGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LayerGroup.ProtoReflect.Descriptor instead.
 func (*LayerGroup) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{12}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *LayerGroup) GetName() string {
@@ -956,7 +1060,7 @@ type SetLayerGroupVisibleRequest struct {
 
 func (x *SetLayerGroupVisibleRequest) Reset() {
 	*x = SetLayerGroupVisibleRequest{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[13]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -968,7 +1072,7 @@ func (x *SetLayerGroupVisibleRequest) String() string {
 func (*SetLayerGroupVisibleRequest) ProtoMessage() {}
 
 func (x *SetLayerGroupVisibleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[13]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -981,7 +1085,7 @@ func (x *SetLayerGroupVisibleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetLayerGroupVisibleRequest.ProtoReflect.Descriptor instead.
 func (*SetLayerGroupVisibleRequest) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{13}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *SetLayerGroupVisibleRequest) GetGroup() string {
@@ -1008,7 +1112,7 @@ type SetLayerGroupVisibleResponse struct {
 
 func (x *SetLayerGroupVisibleResponse) Reset() {
 	*x = SetLayerGroupVisibleResponse{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[14]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1020,7 +1124,7 @@ func (x *SetLayerGroupVisibleResponse) String() string {
 func (*SetLayerGroupVisibleResponse) ProtoMessage() {}
 
 func (x *SetLayerGroupVisibleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[14]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1033,7 +1137,7 @@ func (x *SetLayerGroupVisibleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetLayerGroupVisibleResponse.ProtoReflect.Descriptor instead.
 func (*SetLayerGroupVisibleResponse) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{14}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *SetLayerGroupVisibleResponse) GetActive() *ActiveScene {
@@ -1060,7 +1164,7 @@ type SetEntityHiddenRequest struct {
 
 func (x *SetEntityHiddenRequest) Reset() {
 	*x = SetEntityHiddenRequest{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[15]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1072,7 +1176,7 @@ func (x *SetEntityHiddenRequest) String() string {
 func (*SetEntityHiddenRequest) ProtoMessage() {}
 
 func (x *SetEntityHiddenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[15]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1085,7 +1189,7 @@ func (x *SetEntityHiddenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetEntityHiddenRequest.ProtoReflect.Descriptor instead.
 func (*SetEntityHiddenRequest) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{15}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *SetEntityHiddenRequest) GetEntityId() string {
@@ -1112,7 +1216,7 @@ type SetEntityHiddenResponse struct {
 
 func (x *SetEntityHiddenResponse) Reset() {
 	*x = SetEntityHiddenResponse{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[16]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1124,7 +1228,7 @@ func (x *SetEntityHiddenResponse) String() string {
 func (*SetEntityHiddenResponse) ProtoMessage() {}
 
 func (x *SetEntityHiddenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[16]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1137,7 +1241,7 @@ func (x *SetEntityHiddenResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetEntityHiddenResponse.ProtoReflect.Descriptor instead.
 func (*SetEntityHiddenResponse) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{16}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *SetEntityHiddenResponse) GetActive() *ActiveScene {
@@ -1167,7 +1271,7 @@ type SpawnEntityRequest struct {
 
 func (x *SpawnEntityRequest) Reset() {
 	*x = SpawnEntityRequest{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[17]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1179,7 +1283,7 @@ func (x *SpawnEntityRequest) String() string {
 func (*SpawnEntityRequest) ProtoMessage() {}
 
 func (x *SpawnEntityRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[17]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1192,7 +1296,7 @@ func (x *SpawnEntityRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SpawnEntityRequest.ProtoReflect.Descriptor instead.
 func (*SpawnEntityRequest) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{17}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *SpawnEntityRequest) GetEntityId() string {
@@ -1240,7 +1344,7 @@ type SpawnEntityResponse struct {
 
 func (x *SpawnEntityResponse) Reset() {
 	*x = SpawnEntityResponse{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[18]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1252,7 +1356,7 @@ func (x *SpawnEntityResponse) String() string {
 func (*SpawnEntityResponse) ProtoMessage() {}
 
 func (x *SpawnEntityResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[18]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1265,7 +1369,7 @@ func (x *SpawnEntityResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SpawnEntityResponse.ProtoReflect.Descriptor instead.
 func (*SpawnEntityResponse) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{18}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *SpawnEntityResponse) GetActive() *ActiveScene {
@@ -1291,7 +1395,7 @@ type RemoveEntityRequest struct {
 
 func (x *RemoveEntityRequest) Reset() {
 	*x = RemoveEntityRequest{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[19]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1303,7 +1407,7 @@ func (x *RemoveEntityRequest) String() string {
 func (*RemoveEntityRequest) ProtoMessage() {}
 
 func (x *RemoveEntityRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[19]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1316,7 +1420,7 @@ func (x *RemoveEntityRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveEntityRequest.ProtoReflect.Descriptor instead.
 func (*RemoveEntityRequest) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{19}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *RemoveEntityRequest) GetEntityId() string {
@@ -1336,7 +1440,7 @@ type RemoveEntityResponse struct {
 
 func (x *RemoveEntityResponse) Reset() {
 	*x = RemoveEntityResponse{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[20]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1348,7 +1452,7 @@ func (x *RemoveEntityResponse) String() string {
 func (*RemoveEntityResponse) ProtoMessage() {}
 
 func (x *RemoveEntityResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[20]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1361,7 +1465,7 @@ func (x *RemoveEntityResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveEntityResponse.ProtoReflect.Descriptor instead.
 func (*RemoveEntityResponse) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{20}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *RemoveEntityResponse) GetActive() *ActiveScene {
@@ -1388,7 +1492,7 @@ type MoveEntityRequest struct {
 
 func (x *MoveEntityRequest) Reset() {
 	*x = MoveEntityRequest{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[21]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1400,7 +1504,7 @@ func (x *MoveEntityRequest) String() string {
 func (*MoveEntityRequest) ProtoMessage() {}
 
 func (x *MoveEntityRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[21]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1413,7 +1517,7 @@ func (x *MoveEntityRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MoveEntityRequest.ProtoReflect.Descriptor instead.
 func (*MoveEntityRequest) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{21}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *MoveEntityRequest) GetEntityId() string {
@@ -1440,7 +1544,7 @@ type MoveEntityResponse struct {
 
 func (x *MoveEntityResponse) Reset() {
 	*x = MoveEntityResponse{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[22]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1452,7 +1556,7 @@ func (x *MoveEntityResponse) String() string {
 func (*MoveEntityResponse) ProtoMessage() {}
 
 func (x *MoveEntityResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[22]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1465,7 +1569,7 @@ func (x *MoveEntityResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MoveEntityResponse.ProtoReflect.Descriptor instead.
 func (*MoveEntityResponse) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{22}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *MoveEntityResponse) GetActive() *ActiveScene {
@@ -1491,7 +1595,7 @@ type ResetSceneRequest struct {
 
 func (x *ResetSceneRequest) Reset() {
 	*x = ResetSceneRequest{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[23]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1503,7 +1607,7 @@ func (x *ResetSceneRequest) String() string {
 func (*ResetSceneRequest) ProtoMessage() {}
 
 func (x *ResetSceneRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[23]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1516,7 +1620,7 @@ func (x *ResetSceneRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResetSceneRequest.ProtoReflect.Descriptor instead.
 func (*ResetSceneRequest) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{23}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ResetSceneRequest) GetSceneId() string {
@@ -1536,7 +1640,7 @@ type ResetSceneResponse struct {
 
 func (x *ResetSceneResponse) Reset() {
 	*x = ResetSceneResponse{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[24]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1548,7 +1652,7 @@ func (x *ResetSceneResponse) String() string {
 func (*ResetSceneResponse) ProtoMessage() {}
 
 func (x *ResetSceneResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[24]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1561,7 +1665,7 @@ func (x *ResetSceneResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResetSceneResponse.ProtoReflect.Descriptor instead.
 func (*ResetSceneResponse) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{24}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *ResetSceneResponse) GetActive() *ActiveScene {
@@ -1589,7 +1693,7 @@ type SetEntityCharacterRequest struct {
 
 func (x *SetEntityCharacterRequest) Reset() {
 	*x = SetEntityCharacterRequest{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[25]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1601,7 +1705,7 @@ func (x *SetEntityCharacterRequest) String() string {
 func (*SetEntityCharacterRequest) ProtoMessage() {}
 
 func (x *SetEntityCharacterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[25]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1614,7 +1718,7 @@ func (x *SetEntityCharacterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetEntityCharacterRequest.ProtoReflect.Descriptor instead.
 func (*SetEntityCharacterRequest) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{25}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *SetEntityCharacterRequest) GetEntityId() string {
@@ -1641,7 +1745,7 @@ type SetEntityCharacterResponse struct {
 
 func (x *SetEntityCharacterResponse) Reset() {
 	*x = SetEntityCharacterResponse{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[26]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1653,7 +1757,7 @@ func (x *SetEntityCharacterResponse) String() string {
 func (*SetEntityCharacterResponse) ProtoMessage() {}
 
 func (x *SetEntityCharacterResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[26]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1666,7 +1770,7 @@ func (x *SetEntityCharacterResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetEntityCharacterResponse.ProtoReflect.Descriptor instead.
 func (*SetEntityCharacterResponse) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{26}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *SetEntityCharacterResponse) GetActive() *ActiveScene {
@@ -1699,7 +1803,7 @@ type Entity struct {
 
 func (x *Entity) Reset() {
 	*x = Entity{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[27]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1711,7 +1815,7 @@ func (x *Entity) String() string {
 func (*Entity) ProtoMessage() {}
 
 func (x *Entity) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[27]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1724,7 +1828,7 @@ func (x *Entity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Entity.ProtoReflect.Descriptor instead.
 func (*Entity) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{27}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *Entity) GetId() string {
@@ -1787,7 +1891,7 @@ type Position struct {
 
 func (x *Position) Reset() {
 	*x = Position{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[28]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1799,7 +1903,7 @@ func (x *Position) String() string {
 func (*Position) ProtoMessage() {}
 
 func (x *Position) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[28]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1812,7 +1916,7 @@ func (x *Position) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Position.ProtoReflect.Descriptor instead.
 func (*Position) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{28}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *Position) GetX() float64 {
@@ -1837,7 +1941,7 @@ type ListDeviceStatusesRequest struct {
 
 func (x *ListDeviceStatusesRequest) Reset() {
 	*x = ListDeviceStatusesRequest{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[29]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1849,7 +1953,7 @@ func (x *ListDeviceStatusesRequest) String() string {
 func (*ListDeviceStatusesRequest) ProtoMessage() {}
 
 func (x *ListDeviceStatusesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[29]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1862,7 +1966,7 @@ func (x *ListDeviceStatusesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDeviceStatusesRequest.ProtoReflect.Descriptor instead.
 func (*ListDeviceStatusesRequest) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{29}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{31}
 }
 
 type ListDeviceStatusesResponse struct {
@@ -1874,7 +1978,7 @@ type ListDeviceStatusesResponse struct {
 
 func (x *ListDeviceStatusesResponse) Reset() {
 	*x = ListDeviceStatusesResponse{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[30]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1886,7 +1990,7 @@ func (x *ListDeviceStatusesResponse) String() string {
 func (*ListDeviceStatusesResponse) ProtoMessage() {}
 
 func (x *ListDeviceStatusesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[30]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1899,7 +2003,7 @@ func (x *ListDeviceStatusesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDeviceStatusesResponse.ProtoReflect.Descriptor instead.
 func (*ListDeviceStatusesResponse) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{30}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *ListDeviceStatusesResponse) GetDevices() []*DeviceStatus {
@@ -1927,7 +2031,7 @@ type DeviceStatus struct {
 
 func (x *DeviceStatus) Reset() {
 	*x = DeviceStatus{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[31]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1939,7 +2043,7 @@ func (x *DeviceStatus) String() string {
 func (*DeviceStatus) ProtoMessage() {}
 
 func (x *DeviceStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[31]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1952,7 +2056,7 @@ func (x *DeviceStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeviceStatus.ProtoReflect.Descriptor instead.
 func (*DeviceStatus) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{31}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *DeviceStatus) GetDeviceId() string {
@@ -2028,7 +2132,7 @@ type SetEntityControllersRequest struct {
 
 func (x *SetEntityControllersRequest) Reset() {
 	*x = SetEntityControllersRequest{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[32]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2040,7 +2144,7 @@ func (x *SetEntityControllersRequest) String() string {
 func (*SetEntityControllersRequest) ProtoMessage() {}
 
 func (x *SetEntityControllersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[32]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2053,7 +2157,7 @@ func (x *SetEntityControllersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetEntityControllersRequest.ProtoReflect.Descriptor instead.
 func (*SetEntityControllersRequest) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{32}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *SetEntityControllersRequest) GetEntityId() string {
@@ -2080,7 +2184,7 @@ type SetEntityControllersResponse struct {
 
 func (x *SetEntityControllersResponse) Reset() {
 	*x = SetEntityControllersResponse{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[33]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2092,7 +2196,7 @@ func (x *SetEntityControllersResponse) String() string {
 func (*SetEntityControllersResponse) ProtoMessage() {}
 
 func (x *SetEntityControllersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[33]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2105,7 +2209,7 @@ func (x *SetEntityControllersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetEntityControllersResponse.ProtoReflect.Descriptor instead.
 func (*SetEntityControllersResponse) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{33}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *SetEntityControllersResponse) GetActive() *ActiveScene {
@@ -2131,7 +2235,7 @@ type SetMovementLockRequest struct {
 
 func (x *SetMovementLockRequest) Reset() {
 	*x = SetMovementLockRequest{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[34]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2143,7 +2247,7 @@ func (x *SetMovementLockRequest) String() string {
 func (*SetMovementLockRequest) ProtoMessage() {}
 
 func (x *SetMovementLockRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[34]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2156,7 +2260,7 @@ func (x *SetMovementLockRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetMovementLockRequest.ProtoReflect.Descriptor instead.
 func (*SetMovementLockRequest) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{34}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *SetMovementLockRequest) GetLocked() bool {
@@ -2176,7 +2280,7 @@ type SetMovementLockResponse struct {
 
 func (x *SetMovementLockResponse) Reset() {
 	*x = SetMovementLockResponse{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[35]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2188,7 +2292,7 @@ func (x *SetMovementLockResponse) String() string {
 func (*SetMovementLockResponse) ProtoMessage() {}
 
 func (x *SetMovementLockResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[35]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2201,7 +2305,7 @@ func (x *SetMovementLockResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetMovementLockResponse.ProtoReflect.Descriptor instead.
 func (*SetMovementLockResponse) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{35}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *SetMovementLockResponse) GetActive() *ActiveScene {
@@ -2232,7 +2336,7 @@ type LightTarget struct {
 
 func (x *LightTarget) Reset() {
 	*x = LightTarget{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[36]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2244,7 +2348,7 @@ func (x *LightTarget) String() string {
 func (*LightTarget) ProtoMessage() {}
 
 func (x *LightTarget) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[36]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2257,7 +2361,7 @@ func (x *LightTarget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LightTarget.ProtoReflect.Descriptor instead.
 func (*LightTarget) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{36}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *LightTarget) GetTarget() string {
@@ -2309,7 +2413,7 @@ type MusicTarget struct {
 
 func (x *MusicTarget) Reset() {
 	*x = MusicTarget{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[37]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2321,7 +2425,7 @@ func (x *MusicTarget) String() string {
 func (*MusicTarget) ProtoMessage() {}
 
 func (x *MusicTarget) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[37]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2334,7 +2438,7 @@ func (x *MusicTarget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MusicTarget.ProtoReflect.Descriptor instead.
 func (*MusicTarget) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{37}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *MusicTarget) GetTarget() string {
@@ -2384,7 +2488,7 @@ type CustomTarget struct {
 
 func (x *CustomTarget) Reset() {
 	*x = CustomTarget{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[38]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2396,7 +2500,7 @@ func (x *CustomTarget) String() string {
 func (*CustomTarget) ProtoMessage() {}
 
 func (x *CustomTarget) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[38]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2409,7 +2513,7 @@ func (x *CustomTarget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CustomTarget.ProtoReflect.Descriptor instead.
 func (*CustomTarget) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{38}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *CustomTarget) GetTarget() string {
@@ -2445,7 +2549,7 @@ type Preset struct {
 
 func (x *Preset) Reset() {
 	*x = Preset{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[39]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2457,7 +2561,7 @@ func (x *Preset) String() string {
 func (*Preset) ProtoMessage() {}
 
 func (x *Preset) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[39]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2470,7 +2574,7 @@ func (x *Preset) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Preset.ProtoReflect.Descriptor instead.
 func (*Preset) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{39}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *Preset) GetId() string {
@@ -2507,7 +2611,7 @@ type LightAdjustment struct {
 
 func (x *LightAdjustment) Reset() {
 	*x = LightAdjustment{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[40]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2519,7 +2623,7 @@ func (x *LightAdjustment) String() string {
 func (*LightAdjustment) ProtoMessage() {}
 
 func (x *LightAdjustment) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[40]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2532,7 +2636,7 @@ func (x *LightAdjustment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LightAdjustment.ProtoReflect.Descriptor instead.
 func (*LightAdjustment) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{40}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *LightAdjustment) GetTarget() string {
@@ -2575,7 +2679,7 @@ type MusicAdjustment struct {
 
 func (x *MusicAdjustment) Reset() {
 	*x = MusicAdjustment{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[41]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2587,7 +2691,7 @@ func (x *MusicAdjustment) String() string {
 func (*MusicAdjustment) ProtoMessage() {}
 
 func (x *MusicAdjustment) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[41]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2600,7 +2704,7 @@ func (x *MusicAdjustment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MusicAdjustment.ProtoReflect.Descriptor instead.
 func (*MusicAdjustment) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{41}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *MusicAdjustment) GetTarget() string {
@@ -2638,7 +2742,7 @@ type AdjustRequest struct {
 
 func (x *AdjustRequest) Reset() {
 	*x = AdjustRequest{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[42]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2650,7 +2754,7 @@ func (x *AdjustRequest) String() string {
 func (*AdjustRequest) ProtoMessage() {}
 
 func (x *AdjustRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[42]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2663,7 +2767,7 @@ func (x *AdjustRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdjustRequest.ProtoReflect.Descriptor instead.
 func (*AdjustRequest) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{42}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *AdjustRequest) GetAdjustment() isAdjustRequest_Adjustment {
@@ -2732,7 +2836,7 @@ type AdjustResponse struct {
 
 func (x *AdjustResponse) Reset() {
 	*x = AdjustResponse{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[43]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2744,7 +2848,7 @@ func (x *AdjustResponse) String() string {
 func (*AdjustResponse) ProtoMessage() {}
 
 func (x *AdjustResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[43]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2757,7 +2861,7 @@ func (x *AdjustResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdjustResponse.ProtoReflect.Descriptor instead.
 func (*AdjustResponse) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{43}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *AdjustResponse) GetActive() *ActiveScene {
@@ -2784,7 +2888,7 @@ type ClearAdjustmentRequest struct {
 
 func (x *ClearAdjustmentRequest) Reset() {
 	*x = ClearAdjustmentRequest{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[44]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2796,7 +2900,7 @@ func (x *ClearAdjustmentRequest) String() string {
 func (*ClearAdjustmentRequest) ProtoMessage() {}
 
 func (x *ClearAdjustmentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[44]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2809,7 +2913,7 @@ func (x *ClearAdjustmentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClearAdjustmentRequest.ProtoReflect.Descriptor instead.
 func (*ClearAdjustmentRequest) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{44}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *ClearAdjustmentRequest) GetKind() TargetKind {
@@ -2836,7 +2940,7 @@ type ClearAdjustmentResponse struct {
 
 func (x *ClearAdjustmentResponse) Reset() {
 	*x = ClearAdjustmentResponse{}
-	mi := &file_scenes_v1_scenes_proto_msgTypes[45]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2848,7 +2952,7 @@ func (x *ClearAdjustmentResponse) String() string {
 func (*ClearAdjustmentResponse) ProtoMessage() {}
 
 func (x *ClearAdjustmentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_scenes_proto_msgTypes[45]
+	mi := &file_scenes_v1_scenes_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2861,7 +2965,7 @@ func (x *ClearAdjustmentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClearAdjustmentResponse.ProtoReflect.Descriptor instead.
 func (*ClearAdjustmentResponse) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{45}
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *ClearAdjustmentResponse) GetActive() *ActiveScene {
@@ -2889,7 +2993,14 @@ const file_scenes_v1_scenes_proto_rawDesc = "" +
 	"\rconfig_errors\x18\x02 \x03(\v2\x1a.scenes.v1.ConfigFileErrorR\fconfigErrors\"?\n" +
 	"\x0fConfigFileError\x12\x12\n" +
 	"\x04file\x18\x01 \x01(\tR\x04file\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\"P\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\"8\n" +
+	"\x15SwitchCampaignRequest\x12\x1f\n" +
+	"\vcampaign_id\x18\x01 \x01(\tR\n" +
+	"campaignId\"}\n" +
+	"\x16SwitchCampaignResponse\x123\n" +
+	"\x06active\x18\x01 \x01(\v2\x16.scenes.v1.ActiveSceneH\x00R\x06active\x88\x01\x01\x12#\n" +
+	"\rdevice_errors\x18\x02 \x03(\tR\fdeviceErrorsB\t\n" +
+	"\a_active\"P\n" +
 	"\x14ActivateSceneRequest\x12\x19\n" +
 	"\bscene_id\x18\x01 \x01(\tR\asceneId\x12\x1d\n" +
 	"\n" +
@@ -2903,9 +3014,11 @@ const file_scenes_v1_scenes_proto_rawDesc = "" +
 	"\x12SetVariantResponse\x12.\n" +
 	"\x06active\x18\x01 \x01(\v2\x16.scenes.v1.ActiveSceneR\x06active\x12#\n" +
 	"\rdevice_errors\x18\x02 \x03(\tR\fdeviceErrors\"\x17\n" +
-	"\x15GetActiveSceneRequest\"X\n" +
+	"\x15GetActiveSceneRequest\"y\n" +
 	"\x16GetActiveSceneResponse\x123\n" +
-	"\x06active\x18\x01 \x01(\v2\x16.scenes.v1.ActiveSceneH\x00R\x06active\x88\x01\x01B\t\n" +
+	"\x06active\x18\x01 \x01(\v2\x16.scenes.v1.ActiveSceneH\x00R\x06active\x88\x01\x01\x12\x1f\n" +
+	"\vcampaign_id\x18\x02 \x01(\tR\n" +
+	"campaignIdB\t\n" +
 	"\a_active\"\xa6\x01\n" +
 	"\x05Scene\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
@@ -3090,10 +3203,10 @@ const file_scenes_v1_scenes_proto_rawDesc = "" +
 	"\x17TARGET_KIND_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11TARGET_KIND_LIGHT\x10\x01\x12\x15\n" +
 	"\x11TARGET_KIND_MUSIC\x10\x02\x12\x16\n" +
-	"\x12TARGET_KIND_CUSTOM\x10\x032\xf4\n" +
-	"\n" +
+	"\x12TARGET_KIND_CUSTOM\x10\x032\xcd\v\n" +
 	"\fSceneService\x12E\n" +
-	"\x04List\x12\x1c.scenes.v1.ListScenesRequest\x1a\x1d.scenes.v1.ListScenesResponse\"\x00\x12O\n" +
+	"\x04List\x12\x1c.scenes.v1.ListScenesRequest\x1a\x1d.scenes.v1.ListScenesResponse\"\x00\x12W\n" +
+	"\x0eSwitchCampaign\x12 .scenes.v1.SwitchCampaignRequest\x1a!.scenes.v1.SwitchCampaignResponse\"\x00\x12O\n" +
 	"\bActivate\x12\x1f.scenes.v1.ActivateSceneRequest\x1a .scenes.v1.ActivateSceneResponse\"\x00\x12K\n" +
 	"\n" +
 	"SetVariant\x12\x1c.scenes.v1.SetVariantRequest\x1a\x1d.scenes.v1.SetVariantResponse\"\x00\x12R\n" +
@@ -3125,7 +3238,7 @@ func file_scenes_v1_scenes_proto_rawDescGZIP() []byte {
 }
 
 var file_scenes_v1_scenes_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_scenes_v1_scenes_proto_msgTypes = make([]protoimpl.MessageInfo, 47)
+var file_scenes_v1_scenes_proto_msgTypes = make([]protoimpl.MessageInfo, 49)
 var file_scenes_v1_scenes_proto_goTypes = []any{
 	(EntityKind)(0),                      // 0: scenes.v1.EntityKind
 	(DeviceState)(0),                     // 1: scenes.v1.DeviceState
@@ -3134,128 +3247,133 @@ var file_scenes_v1_scenes_proto_goTypes = []any{
 	(*ListScenesRequest)(nil),            // 4: scenes.v1.ListScenesRequest
 	(*ListScenesResponse)(nil),           // 5: scenes.v1.ListScenesResponse
 	(*ConfigFileError)(nil),              // 6: scenes.v1.ConfigFileError
-	(*ActivateSceneRequest)(nil),         // 7: scenes.v1.ActivateSceneRequest
-	(*ActivateSceneResponse)(nil),        // 8: scenes.v1.ActivateSceneResponse
-	(*SetVariantRequest)(nil),            // 9: scenes.v1.SetVariantRequest
-	(*SetVariantResponse)(nil),           // 10: scenes.v1.SetVariantResponse
-	(*GetActiveSceneRequest)(nil),        // 11: scenes.v1.GetActiveSceneRequest
-	(*GetActiveSceneResponse)(nil),       // 12: scenes.v1.GetActiveSceneResponse
-	(*Scene)(nil),                        // 13: scenes.v1.Scene
-	(*Variant)(nil),                      // 14: scenes.v1.Variant
-	(*ActiveScene)(nil),                  // 15: scenes.v1.ActiveScene
-	(*LayerGroup)(nil),                   // 16: scenes.v1.LayerGroup
-	(*SetLayerGroupVisibleRequest)(nil),  // 17: scenes.v1.SetLayerGroupVisibleRequest
-	(*SetLayerGroupVisibleResponse)(nil), // 18: scenes.v1.SetLayerGroupVisibleResponse
-	(*SetEntityHiddenRequest)(nil),       // 19: scenes.v1.SetEntityHiddenRequest
-	(*SetEntityHiddenResponse)(nil),      // 20: scenes.v1.SetEntityHiddenResponse
-	(*SpawnEntityRequest)(nil),           // 21: scenes.v1.SpawnEntityRequest
-	(*SpawnEntityResponse)(nil),          // 22: scenes.v1.SpawnEntityResponse
-	(*RemoveEntityRequest)(nil),          // 23: scenes.v1.RemoveEntityRequest
-	(*RemoveEntityResponse)(nil),         // 24: scenes.v1.RemoveEntityResponse
-	(*MoveEntityRequest)(nil),            // 25: scenes.v1.MoveEntityRequest
-	(*MoveEntityResponse)(nil),           // 26: scenes.v1.MoveEntityResponse
-	(*ResetSceneRequest)(nil),            // 27: scenes.v1.ResetSceneRequest
-	(*ResetSceneResponse)(nil),           // 28: scenes.v1.ResetSceneResponse
-	(*SetEntityCharacterRequest)(nil),    // 29: scenes.v1.SetEntityCharacterRequest
-	(*SetEntityCharacterResponse)(nil),   // 30: scenes.v1.SetEntityCharacterResponse
-	(*Entity)(nil),                       // 31: scenes.v1.Entity
-	(*Position)(nil),                     // 32: scenes.v1.Position
-	(*ListDeviceStatusesRequest)(nil),    // 33: scenes.v1.ListDeviceStatusesRequest
-	(*ListDeviceStatusesResponse)(nil),   // 34: scenes.v1.ListDeviceStatusesResponse
-	(*DeviceStatus)(nil),                 // 35: scenes.v1.DeviceStatus
-	(*SetEntityControllersRequest)(nil),  // 36: scenes.v1.SetEntityControllersRequest
-	(*SetEntityControllersResponse)(nil), // 37: scenes.v1.SetEntityControllersResponse
-	(*SetMovementLockRequest)(nil),       // 38: scenes.v1.SetMovementLockRequest
-	(*SetMovementLockResponse)(nil),      // 39: scenes.v1.SetMovementLockResponse
-	(*LightTarget)(nil),                  // 40: scenes.v1.LightTarget
-	(*MusicTarget)(nil),                  // 41: scenes.v1.MusicTarget
-	(*CustomTarget)(nil),                 // 42: scenes.v1.CustomTarget
-	(*Preset)(nil),                       // 43: scenes.v1.Preset
-	(*LightAdjustment)(nil),              // 44: scenes.v1.LightAdjustment
-	(*MusicAdjustment)(nil),              // 45: scenes.v1.MusicAdjustment
-	(*AdjustRequest)(nil),                // 46: scenes.v1.AdjustRequest
-	(*AdjustResponse)(nil),               // 47: scenes.v1.AdjustResponse
-	(*ClearAdjustmentRequest)(nil),       // 48: scenes.v1.ClearAdjustmentRequest
-	(*ClearAdjustmentResponse)(nil),      // 49: scenes.v1.ClearAdjustmentResponse
-	nil,                                  // 50: scenes.v1.Variant.TagsEntry
-	(*timestamppb.Timestamp)(nil),        // 51: google.protobuf.Timestamp
+	(*SwitchCampaignRequest)(nil),        // 7: scenes.v1.SwitchCampaignRequest
+	(*SwitchCampaignResponse)(nil),       // 8: scenes.v1.SwitchCampaignResponse
+	(*ActivateSceneRequest)(nil),         // 9: scenes.v1.ActivateSceneRequest
+	(*ActivateSceneResponse)(nil),        // 10: scenes.v1.ActivateSceneResponse
+	(*SetVariantRequest)(nil),            // 11: scenes.v1.SetVariantRequest
+	(*SetVariantResponse)(nil),           // 12: scenes.v1.SetVariantResponse
+	(*GetActiveSceneRequest)(nil),        // 13: scenes.v1.GetActiveSceneRequest
+	(*GetActiveSceneResponse)(nil),       // 14: scenes.v1.GetActiveSceneResponse
+	(*Scene)(nil),                        // 15: scenes.v1.Scene
+	(*Variant)(nil),                      // 16: scenes.v1.Variant
+	(*ActiveScene)(nil),                  // 17: scenes.v1.ActiveScene
+	(*LayerGroup)(nil),                   // 18: scenes.v1.LayerGroup
+	(*SetLayerGroupVisibleRequest)(nil),  // 19: scenes.v1.SetLayerGroupVisibleRequest
+	(*SetLayerGroupVisibleResponse)(nil), // 20: scenes.v1.SetLayerGroupVisibleResponse
+	(*SetEntityHiddenRequest)(nil),       // 21: scenes.v1.SetEntityHiddenRequest
+	(*SetEntityHiddenResponse)(nil),      // 22: scenes.v1.SetEntityHiddenResponse
+	(*SpawnEntityRequest)(nil),           // 23: scenes.v1.SpawnEntityRequest
+	(*SpawnEntityResponse)(nil),          // 24: scenes.v1.SpawnEntityResponse
+	(*RemoveEntityRequest)(nil),          // 25: scenes.v1.RemoveEntityRequest
+	(*RemoveEntityResponse)(nil),         // 26: scenes.v1.RemoveEntityResponse
+	(*MoveEntityRequest)(nil),            // 27: scenes.v1.MoveEntityRequest
+	(*MoveEntityResponse)(nil),           // 28: scenes.v1.MoveEntityResponse
+	(*ResetSceneRequest)(nil),            // 29: scenes.v1.ResetSceneRequest
+	(*ResetSceneResponse)(nil),           // 30: scenes.v1.ResetSceneResponse
+	(*SetEntityCharacterRequest)(nil),    // 31: scenes.v1.SetEntityCharacterRequest
+	(*SetEntityCharacterResponse)(nil),   // 32: scenes.v1.SetEntityCharacterResponse
+	(*Entity)(nil),                       // 33: scenes.v1.Entity
+	(*Position)(nil),                     // 34: scenes.v1.Position
+	(*ListDeviceStatusesRequest)(nil),    // 35: scenes.v1.ListDeviceStatusesRequest
+	(*ListDeviceStatusesResponse)(nil),   // 36: scenes.v1.ListDeviceStatusesResponse
+	(*DeviceStatus)(nil),                 // 37: scenes.v1.DeviceStatus
+	(*SetEntityControllersRequest)(nil),  // 38: scenes.v1.SetEntityControllersRequest
+	(*SetEntityControllersResponse)(nil), // 39: scenes.v1.SetEntityControllersResponse
+	(*SetMovementLockRequest)(nil),       // 40: scenes.v1.SetMovementLockRequest
+	(*SetMovementLockResponse)(nil),      // 41: scenes.v1.SetMovementLockResponse
+	(*LightTarget)(nil),                  // 42: scenes.v1.LightTarget
+	(*MusicTarget)(nil),                  // 43: scenes.v1.MusicTarget
+	(*CustomTarget)(nil),                 // 44: scenes.v1.CustomTarget
+	(*Preset)(nil),                       // 45: scenes.v1.Preset
+	(*LightAdjustment)(nil),              // 46: scenes.v1.LightAdjustment
+	(*MusicAdjustment)(nil),              // 47: scenes.v1.MusicAdjustment
+	(*AdjustRequest)(nil),                // 48: scenes.v1.AdjustRequest
+	(*AdjustResponse)(nil),               // 49: scenes.v1.AdjustResponse
+	(*ClearAdjustmentRequest)(nil),       // 50: scenes.v1.ClearAdjustmentRequest
+	(*ClearAdjustmentResponse)(nil),      // 51: scenes.v1.ClearAdjustmentResponse
+	nil,                                  // 52: scenes.v1.Variant.TagsEntry
+	(*timestamppb.Timestamp)(nil),        // 53: google.protobuf.Timestamp
 }
 var file_scenes_v1_scenes_proto_depIdxs = []int32{
-	13, // 0: scenes.v1.ListScenesResponse.scenes:type_name -> scenes.v1.Scene
+	15, // 0: scenes.v1.ListScenesResponse.scenes:type_name -> scenes.v1.Scene
 	6,  // 1: scenes.v1.ListScenesResponse.config_errors:type_name -> scenes.v1.ConfigFileError
-	15, // 2: scenes.v1.ActivateSceneResponse.active:type_name -> scenes.v1.ActiveScene
-	15, // 3: scenes.v1.SetVariantResponse.active:type_name -> scenes.v1.ActiveScene
-	15, // 4: scenes.v1.GetActiveSceneResponse.active:type_name -> scenes.v1.ActiveScene
-	14, // 5: scenes.v1.Scene.variants:type_name -> scenes.v1.Variant
-	50, // 6: scenes.v1.Variant.tags:type_name -> scenes.v1.Variant.TagsEntry
-	13, // 7: scenes.v1.ActiveScene.scene:type_name -> scenes.v1.Scene
-	31, // 8: scenes.v1.ActiveScene.entities:type_name -> scenes.v1.Entity
-	16, // 9: scenes.v1.ActiveScene.layer_groups:type_name -> scenes.v1.LayerGroup
-	40, // 10: scenes.v1.ActiveScene.lights:type_name -> scenes.v1.LightTarget
-	41, // 11: scenes.v1.ActiveScene.music:type_name -> scenes.v1.MusicTarget
-	42, // 12: scenes.v1.ActiveScene.custom:type_name -> scenes.v1.CustomTarget
-	15, // 13: scenes.v1.SetLayerGroupVisibleResponse.active:type_name -> scenes.v1.ActiveScene
-	15, // 14: scenes.v1.SetEntityHiddenResponse.active:type_name -> scenes.v1.ActiveScene
-	0,  // 15: scenes.v1.SpawnEntityRequest.kind:type_name -> scenes.v1.EntityKind
-	32, // 16: scenes.v1.SpawnEntityRequest.position:type_name -> scenes.v1.Position
-	15, // 17: scenes.v1.SpawnEntityResponse.active:type_name -> scenes.v1.ActiveScene
-	15, // 18: scenes.v1.RemoveEntityResponse.active:type_name -> scenes.v1.ActiveScene
-	32, // 19: scenes.v1.MoveEntityRequest.position:type_name -> scenes.v1.Position
-	15, // 20: scenes.v1.MoveEntityResponse.active:type_name -> scenes.v1.ActiveScene
-	15, // 21: scenes.v1.ResetSceneResponse.active:type_name -> scenes.v1.ActiveScene
-	15, // 22: scenes.v1.SetEntityCharacterResponse.active:type_name -> scenes.v1.ActiveScene
-	0,  // 23: scenes.v1.Entity.kind:type_name -> scenes.v1.EntityKind
-	32, // 24: scenes.v1.Entity.position:type_name -> scenes.v1.Position
-	35, // 25: scenes.v1.ListDeviceStatusesResponse.devices:type_name -> scenes.v1.DeviceStatus
-	1,  // 26: scenes.v1.DeviceStatus.state:type_name -> scenes.v1.DeviceState
-	51, // 27: scenes.v1.DeviceStatus.last_apply:type_name -> google.protobuf.Timestamp
-	15, // 28: scenes.v1.SetEntityControllersResponse.active:type_name -> scenes.v1.ActiveScene
-	15, // 29: scenes.v1.SetMovementLockResponse.active:type_name -> scenes.v1.ActiveScene
-	2,  // 30: scenes.v1.MusicTarget.action:type_name -> scenes.v1.MusicAction
-	43, // 31: scenes.v1.CustomTarget.presets:type_name -> scenes.v1.Preset
-	2,  // 32: scenes.v1.MusicAdjustment.action:type_name -> scenes.v1.MusicAction
-	44, // 33: scenes.v1.AdjustRequest.light:type_name -> scenes.v1.LightAdjustment
-	45, // 34: scenes.v1.AdjustRequest.music:type_name -> scenes.v1.MusicAdjustment
-	15, // 35: scenes.v1.AdjustResponse.active:type_name -> scenes.v1.ActiveScene
-	3,  // 36: scenes.v1.ClearAdjustmentRequest.kind:type_name -> scenes.v1.TargetKind
-	15, // 37: scenes.v1.ClearAdjustmentResponse.active:type_name -> scenes.v1.ActiveScene
-	4,  // 38: scenes.v1.SceneService.List:input_type -> scenes.v1.ListScenesRequest
-	7,  // 39: scenes.v1.SceneService.Activate:input_type -> scenes.v1.ActivateSceneRequest
-	9,  // 40: scenes.v1.SceneService.SetVariant:input_type -> scenes.v1.SetVariantRequest
-	11, // 41: scenes.v1.SceneService.GetActive:input_type -> scenes.v1.GetActiveSceneRequest
-	19, // 42: scenes.v1.SceneService.SetEntityHidden:input_type -> scenes.v1.SetEntityHiddenRequest
-	17, // 43: scenes.v1.SceneService.SetLayerGroupVisible:input_type -> scenes.v1.SetLayerGroupVisibleRequest
-	21, // 44: scenes.v1.SceneService.SpawnEntity:input_type -> scenes.v1.SpawnEntityRequest
-	23, // 45: scenes.v1.SceneService.RemoveEntity:input_type -> scenes.v1.RemoveEntityRequest
-	25, // 46: scenes.v1.SceneService.MoveEntity:input_type -> scenes.v1.MoveEntityRequest
-	36, // 47: scenes.v1.SceneService.SetEntityControllers:input_type -> scenes.v1.SetEntityControllersRequest
-	38, // 48: scenes.v1.SceneService.SetMovementLock:input_type -> scenes.v1.SetMovementLockRequest
-	29, // 49: scenes.v1.SceneService.SetEntityCharacter:input_type -> scenes.v1.SetEntityCharacterRequest
-	27, // 50: scenes.v1.SceneService.Reset:input_type -> scenes.v1.ResetSceneRequest
-	46, // 51: scenes.v1.SceneService.Adjust:input_type -> scenes.v1.AdjustRequest
-	48, // 52: scenes.v1.SceneService.ClearAdjustment:input_type -> scenes.v1.ClearAdjustmentRequest
-	33, // 53: scenes.v1.SceneService.ListDeviceStatuses:input_type -> scenes.v1.ListDeviceStatusesRequest
-	5,  // 54: scenes.v1.SceneService.List:output_type -> scenes.v1.ListScenesResponse
-	8,  // 55: scenes.v1.SceneService.Activate:output_type -> scenes.v1.ActivateSceneResponse
-	10, // 56: scenes.v1.SceneService.SetVariant:output_type -> scenes.v1.SetVariantResponse
-	12, // 57: scenes.v1.SceneService.GetActive:output_type -> scenes.v1.GetActiveSceneResponse
-	20, // 58: scenes.v1.SceneService.SetEntityHidden:output_type -> scenes.v1.SetEntityHiddenResponse
-	18, // 59: scenes.v1.SceneService.SetLayerGroupVisible:output_type -> scenes.v1.SetLayerGroupVisibleResponse
-	22, // 60: scenes.v1.SceneService.SpawnEntity:output_type -> scenes.v1.SpawnEntityResponse
-	24, // 61: scenes.v1.SceneService.RemoveEntity:output_type -> scenes.v1.RemoveEntityResponse
-	26, // 62: scenes.v1.SceneService.MoveEntity:output_type -> scenes.v1.MoveEntityResponse
-	37, // 63: scenes.v1.SceneService.SetEntityControllers:output_type -> scenes.v1.SetEntityControllersResponse
-	39, // 64: scenes.v1.SceneService.SetMovementLock:output_type -> scenes.v1.SetMovementLockResponse
-	30, // 65: scenes.v1.SceneService.SetEntityCharacter:output_type -> scenes.v1.SetEntityCharacterResponse
-	28, // 66: scenes.v1.SceneService.Reset:output_type -> scenes.v1.ResetSceneResponse
-	47, // 67: scenes.v1.SceneService.Adjust:output_type -> scenes.v1.AdjustResponse
-	49, // 68: scenes.v1.SceneService.ClearAdjustment:output_type -> scenes.v1.ClearAdjustmentResponse
-	34, // 69: scenes.v1.SceneService.ListDeviceStatuses:output_type -> scenes.v1.ListDeviceStatusesResponse
-	54, // [54:70] is the sub-list for method output_type
-	38, // [38:54] is the sub-list for method input_type
-	38, // [38:38] is the sub-list for extension type_name
-	38, // [38:38] is the sub-list for extension extendee
-	0,  // [0:38] is the sub-list for field type_name
+	17, // 2: scenes.v1.SwitchCampaignResponse.active:type_name -> scenes.v1.ActiveScene
+	17, // 3: scenes.v1.ActivateSceneResponse.active:type_name -> scenes.v1.ActiveScene
+	17, // 4: scenes.v1.SetVariantResponse.active:type_name -> scenes.v1.ActiveScene
+	17, // 5: scenes.v1.GetActiveSceneResponse.active:type_name -> scenes.v1.ActiveScene
+	16, // 6: scenes.v1.Scene.variants:type_name -> scenes.v1.Variant
+	52, // 7: scenes.v1.Variant.tags:type_name -> scenes.v1.Variant.TagsEntry
+	15, // 8: scenes.v1.ActiveScene.scene:type_name -> scenes.v1.Scene
+	33, // 9: scenes.v1.ActiveScene.entities:type_name -> scenes.v1.Entity
+	18, // 10: scenes.v1.ActiveScene.layer_groups:type_name -> scenes.v1.LayerGroup
+	42, // 11: scenes.v1.ActiveScene.lights:type_name -> scenes.v1.LightTarget
+	43, // 12: scenes.v1.ActiveScene.music:type_name -> scenes.v1.MusicTarget
+	44, // 13: scenes.v1.ActiveScene.custom:type_name -> scenes.v1.CustomTarget
+	17, // 14: scenes.v1.SetLayerGroupVisibleResponse.active:type_name -> scenes.v1.ActiveScene
+	17, // 15: scenes.v1.SetEntityHiddenResponse.active:type_name -> scenes.v1.ActiveScene
+	0,  // 16: scenes.v1.SpawnEntityRequest.kind:type_name -> scenes.v1.EntityKind
+	34, // 17: scenes.v1.SpawnEntityRequest.position:type_name -> scenes.v1.Position
+	17, // 18: scenes.v1.SpawnEntityResponse.active:type_name -> scenes.v1.ActiveScene
+	17, // 19: scenes.v1.RemoveEntityResponse.active:type_name -> scenes.v1.ActiveScene
+	34, // 20: scenes.v1.MoveEntityRequest.position:type_name -> scenes.v1.Position
+	17, // 21: scenes.v1.MoveEntityResponse.active:type_name -> scenes.v1.ActiveScene
+	17, // 22: scenes.v1.ResetSceneResponse.active:type_name -> scenes.v1.ActiveScene
+	17, // 23: scenes.v1.SetEntityCharacterResponse.active:type_name -> scenes.v1.ActiveScene
+	0,  // 24: scenes.v1.Entity.kind:type_name -> scenes.v1.EntityKind
+	34, // 25: scenes.v1.Entity.position:type_name -> scenes.v1.Position
+	37, // 26: scenes.v1.ListDeviceStatusesResponse.devices:type_name -> scenes.v1.DeviceStatus
+	1,  // 27: scenes.v1.DeviceStatus.state:type_name -> scenes.v1.DeviceState
+	53, // 28: scenes.v1.DeviceStatus.last_apply:type_name -> google.protobuf.Timestamp
+	17, // 29: scenes.v1.SetEntityControllersResponse.active:type_name -> scenes.v1.ActiveScene
+	17, // 30: scenes.v1.SetMovementLockResponse.active:type_name -> scenes.v1.ActiveScene
+	2,  // 31: scenes.v1.MusicTarget.action:type_name -> scenes.v1.MusicAction
+	45, // 32: scenes.v1.CustomTarget.presets:type_name -> scenes.v1.Preset
+	2,  // 33: scenes.v1.MusicAdjustment.action:type_name -> scenes.v1.MusicAction
+	46, // 34: scenes.v1.AdjustRequest.light:type_name -> scenes.v1.LightAdjustment
+	47, // 35: scenes.v1.AdjustRequest.music:type_name -> scenes.v1.MusicAdjustment
+	17, // 36: scenes.v1.AdjustResponse.active:type_name -> scenes.v1.ActiveScene
+	3,  // 37: scenes.v1.ClearAdjustmentRequest.kind:type_name -> scenes.v1.TargetKind
+	17, // 38: scenes.v1.ClearAdjustmentResponse.active:type_name -> scenes.v1.ActiveScene
+	4,  // 39: scenes.v1.SceneService.List:input_type -> scenes.v1.ListScenesRequest
+	7,  // 40: scenes.v1.SceneService.SwitchCampaign:input_type -> scenes.v1.SwitchCampaignRequest
+	9,  // 41: scenes.v1.SceneService.Activate:input_type -> scenes.v1.ActivateSceneRequest
+	11, // 42: scenes.v1.SceneService.SetVariant:input_type -> scenes.v1.SetVariantRequest
+	13, // 43: scenes.v1.SceneService.GetActive:input_type -> scenes.v1.GetActiveSceneRequest
+	21, // 44: scenes.v1.SceneService.SetEntityHidden:input_type -> scenes.v1.SetEntityHiddenRequest
+	19, // 45: scenes.v1.SceneService.SetLayerGroupVisible:input_type -> scenes.v1.SetLayerGroupVisibleRequest
+	23, // 46: scenes.v1.SceneService.SpawnEntity:input_type -> scenes.v1.SpawnEntityRequest
+	25, // 47: scenes.v1.SceneService.RemoveEntity:input_type -> scenes.v1.RemoveEntityRequest
+	27, // 48: scenes.v1.SceneService.MoveEntity:input_type -> scenes.v1.MoveEntityRequest
+	38, // 49: scenes.v1.SceneService.SetEntityControllers:input_type -> scenes.v1.SetEntityControllersRequest
+	40, // 50: scenes.v1.SceneService.SetMovementLock:input_type -> scenes.v1.SetMovementLockRequest
+	31, // 51: scenes.v1.SceneService.SetEntityCharacter:input_type -> scenes.v1.SetEntityCharacterRequest
+	29, // 52: scenes.v1.SceneService.Reset:input_type -> scenes.v1.ResetSceneRequest
+	48, // 53: scenes.v1.SceneService.Adjust:input_type -> scenes.v1.AdjustRequest
+	50, // 54: scenes.v1.SceneService.ClearAdjustment:input_type -> scenes.v1.ClearAdjustmentRequest
+	35, // 55: scenes.v1.SceneService.ListDeviceStatuses:input_type -> scenes.v1.ListDeviceStatusesRequest
+	5,  // 56: scenes.v1.SceneService.List:output_type -> scenes.v1.ListScenesResponse
+	8,  // 57: scenes.v1.SceneService.SwitchCampaign:output_type -> scenes.v1.SwitchCampaignResponse
+	10, // 58: scenes.v1.SceneService.Activate:output_type -> scenes.v1.ActivateSceneResponse
+	12, // 59: scenes.v1.SceneService.SetVariant:output_type -> scenes.v1.SetVariantResponse
+	14, // 60: scenes.v1.SceneService.GetActive:output_type -> scenes.v1.GetActiveSceneResponse
+	22, // 61: scenes.v1.SceneService.SetEntityHidden:output_type -> scenes.v1.SetEntityHiddenResponse
+	20, // 62: scenes.v1.SceneService.SetLayerGroupVisible:output_type -> scenes.v1.SetLayerGroupVisibleResponse
+	24, // 63: scenes.v1.SceneService.SpawnEntity:output_type -> scenes.v1.SpawnEntityResponse
+	26, // 64: scenes.v1.SceneService.RemoveEntity:output_type -> scenes.v1.RemoveEntityResponse
+	28, // 65: scenes.v1.SceneService.MoveEntity:output_type -> scenes.v1.MoveEntityResponse
+	39, // 66: scenes.v1.SceneService.SetEntityControllers:output_type -> scenes.v1.SetEntityControllersResponse
+	41, // 67: scenes.v1.SceneService.SetMovementLock:output_type -> scenes.v1.SetMovementLockResponse
+	32, // 68: scenes.v1.SceneService.SetEntityCharacter:output_type -> scenes.v1.SetEntityCharacterResponse
+	30, // 69: scenes.v1.SceneService.Reset:output_type -> scenes.v1.ResetSceneResponse
+	49, // 70: scenes.v1.SceneService.Adjust:output_type -> scenes.v1.AdjustResponse
+	51, // 71: scenes.v1.SceneService.ClearAdjustment:output_type -> scenes.v1.ClearAdjustmentResponse
+	36, // 72: scenes.v1.SceneService.ListDeviceStatuses:output_type -> scenes.v1.ListDeviceStatusesResponse
+	56, // [56:73] is the sub-list for method output_type
+	39, // [39:56] is the sub-list for method input_type
+	39, // [39:39] is the sub-list for extension type_name
+	39, // [39:39] is the sub-list for extension extendee
+	0,  // [0:39] is the sub-list for field type_name
 }
 
 func init() { file_scenes_v1_scenes_proto_init() }
@@ -3263,13 +3381,14 @@ func file_scenes_v1_scenes_proto_init() {
 	if File_scenes_v1_scenes_proto != nil {
 		return
 	}
-	file_scenes_v1_scenes_proto_msgTypes[8].OneofWrappers = []any{}
-	file_scenes_v1_scenes_proto_msgTypes[17].OneofWrappers = []any{}
-	file_scenes_v1_scenes_proto_msgTypes[24].OneofWrappers = []any{}
-	file_scenes_v1_scenes_proto_msgTypes[27].OneofWrappers = []any{}
-	file_scenes_v1_scenes_proto_msgTypes[40].OneofWrappers = []any{}
-	file_scenes_v1_scenes_proto_msgTypes[41].OneofWrappers = []any{}
-	file_scenes_v1_scenes_proto_msgTypes[42].OneofWrappers = []any{
+	file_scenes_v1_scenes_proto_msgTypes[4].OneofWrappers = []any{}
+	file_scenes_v1_scenes_proto_msgTypes[10].OneofWrappers = []any{}
+	file_scenes_v1_scenes_proto_msgTypes[19].OneofWrappers = []any{}
+	file_scenes_v1_scenes_proto_msgTypes[26].OneofWrappers = []any{}
+	file_scenes_v1_scenes_proto_msgTypes[29].OneofWrappers = []any{}
+	file_scenes_v1_scenes_proto_msgTypes[42].OneofWrappers = []any{}
+	file_scenes_v1_scenes_proto_msgTypes[43].OneofWrappers = []any{}
+	file_scenes_v1_scenes_proto_msgTypes[44].OneofWrappers = []any{
 		(*AdjustRequest_Light)(nil),
 		(*AdjustRequest_Music)(nil),
 		(*AdjustRequest_PresetId)(nil),
@@ -3280,7 +3399,7 @@ func file_scenes_v1_scenes_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_scenes_v1_scenes_proto_rawDesc), len(file_scenes_v1_scenes_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   47,
+			NumMessages:   49,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

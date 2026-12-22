@@ -35,6 +35,9 @@ const (
 const (
 	// SceneServiceListProcedure is the fully-qualified name of the SceneService's List RPC.
 	SceneServiceListProcedure = "/scenes.v1.SceneService/List"
+	// SceneServiceSwitchCampaignProcedure is the fully-qualified name of the SceneService's
+	// SwitchCampaign RPC.
+	SceneServiceSwitchCampaignProcedure = "/scenes.v1.SceneService/SwitchCampaign"
 	// SceneServiceActivateProcedure is the fully-qualified name of the SceneService's Activate RPC.
 	SceneServiceActivateProcedure = "/scenes.v1.SceneService/Activate"
 	// SceneServiceSetVariantProcedure is the fully-qualified name of the SceneService's SetVariant RPC.
@@ -80,6 +83,9 @@ const (
 type SceneServiceClient interface {
 	// List the scenes that can be activated
 	List(context.Context, *connect.Request[v1.ListScenesRequest]) (*connect.Response[v1.ListScenesResponse], error)
+	// Play another campaign: the active scene is saved and left, and the campaign's own scene is resumed, if it had one.
+	// Requires the gm role
+	SwitchCampaign(context.Context, *connect.Request[v1.SwitchCampaignRequest]) (*connect.Response[v1.SwitchCampaignResponse], error)
 	// Activate a scene (or switch variant when the scene is already active); the room's devices follow
 	Activate(context.Context, *connect.Request[v1.ActivateSceneRequest]) (*connect.Response[v1.ActivateSceneResponse], error)
 	// Switch the variant of the active scene
@@ -129,6 +135,12 @@ func NewSceneServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			httpClient,
 			baseURL+SceneServiceListProcedure,
 			connect.WithSchema(sceneServiceMethods.ByName("List")),
+			connect.WithClientOptions(opts...),
+		),
+		switchCampaign: connect.NewClient[v1.SwitchCampaignRequest, v1.SwitchCampaignResponse](
+			httpClient,
+			baseURL+SceneServiceSwitchCampaignProcedure,
+			connect.WithSchema(sceneServiceMethods.ByName("SwitchCampaign")),
 			connect.WithClientOptions(opts...),
 		),
 		activate: connect.NewClient[v1.ActivateSceneRequest, v1.ActivateSceneResponse](
@@ -227,6 +239,7 @@ func NewSceneServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 // sceneServiceClient implements SceneServiceClient.
 type sceneServiceClient struct {
 	list                 *connect.Client[v1.ListScenesRequest, v1.ListScenesResponse]
+	switchCampaign       *connect.Client[v1.SwitchCampaignRequest, v1.SwitchCampaignResponse]
 	activate             *connect.Client[v1.ActivateSceneRequest, v1.ActivateSceneResponse]
 	setVariant           *connect.Client[v1.SetVariantRequest, v1.SetVariantResponse]
 	getActive            *connect.Client[v1.GetActiveSceneRequest, v1.GetActiveSceneResponse]
@@ -247,6 +260,11 @@ type sceneServiceClient struct {
 // List calls scenes.v1.SceneService.List.
 func (c *sceneServiceClient) List(ctx context.Context, req *connect.Request[v1.ListScenesRequest]) (*connect.Response[v1.ListScenesResponse], error) {
 	return c.list.CallUnary(ctx, req)
+}
+
+// SwitchCampaign calls scenes.v1.SceneService.SwitchCampaign.
+func (c *sceneServiceClient) SwitchCampaign(ctx context.Context, req *connect.Request[v1.SwitchCampaignRequest]) (*connect.Response[v1.SwitchCampaignResponse], error) {
+	return c.switchCampaign.CallUnary(ctx, req)
 }
 
 // Activate calls scenes.v1.SceneService.Activate.
@@ -328,6 +346,9 @@ func (c *sceneServiceClient) ListDeviceStatuses(ctx context.Context, req *connec
 type SceneServiceHandler interface {
 	// List the scenes that can be activated
 	List(context.Context, *connect.Request[v1.ListScenesRequest]) (*connect.Response[v1.ListScenesResponse], error)
+	// Play another campaign: the active scene is saved and left, and the campaign's own scene is resumed, if it had one.
+	// Requires the gm role
+	SwitchCampaign(context.Context, *connect.Request[v1.SwitchCampaignRequest]) (*connect.Response[v1.SwitchCampaignResponse], error)
 	// Activate a scene (or switch variant when the scene is already active); the room's devices follow
 	Activate(context.Context, *connect.Request[v1.ActivateSceneRequest]) (*connect.Response[v1.ActivateSceneResponse], error)
 	// Switch the variant of the active scene
@@ -373,6 +394,12 @@ func NewSceneServiceHandler(svc SceneServiceHandler, opts ...connect.HandlerOpti
 		SceneServiceListProcedure,
 		svc.List,
 		connect.WithSchema(sceneServiceMethods.ByName("List")),
+		connect.WithHandlerOptions(opts...),
+	)
+	sceneServiceSwitchCampaignHandler := connect.NewUnaryHandler(
+		SceneServiceSwitchCampaignProcedure,
+		svc.SwitchCampaign,
+		connect.WithSchema(sceneServiceMethods.ByName("SwitchCampaign")),
 		connect.WithHandlerOptions(opts...),
 	)
 	sceneServiceActivateHandler := connect.NewUnaryHandler(
@@ -469,6 +496,8 @@ func NewSceneServiceHandler(svc SceneServiceHandler, opts ...connect.HandlerOpti
 		switch r.URL.Path {
 		case SceneServiceListProcedure:
 			sceneServiceListHandler.ServeHTTP(w, r)
+		case SceneServiceSwitchCampaignProcedure:
+			sceneServiceSwitchCampaignHandler.ServeHTTP(w, r)
 		case SceneServiceActivateProcedure:
 			sceneServiceActivateHandler.ServeHTTP(w, r)
 		case SceneServiceSetVariantProcedure:
@@ -510,6 +539,10 @@ type UnimplementedSceneServiceHandler struct{}
 
 func (UnimplementedSceneServiceHandler) List(context.Context, *connect.Request[v1.ListScenesRequest]) (*connect.Response[v1.ListScenesResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scenes.v1.SceneService.List is not implemented"))
+}
+
+func (UnimplementedSceneServiceHandler) SwitchCampaign(context.Context, *connect.Request[v1.SwitchCampaignRequest]) (*connect.Response[v1.SwitchCampaignResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scenes.v1.SceneService.SwitchCampaign is not implemented"))
 }
 
 func (UnimplementedSceneServiceHandler) Activate(context.Context, *connect.Request[v1.ActivateSceneRequest]) (*connect.Response[v1.ActivateSceneResponse], error) {
