@@ -72,7 +72,7 @@ Permission and visibility rules belong here, not in a browser test: their outcom
 device. They are Gherkin scenarios in `business-rules/features`, run with
 [playwright-bdd](https://vitalets.github.io/playwright-bdd/). Name each `Rule:` block after the requirement in
 [`docs/openspec/specs`](../docs/openspec/specs) it checks. The steps in `business-rules/steps` only call the API, so
-the scenarios need a server but no browser or web client. So far they cover part of the `campaigns` spec.
+the scenarios need a server but no browser or web client. They cover the `campaigns` requirements "Owner and admin manage a campaign" and "Owner cannot be removed". New or changed permission and visibility rules get their scenarios here.
 
 ### Errors in the Browser
 

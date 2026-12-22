@@ -30,7 +30,7 @@
 ## 6. Found while adding fog of war
 
 - [ ] 6.1 Find why the Playwright test `a wrong code is refused` (tests/browser/general/admin/devices.spec.ts) failed once in a full local Chromium run and passed alone, and fix it; verify with repeated full runs
-- [ ] 6.2 Find why `admin creates an account with roles` (tests/browser/general/admin/accounts.spec.ts) failed once filling the create dialog in a full local run on a reused server and passed on a fresh one; verify with repeated full runs
+- [ ] 6.2 Find why `admin creates an account with roles` (tests/browser/general/admin/accounts.spec.ts) failed once filling the create dialog in a full local run on a reused server and passed on a fresh one. It later also failed on a freshly started server, in two browsers of one run: in Chromium filling the create dialog, in Firefox waiting for the "has been created" status, and passed in both when rerun alone; verify with repeated full runs
 - [ ] 6.3 Let `a device can be bound to a target` (tests/browser/general/admin/devices.spec.ts) wait for the bind to be answered before it reloads, and find why `a revoked invite can't be used` (tests/browser/general/admin/invites.spec.ts) timed out once with several workers; verify with repeated full runs
 
 ## 7. Found while adding the info board, and the business rule tests
