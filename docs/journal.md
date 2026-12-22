@@ -23,8 +23,8 @@ The page reads the journal again every 10 seconds, so what a GM reveals shows up
 
 ## Info board
 
-A screen with the `infoboard` view shows the titles of the entries that are not hidden, of the campaign the active scene
-belongs to (`campaign_id` in the [scene file](./configuration/scene-files.md)), and one **handout**: an entry with its
+A screen with the `infoboard` view shows the titles of the entries that are not hidden, of the campaign that is being played
+(picked in the GM view), and one **handout**: an entry with its
 text and image. Notes are never on it. It follows the journal right away.
 
 While such a scene is active, a GM picks the handout with **Show on info board** and removes it with **Clear info board**.

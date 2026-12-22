@@ -65,7 +65,9 @@ var _ = Describe("SceneServiceHandler", func() {
 			monitor.Track(screen.NewDriver(screenManager, assetStore)),
 		)
 		characters := application.NewCharacterService(repositories.NewCharacterRepository(db))
-		handler = grpc.NewSceneServiceHandler(sceneService, monitor, configStore, characters, application.NewUserService(repositories.NewUserRepository(db)))
+		_, err = sceneService.SwitchCampaign(setupCtx, "campaign")
+		Expect(err).ToNot(HaveOccurred())
+		handler = grpc.NewSceneServiceHandler(sceneService, monitor, configStore, characters, application.NewUserService(repositories.NewUserRepository(db)), application.NewCampaignService(repositories.NewCampaignRepository(db)))
 		userContext = withUser(util_test.CreateGM())
 	})
 
@@ -320,8 +322,10 @@ presets:
 `)
 		monitor := application.NewDeviceMonitor(configStore, 0)
 		sceneService := application.NewSceneService(configStore, stateStore, configStore)
+		_, err = sceneService.SwitchCampaign(setupCtx, "campaign")
+		Expect(err).ToNot(HaveOccurred())
 		handler = grpc.NewSceneServiceHandler(sceneService, monitor, configStore,
-			application.NewCharacterService(repositories.NewCharacterRepository(db)), application.NewUserService(repositories.NewUserRepository(db)))
+			application.NewCharacterService(repositories.NewCharacterRepository(db)), application.NewUserService(repositories.NewUserRepository(db)), application.NewCampaignService(repositories.NewCampaignRepository(db)))
 		userContext = withUser(util_test.CreateGM())
 	})
 

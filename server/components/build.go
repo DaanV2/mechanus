@@ -100,6 +100,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	}
 	// Token and camera moves reach the screens without re-sending the whole battle map
 	sceneService.AddBattleMapDriver(screenDriver)
+	campaignService.OnDelete(sceneService.CampaignDeleted)
 	screenManager.SetController(screen.NewController(sceneService))
 	// Info boards show the journal of the campaign, and follow its changes
 	sceneService.SetJournal(journalService)
@@ -135,7 +136,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		Character: grpc.NewCharacterServiceHandler(characterService, campaignHandler),
 		Journal:   grpc.NewJournalServiceHandler(journalService, campaignHandler, assetStore),
 		Login:     grpc.NewLoginServiceHandler(userService, jwtService, jtiService),
-		Scene:     grpc.NewSceneServiceHandler(sceneService, deviceMonitor, sceneConfigs, characterService, userService),
+		Scene:     grpc.NewSceneServiceHandler(sceneService, deviceMonitor, sceneConfigs, characterService, userService, campaignService),
 		User:      grpc.NewUserServiceHandler(userService, jtiService, grpc.UserServiceOptions{SignupEnabled: authCfg.SignupEnabled}),
 		Invite:    grpc.NewInviteServiceHandler(inviteService),
 		Device:    grpc.NewDeviceServiceHandler(identities, deviceService),

@@ -92,6 +92,7 @@ var _ = Describe("SceneService during play", func() {
 		screen = &recordingDriver{integration: devices.IntegrationScreen}
 		live = &recordingBattleMaps{}
 		svc = application.NewSceneService(configs, states, staticRoom{room}, screen)
+		play(ctx, svc, campaign)
 		svc.AddBattleMapDriver(live)
 
 		_, err := svc.Activate(ctx, "cave", "")
@@ -255,7 +256,7 @@ var _ = Describe("SceneService during play", func() {
 			_, err := svc.Activate(ctx, "road", "")
 			Expect(err).ToNot(HaveOccurred())
 
-			Expect(states.saved["cave"].Entities["hero"].Position).To(Equal(&vectors.Vector2D{X: 4, Y: 2}))
+			Expect(states.saved[campaign+"/cave"].Entities["hero"].Position).To(Equal(&vectors.Vector2D{X: 4, Y: 2}))
 		})
 
 		It("refuses invalid moves", func(ctx SpecContext) {
@@ -340,8 +341,8 @@ var _ = Describe("SceneService during play", func() {
 			}
 			Expect(battleMapEntities()).To(ConsistOf("hero"))
 
-			Expect(states.saved["cave"].Spawned).To(BeEmpty(), "the fresh state is saved")
-			Expect(states.saved["cave"].Cameras).To(BeEmpty())
+			Expect(states.saved[campaign+"/cave"].Spawned).To(BeEmpty(), "the fresh state is saved")
+			Expect(states.saved[campaign+"/cave"].Cameras).To(BeEmpty())
 		})
 
 		It("goes back to the default variant", func(ctx SpecContext) {
@@ -410,6 +411,7 @@ var _ = Describe("SceneService layer groups", func() {
 		}}
 		screen = &recordingDriver{integration: devices.IntegrationScreen}
 		svc = application.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, staticRoom{room}, screen)
+		play(ctx, svc, campaign)
 		svc.AddBattleMapDriver(&recordingBattleMaps{})
 
 		_, err := svc.Activate(ctx, "vault", "")

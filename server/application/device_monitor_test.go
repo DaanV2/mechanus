@@ -94,12 +94,13 @@ var _ = Describe("DeviceMonitor", func() {
 		svc     *application.SceneService
 	)
 
-	create := func(timeout time.Duration) {
+	create := func(ctx context.Context, timeout time.Duration) {
 		monitor = application.NewDeviceMonitor(staticRoom{room}, timeout)
 		svc = application.NewSceneService(configs, states, staticRoom{room}, monitor.Track(lights), monitor.Track(music))
+		play(ctx, svc, campaign)
 	}
 
-	BeforeEach(func() {
+	BeforeEach(func(ctx SpecContext) {
 		room = devices.NewRoom("room", "Living room")
 		room.AddDevice(&devices.Device{
 			ID:          "lamp",
@@ -132,7 +133,7 @@ var _ = Describe("DeviceMonitor", func() {
 		states = &stateStore{saved: map[string]scenes.State{}}
 		lights = &bridgeDriver{integration: devices.IntegrationHue}
 		music = &flakyDriver{integration: devices.IntegrationSpotify, blocked: map[string]chan struct{}{}}
-		create(0)
+		create(ctx, 0)
 	})
 
 	Context("with drivers for lights and music", func() {
@@ -246,7 +247,7 @@ var _ = Describe("DeviceMonitor", func() {
 		})
 
 		It("counts as failed after the timeout", func(ctx SpecContext) {
-			create(time.Millisecond * 20)
+			create(ctx, time.Millisecond*20)
 			music.blocked["speaker"] = make(chan struct{})
 
 			_, err := svc.Activate(ctx, "tavern", "")
@@ -264,13 +265,14 @@ var _ = Describe("SceneService listeners", func() {
 		listener *recordingListener
 	)
 
-	BeforeEach(func() {
+	BeforeEach(func(ctx SpecContext) {
 		configs := configStore{
 			"tavern": {ID: "tavern", Variants: []scenes.Variant{{ID: "night"}}},
 			"road":   {ID: "road"},
 		}
 		room := devices.NewRoom("room", "Living room")
 		svc = application.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, staticRoom{room})
+		play(ctx, svc, campaign)
 		listener = &recordingListener{}
 		svc.AddListener(listener)
 	})

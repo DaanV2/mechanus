@@ -18,6 +18,7 @@ var (
 // CampaignService provides operations for managing campaigns in the application.
 type CampaignService struct {
 	repo     *repositories.CampaignRepository
+	onDelete []func(ctx context.Context, campaignId string)
 	listener JournalListener
 }
 
@@ -72,14 +73,26 @@ func (s *CampaignService) Update(ctx context.Context, campaign *models.Campaign)
 	return s.repo.Update(ctx, campaign)
 }
 
+// OnDelete registers a function called after a campaign was deleted, so it can let go of it. Register while
+// wiring the application, before it serves requests.
+func (s *CampaignService) OnDelete(f func(ctx context.Context, campaignId string)) {
+	s.onDelete = append(s.onDelete, f)
+}
+
 // Delete soft deletes the campaign: it disappears from lookups and lists, but stays in the database.
 func (s *CampaignService) Delete(ctx context.Context, campaignId string) error {
-	err := s.repo.Delete(ctx, campaignId)
-	if err == nil && s.listener != nil {
+	if err := s.repo.Delete(ctx, campaignId); err != nil {
+		return err
+	}
+	// The journal listener first: info boards are emptied while the campaign is still the one being played
+	if s.listener != nil {
 		s.listener.JournalChanged(ctx, campaignId)
 	}
+	for _, f := range s.onDelete {
+		f(ctx, campaignId)
+	}
 
-	return err
+	return nil
 }
 
 // AddUsers adds a user to a campaign and updates the relationships in both objects.

@@ -21,7 +21,7 @@ import (
 var _ usersv1connect.InviteServiceHandler = &InviteServiceHandler{}
 
 var (
-	// ErrCampaignNotFound is returned when an invite names a campaign that does not exist.
+	// ErrCampaignNotFound is returned when a request names a campaign that does not exist.
 	ErrCampaignNotFound = errors.New("campaign not found")
 )
 

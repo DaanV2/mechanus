@@ -52,7 +52,7 @@ The current version of both scene and room files is **1**. When the format chang
 version: 1
 name: Tavern
 description: The Prancing Goat, ground floor
-campaign_id: ""                     # Optional campaign the scene belongs to, ignored in a content pack
+campaign_id: ""                     # Optional, not used: a scene is played by any campaign
 default_variant: day                # Optional, variant applied the first time the scene loads
 
 entities:                           # Who / what is present when the scene starts
@@ -89,7 +89,7 @@ variants:                           # Override the base instructions per target
         ambient: { on: true, color: "#3344aa", brightness: 0.2 }
 ```
 
-`view: infoboard` shows the [journal](../journal.md) of the campaign in `campaign_id`, and nothing without one. Add `handout: <entry id>` to start with that entry shown in full; the journal page shows each entry's ID to GMs. An entry that is hidden, deleted or of another campaign is not shown.
+`view: infoboard` shows the [journal](../journal.md) of the campaign being played. Add `handout: <entry id>` to start with that entry shown in full; the journal page shows each entry's ID to GMs. An entry that is hidden, deleted or of another campaign is not shown.
 
 Durations (`fade` on lights, `cross_fade` on music) are in nanoseconds: `fade: 2000000000` is two seconds.
 

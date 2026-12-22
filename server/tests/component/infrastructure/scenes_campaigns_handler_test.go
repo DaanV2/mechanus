@@ -1,0 +1,97 @@
+package infrastructure_test
+
+import (
+	"context"
+
+	"connectrpc.com/connect"
+	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/engine/devices"
+	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
+	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
+	scenesv1 "github.com/DaanV2/mechanus/server/proto/scenes/v1"
+	util_test "github.com/DaanV2/mechanus/server/tests/util"
+	. "github.com/onsi/ginkgo/v2"
+	. "github.com/onsi/gomega"
+)
+
+var _ = Describe("SceneServiceHandler campaigns", func() {
+	var (
+		handler     *grpc.SceneServiceHandler
+		campaigns   *application.CampaignService
+		userContext func(context.Context) context.Context
+		campaign    *models.Campaign
+	)
+
+	BeforeEach(func(setupCtx SpecContext) {
+		db := util_test.CreateDatabase(setupCtx)
+		stateStore, err := scenestore.NewDBStateStore(db)
+		Expect(err).ToNot(HaveOccurred())
+		configStore, _ := util_test.CreateConfigStore(setupCtx, devices.NewRoom(scenestore.RoomID, "Living room"), &scenes.Config{ID: "cave"})
+		sceneService := application.NewSceneService(configStore, stateStore, configStore)
+		campaigns = application.NewCampaignService(repositories.NewCampaignRepository(db))
+		campaigns.OnDelete(sceneService.CampaignDeleted)
+		handler = grpc.NewSceneServiceHandler(sceneService, application.NewDeviceMonitor(configStore, 0), configStore,
+			application.NewCharacterService(repositories.NewCharacterRepository(db)),
+			application.NewUserService(repositories.NewUserRepository(db)), campaigns)
+		userContext = withUser(util_test.CreateGM())
+		campaign = &models.Campaign{Name: "Fellowship"}
+		Expect(campaigns.Create(setupCtx, campaign)).To(Succeed())
+	})
+
+	switchTo := func(ctx context.Context, id string) (*connect.Response[scenesv1.SwitchCampaignResponse], error) {
+		return handler.SwitchCampaign(ctx, connect.NewRequest(&scenesv1.SwitchCampaignRequest{CampaignId: id}))
+	}
+	activate := func(ctx context.Context) error {
+		_, err := handler.Activate(ctx, connect.NewRequest(&scenesv1.ActivateSceneRequest{SceneId: "cave"}))
+
+		return err
+	}
+	current := func(ctx context.Context) string {
+		GinkgoHelper()
+		resp, err := handler.GetActive(ctx, connect.NewRequest(&scenesv1.GetActiveSceneRequest{}))
+		Expect(err).ToNot(HaveOccurred())
+
+		return resp.Msg.GetCampaignId()
+	}
+
+	It("refuses users without the gm role", func(ctx SpecContext) {
+		_, err := switchTo(withUser(util_test.CreateUser())(ctx), campaign.ID)
+
+		Expect(connect.CodeOf(err)).To(Equal(connect.CodePermissionDenied))
+	})
+
+	It("refuses no campaign and an unknown one", func(specCtx SpecContext) {
+		ctx := userContext(specCtx)
+
+		_, err := switchTo(ctx, " ")
+		Expect(connect.CodeOf(err)).To(Equal(connect.CodeInvalidArgument))
+		_, err = switchTo(ctx, "nope")
+		Expect(connect.CodeOf(err)).To(Equal(connect.CodeNotFound))
+		Expect(current(ctx)).To(BeEmpty())
+	})
+
+	It("activates scenes only once a campaign is selected", func(specCtx SpecContext) {
+		ctx := userContext(specCtx)
+		Expect(connect.CodeOf(activate(ctx))).To(Equal(connect.CodeFailedPrecondition))
+
+		_, err := switchTo(ctx, campaign.ID)
+		Expect(err).ToNot(HaveOccurred())
+
+		Expect(current(ctx)).To(Equal(campaign.ID))
+		Expect(activate(ctx)).To(Succeed())
+	})
+
+	It("selects no campaign once the current one is deleted", func(specCtx SpecContext) {
+		ctx := userContext(specCtx)
+		_, err := switchTo(ctx, campaign.ID)
+		Expect(err).ToNot(HaveOccurred())
+
+		Expect(campaigns.Delete(ctx, campaign.ID)).To(Succeed())
+
+		Expect(current(ctx)).To(BeEmpty())
+		Expect(connect.CodeOf(activate(ctx))).To(Equal(connect.CodeFailedPrecondition))
+	})
+})

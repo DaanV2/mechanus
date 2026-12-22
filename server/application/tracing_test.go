@@ -44,7 +44,7 @@ var _ = Describe("Tracing", func() {
 		svc    *application.SceneService
 	)
 
-	BeforeEach(func() {
+	BeforeEach(func(ctx SpecContext) {
 		room := devices.NewRoom("room", "Living room")
 		room.AddDevice(&devices.Device{ID: "speaker", Kind: devices.KindMusic, Integration: devices.IntegrationSpotify})
 		Expect(room.Bind("music", "speaker")).To(Succeed())
@@ -59,6 +59,7 @@ var _ = Describe("Tracing", func() {
 		monitor := application.NewDeviceMonitor(staticRoom{room}, 0)
 		states = &stateStore{saved: map[string]scenes.State{}}
 		svc = application.NewSceneService(configs, states, staticRoom{room}, monitor.Track(driver))
+		play(ctx, svc, campaign)
 		exporter.Reset()
 	})
 
@@ -99,6 +100,7 @@ var _ = Describe("Tracing", func() {
 			},
 		}}
 		svc = application.NewSceneService(configs, states, staticRoom{room}, &recordingDriver{integration: devices.IntegrationScreen})
+		play(ctx, svc, campaign)
 		svc.AddBattleMapDriver(&recordingBattleMaps{err: errors.New("tv is gone")})
 		_, err := svc.Activate(ctx, "cave", "")
 		Expect(err).ToNot(HaveOccurred())

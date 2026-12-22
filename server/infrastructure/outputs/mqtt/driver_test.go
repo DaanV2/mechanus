@@ -234,6 +234,8 @@ var _ = Describe("Driver", func() {
 				}}},
 				noState{}, staticRoom{room}, monitor.Track(driver),
 			)
+			_, err := service.SwitchCampaign(ctx, "campaign")
+			Expect(err).ToNot(HaveOccurred())
 
 			device := subscribe(address, "device", "mechanus/devices/fog/set")
 			transition, err := service.Activate(ctx, "tavern", "")
@@ -443,8 +445,18 @@ func (s staticScene) ListSceneConfigs(ctx context.Context) ([]*scenes.Config, er
 // noState is a store for scenes that are never saved.
 type noState struct{}
 
-func (noState) LoadSceneState(context.Context, string) (*scenes.State, error) {
+func (noState) LoadSceneState(context.Context, string, string) (*scenes.State, error) {
 	return nil, scenes.ErrStateNotFound
 }
 
-func (noState) SaveSceneState(context.Context, *scenes.State) error { return nil }
+func (noState) SaveSceneState(context.Context, string, *scenes.State) error { return nil }
+
+func (noState) CurrentCampaign(context.Context) (string, error) { return "", nil }
+
+func (noState) SetCurrentCampaign(context.Context, string) error { return nil }
+
+func (noState) LoadSession(_ context.Context, id string) (scenes.Session, error) {
+	return scenes.Session{CampaignID: id}, nil
+}
+
+func (noState) SaveSession(context.Context, scenes.Session) error { return nil }

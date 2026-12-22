@@ -13,7 +13,7 @@ Current services:
 | `CampaignService` | `campaigns/v1` | Create, get, list, update and (soft) delete campaigns, and list / add / remove their players. Members and admins see a campaign; its owner (creator) and admins manage it; players can leave |
 | `CharacterService` | `campaigns/v1` | Characters of a campaign: create, list (of one campaign, or all for a GM), rename, delete |
 | `JournalService`  | `campaigns/v1` | Journal of a campaign: GMs create, change, hide and delete entries; members read the visible ones and write private or shared notes, see [journal](../../journal.md) |
-| `SceneService`    | `scenes/v1`    | GM scene control: list scenes, activate a scene, switch variant, get the active scene with its entities, reveal / hide / spawn / remove / move entities, link them to characters, set who controls them, lock player movement, show a journal entry on the info boards, reset a scene to its config, the status of the room's devices (GM) |
+| `SceneService`    | `scenes/v1`    | GM scene control: list scenes, switch the campaign being played, activate a scene, switch variant, get the active scene with its entities, reveal / hide / spawn / remove / move entities, link them to characters, set who controls them, lock player movement, show a journal entry on the info boards, reset a scene to its config, the status of the room's devices (GM) |
 | `DeviceService`   | `devices/v1`   | Pair a device (server stream) and refresh its tokens without a login; confirm a pairing, list, revoke and bind devices as an admin |
 | `AssetService`    | `assets/v1`    | List, rename and delete scene and shared assets (GM). Uploads are plain HTTP, see [scene assets](./assets.md) |
 

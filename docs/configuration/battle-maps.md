@@ -276,6 +276,6 @@ Then:
 
 1. Log in as a GM or admin, and open the TV view at `/views/devices/?device=example-tv`. Looking at a device's screen takes a logged in user. A screen without credentials goes to the pairing page instead.
 2. In another tab, open the GM view at `/views/game-master/`.
-3. Activate **Example tavern**, and switch to **Night**.
+3. Select a campaign (create one under **Campaigns** first when there is none), activate **Example tavern**, and switch to **Night**.
 
 To use a real screen, [set it up and pair it](../getting-started/screen.md) and bind it to the `table` target.

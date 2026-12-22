@@ -63,7 +63,6 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 - [`add-scene-editor`](./changes/add-scene-editor/): scene and room editors, preview
 - [`add-map-import`](./changes/add-map-import/): Universal VTT and Dungeondraft (texture port, layers over shared textures)
-- Scene state keyed by campaign + scene: part of [`add-campaign-sessions`](./changes/add-campaign-sessions/) (M5)
 
 ### M3 — Live play on the battle map
 
@@ -87,9 +86,9 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 ### M5 — Sessions & campaigns
 
-**Goal**: campaigns, players and sessions are managed in the app, and a campaign's session continues exactly where it left off. Campaign management is done.
+**Goal**: campaigns, players and sessions are managed in the app, and a campaign's session continues exactly where it left off. Campaign management and campaign sessions are done.
 
-- [`add-campaign-sessions`](./changes/add-campaign-sessions/): session per campaign, active scene survives restarts
+- [`save-state-during-play`](./changes/save-state-during-play/): a crash or power cut doesn't lose the play since the scene was loaded
 
 ### M6 — Polish & release
 

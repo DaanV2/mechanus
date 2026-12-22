@@ -1,0 +1,153 @@
+package application_test
+
+import (
+	"errors"
+
+	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/engine/devices"
+	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
+	. "github.com/onsi/ginkgo/v2"
+	. "github.com/onsi/gomega"
+)
+
+var errStorage = errors.New("disk full")
+
+var _ = Describe("SceneService campaigns", func() {
+	var (
+		configs configStore
+		states  *stateStore
+		room    *devices.Room
+		screen  *recordingDriver
+		svc     *application.SceneService
+	)
+
+	position := func() *vectors.Vector2D {
+		GinkgoHelper()
+		entities := svc.ActiveEntities()
+		Expect(entities).To(HaveLen(1))
+
+		return entities[0].Position
+	}
+
+	BeforeEach(func() {
+		tavern := &scenes.Config{
+			ID:       "tavern",
+			Entities: []scenes.Entity{{ID: "hero", Kind: scenes.EntityPlayer, Name: "Hero"}},
+			Instructions: scenes.Instructions{
+				Screens: map[string]scenes.ScreenInstruction{"table": {View: scenes.ViewBlank}},
+			},
+		}
+		road := &scenes.Config{ID: "road"}
+		configs = configStore{"tavern": tavern, "road": road}
+		states = &stateStore{saved: map[string]scenes.State{}}
+		room = devices.NewRoom("room", "Living room")
+		room.AddDevice(&devices.Device{ID: "tv", Kind: devices.KindScreen, Integration: devices.IntegrationScreen})
+		Expect(room.Bind("table", "tv")).To(Succeed())
+		screen = &recordingDriver{integration: devices.IntegrationScreen}
+		svc = application.NewSceneService(configs, states, staticRoom{room}, screen)
+	})
+
+	It("refuses to activate or reset a scene without a campaign", func(ctx SpecContext) {
+		_, err := svc.Activate(ctx, "tavern", "")
+		Expect(err).To(MatchError(application.ErrNoCampaign))
+		_, err = svc.Reset(ctx, "tavern")
+		Expect(err).To(MatchError(application.ErrNoCampaign))
+		Expect(states.saved).To(BeEmpty())
+	})
+
+	It("keeps the state of a scene apart per campaign, and resumes each campaign where it was", func(ctx SpecContext) {
+		play(ctx, svc, "a")
+		_, err := svc.Activate(ctx, "tavern", "")
+		Expect(err).ToNot(HaveOccurred())
+		Expect(svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 3, Y: 1})).To(Succeed())
+
+		transition, err := svc.SwitchCampaign(ctx, "b")
+		Expect(err).ToNot(HaveOccurred())
+		Expect(transition).To(BeNil(), "campaign b has no scene yet")
+		Expect(svc.Active()).To(Equal(scenes.Ref{}))
+
+		_, err = svc.Activate(ctx, "tavern", "")
+		Expect(err).ToNot(HaveOccurred())
+		Expect(position()).To(BeNil(), "the move of campaign a is not in campaign b")
+
+		screen.applied = nil
+		transition, err = svc.SwitchCampaign(ctx, "a")
+		Expect(err).ToNot(HaveOccurred())
+		Expect(transition).ToNot(BeNil())
+		Expect(position()).To(Equal(&vectors.Vector2D{X: 3, Y: 1}))
+		Expect(screen.applied).ToNot(BeEmpty(), "the devices are instructed again, although the scene is the same")
+	})
+
+	It("keeps the live state when switching to the campaign already being played", func(ctx SpecContext) {
+		play(ctx, svc, "a")
+		_, err := svc.Activate(ctx, "tavern", "")
+		Expect(err).ToNot(HaveOccurred())
+		Expect(svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 3, Y: 1})).To(Succeed())
+
+		play(ctx, svc, "a")
+
+		Expect(position()).To(Equal(&vectors.Vector2D{X: 3, Y: 1}))
+	})
+
+	It("stays in the current campaign when its state can't be saved", func(ctx SpecContext) {
+		play(ctx, svc, "a")
+		_, err := svc.Activate(ctx, "tavern", "")
+		Expect(err).ToNot(HaveOccurred())
+		states.err = errStorage
+
+		_, err = svc.SwitchCampaign(ctx, "b")
+
+		Expect(err).To(MatchError(errStorage))
+		Expect(svc.CurrentCampaign()).To(Equal("a"))
+		Expect(svc.Active().SceneID).To(Equal("tavern"))
+	})
+
+	It("switches to a campaign whose scene is no longer configured, without a scene", func(ctx SpecContext) {
+		play(ctx, svc, "a")
+		_, err := svc.Activate(ctx, "road", "")
+		Expect(err).ToNot(HaveOccurred())
+		play(ctx, svc, "b")
+		delete(configs, "road")
+
+		play(ctx, svc, "a")
+
+		Expect(svc.CurrentCampaign()).To(Equal("a"))
+		Expect(svc.Active()).To(Equal(scenes.Ref{}))
+		Expect(states.sessions["a"].SceneID).To(Equal("road"), "kept for when the scene is back")
+	})
+
+	It("switches to a campaign whose scene no longer loads, without a scene", func(ctx SpecContext) {
+		play(ctx, svc, "a")
+		_, err := svc.Activate(ctx, "tavern", "")
+		Expect(err).ToNot(HaveOccurred())
+		play(ctx, svc, "b")
+		configs["tavern"].DefaultVariant = "gone"
+
+		play(ctx, svc, "a")
+
+		Expect(svc.CurrentCampaign()).To(Equal("a"))
+		Expect(svc.Active()).To(Equal(scenes.Ref{}))
+	})
+
+	It("stops playing a deleted campaign, not another one", func(ctx SpecContext) {
+		play(ctx, svc, "a")
+		_, err := svc.Activate(ctx, "tavern", "")
+		Expect(err).ToNot(HaveOccurred())
+
+		svc.CampaignDeleted(ctx, "b")
+		Expect(svc.CurrentCampaign()).To(Equal("a"))
+
+		svc.CampaignDeleted(ctx, "a")
+		Expect(svc.CurrentCampaign()).To(BeEmpty())
+		Expect(states.current).To(BeEmpty())
+		Expect(svc.Active()).To(Equal(scenes.Ref{}))
+	})
+
+	It("restores nothing when no campaign was played", func(ctx SpecContext) {
+		Expect(svc.AfterInitialize(ctx)).To(Succeed())
+
+		Expect(svc.CurrentCampaign()).To(BeEmpty())
+		Expect(screen.applied).To(BeEmpty())
+	})
+})

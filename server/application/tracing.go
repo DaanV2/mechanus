@@ -13,6 +13,7 @@ var tracer = otel.Tracer("github.com/DaanV2/mechanus/server/application")
 // Span attribute keys, see docs/architecture/observability.md.
 const (
 	attrSceneID           = attribute.Key("scene.id")
+	attrCampaignID        = attribute.Key("campaign.id")
 	attrVariantID         = attribute.Key("scene.variant.id")
 	attrSceneTarget       = attribute.Key("scene.target")
 	attrEntityID          = attribute.Key("entity.id")

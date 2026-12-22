@@ -9,6 +9,9 @@ option go_package = "github.com/DaanV2/mechanus/server/proto/scenes/v1;scenesv1"
 service SceneService {
   // List the scenes that can be activated
   rpc List(ListScenesRequest) returns (ListScenesResponse) {}
+  // Play another campaign: the active scene is saved and left, and the campaign's own scene is resumed, if it had one.
+  // Requires the gm role
+  rpc SwitchCampaign(SwitchCampaignRequest) returns (SwitchCampaignResponse) {}
   // Activate a scene (or switch variant when the scene is already active); the room's devices follow
   rpc Activate(ActivateSceneRequest) returns (ActivateSceneResponse) {}
   // Switch the variant of the active scene
@@ -39,10 +42,10 @@ service SceneService {
   rpc Adjust(AdjustRequest) returns (AdjustResponse) {}
   // Drop the live adjustment of one target, so it follows the active variant again
   rpc ClearAdjustment(ClearAdjustmentRequest) returns (ClearAdjustmentResponse) {}
-  // List the devices of the room with whether they can be reached and how their last instruction went
   // Show a journal entry on the info boards of the active scene, or none. It has to be a visible entry of the
-  // scene's campaign. Requires the gm role
+  // campaign being played. Requires the gm role
   rpc SetHandout(SetHandoutRequest) returns (SetHandoutResponse) {}
+  // List the devices of the room with whether they can be reached and how their last instruction went
   rpc ListDeviceStatuses(ListDeviceStatusesRequest) returns (ListDeviceStatusesResponse) {}
 }
 
@@ -57,6 +60,15 @@ message ListScenesResponse {
 message ConfigFileError {
   string file = 1; // Path relative to the config folder, e.g. scenes/cave.yaml
   string message = 2; // What is wrong with it
+}
+
+message SwitchCampaignRequest {
+  string campaign_id = 1; // The campaign to play
+}
+
+message SwitchCampaignResponse {
+  optional ActiveScene active = 1; // The scene the campaign resumed, not set when it has none
+  repeated string device_errors = 2; // Devices that could not be instructed; the campaign is switched regardless
 }
 
 message ActivateSceneRequest {
@@ -82,6 +94,7 @@ message GetActiveSceneRequest {}
 
 message GetActiveSceneResponse {
   optional ActiveScene active = 1; // Not set when no scene is active
+  string campaign_id = 2; // The campaign being played, empty when none is selected
 }
 
 // A scene as configured by the GM

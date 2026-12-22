@@ -35,11 +35,21 @@ func (s oneScene) ListSceneConfigs(context.Context) ([]*scenes.Config, error) {
 
 type noStates struct{}
 
-func (noStates) LoadSceneState(context.Context, string) (*scenes.State, error) {
+func (noStates) LoadSceneState(context.Context, string, string) (*scenes.State, error) {
 	return nil, scenes.ErrStateNotFound
 }
 
-func (noStates) SaveSceneState(context.Context, *scenes.State) error { return nil }
+func (noStates) SaveSceneState(context.Context, string, *scenes.State) error { return nil }
+
+func (noStates) CurrentCampaign(context.Context) (string, error) { return "", nil }
+
+func (noStates) SetCurrentCampaign(context.Context, string) error { return nil }
+
+func (noStates) LoadSession(_ context.Context, id string) (scenes.Session, error) {
+	return scenes.Session{CampaignID: id}, nil
+}
+
+func (noStates) SaveSession(context.Context, scenes.Session) error { return nil }
 
 type fixedRoom struct{ room *devices.Room }
 
@@ -79,8 +89,10 @@ var _ = Describe("Controller", func() {
 				"wall":  {View: scenes.ViewBlank},
 			}},
 		}}, noStates{}, fixedRoom{room}, driver)
+		_, err := svc.SwitchCampaign(ctx, "campaign")
+		Expect(err).ToNot(HaveOccurred())
 		svc.AddBattleMapDriver(driver)
-		_, err := svc.Activate(ctx, "tavern", "")
+		_, err = svc.Activate(ctx, "tavern", "")
 		Expect(err).ToNot(HaveOccurred())
 
 		controller = screen.NewController(svc)

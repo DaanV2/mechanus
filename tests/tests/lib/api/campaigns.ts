@@ -31,6 +31,17 @@ export namespace Campaign {
   }
 
   /**
+   * Makes a new campaign the one being played, as the user of the given token (a GM or admin). Scenes can only be
+   * activated while a campaign is selected.
+   */
+  export async function play(request: APIRequestContext, token: string): Promise<Campaign> {
+    const campaign = await create(request, token);
+    await callRPC(request, "scenes.v1.SceneService/SwitchCampaign", { campaignId: campaign.id }, token);
+
+    return campaign;
+  }
+
+  /**
    * Adds the existing user with the given username to the campaign, as the user of the given token (the owner or an admin)
    */
   export async function addPlayer(

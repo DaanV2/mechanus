@@ -33,9 +33,12 @@ var _ = Describe("content packs", func() {
 
 		monitor := application.NewDeviceMonitor(store, 0)
 		sceneService := application.NewSceneService(store, stateStore, store)
+		_, err = sceneService.SwitchCampaign(setupCtx, "campaign")
+		Expect(err).ToNot(HaveOccurred())
 		handler = grpc.NewSceneServiceHandler(sceneService, monitor, store,
 			application.NewCharacterService(repositories.NewCharacterRepository(db)),
-			application.NewUserService(repositories.NewUserRepository(db)))
+			application.NewUserService(repositories.NewUserRepository(db)),
+			application.NewCampaignService(repositories.NewCampaignRepository(db)))
 		userContext = withUser(util_test.CreateGM())
 	})
 

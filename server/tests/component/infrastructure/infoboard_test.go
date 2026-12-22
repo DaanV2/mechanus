@@ -83,7 +83,7 @@ var _ = Describe("Info board", func() {
 			return scenes.Instructions{Screens: map[string]scenes.ScreenInstruction{"table": {View: view}}}
 		}
 		scene := &scenes.Config{
-			ID: "hall", Name: "Hall", CampaignID: campaign.ID,
+			ID: "hall", Name: "Hall", CampaignID: other.ID, // Ignored: the board follows the campaign being played
 			Instructions: board(scenes.ViewInfoBoard),
 			Variants: []scenes.Variant{
 				{ID: "dark", Name: "Dark", Instructions: board(scenes.ViewBlank)},
@@ -108,9 +108,12 @@ var _ = Describe("Info board", func() {
 		sceneService.SetJournal(journal)
 		journalService.SetListener(sceneService)
 		campaigns.SetJournalListener(sceneService)
+		campaigns.OnDelete(sceneService.CampaignDeleted)
+		_, err = sceneService.SwitchCampaign(ctx, campaign.ID)
+		Expect(err).ToNot(HaveOccurred())
 
 		sceneHandler = grpc.NewSceneServiceHandler(sceneService, application.NewDeviceMonitor(configStore, 0), configStore,
-			application.NewCharacterService(repositories.NewCharacterRepository(db)), application.NewUserService(userRepo))
+			application.NewCharacterService(repositories.NewCharacterRepository(db)), application.NewUserService(userRepo), campaigns)
 		journalHandler = grpc.NewJournalServiceHandler(journalService,
 			grpc.NewCampaignServiceHandler(campaigns, application.NewUserService(userRepo)), assetStore)
 	})
@@ -166,7 +169,7 @@ var _ = Describe("Info board", func() {
 		return result
 	}
 
-	It("lists the visible entries of the scene's campaign, and follows the journal", func(ctx SpecContext) {
+	It("lists the visible entries of the campaign being played, and follows the journal", func(ctx SpecContext) {
 		entry(ctx, "Quest", false)
 		entry(ctx, "Secret", true)
 		entryIn(ctx, other.ID, "Elsewhere", false)
@@ -181,6 +184,22 @@ var _ = Describe("Info board", func() {
 		Expect(titles()).To(Equal([]string{"Quest", "Hint"}))
 
 		_, err = journalHandler.DeleteEntry(asGM(ctx), connect.NewRequest(&campaignsv1.DeleteJournalEntryRequest{Id: id}))
+		Expect(err).ToNot(HaveOccurred())
+		Expect(titles()).To(Equal([]string{"Quest"}))
+	})
+
+	It("shows the journal of the campaign that is switched to", func(ctx SpecContext) {
+		entry(ctx, "Quest", false)
+		entryIn(ctx, other.ID, "Elsewhere", false)
+		activate(ctx)
+
+		_, err := sceneHandler.SwitchCampaign(asGM(ctx), connect.NewRequest(&scenesv1.SwitchCampaignRequest{CampaignId: other.ID}))
+		Expect(err).ToNot(HaveOccurred())
+		activate(ctx)
+		Expect(titles()).To(Equal([]string{"Elsewhere"}))
+
+		// Back to a campaign with a saved scene, which is restored with its own journal
+		_, err = sceneHandler.SwitchCampaign(asGM(ctx), connect.NewRequest(&scenesv1.SwitchCampaignRequest{CampaignId: campaign.ID}))
 		Expect(err).ToNot(HaveOccurred())
 		Expect(titles()).To(Equal([]string{"Quest"}))
 	})
@@ -262,14 +281,6 @@ var _ = Describe("Info board", func() {
 		entry(ctx, "Quest", false)
 		activate(ctx)
 		Expect(campaigns.Delete(ctx, campaign.ID)).To(Succeed())
-
-		Expect(titles()).To(BeEmpty())
-	})
-
-	It("is empty for a deleted campaign", func(ctx SpecContext) {
-		entry(ctx, "Quest", false)
-		Expect(campaigns.Delete(ctx, campaign.ID)).To(Succeed())
-		activate(ctx)
 
 		Expect(titles()).To(BeEmpty())
 	})

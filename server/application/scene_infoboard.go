@@ -13,8 +13,8 @@ import (
 )
 
 // ErrHandoutNotFound is returned when the handout to show is not a visible entry of the journal of the active
-// scene's campaign. It doesn't tell a hidden entry from one that doesn't exist.
-var ErrHandoutNotFound = errors.New("no visible journal entry of the scene's campaign with that id")
+// campaign being played. It doesn't tell a hidden entry from one that doesn't exist.
+var ErrHandoutNotFound = errors.New("no visible journal entry of the campaign being played with that id")
 
 // JournalReader reads what info boards may show of a campaign's journal.
 type JournalReader interface {
@@ -47,7 +47,7 @@ func (s *SceneService) JournalChanged(ctx context.Context, campaignID string) {
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
-	if s.active == nil || s.active.Config.CampaignID != campaignID {
+	if s.active == nil || s.campaignID != campaignID {
 		return
 	}
 	logger := SceneLogger.From(ctx, "sceneId", s.active.ID(), "campaignId", campaignID)
@@ -83,7 +83,7 @@ func (s *SceneService) ShowHandout(ctx context.Context, entryID string) (*scenes
 	}
 
 	// Checked against the journal as it is now, not as the boards last showed it
-	board, err := s.visibleEntries(ctx, s.active.Config.CampaignID)
+	board, err := s.visibleEntries(ctx, s.campaignID)
 	if err != nil {
 		xtrace.Fail(span, err)
 
@@ -118,7 +118,7 @@ func (s *SceneService) ActiveInfoBoard() *ActiveInfoBoard {
 			continue
 		}
 		if result == nil {
-			result = &ActiveInfoBoard{CampaignID: s.active.Config.CampaignID}
+			result = &ActiveInfoBoard{CampaignID: s.campaignID}
 		}
 		if board.Handout != nil && !slices.Contains(result.Handouts, board.Handout.ID) {
 			result.Handouts = append(result.Handouts, board.Handout.ID)

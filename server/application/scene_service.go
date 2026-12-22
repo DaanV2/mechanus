@@ -25,6 +25,8 @@ var (
 	ErrNoDriver = errors.New("no driver registered for integration")
 	// ErrNoActiveScene is returned when an operation requires an active scene.
 	ErrNoActiveScene = errors.New("no active scene")
+	// ErrNoCampaign is returned when a scene is activated or reset while no campaign is selected.
+	ErrNoCampaign = errors.New("no campaign selected")
 	// ErrNoBattleMap is returned when a screen device shows no battle map of the active scene.
 	ErrNoBattleMap = errors.New("device shows no battle map of the active scene")
 	// ErrDeviceUpdate wraps the errors of devices that could not be told about a change that did happen.
@@ -43,11 +45,23 @@ type RoomConfigStore interface {
 	CurrentRoom(ctx context.Context) (*devices.Room, error)
 }
 
-// SceneStateStore persists runtime scene state. Backed by the database.
+// SessionStore persists which campaign is being played and where each campaign is. Backed by the database.
+type SessionStore interface {
+	// CurrentCampaign returns the campaign being played, empty when none is selected.
+	CurrentCampaign(ctx context.Context) (string, error)
+	SetCurrentCampaign(ctx context.Context, campaignID string) error
+	// LoadSession returns the session of a campaign, one without a scene if it was never saved.
+	LoadSession(ctx context.Context, campaignID string) (scenes.Session, error)
+	SaveSession(ctx context.Context, session scenes.Session) error
+}
+
+// SceneStateStore persists runtime scene state per campaign and scene. Backed by the database.
 type SceneStateStore interface {
-	// LoadSceneState returns the saved state of a scene, or [scenes.ErrStateNotFound] if it was never saved.
-	LoadSceneState(ctx context.Context, sceneID string) (*scenes.State, error)
-	SaveSceneState(ctx context.Context, state *scenes.State) error
+	SessionStore
+
+	// LoadSceneState returns the saved state of a scene in a campaign, or [scenes.ErrStateNotFound] if it was never saved.
+	LoadSceneState(ctx context.Context, campaignID, sceneID string) (*scenes.State, error)
+	SaveSceneState(ctx context.Context, campaignID string, state *scenes.State) error
 }
 
 // OutputDriver delivers instructions to the devices of one integration (hue, spotify, mqtt, the
@@ -84,8 +98,9 @@ type BattleMapDriver interface {
 
 // SceneService loads, switches and exits scenes and instructs the devices in the room.
 //
-// Configuration is only ever read. The active scene's state is saved when the scene is loaded and
-// when it is exited (by activating another scene or calling [SceneService.Exit]).
+// Scenes are played by a campaign, see [SceneService.SwitchCampaign]: every campaign has its own state of a
+// scene. Configuration is only ever read. The active scene's state is saved when the scene is loaded and
+// when it is exited (by activating another scene, switching campaign or calling [SceneService.Exit]).
 type SceneService struct {
 	configs SceneConfigStore
 	states  SceneStateStore
@@ -93,6 +108,7 @@ type SceneService struct {
 	drivers map[string]OutputDriver
 
 	lock       sync.Mutex
+	campaignID string // The campaign being played, empty until one is selected
 	active     *scenes.Scene
 	listeners  []SceneListener
 	battleMaps map[string]BattleMapDriver
@@ -146,7 +162,7 @@ func (s *SceneService) Active() scenes.Ref {
 	return s.active.Ref()
 }
 
-// Activate loads a scene and instructs the devices. The state of the scene being exited is saved
+// Activate loads a scene of the current campaign and instructs the devices, [ErrNoCampaign] without one. The state of the scene being exited is saved
 // first; if that fails the switch is aborted. The loaded scene resumes from its saved state, or
 // starts fresh from its configuration. A non-empty variantID switches variant after loading.
 // Activating the already active scene only switches variant (or does nothing for an empty variantID).
@@ -158,6 +174,9 @@ func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) 
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
+	if s.campaignID == "" {
+		return nil, ErrNoCampaign
+	}
 	if s.active != nil && s.active.ID() == sceneID {
 		return s.change(ctx, func(sc *scenes.Scene) error {
 			if variantID == "" {
@@ -187,8 +206,11 @@ func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) 
 	if err := s.save(ctx, next.State); err != nil {
 		return nil, err
 	}
+	if err := s.saveSession(ctx, sceneID); err != nil {
+		return nil, err
+	}
 
-	s.board = s.readBoard(ctx, next.Config.CampaignID)
+	s.board = s.readBoard(ctx, s.campaignID)
 
 	// No previous instructions: a new scene instructs every device, even where nothing would change.
 	return s.transition(ctx, from, scenes.Instructions{}, next)
@@ -255,8 +277,8 @@ func (s *SceneService) ActiveTargets() (scenes.Targets, error) {
 	return s.active.Targets()
 }
 
-// Reset throws away what happened in a scene during play, so it starts again from its
-// configuration: spawned entities are gone, moved, hidden and removed entities are back as
+// Reset throws away what happened in a scene during play of the current campaign ([ErrNoCampaign] without
+// one), so it starts again from its configuration: spawned entities are gone, moved, hidden and removed entities are back as
 // authored, live adjustments and cameras are cleared, and the default variant is active.
 //
 // The active scene is reset in place and every device of the room is re-instructed, like a fresh
@@ -269,6 +291,9 @@ func (s *SceneService) Reset(ctx context.Context, sceneID string) (*scenes.Trans
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
+	if s.campaignID == "" {
+		return nil, ErrNoCampaign
+	}
 	cfg, err := s.config(ctx, sceneID)
 	if err != nil {
 		return nil, err
@@ -288,7 +313,7 @@ func (s *SceneService) Reset(ctx context.Context, sceneID string) (*scenes.Trans
 
 	// No previous instructions: the reset scene instructs every device, as cameras and overrides that
 	// were sent live are gone too.
-	s.board = s.readBoard(ctx, next.Config.CampaignID)
+	s.board = s.readBoard(ctx, s.campaignID)
 
 	return s.transition(ctx, s.active.Ref(), scenes.Instructions{}, next)
 }
@@ -658,14 +683,13 @@ func (s *SceneService) load(ctx context.Context, sceneID string) (*scenes.Scene,
 		return nil, err
 	}
 
-	state, err := s.states.LoadSceneState(ctx, sceneID)
-	if errors.Is(err, scenes.ErrStateNotFound) {
-		state, err = nil, nil
-	}
-	if err != nil {
-		err = fmt.Errorf("loading state of scene %q: %w", sceneID, err)
-		xtrace.Fail(trace.SpanFromContext(ctx), err)
+	return s.loadState(ctx, s.campaignID, cfg)
+}
 
+// loadState loads a configured scene the way the campaign left it.
+func (s *SceneService) loadState(ctx context.Context, campaignID string, cfg *scenes.Config) (*scenes.Scene, error) {
+	state, err := s.savedState(ctx, campaignID, cfg.ID)
+	if err != nil {
 		return nil, err
 	}
 
@@ -675,6 +699,22 @@ func (s *SceneService) load(ctx context.Context, sceneID string) (*scenes.Scene,
 	}
 
 	return scene, err
+}
+
+// savedState reads how the campaign left a scene, nil when it never played it.
+func (s *SceneService) savedState(ctx context.Context, campaignID, sceneID string) (*scenes.State, error) {
+	state, err := s.states.LoadSceneState(ctx, campaignID, sceneID)
+	if errors.Is(err, scenes.ErrStateNotFound) {
+		return nil, nil //nolint:nilnil // Never played
+	}
+	if err != nil {
+		err = fmt.Errorf("loading state of scene %q: %w", sceneID, err)
+		xtrace.Fail(trace.SpanFromContext(ctx), err)
+
+		return nil, err
+	}
+
+	return state, nil
 }
 
 // config reads the configuration of a scene. Asking for a scene that isn't configured is no failure of the
@@ -693,9 +733,9 @@ func (s *SceneService) config(ctx context.Context, sceneID string) (*scenes.Conf
 	return cfg, nil
 }
 
-// save stores the state of a scene.
+// save stores the state of a scene of the current campaign.
 func (s *SceneService) save(ctx context.Context, state *scenes.State) error {
-	if err := s.states.SaveSceneState(ctx, state); err != nil {
+	if err := s.states.SaveSceneState(ctx, s.campaignID, state); err != nil {
 		err = fmt.Errorf("saving state of scene %q: %w", state.SceneID, err)
 		xtrace.Fail(trace.SpanFromContext(ctx), err)
 

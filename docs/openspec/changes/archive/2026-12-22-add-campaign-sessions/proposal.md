@@ -23,4 +23,5 @@ Milestone M5 (Sessions & campaigns) — also covers the M2 item "scene state key
 
 ## Impact
 
-- scene state storage (migration of existing state), session model, GM view campaign switcher
+- scene state storage (existing state is dropped, no migration before 1.0), session model, GM view campaign switcher
+- **BREAKING**: a campaign must be selected before a scene can be activated or reset

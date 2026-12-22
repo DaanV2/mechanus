@@ -28,7 +28,7 @@ var _ = Describe("Device metrics", func() {
 		attribute.String("device.integration", devices.IntegrationSpotify),
 	}
 
-	BeforeEach(func() {
+	BeforeEach(func(ctx SpecContext) {
 		room := devices.NewRoom("room", "Living room")
 		room.AddDevice(&devices.Device{ID: "speaker", Kind: devices.KindMusic, Integration: devices.IntegrationSpotify})
 		Expect(room.Bind("music", "speaker")).To(Succeed())
@@ -42,6 +42,7 @@ var _ = Describe("Device metrics", func() {
 		driver = &flakyDriver{integration: devices.IntegrationSpotify, blocked: map[string]chan struct{}{}}
 		monitor := application.NewDeviceMonitor(staticRoom{room}, 0)
 		svc = application.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, staticRoom{room}, monitor.Track(driver))
+		play(ctx, svc, campaign)
 	})
 
 	It("times every instruction, and counts no failure when it arrives", func(ctx SpecContext) {
@@ -74,6 +75,7 @@ var _ = Describe("Device metrics", func() {
 			Instructions: scenes.Instructions{Lights: map[string]scenes.LightInstruction{"lights": {}}},
 		}}
 		svc = application.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, staticRoom{room})
+		play(ctx, svc, campaign)
 		hue := attribute.String("device.integration", devices.IntegrationHue)
 		timed, failed := metrics.Count(ctx, duration, hue), metrics.Sum(ctx, failures, hue)
 
@@ -96,6 +98,7 @@ var _ = Describe("Device metrics", func() {
 		}}
 		svc = application.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, staticRoom{room},
 			&recordingDriver{integration: devices.IntegrationScreen})
+		play(ctx, svc, campaign)
 		svc.AddBattleMapDriver(&recordingBattleMaps{err: errors.New("tv is gone")})
 		_, err := svc.Activate(ctx, "cave", "")
 		Expect(err).ToNot(HaveOccurred())

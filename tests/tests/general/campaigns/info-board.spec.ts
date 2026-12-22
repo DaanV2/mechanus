@@ -16,7 +16,7 @@ test.describe("info board controls on the journal", { tag: ["@campaigns", "@info
       await callRPC(request, "campaigns.v1.JournalService/CreateEntry", { campaignId: campaign.id, title, hidden }, token);
     }
 
-    // The active scene is shared between the tests and its file can't name this campaign, so the scene service
+    // The active scene and campaign are shared between the tests, so the scene service
     // is mocked: what it does with the call is covered by the server's component tests
     let handout: string[] = [];
     const asked: string[] = [];
