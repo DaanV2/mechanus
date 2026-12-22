@@ -76,11 +76,13 @@ export function attachBattleMapControls(
   let pinching = false;
   let wheelTimer: ReturnType<typeof setTimeout> | undefined;
 
-  let holding: { pointerId: number; x: number; y: number; timer: number } | undefined;
+  let holding:
+    { pointerId: number; x: number; y: number; timer: number; frame?: number } | undefined;
   let measuring: number | undefined;
 
   const release = () => {
     clearTimeout(holding?.timer);
+    if (holding?.frame !== undefined) cancelAnimationFrame(holding.frame);
     holding = undefined;
   };
   const stopMeasuring = () => {
@@ -110,16 +112,20 @@ export function attachBattleMapControls(
     if (!longPress || pointers.size !== 1) return;
 
     const { x, y } = e.global;
+    const held = () => {
+      holding = undefined;
+      // Held, not dragged: a token goes back and letting go moves nothing
+      cancelDrag();
+      panning = undefined;
+      longPress(view.toGrid(x, y));
+    };
     holding = {
       pointerId: e.pointerId,
       x,
       y,
       timer: window.setTimeout(() => {
-        holding = undefined;
-        // Held, not dragged: a token goes back and letting go moves nothing
-        cancelDrag();
-        panning = undefined;
-        longPress(view.toGrid(x, y));
+        // Moves wait for the next frame, so on a slow screen one can still be on its way: look again then
+        if (holding) holding.frame = requestAnimationFrame(held);
       }, LONG_PRESS_MS)
     };
   };

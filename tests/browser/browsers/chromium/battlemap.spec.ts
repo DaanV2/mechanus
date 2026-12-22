@@ -196,12 +196,15 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
   test("dragging a token moves it on every screen and stores it in the scene state", async ({ page, request }) => {
     test.setTimeout(90000);
     await login(page, User.createAdmin());
+    const frames = watchFrames(page);
     await openTV(page);
     const other = await page.context().newPage();
     await openTV(other);
 
     await test.step("by dragging the hero two cells right and down", async () => {
       await drag(page, [4, 4], [6, 6]);
+      // A move, not a ping: this says which it was when the token didn't move
+      await expect.poll(() => frames.sent, SLOW).toEqual(["move"]);
     });
 
     await test.step("the token moved on the screen it was dragged on", async () => {
