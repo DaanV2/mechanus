@@ -113,19 +113,32 @@ A target name is shared across kinds: `table` can have a screen instruction _and
 
 ### Effective instructions
 
-`Scene.Instructions()` layers three sources, later ones replacing earlier ones per target:
+<!-- go-document-it: generated from server/engine/scenes/scene.go (Scene.Instructions); edit the Go comment instead of this section -->
 
-1. The config's base instructions.
-2. The active variant's instructions (`State.VariantID`; empty means base only).
-3. The state's live overrides (`State.Overrides`), set by `Scene.Adjust` — e.g. the GM turning the music down mid-scene.
+Instructions returns the effective instructions of the scene. It layers three sources, later ones
+replacing earlier ones per target:
 
-Replacement is per target and kind, not per field: an override for `lights.ambient` replaces the whole light instruction for that target. Targets not mentioned keep the instruction from the layer below.
+ 1. The config's base instructions.
+ 2. The active variant's instructions (`State.VariantID`; empty means base only).
+ 3. The state's live overrides (`State.Overrides`), set by `Scene.Adjust` — e.g. the GM turning the
+    music down mid-scene.
 
-`Config.Resolve(variantID)` gives layers 1–2 only. Empty `variantID` → `Config.DefaultVariant`; unknown variant → `ErrVariantNotFound`.
+Replacement is per target and kind, not per field: an override for `lights.ambient` replaces the whole
+light instruction for that target. Targets not mentioned keep the instruction from the layer below.
 
-Switching variant (`Scene.SetVariant`) **clears the live overrides**: a variant is a deliberate change of the whole scene's look. Choosing the variant that is already active keeps them.
+`Config.Resolve(variantID)` gives layers 1–2 only. Empty `variantID` → `Config.DefaultVariant`; unknown
+variant → `ErrVariantNotFound`.
 
-During play a GM doesn't send whole instructions but an `Adjustment` (`Scene.Apply`): a light's on / off, brightness or colour, music's play / pause or volume, or a preset of a custom target. Only the changed fields are sent; they are laid over the target's effective instruction, and the result becomes the override. A light or music target must already be instructed. `Scene.ClearAdjustment` drops one target's override. An override is a copy of the whole instruction, so later edits of the other fields in the scene file only show once it is dropped. A preset stays the target's instruction like any adjustment, so an MQTT device gets it again when it reconnects.
+Switching variant (`Scene.SetVariant`) **clears the live overrides**: a variant is a deliberate change of
+the whole scene's look. Choosing the variant that is already active keeps them.
+
+During play a GM doesn't send whole instructions but an `Adjustment` (`Scene.Apply`): a light's on / off,
+brightness or colour, music's play / pause or volume, or a preset of a custom target. Only the changed
+fields are sent; they are laid over the target's effective instruction, and the result becomes the
+override. A light or music target must already be instructed. `Scene.ClearAdjustment` drops one target's
+override. An override is a copy of the whole instruction, so later edits of the other fields in the scene
+file only show once it is dropped. A preset stays the target's instruction like any adjustment, so an
+MQTT device gets it again when it reconnects.
 
 ### Entities
 

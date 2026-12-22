@@ -73,8 +73,21 @@ func NewAppStore() (*Store, error) {
 	return NewStore(os.DirFS(dir)), nil
 }
 
-// Resolve turns an asset reference from the configuration of the given scene into a URL with a
-// content hash. Absolute http(s) URLs are passed through untouched.
+// Resolve turns an asset reference from the configuration of the given scene into a URL a screen can load.
+//
+//   - A path relative to the scene's folder, `maps/cave.webp`, is a scene asset, in
+//     `<app config dir>/scenes/<scene id>/`.
+//   - `shared:/monsters/goblins/goblin.png` is a shared asset, in `<app config dir>/shared/`.
+//   - Absolute http(s) URLs are passed through untouched.
+//
+// A content pack has both folders below `<app config dir>/packs/<pack id>/`. In the configuration of a
+// pack's scene, `shared:/` means the pack's shared folder, or the GM's when the pack doesn't have the file.
+// The GM's own configuration can use a pack's shared assets with `<pack id>:shared:/`.
+//
+// Resolved URLs carry a content hash (`?v=<hash>`), so screens can cache them for as long as the file
+// does not change.
+//
+//documentit:markdown docs/architecture/communication/assets.md "## References"
 func (s *Store) Resolve(sceneID, ref string) (*Resolved, error) {
 	if ref == "" {
 		return nil, fmt.Errorf("empty reference: %w", ErrInvalidAsset)

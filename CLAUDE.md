@@ -77,6 +77,8 @@ just server vet            # go vet
 just server vulncheck      # govulncheck (deps + standard library)
 just server format         # go fmt
 just server checks         # build + vet + test + format + lint + vulncheck + docs
+just server documentation  # regenerate the settings reference and docs sections from Go comments
+just server documentation-check  # fail on a stale generated section (CI)
 just server start-server   # go run main.go server
 ```
 
@@ -123,6 +125,7 @@ npm run check       # svelte-check + tsc
 - **Error handling**: wrap errors with `fmt.Errorf("context: %w", err)`. Use `errors.Join` to combine multiple errors.
 - **Logging and tracing**: use `infrastructure/logging` (Charm.sh) and pass `ctx` through. Every server change ships its logs and traces, see [Observability](#observability).
 - **Tests**: Ginkgo + Gomega for Go tests, in three kinds (see `server/tests/README.md`): unit tests next to the code, component tests in `server/tests/component` (behaviour of handlers / services; the database is only setup) and integration tests in `server/tests/integration` (what gets stored and read back from the database). Playwright for end-to-end browser tests in `tests/`.
+- **Generated docs**: a markdown section starting with `<!-- go-document-it: generated from ... -->` comes from a Go comment with a `//documentit:markdown` directive. Edit that comment, not the section, then run `just server documentation`. See `docs/development.md`.
 - **Proto style**: follow Buf lint rules. Run `just proto-lint` before committing proto changes.
 
 ## Observability
