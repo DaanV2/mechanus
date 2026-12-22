@@ -1,13 +1,13 @@
 <script lang="ts">
-  import Page from '$lib/components/page.svelte';
-  import ActionButton from '$lib/components/buttons/action-button.svelte';
+  import Page from '#lib/components/page.svelte';
+  import ActionButton from '#lib/components/buttons/action-button.svelte';
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
-  import { INVITE_PARAM, inviteHandler } from '$lib/handlers/invites';
-  import ErrorMessage from '$lib/components/error-message.svelte';
-  import type { MechanusError } from '$lib/components/errors';
-  import Footer from '$lib/components/footer.svelte';
-  import NavBar from '$lib/components/nav-bar.svelte';
+  import { INVITE_PARAM, inviteHandler } from '#lib/handlers/invites.ts';
+  import ErrorMessage from '#lib/components/error-message.svelte';
+  import type { MechanusError } from '#lib/components/errors.ts';
+  import Footer from '#lib/components/footer.svelte';
+  import NavBar from '#lib/components/nav-bar.svelte';
   import { Code, ConnectError } from '@connectrpc/connect';
   import { ButtonGroup, Input, InputAddon, Label } from 'flowbite-svelte';
   import { EyeOutline, EyeSlashOutline } from 'flowbite-svelte-icons';

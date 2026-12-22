@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Application } from '$lib/2d/application';
+  import { Application } from '#lib/2d/application.ts';
   import { onMount } from 'svelte';
 
   const app = new Application();

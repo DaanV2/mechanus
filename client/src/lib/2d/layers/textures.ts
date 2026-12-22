@@ -1,4 +1,4 @@
-import { server_grpc_url } from '$lib/config';
+import { server_grpc_url } from '#lib/config/index.ts';
 import { Texture } from 'pixi.js';
 import type { Asset } from '../../../proto/screens/v1/state_pb';
 

@@ -1,23 +1,23 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
-  import { assetSource } from '$lib/api/assets_v1';
-  import ActionButton from '$lib/components/buttons/action-button.svelte';
-  import ErrorMessage from '$lib/components/error-message.svelte';
-  import type { MechanusError } from '$lib/components/errors';
-  import Footer from '$lib/components/footer.svelte';
-  import EntryForm, { type EntryDraft } from '$lib/components/journal/entry-form.svelte';
-  import { journalError } from '$lib/components/journal/errors';
-  import Notes from '$lib/components/journal/notes.svelte';
-  import NavBar from '$lib/components/nav-bar.svelte';
-  import Page from '$lib/components/page.svelte';
-  import { hasRole } from '$lib/authentication/roles';
-  import { userHandler } from '$lib/handlers/user';
+  import { assetSource } from '#lib/api/assets_v1.ts';
+  import ActionButton from '#lib/components/buttons/action-button.svelte';
+  import ErrorMessage from '#lib/components/error-message.svelte';
+  import type { MechanusError } from '#lib/components/errors.ts';
+  import Footer from '#lib/components/footer.svelte';
+  import EntryForm, { type EntryDraft } from '#lib/components/journal/entry-form.svelte';
+  import { journalError } from '#lib/components/journal/errors.ts';
+  import Notes from '#lib/components/journal/notes.svelte';
+  import NavBar from '#lib/components/nav-bar.svelte';
+  import Page from '#lib/components/page.svelte';
+  import { hasRole } from '#lib/authentication/roles.ts';
+  import { userHandler } from '#lib/handlers/user.ts';
   import {
     createAssetClient,
     createCampaignClient,
     createJournalClient,
     createSceneClient
-  } from '$lib/stores/clients';
+  } from '#lib/stores/clients.ts';
   import { Badge, Button, Heading, Modal } from 'flowbite-svelte';
   import { Code, ConnectError } from '@connectrpc/connect';
   import { onDestroy, onMount } from 'svelte';

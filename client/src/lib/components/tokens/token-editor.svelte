@@ -1,6 +1,6 @@
 <script lang="ts">
-  import ActionButton from '$lib/components/buttons/action-button.svelte';
-  import { assetSource } from '$lib/api/assets_v1';
+  import ActionButton from '#lib/components/buttons/action-button.svelte';
+  import { assetSource } from '#lib/api/assets_v1.ts';
   import { Button, Input, Label, Select } from 'flowbite-svelte';
   import type { TokenImage, TokenLookDraft } from './token';
 

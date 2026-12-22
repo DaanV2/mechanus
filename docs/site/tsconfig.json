@@ -1,5 +1,6 @@
 {
-  "extends": "./.svelte-kit/tsconfig.json",
+  "extends": "$app/tsconfig",
+  "include": ["src", "tests", "*"],
   "compilerOptions": {
     "allowJs": true,
     "checkJs": true,
@@ -9,6 +10,9 @@
     "skipLibCheck": true,
     "sourceMap": true,
     "strict": true,
-    "moduleResolution": "bundler"
+    "moduleResolution": "bundler",
+    // `#lib` imports name the file they point at
+    "allowImportingTsExtensions": true,
+    "noEmit": true
   }
 }

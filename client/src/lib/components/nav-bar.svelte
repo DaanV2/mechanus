@@ -1,8 +1,8 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
-  import { hasRole } from '$lib/authentication/roles';
-  import { userHandler, UserState } from '$lib/handlers/user';
+  import { hasRole } from '#lib/authentication/roles.ts';
+  import { userHandler, UserState } from '#lib/handlers/user.ts';
   import {
     Avatar,
     Button,

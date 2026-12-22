@@ -1,5 +1,5 @@
 import { ConnectError } from '@connectrpc/connect';
-import type { MechanusError } from '$lib/components/errors';
+import type { MechanusError } from '#lib/components/errors.ts';
 
 export function journalError(err: unknown): MechanusError {
   if (err instanceof ConnectError) return err.rawMessage;

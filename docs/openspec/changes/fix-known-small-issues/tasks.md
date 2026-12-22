@@ -43,6 +43,10 @@
 
 - [ ] 8.1 Remove the unused `campaign_id` from scene files (`scenes.Config`, `ConfigStore` for packs, docs and specs that mention it); verify with the server tests
 
+## 9. Found while moving to SvelteKit 3
+
+- [ ] 9.1 Replace `{@const}`, the legacy `export let` in `error-message.svelte` and the `class:` directive in the docs layout; verify `npm run check` reports no warnings in client/ and docs/site/
+
 ## Workflow follow-up
 
 - Record anything deferred in an open change, then archive this one and update the milestone list in docs/openspec/README.md.

@@ -1,10 +1,10 @@
 <script lang="ts">
-  import Page from '$lib/components/page.svelte';
-  import SimpleCard from '$lib/components/cards/simple.svelte';
-  import Fluid from '$lib/components/collections/fluid.svelte';
-  import Footer from '$lib/components/footer.svelte';
-  import NavBar from '$lib/components/nav-bar.svelte';
-  import { userHandler, UserState } from '$lib/handlers/user';
+  import Page from '#lib/components/page.svelte';
+  import SimpleCard from '#lib/components/cards/simple.svelte';
+  import Fluid from '#lib/components/collections/fluid.svelte';
+  import Footer from '#lib/components/footer.svelte';
+  import NavBar from '#lib/components/nav-bar.svelte';
+  import { userHandler, UserState } from '#lib/handlers/user.ts';
   import { Heading, Hr } from 'flowbite-svelte';
   import { onMount } from 'svelte';
 

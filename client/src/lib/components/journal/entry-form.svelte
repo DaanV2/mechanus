@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ActionButton from '$lib/components/buttons/action-button.svelte';
+  import ActionButton from '#lib/components/buttons/action-button.svelte';
   import { Button, Checkbox, Input, Label, Select, Textarea } from 'flowbite-svelte';
 
   export interface EntryDraft {

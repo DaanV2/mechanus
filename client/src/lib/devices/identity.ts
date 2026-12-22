@@ -1,4 +1,4 @@
-import { LocalStorage } from '$lib/storage';
+import { LocalStorage } from '#lib/storage/index.ts';
 
 /** Hardware types the server understands for X-Device-Type / `deviceType`; anything else is stored as `other`. */
 export type HardwareType = 'screen' | 'table' | 'tablet' | 'phone' | 'desktop' | 'other';

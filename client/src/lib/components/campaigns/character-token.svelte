@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { uploadCharacterImage } from '$lib/api/assets_v1';
-  import ActionButton from '$lib/components/buttons/action-button.svelte';
-  import ErrorMessage from '$lib/components/error-message.svelte';
-  import type { MechanusError } from '$lib/components/errors';
-  import TokenEditor from '$lib/components/tokens/token-editor.svelte';
-  import { draftLooks, savedLooks, type TokenImage } from '$lib/components/tokens/token';
-  import { createAssetClient, createCharacterClient } from '$lib/stores/clients';
+  import { uploadCharacterImage } from '#lib/api/assets_v1.ts';
+  import ActionButton from '#lib/components/buttons/action-button.svelte';
+  import ErrorMessage from '#lib/components/error-message.svelte';
+  import type { MechanusError } from '#lib/components/errors.ts';
+  import TokenEditor from '#lib/components/tokens/token-editor.svelte';
+  import { draftLooks, savedLooks, type TokenImage } from '#lib/components/tokens/token.ts';
+  import { createAssetClient, createCharacterClient } from '#lib/stores/clients.ts';
   import { ConnectError } from '@connectrpc/connect';
   import { Label } from 'flowbite-svelte';
   import { onMount } from 'svelte';
@@ -105,8 +105,10 @@
             size="xs"
             disabled={busy}
             aria-label={`Delete image ${image.name}`}
-            onclick={() => remove(image.name)}>Delete</ActionButton
+            onclick={() => remove(image.name)}
           >
+            Delete
+          </ActionButton>
         </li>
       {/each}
     </ul>
