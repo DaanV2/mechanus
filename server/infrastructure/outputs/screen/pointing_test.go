@@ -10,6 +10,7 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/engine/screens"
+	"github.com/DaanV2/mechanus/server/engine/screens/state"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/screen"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
@@ -99,6 +100,16 @@ var _ = Describe("Pointing at the map", func() {
 
 		want := scenes.Ping{Position: position, InitiatorID: "user-1", Name: "Alice"}
 		Expect(shown.pings).To(Equal(map[string]scenes.Ping{"tv": want, "phone": want}), "the wall shows another map")
+	})
+
+	It("lets only the GM and paired screens move the camera", func(ctx SpecContext) {
+		camera := state.Camera{Center: position, Zoom: 2}
+		gm := &screens.ConnectionInfo{ID: "gm", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
+
+		Expect(refusedCode(controller.SetCamera(ctx, user, "phone", camera))).
+			To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED))
+		Expect(controller.SetCamera(ctx, gm, "phone", camera)).To(Succeed())
+		Expect(controller.SetCamera(ctx, device, "tv", camera)).To(Succeed())
 	})
 
 	It("shows a ruler under the screen's name", func(ctx SpecContext) {

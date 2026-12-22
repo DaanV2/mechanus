@@ -11,7 +11,8 @@
 - [x] 1.7 Add ping (long press and tool) and a ruler tool with "show others", refused server-side with `none` and the lock; verify with tests and a touch-emulated run
 - [x] 1.8 Add the campaign distance setting (diagonal rule, feet per square); verify with tests
 
-- [ ] 1.9 Add Playwright tests under `tests/` for the touch modes, the lock, ping (long press and tool), private and shared ruler, cancelled touches, and handout scrolling on a paired touch screen (only the logged-in case is in `info-board.spec.ts`), with a room file and a scene; so far only checked by a one-off local script
+- [x] 1.10 Keep a user's pan and zoom on their own device, with "Follow table" and a GM "Move the table" toggle; verify with tests and a browser run
+- [ ] 1.9 Add Playwright tests under `tests/` for the touch modes, the lock, ping (long press and tool), private and shared ruler, cancelled touches, the own view and "Move the table", and handout scrolling on a paired touch screen (only the logged-in case is in `info-board.spec.ts`), with a room file and a scene; so far only checked by a one-off local script
 
 ## Workflow follow-up
 

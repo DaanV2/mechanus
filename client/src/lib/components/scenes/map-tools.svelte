@@ -6,12 +6,23 @@
     tool,
     share,
     ontool,
-    onshare
+    onshare,
+    ownCamera,
+    onfollow,
+    gm,
+    movesScreen,
+    onmovescreen
   }: {
     tool: MapTool | undefined;
     share: boolean;
     ontool: (tool: MapTool | undefined) => void;
     onshare: (share: boolean) => void;
+    /** Whether this device looks somewhere else than the screen's camera. */
+    ownCamera: boolean;
+    onfollow: () => void;
+    gm: boolean;
+    movesScreen: boolean;
+    onmovescreen: (moves: boolean) => void;
   } = $props();
 
   const toggle = (next: MapTool) => ontool(tool === next ? undefined : next);
@@ -34,5 +45,13 @@
     <button class={button} aria-pressed={share} onclick={() => onshare(!share)}>
       Show others
     </button>
+  {/if}
+  {#if gm}
+    <button class={button} aria-pressed={movesScreen} onclick={() => onmovescreen(!movesScreen)}>
+      Move the table
+    </button>
+  {/if}
+  {#if ownCamera}
+    <button class={button} onclick={onfollow}>Follow table</button>
   {/if}
 </div>

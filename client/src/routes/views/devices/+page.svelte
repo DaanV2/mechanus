@@ -8,6 +8,7 @@
   import { Session } from '$lib/authentication/session';
   import { DeviceCredentials } from '$lib/devices/credentials';
   import { deviceId, randomId, type HardwareType } from '$lib/devices/identity';
+  import { userHandler } from '$lib/handlers/user';
   import { WebsocketHandler } from '$lib/networking/websocket';
   import { create } from '@bufbuild/protobuf';
   import { onMount } from 'svelte';
@@ -40,9 +41,14 @@
   let toolsAvailable = $state(false);
   let mapTool = $state.raw<MapTool>();
   let shareRuler = $state(false);
+  let ownCamera = $state(false);
+  let movesScreen = $state(false);
+  let canMoveScreen = $state(false);
   let mapActions = $state.raw<{
     tool: (tool: MapTool | undefined) => void;
     share: (share: boolean) => void;
+    follow: () => void;
+    moveScreen: (moves: boolean) => void;
   }>();
   let fogActions = $state.raw<{
     change: (change: ChangeFog['change']) => void;
@@ -84,6 +90,8 @@
         : await WebsocketHandler.open(screenId, connectionId, query);
       if (stopped) return conn.socket.close();
       let opened = false;
+      // A paired device moves its screen anyway
+      canMoveScreen = !asDevice && userHandler.isGM;
       conn.events.add('initialSetup', (_, msg) => renderer.setState(msg.state));
       conn.events.add('screenState', (_, msg) => renderer.setState(msg));
       conn.events.add('splashScreenUpdate', (_, msg) => renderer.setSplash(msg));
@@ -176,6 +184,7 @@
         renderer.setTool(undefined);
       }
     });
+    renderer.onOwnCamera((own) => (ownCamera = own));
     shareRuler = localStorage.getItem(SHARE_RULER_KEY) === 'true';
     renderer.setShareRuler(shareRuler);
     mapActions = {
@@ -188,6 +197,11 @@
         shareRuler = share;
         localStorage.setItem(SHARE_RULER_KEY, String(share));
         renderer.setShareRuler(share);
+      },
+      follow: () => renderer.followScreen(),
+      moveScreen: (moves) => {
+        movesScreen = moves;
+        renderer.setMovesScreen(moves);
       }
     };
 
@@ -247,7 +261,17 @@
 {/if}
 
 {#if toolsAvailable && mapActions}
-  <MapTools tool={mapTool} share={shareRuler} ontool={mapActions.tool} onshare={mapActions.share} />
+  <MapTools
+    tool={mapTool}
+    share={shareRuler}
+    ontool={mapActions.tool}
+    onshare={mapActions.share}
+    {ownCamera}
+    onfollow={mapActions.follow}
+    gm={canMoveScreen}
+    {movesScreen}
+    onmovescreen={mapActions.moveScreen}
+  />
 {/if}
 
 {#if status !== 'connected'}

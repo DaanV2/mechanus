@@ -1,8 +1,10 @@
+import { create } from '@bufbuild/protobuf';
 import { Container, Application as PixiApplication } from 'pixi.js';
 import type { SplashScreen as SplashScreenState } from '../../proto/screens/v1/splash_screen_pb';
 import type { EntityRemove, EntityUpdate } from '../../proto/screens/v1/server_pb';
 import {
   TouchMode,
+  CameraSchema,
   ViewKind,
   type Asset,
   type Camera,
@@ -24,6 +26,7 @@ import { attachHandoutControls } from './handout-controls';
 import type { ViewContent } from './layers/layer';
 import { createOverlays } from './layers/overlay-layer';
 import { distanceLabel, squareCenter } from './measure';
+import { mapKey } from './map-key';
 import { Markers } from './markers';
 import { randomId } from '../devices/identity';
 import { TextureCache } from './layers/textures';
@@ -57,6 +60,10 @@ export class ScreenRenderer {
   private current?: ViewContent;
   private controls?: BattleMapActions;
   private followTouch = false;
+  // Where a user looks on their own device, unset while following the screen's camera
+  private ownCamera?: { map: string; center: GridPoint; zoom: number };
+  private movesScreen = false;
+  private ownCameraListener?: (own: boolean) => void;
   private readonly handoutScroll: HandoutScroll = { key: '', offset: 0 };
   private readonly markers = new Markers();
   private tool?: MapTool;
@@ -203,7 +210,30 @@ export class ScreenRenderer {
 
   setCamera(camera: Camera) {
     if (this.state) this.state.camera = camera;
-    if (this.current instanceof BattleMapView) this.current.setCamera(camera);
+    if (this.current instanceof BattleMapView && !this.ownCamera) this.current.setCamera(camera);
+  }
+
+  /** Tells whether the user looks somewhere of their own. */
+  onOwnCamera(listener: (own: boolean) => void) {
+    this.ownCameraListener = listener;
+  }
+
+  /** Goes back to what the screen's camera shows. */
+  followScreen() {
+    this.setOwnCamera(undefined);
+    if (this.current instanceof BattleMapView) this.current.setCamera(this.state?.camera);
+  }
+
+  /** For a GM: whether panning and zooming moves the screen's camera, for everybody, instead of only here. */
+  setMovesScreen(moves: boolean) {
+    this.movesScreen = moves;
+    // Starts from what the others see, so the screen doesn't jump
+    if (moves) this.followScreen();
+  }
+
+  private setOwnCamera(camera: typeof this.ownCamera) {
+    this.ownCamera = camera;
+    this.ownCameraListener?.(!!camera);
   }
 
   /**
@@ -211,7 +241,16 @@ export class ScreenRenderer {
    * followTouch, for a paired device, only as far as the touch mode of the state allows.
    */
   enableControls(actions: BattleMapActions, followTouch = false) {
-    this.controls = actions;
+    // Only a paired device moves the camera of its screen, a user's own device looks around by itself
+    this.controls = followTouch
+      ? actions
+      : {
+          ...actions,
+          setCamera: (center, zoom) => {
+            if (this.movesScreen) actions.setCamera(center, zoom);
+            else if (this.state) this.setOwnCamera({ map: mapKey(this.state), center, zoom });
+          }
+        };
     this.followTouch = followTouch;
     this.attachControls();
   }
@@ -260,6 +299,11 @@ export class ScreenRenderer {
     this.app.renderer.background.color = state?.environment?.backgroundColor || '#000000';
     this.view.addChild(view.root);
     this.overlays.addChild(overlays.root);
+    if (view instanceof BattleMapView && state && this.ownCamera) {
+      // Another map is shown as the screen shows it
+      if (this.ownCamera.map !== mapKey(state)) this.setOwnCamera(undefined);
+      else view.setCamera(create(CameraSchema, this.ownCamera));
+    }
     this.contents = [view, overlays];
     this.current = view;
     if (!(view instanceof BattleMapView)) this.markers.clear();

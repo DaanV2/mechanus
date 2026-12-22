@@ -180,12 +180,16 @@ func (c *Controller) shown(ctx context.Context, screenID string, err error) erro
 	return refusal(err)
 }
 
-// SetCamera implements screens.SceneController.
+// SetCamera implements screens.SceneController. A paired screen moves its camera, and so may the GM. Other users
+// look around on their own device, which is not sent.
 func (c *Controller) SetCamera(ctx context.Context, conn *screens.ConnectionInfo, screenID string, camera state.Camera) error {
 	if conn != nil && conn.Type == devices.DeviceTypeDevice {
 		if _, err := c.touchDevice(ctx, conn); err != nil {
 			return err
 		}
+	} else if conn == nil || !conn.IsGM() {
+		return screens.Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED,
+			fmt.Errorf("moving the camera: %w, only the GM can", ErrNotAllowed))
 	}
 
 	err := c.scenes.SetCamera(ctx, screenID, scenes.Camera{Center: camera.Center, Zoom: camera.Zoom})

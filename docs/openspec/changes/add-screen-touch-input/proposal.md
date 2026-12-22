@@ -12,6 +12,7 @@ Milestone M3 (Live play on the battle map). Table screens are often touch screen
 - Ping (long press or tool) and ruler (tool) for paired touch screens and for logged-in users on their own devices; a ruler is private unless shared
 - Campaign setting for how rulers count diagonals and the size of a square
 - A handout that does not fit scrolls, on each screen on its own
+- A user's own device pans and zooms by itself; the GM can switch to moving the table
 - Open: the questions in design.md
 
 ## Capabilities
