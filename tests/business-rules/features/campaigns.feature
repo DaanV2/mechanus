@@ -23,7 +23,7 @@ Feature: Campaigns
         | member   | delete          | permission_denied |
         | gm       | edit            | allowed           |
         | gm       | add a player to | allowed           |
-        | gm       | delete          | permission_denied |
+        | gm       | delete          | allowed           |
         | admin    | edit            | allowed           |
         | admin    | add a player to | allowed           |
         | admin    | delete          | allowed           |
