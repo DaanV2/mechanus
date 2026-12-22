@@ -1,7 +1,7 @@
 package configfile_test
 
 import (
-	"github.com/DaanV2/mechanus/server/infrastructure/configfile"
+	"github.com/DaanV2/mechanus/server/infrastructure/config/configfile"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 )

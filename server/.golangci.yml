@@ -116,7 +116,7 @@ linters:
           - forbidigo
         text: "SpecContext"
       # The command line, scripts, shared helpers and the code that sets up logging and the server have no context
-      - path: "_test\\.go|^(cmd|scripts|pkg)/|^infrastructure/(config|logging|servers)/|^main\\.go"
+      - path: "_test\\.go|^(cmd|scripts|pkg)/|^infrastructure/(config|logging|transport/http/servers)/|^main\\.go"
         linters:
           - forbidigo
         text: "logging\\.From"

@@ -11,7 +11,7 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
-	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
 	tokensv1 "github.com/DaanV2/mechanus/server/proto/tokens/v1"
 	"github.com/DaanV2/mechanus/server/proto/tokens/v1/tokensv1connect"
 )

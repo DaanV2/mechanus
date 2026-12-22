@@ -15,7 +15,7 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/screen"
-	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	scenesv1 "github.com/DaanV2/mechanus/server/proto/scenes/v1"

@@ -12,7 +12,7 @@ import (
 	"slices"
 
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/infrastructure/configfile"
+	"github.com/DaanV2/mechanus/server/infrastructure/config/configfile"
 )
 
 // The GM's own shared tokens can also be changed in the app. They stay the same files: a change rewrites the

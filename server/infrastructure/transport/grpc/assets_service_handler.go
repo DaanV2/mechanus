@@ -9,7 +9,7 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
-	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
 	assetsv1 "github.com/DaanV2/mechanus/server/proto/assets/v1"
 	"github.com/DaanV2/mechanus/server/proto/assets/v1/assetsv1connect"
 )

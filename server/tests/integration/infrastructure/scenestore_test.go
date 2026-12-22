@@ -3,7 +3,7 @@ package infrastructure_test
 import (
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	util_test "github.com/DaanV2/mechanus/server/tests/util"
 	. "github.com/onsi/ginkgo/v2"

@@ -12,15 +12,15 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/lifecycle"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/screen"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
-	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
-	"github.com/DaanV2/mechanus/server/infrastructure/servers"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
 	"github.com/DaanV2/mechanus/server/infrastructure/storage"
 	"github.com/DaanV2/mechanus/server/infrastructure/telemetry"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/cors"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/http"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/http/servers"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/http/web"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/websocket"
-	"github.com/DaanV2/mechanus/server/infrastructure/webclient"
 )
 
 // BuildServer setup all the necessary components for an api server
@@ -169,12 +169,12 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 }
 
 // installWebClient makes sure the static folder holds the web client built into the binary, see
-// [webclient.Install].
+// [web.Install].
 func installWebClient(ctx context.Context, folder string) gohttp.FileSystem {
-	client, ok := webclient.Embedded()
+	client, ok := web.Embedded()
 	if !ok {
-		return webclient.Install(ctx, folder, nil)
+		return web.Install(ctx, folder, nil)
 	}
 
-	return webclient.Install(ctx, folder, client)
+	return web.Install(ctx, folder, client)
 }

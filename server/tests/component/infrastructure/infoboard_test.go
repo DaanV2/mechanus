@@ -17,7 +17,7 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/screen"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
-	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
 	campaignsv1 "github.com/DaanV2/mechanus/server/proto/campaigns/v1"
 	scenesv1 "github.com/DaanV2/mechanus/server/proto/scenes/v1"

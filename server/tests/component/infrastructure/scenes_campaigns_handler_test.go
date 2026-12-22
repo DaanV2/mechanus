@@ -9,7 +9,7 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
-	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
 	scenesv1 "github.com/DaanV2/mechanus/server/proto/scenes/v1"
 	util_test "github.com/DaanV2/mechanus/server/tests/util"

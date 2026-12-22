@@ -14,7 +14,7 @@ import (
 
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/infrastructure/configfile"
+	"github.com/DaanV2/mechanus/server/infrastructure/config/configfile"
 )
 
 // The store's writing side, used by the editor. A file is identified by the hash of its content, the revision, so a

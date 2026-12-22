@@ -11,7 +11,7 @@ import (
 	"strings"
 
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/infrastructure/configfile"
+	"github.com/DaanV2/mechanus/server/infrastructure/config/configfile"
 )
 
 // Shared tokens are config files in <dir>/tokens, one token per file, in folders nested as the GM likes. The ID of a

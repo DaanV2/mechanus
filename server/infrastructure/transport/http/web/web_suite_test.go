@@ -1,4 +1,4 @@
-package webclient_test
+package web_test
 
 import (
 	"testing"
@@ -7,7 +7,7 @@ import (
 	. "github.com/onsi/gomega"
 )
 
-func TestWebclient(t *testing.T) {
+func TestWeb(t *testing.T) {
 	RegisterFailHandler(Fail)
-	RunSpecs(t, "Webclient Suite")
+	RunSpecs(t, "Web Suite")
 }

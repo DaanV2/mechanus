@@ -41,17 +41,19 @@ All technical adapters. See dedicated sub-docs for detail:
 | --------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | `authentication`      | JWT issuance & validation, RSA key management, JTI service     | [authentication.md](./authentication.md)                                  |
 | `config`              | Viper-based config loading                                     | [../../configuration/config-file.md](../configuration/config-file.md)     |
+| `config/configfile`   | Decodes authored YAML / JSON files (version, migrations)       | [scene-service.md](./scene-service.md#storage-layout)                     |
 | `health`              | `/health` and `/ready` HTTP endpoints                          | —                                                                         |
 | `lifecycle`           | Ordered AfterInitialize / BeforeShutdown / AfterShutDown hooks | —                                                                         |
 | `logging`             | Charm.sh structured logger + HTTP middleware                   | —                                                                         |
 | `persistence`         | GORM + SQLite/Postgres/MySQL; auto-migrations; repositories    | [database.md](./database.md)                                              |
-| `scenestore`          | Scene config (file storage) and scene state (database) stores  | [scene-service.md](./scene-service.md#storage-layout)                                   |
-| `servers`             | `net/http` server wrapper with graceful shutdown               | —                                                                         |
+| `persistence/stores/scenestore` | Scene config (file storage) and scene state (database) stores  | [scene-service.md](./scene-service.md#storage-layout)                     |
 | `storage`             | Generic file / database key-value storage providers            | —                                                                         |
 | `telemetry`           | OpenTelemetry setup (traces, logs, metrics); HTTP middleware   | [../../configuration/opentelemetry.md](../configuration/opentelemetry.md) |
 | `transport/cors`      | CORS middleware                                                | —                                                                         |
 | `transport/grpc`      | gRPC interceptors                                              | [communication.md](./communication/README.md)                                    |
 | `transport/http`      | WebSocket splitter                                             | [communication.md](./communication/README.md)                                    |
+| `transport/http/servers` | `net/http` server wrapper with graceful shutdown               | —                                                                         |
+| `transport/http/web`  | Embedded web client, installed into the static folder          | [communication.md](./communication/README.md)                             |
 | `transport/mdns`      | mDNS LAN discovery                                             | [mdns.md](./mdns.md)                                                      |
 | `transport/routers`   | Assembles all HTTP routes                                      | [communication.md](./communication/README.md)                                    |
 | `transport/websocket` | WebSocket upgrade + screen state streaming                     | [communication.md](./communication/README.md)                                    |

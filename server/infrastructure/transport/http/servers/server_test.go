@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"path/filepath"
 
-	"github.com/DaanV2/mechanus/server/infrastructure/servers"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/http/servers"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 )

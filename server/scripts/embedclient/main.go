@@ -16,7 +16,7 @@ const placeholder = ".gitkeep"
 
 func main() {
 	source := flag.String("src", "../client/build", "the compiled web client")
-	target := flag.String("dst", "infrastructure/webclient/dist", "the folder the webclient package embeds")
+	target := flag.String("dst", "infrastructure/transport/http/web/dist", "the folder the web package embeds")
 	flag.Parse()
 
 	if _, err := os.Stat(filepath.Join(*source, "index.html")); err != nil {

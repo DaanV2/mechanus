@@ -22,7 +22,7 @@ Everything in this model is either **configuration** or **state**, and the two a
 | Types      | `scenes.Config`, `scenes.Variant`, `scenes.Entity`, `scenes.BattleMap`, `devices.Room`, `devices.Device` | `scenes.State`, `scenes.EntityState`                                                          |
 | Stored in  | **File storage** (app config folder)                                                 | **Database** (key-value table)                                                                |
 | Written by | The GM, outside of play, by hand or with the editor in the app                       | The server, when a scene is loaded and when it is exited                                      |
-| Adapter    | `infrastructure/scenestore.ConfigStore`                                              | `infrastructure/scenestore.StateStore`                                                        |
+| Adapter    | `infrastructure/persistence/stores/scenestore.ConfigStore`                                              | `infrastructure/persistence/stores/scenestore.StateStore`                                                        |
 
 A **loaded scene** (`scenes.Scene`) is a `Config` plus its `State`. It computes the effective instructions and entities from both and never modifies the `Config`.
 

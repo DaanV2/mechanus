@@ -9,7 +9,7 @@ import (
 
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
-	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
 	"github.com/DaanV2/mechanus/server/infrastructure/vttrpg/dungeondraft"
 	"github.com/DaanV2/mechanus/server/infrastructure/vttrpg/uvtt"
 	"github.com/DaanV2/mechanus/server/pkg/paths"
