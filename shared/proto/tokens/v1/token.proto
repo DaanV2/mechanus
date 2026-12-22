@@ -2,9 +2,9 @@ syntax = "proto3";
 
 package tokens.v1;
 
-option go_package = "github.com/DaanV2/mechanus/server/proto/tokens/v1;tokensv1";
-
 import "campaigns/v1/character.proto";
+
+option go_package = "github.com/DaanV2/mechanus/server/proto/tokens/v1;tokensv1";
 
 // TokenService edits the shared tokens: the files in the tokens folders, see docs/configuration/tokens.md.
 // Every call needs the GM role. A change is used from the next time a scene is activated.
