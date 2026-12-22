@@ -10,7 +10,7 @@ The product is built around **scenes**: a scene holds the entities present (play
 mechanus/
 ├── server/       Go server (main codebase)
 ├── client/       SvelteKit + Pixi.js browser client
-├── tests/        Integration tests (Playwright)
+├── tests/        Integration tests (Playwright): browser/ and business-rules/
 ├── docs/         Documentation
 │   ├── architecture/   Architecture docs — read these first
 │   └── openspec/       OpenSpec specs (current behaviour) and changes (to build)
@@ -29,10 +29,11 @@ Read `docs/architecture/README.md` for a full overview. Short version:
 
 Key architecture docs:
 - `docs/architecture/scenes.md` — scene / variant / target / room / driver model (the core domain)
+- `docs/architecture/scene-service.md` — `SceneService`, the driver framework, scene storage, adding an integration driver or view kind
 - `docs/architecture/server.md` — layers, lifecycle, HTTP handler stack
 - `docs/architecture/communication/` — ConnectRPC services, WebSocket screen protocol, scene assets, MQTT
 - `docs/architecture/authentication.md` — JWT / JTI / RSA key flow
-- `docs/architecture/database.md` — schema, backends, config
+- `docs/architecture/database.md` — database schema (setting up a backend: `docs/configuration/database.md`)
 - `docs/architecture/mdns.md` — LAN discovery
 - `docs/architecture/observability.md` — logs, traces and metrics: read before writing server code
 
@@ -77,6 +78,8 @@ just server vet            # go vet
 just server vulncheck      # govulncheck (deps + standard library)
 just server format         # go fmt
 just server checks         # build + vet + test + format + lint + vulncheck + docs
+just server documentation  # regenerate the settings reference and docs sections from Go comments
+just server documentation-check  # fail on a stale generated section (CI)
 just server start-server   # go run main.go server
 ```
 
@@ -122,7 +125,8 @@ npm run check       # svelte-check + tsc
 - **Config**: use Viper config sets (`infrastructure/config`). Add flags to the relevant `*ConfigSet` and register them in the appropriate `cmd/*.go` file.
 - **Error handling**: wrap errors with `fmt.Errorf("context: %w", err)`. Use `errors.Join` to combine multiple errors.
 - **Logging and tracing**: use `infrastructure/logging` (Charm.sh) and pass `ctx` through. Every server change ships its logs and traces, see [Observability](#observability).
-- **Tests**: Ginkgo + Gomega for Go tests, in three kinds (see `server/tests/README.md`): unit tests next to the code, component tests in `server/tests/component` (behaviour of handlers / services; the database is only setup) and integration tests in `server/tests/integration` (what gets stored and read back from the database). Playwright for end-to-end browser tests in `tests/`.
+- **Tests**: Ginkgo + Gomega for Go tests, in three kinds (see `server/tests/README.md`): unit tests next to the code, component tests in `server/tests/component` (behaviour of handlers / services; the database is only setup) and integration tests in `server/tests/integration` (what gets stored and read back from the database). Playwright in `tests/`: end-to-end browser tests in `tests/browser`, and permission and visibility rules as Gherkin scenarios in `tests/business-rules` (API only, `Rule:` named after the OpenSpec requirement, see `tests/README.md`).
+- **Generated docs**: a markdown section starting with `<!-- go-document-it: generated from ... -->` comes from a Go comment with a `//documentit:markdown` directive. Edit that comment, not the section, then run `just server documentation`. See `docs/development.md`.
 - **Proto style**: follow Buf lint rules. Run `just proto-lint` before committing proto changes.
 
 ## Observability
@@ -150,9 +154,9 @@ In the PR body, say what logs and spans the change adds, or why it needs none.
   - Record everything left for later in an open change (see [Deferred work](#deferred-work)).
   - Run `just spec validate`, commit the result, and link the change from the PR body.
 - **Lint before every commit and PR** — CI fails on lint, so run the checks for each part you touched and fix every reported issue first:
-  - Server: `just server lint` (runs `go tool golangci-lint`, the version pinned in `server/go.mod` — don't use a globally installed `golangci-lint`, which may not match CI or may crash on this Go version) plus `just server test`, `just server vet` and `just server vulncheck`.
+  - Server: `just server lint` (runs `go tool golangci-lint`, the version pinned in `server/go.mod` — don't use a globally installed `golangci-lint`, which may not match CI or may crash on this Go version) plus `just server test`, `just server vet`, `just server vulncheck` and `just server documentation-check`.
   - Client: `just client lint` and `npm run check` in `client/`. CI runs the check-only variants (`prettier --check`, `eslint` without `--fix`), so commit whatever `just client lint` rewrites; the generated `client/src/proto/` is left alone.
-  - CI layout: lint, type check and govulncheck run once on Linux; build, `go vet` and tests run on Linux, Windows and macOS. A govulncheck hit in the standard library means bumping the `go` directive in `server/go.mod` and `go.work`.
+  - CI layout: lint, type check, govulncheck and the generated docs check run once on Linux; build, `go vet` and tests run on Linux, Windows and macOS. A govulncheck hit in the standard library means bumping the `go` directive in `server/go.mod` and `go.work`.
   - Proto: `just proto-lint`.
   - Linter rules worth knowing: Go tests must live in an external `<pkg>_test` package (`testpackage`); expose unexported identifiers to tests through an `export_test.go` in the package itself.
 
@@ -195,7 +199,8 @@ See `.env.example`. Key ones:
 cd server && just test
 
 # Integration tests (requires a running server)
-cd tests && npx playwright test
+cd tests && npm run test   # browser tests and business rules, see tests/README.md
+cd tests && npm run test:rules   # only the business rules, no browser needed
 ```
 
 Alternative Docker Compose setups for testing different DB backends:

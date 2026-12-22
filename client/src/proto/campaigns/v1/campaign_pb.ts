@@ -466,7 +466,7 @@ export const CampaignService: GenService<{
     output: typeof UpdateCampaignResponseSchema;
   },
   /**
-   * Delete a campaign, only available to admins and the owner of the campaign. The campaign is soft deleted
+   * Delete a campaign, only available to GMs, admins and the owner of the campaign. The campaign is soft deleted
    *
    * @generated from rpc campaigns.v1.CampaignService.Delete
    */
