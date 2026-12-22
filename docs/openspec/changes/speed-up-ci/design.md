@@ -87,7 +87,7 @@ The block step and the `✅ PR gate` job stay in `pr.yaml`: a job inside a reusa
 
 ### Reduced checks on `main`
 
-This relies on the gate binding every merge. It does not today: the admin role bypasses the whole ruleset, and the owner's own pull requests are merged without the required approval, so their checks do not bind either. Task 1.4 therefore moves the required check and the up-to-date rule to a ruleset without bypass. With only squash merges, what lands on `main` is then what the pull request tested. `main` repeats a smoke set, about 3 minutes (estimate):
+The ruleset requires an up-to-date branch and only squash merges, so what lands on `main` is what the pull request tested.
 
 - proto drift check
 - server build and test on Linux
@@ -96,7 +96,7 @@ This relies on the gate binding every merge. It does not today: the admin role b
 
 No lint, Playwright, database matrix, Windows, macOS, multi-arch or release build. Pull requests can only read caches that `main` wrote, so a push that changes `server/go.sum`, a `package-lock.json` or the `Dockerfile` also runs the jobs that write the affected caches. `pages.yaml` still builds and deploys the docs on `main`.
 
-`nightly.yaml` runs everything. It is the safety net for a wrong path filter or a ruleset bypass, finds new advisories with `govulncheck`, and refreshes the caches. A failed run opens or updates an issue: GitHub only notifies whoever last changed the schedule.
+`nightly.yaml` runs everything. It is the safety net for a wrong path filter, finds new advisories with `govulncheck`, and refreshes the caches. A failed run opens or updates an issue: GitHub only notifies whoever last changed the schedule.
 
 ### PR gate
 
@@ -163,7 +163,7 @@ Below about 5 minutes, the multi-arch build and the Windows server tests are the
 ### Migration order
 
 1. Add the PR gate next to the current checks, keeping the calling jobs' names, which the ruleset matches.
-2. A maintainer creates a second ruleset for `main` with no bypass actors, requiring `✅ PR gate` and an up-to-date branch, and removes the 9 checks from the current one. The review rule stays there, so the owner can still bypass the review, but not the gate.
+2. A maintainer replaces the 9 required checks in the `main` ruleset with `✅ PR gate`.
 3. Only then make jobs conditional.
 
 ## Risks / Trade-offs

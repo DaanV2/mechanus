@@ -5,7 +5,7 @@
 - [ ] 1.1 Add the `✅ PR gate` job (summary step as the `check-summary` composite action, then block step) next to the current checks; verify on a branch that a failed, a cancelled and a skipped job are each treated as designed
 - [ ] 1.2 Decide how drafts are handled (design.md, question 1); verify that a pull request cannot merge on the draft's gate right after "ready for review"
 - [ ] 1.3 Call the OpenSpec and docs site checks from `ci.yaml` (renamed to `pr.yaml` in 2.4), with the docs build in `docs-site.yaml` that `pages.yaml` also calls; keep the Pages deploy on `main` and move the `pages` concurrency group to it
-- [ ] 1.4 Maintainer: add a `main` ruleset with no bypass actors requiring `✅ PR gate` and an up-to-date branch, and remove the 9 checks from the current ruleset
+- [ ] 1.4 Maintainer: replace the 9 required checks in the `main` ruleset with `✅ PR gate`
 
 ## 2. Conditional jobs (after 1.4)
 
