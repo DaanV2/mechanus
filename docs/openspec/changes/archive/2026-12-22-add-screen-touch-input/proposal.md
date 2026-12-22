@@ -13,7 +13,7 @@ Milestone M3 (Live play on the battle map). Table screens are often touch screen
 - Campaign setting for how rulers count diagonals and the size of a square
 - A handout that does not fit scrolls, on each screen on its own
 - A user's own device pans and zooms by itself; the GM can switch to moving the table
-- Open: the questions in design.md
+- Moved on: naming the account of a `control` screen, to `refine-touch-accounts`
 
 ## Capabilities
 

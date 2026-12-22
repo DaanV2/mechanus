@@ -61,7 +61,7 @@ The system SHALL key screen connections by device ID, so instructions for a devi
 - **THEN** every open screen connection of `tv-1` receives it
 
 ### Requirement: Initial setup and ping
-The system SHALL answer `Ping` and `InitialSetupRequest` on the screen WebSocket, replying to the initial setup with the device's current screen state.
+The system SHALL answer `InitialSetupRequest` on the screen WebSocket with the device's current screen state, and SHALL treat `Ping` as a ping on the battle map (see `battle-maps`).
 
 #### Scenario: Screen connects during a scene
 - **WHEN** a bound device connects while a scene is active and sends `InitialSetupRequest`
