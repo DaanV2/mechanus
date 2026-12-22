@@ -58,6 +58,7 @@ type RouterRPCS struct {
 	Asset     assetsv1connect.AssetServiceHandler
 	Campaign  campaignsv1connect.CampaignServiceHandler
 	Character campaignsv1connect.CharacterServiceHandler
+	Journal   campaignsv1connect.JournalServiceHandler
 	Login     usersv1connect.LoginServiceHandler
 	Scene     scenesv1connect.SceneServiceHandler
 	User      usersv1connect.UserServiceHandler
@@ -85,6 +86,7 @@ func CreateRouter(setup *RouterSetup, rpcs *RouterRPCS, cfgs RouterConfig) (goht
 		assetsv1connect.AssetServiceName,
 		campaignsv1connect.CampaignServiceName,
 		campaignsv1connect.CharacterServiceName,
+		campaignsv1connect.JournalServiceName,
 		usersv1connect.LoginServiceName,
 		scenesv1connect.SceneServiceName,
 		usersv1connect.UserServiceName,
@@ -104,6 +106,7 @@ func CreateRouter(setup *RouterSetup, rpcs *RouterRPCS, cfgs RouterConfig) (goht
 		routers.WithGrpcRoute(assetsv1connect.NewAssetServiceHandler, rpcs.Asset, grpcOpts),
 		routers.WithGrpcRoute(campaignsv1connect.NewCampaignServiceHandler, rpcs.Campaign, grpcOpts),
 		routers.WithGrpcRoute(campaignsv1connect.NewCharacterServiceHandler, rpcs.Character, grpcOpts),
+		routers.WithGrpcRoute(campaignsv1connect.NewJournalServiceHandler, rpcs.Journal, grpcOpts),
 		routers.WithGrpcRoute(usersv1connect.NewLoginServiceHandler, rpcs.Login, grpcOpts),
 		routers.WithGrpcRoute(scenesv1connect.NewSceneServiceHandler, rpcs.Scene, grpcOpts),
 		routers.WithGrpcRoute(usersv1connect.NewUserServiceHandler, rpcs.User, grpcOpts),

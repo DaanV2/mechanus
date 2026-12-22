@@ -40,6 +40,9 @@ service SceneService {
   // Drop the live adjustment of one target, so it follows the active variant again
   rpc ClearAdjustment(ClearAdjustmentRequest) returns (ClearAdjustmentResponse) {}
   // List the devices of the room with whether they can be reached and how their last instruction went
+  // Show a journal entry on the info boards of the active scene, or none. It has to be a visible entry of the
+  // scene's campaign. Requires the gm role
+  rpc SetHandout(SetHandoutRequest) returns (SetHandoutResponse) {}
   rpc ListDeviceStatuses(ListDeviceStatusesRequest) returns (ListDeviceStatusesResponse) {}
 }
 
@@ -107,6 +110,7 @@ message ActiveScene {
   repeated LightTarget lights = 5; // Instructed light targets, sorted
   repeated MusicTarget music = 6; // Instructed music targets, sorted
   repeated CustomTarget custom = 7; // Custom targets with presets, sorted
+  optional ActiveInfoBoard info_board = 9; // Unset when the scene has no info board
 }
 
 // A set of battle map layers that is shown or hidden together
@@ -342,4 +346,19 @@ message ClearAdjustmentRequest {
 message ClearAdjustmentResponse {
   ActiveScene active = 1;
   repeated string device_errors = 2; // Devices that could not be instructed; the change happened regardless
+}
+
+// What the info boards of the active scene show
+message ActiveInfoBoard {
+  string campaign_id = 1; // The campaign whose journal they show, empty for none
+  repeated string handout_id = 2; // The entries shown as handout, screens can differ
+}
+
+message SetHandoutRequest {
+  string entry_id = 1; // The journal entry UUID, empty for no handout
+}
+
+message SetHandoutResponse {
+  ActiveScene active = 1;
+  repeated string device_errors = 2;
 }

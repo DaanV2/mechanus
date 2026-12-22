@@ -19,5 +19,6 @@ export const createLoginClient = () => users.createLoginClient(grpcTransport());
 export const createInviteClient = () => users.createInviteClient(grpcTransport());
 export const createCampaignClient = () => campaigns.createCampaignClient(grpcTransport());
 export const createCharacterClient = () => campaigns.createCharacterClient(grpcTransport());
+export const createJournalClient = () => campaigns.createJournalClient(grpcTransport());
 export const createSceneClient = () => scenes.createSceneClient(grpcTransport());
 export const createDeviceClient = () => devices.createDeviceClient(grpcTransport());

@@ -53,6 +53,7 @@ type ScreenInstruction struct {
 	Component string            `json:"component,omitempty"` // Client component name, for [ViewCustom]
 	Params    map[string]string `json:"params,omitempty"`    // View specific options
 	Overlays  []Overlay         `json:"overlays,omitempty"`  // Widgets drawn on top of the view, in order
+	Handout   string            `json:"handout,omitempty"`   // Journal entry shown on an [ViewInfoBoard]
 
 	// Entities are the scene's visible entities, for views that draw them. Filled in by
 	// [Scene.Instructions], never stored: a change in them is a change in the instruction.
@@ -68,6 +69,9 @@ type ScreenInstruction struct {
 	LayerGroups map[string]bool `json:"-"`
 	// Fog is the scene's fog of war, nil for none. Filled in by [Scene.Instructions] for battle map views, never stored.
 	Fog *Fog `json:"-"`
+	// InfoBoard is what the journal of the scene's campaign puts on an info board view. Filled in by the scene
+	// service, never stored.
+	InfoBoard *InfoBoard `json:"-"`
 }
 
 // Kind implements [Instruction].

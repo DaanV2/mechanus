@@ -71,6 +71,8 @@ const (
 	// SceneServiceClearAdjustmentProcedure is the fully-qualified name of the SceneService's
 	// ClearAdjustment RPC.
 	SceneServiceClearAdjustmentProcedure = "/scenes.v1.SceneService/ClearAdjustment"
+	// SceneServiceSetHandoutProcedure is the fully-qualified name of the SceneService's SetHandout RPC.
+	SceneServiceSetHandoutProcedure = "/scenes.v1.SceneService/SetHandout"
 	// SceneServiceListDeviceStatusesProcedure is the fully-qualified name of the SceneService's
 	// ListDeviceStatuses RPC.
 	SceneServiceListDeviceStatusesProcedure = "/scenes.v1.SceneService/ListDeviceStatuses"
@@ -111,6 +113,9 @@ type SceneServiceClient interface {
 	// Drop the live adjustment of one target, so it follows the active variant again
 	ClearAdjustment(context.Context, *connect.Request[v1.ClearAdjustmentRequest]) (*connect.Response[v1.ClearAdjustmentResponse], error)
 	// List the devices of the room with whether they can be reached and how their last instruction went
+	// Show a journal entry on the info boards of the active scene, or none. It has to be a visible entry of the
+	// scene's campaign. Requires the gm role
+	SetHandout(context.Context, *connect.Request[v1.SetHandoutRequest]) (*connect.Response[v1.SetHandoutResponse], error)
 	ListDeviceStatuses(context.Context, *connect.Request[v1.ListDeviceStatusesRequest]) (*connect.Response[v1.ListDeviceStatusesResponse], error)
 }
 
@@ -215,6 +220,12 @@ func NewSceneServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			connect.WithSchema(sceneServiceMethods.ByName("ClearAdjustment")),
 			connect.WithClientOptions(opts...),
 		),
+		setHandout: connect.NewClient[v1.SetHandoutRequest, v1.SetHandoutResponse](
+			httpClient,
+			baseURL+SceneServiceSetHandoutProcedure,
+			connect.WithSchema(sceneServiceMethods.ByName("SetHandout")),
+			connect.WithClientOptions(opts...),
+		),
 		listDeviceStatuses: connect.NewClient[v1.ListDeviceStatusesRequest, v1.ListDeviceStatusesResponse](
 			httpClient,
 			baseURL+SceneServiceListDeviceStatusesProcedure,
@@ -241,6 +252,7 @@ type sceneServiceClient struct {
 	reset                *connect.Client[v1.ResetSceneRequest, v1.ResetSceneResponse]
 	adjust               *connect.Client[v1.AdjustRequest, v1.AdjustResponse]
 	clearAdjustment      *connect.Client[v1.ClearAdjustmentRequest, v1.ClearAdjustmentResponse]
+	setHandout           *connect.Client[v1.SetHandoutRequest, v1.SetHandoutResponse]
 	listDeviceStatuses   *connect.Client[v1.ListDeviceStatusesRequest, v1.ListDeviceStatusesResponse]
 }
 
@@ -319,6 +331,11 @@ func (c *sceneServiceClient) ClearAdjustment(ctx context.Context, req *connect.R
 	return c.clearAdjustment.CallUnary(ctx, req)
 }
 
+// SetHandout calls scenes.v1.SceneService.SetHandout.
+func (c *sceneServiceClient) SetHandout(ctx context.Context, req *connect.Request[v1.SetHandoutRequest]) (*connect.Response[v1.SetHandoutResponse], error) {
+	return c.setHandout.CallUnary(ctx, req)
+}
+
 // ListDeviceStatuses calls scenes.v1.SceneService.ListDeviceStatuses.
 func (c *sceneServiceClient) ListDeviceStatuses(ctx context.Context, req *connect.Request[v1.ListDeviceStatusesRequest]) (*connect.Response[v1.ListDeviceStatusesResponse], error) {
 	return c.listDeviceStatuses.CallUnary(ctx, req)
@@ -359,6 +376,9 @@ type SceneServiceHandler interface {
 	// Drop the live adjustment of one target, so it follows the active variant again
 	ClearAdjustment(context.Context, *connect.Request[v1.ClearAdjustmentRequest]) (*connect.Response[v1.ClearAdjustmentResponse], error)
 	// List the devices of the room with whether they can be reached and how their last instruction went
+	// Show a journal entry on the info boards of the active scene, or none. It has to be a visible entry of the
+	// scene's campaign. Requires the gm role
+	SetHandout(context.Context, *connect.Request[v1.SetHandoutRequest]) (*connect.Response[v1.SetHandoutResponse], error)
 	ListDeviceStatuses(context.Context, *connect.Request[v1.ListDeviceStatusesRequest]) (*connect.Response[v1.ListDeviceStatusesResponse], error)
 }
 
@@ -459,6 +479,12 @@ func NewSceneServiceHandler(svc SceneServiceHandler, opts ...connect.HandlerOpti
 		connect.WithSchema(sceneServiceMethods.ByName("ClearAdjustment")),
 		connect.WithHandlerOptions(opts...),
 	)
+	sceneServiceSetHandoutHandler := connect.NewUnaryHandler(
+		SceneServiceSetHandoutProcedure,
+		svc.SetHandout,
+		connect.WithSchema(sceneServiceMethods.ByName("SetHandout")),
+		connect.WithHandlerOptions(opts...),
+	)
 	sceneServiceListDeviceStatusesHandler := connect.NewUnaryHandler(
 		SceneServiceListDeviceStatusesProcedure,
 		svc.ListDeviceStatuses,
@@ -497,6 +523,8 @@ func NewSceneServiceHandler(svc SceneServiceHandler, opts ...connect.HandlerOpti
 			sceneServiceAdjustHandler.ServeHTTP(w, r)
 		case SceneServiceClearAdjustmentProcedure:
 			sceneServiceClearAdjustmentHandler.ServeHTTP(w, r)
+		case SceneServiceSetHandoutProcedure:
+			sceneServiceSetHandoutHandler.ServeHTTP(w, r)
 		case SceneServiceListDeviceStatusesProcedure:
 			sceneServiceListDeviceStatusesHandler.ServeHTTP(w, r)
 		default:
@@ -566,6 +594,10 @@ func (UnimplementedSceneServiceHandler) Adjust(context.Context, *connect.Request
 
 func (UnimplementedSceneServiceHandler) ClearAdjustment(context.Context, *connect.Request[v1.ClearAdjustmentRequest]) (*connect.Response[v1.ClearAdjustmentResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scenes.v1.SceneService.ClearAdjustment is not implemented"))
+}
+
+func (UnimplementedSceneServiceHandler) SetHandout(context.Context, *connect.Request[v1.SetHandoutRequest]) (*connect.Response[v1.SetHandoutResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scenes.v1.SceneService.SetHandout is not implemented"))
 }
 
 func (UnimplementedSceneServiceHandler) ListDeviceStatuses(context.Context, *connect.Request[v1.ListDeviceStatusesRequest]) (*connect.Response[v1.ListDeviceStatusesResponse], error) {

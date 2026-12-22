@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file screens/v1/state.proto.
  */
 export const file_screens_v1_state: GenFile = /*@__PURE__*/
-  fileDesc("ChZzY3JlZW5zL3YxL3N0YXRlLnByb3RvEgpzY3JlZW5zLnYxIq8CCgtTY3JlZW5TdGF0ZRIsCgtlbnZpcm9ubWVudBgBIAEoCzIXLnNjcmVlbnMudjEuRW52aXJvbm1lbnQSJgoEZ3JpZBgCIAEoCzIYLnNjcmVlbnMudjEuR3JpZFNldHRpbmdzEiAKBWxheWVyGAMgAygLMhEuc2NyZWVucy52MS5MYXllchIeCgR2aWV3GAQgASgLMhAuc2NyZWVucy52MS5WaWV3EiIKBmNhbWVyYRgFIAEoCzISLnNjcmVlbnMudjEuQ2FtZXJhEhwKA2ZvZxgGIAEoCzIPLnNjcmVlbnMudjEuRm9nEjQKDXNwbGFzaF9zY3JlZW4YFCABKAsyGC5zY3JlZW5zLnYxLlNwbGFzaFNjcmVlbkgAiAEBQhAKDl9zcGxhc2hfc2NyZWVuInIKC0Vudmlyb25tZW50EjAKDGN1cnJlbnRfdGltZRgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGAoQYmFja2dyb3VuZF9jb2xvchgCIAEoCRIXCg9saWdodF9pbnRlbnNpdHkYAyABKAEiqAEKDEdyaWRTZXR0aW5ncxIQCgh4X29mZnNldBgBIAEoBRIQCgh5X29mZnNldBgCIAEoBRIPCgd4X3JhdGlvGAMgASgFEg8KB3lfcmF0aW8YBCABKAUSDAoEc2hvdxgFIAEoCBIRCgljZWxsX3NpemUYBiABKAESEgoKbGluZV9jb2xvchgHIAEoCRIPCgdjb2x1bW5zGAggASgFEgwKBHJvd3MYCSABKAUihAIKBFZpZXcSIgoEa2luZBgBIAEoDjIULnNjcmVlbnMudjEuVmlld0tpbmQSJQoFYXNzZXQYAiABKAsyES5zY3JlZW5zLnYxLkFzc2V0SACIAQESFgoJY29tcG9uZW50GAMgASgJSAGIAQESLAoGcGFyYW1zGAQgAygLMhwuc2NyZWVucy52MS5WaWV3LlBhcmFtc0VudHJ5EiQKB292ZXJsYXkYBSADKAsyEy5zY3JlZW5zLnYxLk92ZXJsYXkaLQoLUGFyYW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIICgZfYXNzZXRCDAoKX2NvbXBvbmVudCK2AQoHT3ZlcmxheRIlCgRraW5kGAEgASgOMhcuc2NyZWVucy52MS5PdmVybGF5S2luZBIWCgljb21wb25lbnQYAiABKAlIAIgBARIvCgZwYXJhbXMYAyADKAsyHy5zY3JlZW5zLnYxLk92ZXJsYXkuUGFyYW1zRW50cnkaLQoLUGFyYW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIMCgpfY29tcG9uZW50IjsKBkNhbWVyYRIjCgZjZW50ZXIYASABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISDAoEem9vbRgCIAEoASK1AwoFTGF5ZXISIgoGZW50aXR5GAEgAygLMhIuc2NyZWVucy52MS5FbnRpdHkSCgoCaWQYAiABKAkSIwoEa2luZBgDIAEoDjIVLnNjcmVlbnMudjEuTGF5ZXJLaW5kEiUKBWFzc2V0GAQgASgLMhEuc2NyZWVucy52MS5Bc3NldEgAiAEBEiUKCHBvc2l0aW9uGAUgASgLMhMuc2NyZWVucy52MS5WZWN0b3IyEiYKBHNpemUYBiABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjJIAYgBARIPCgdvcGFjaXR5GAcgASgBEjEKDmluc3RhbmNlX2dyb3VwGAggAygLMhkuc2NyZWVucy52MS5JbnN0YW5jZUdyb3VwEiIKBXBvaW50GAkgAygLMhMuc2NyZWVucy52MS5WZWN0b3IyEiEKBGhvbGUYCiADKAsyEy5zY3JlZW5zLnYxLlBvbHlnb24SDQoFY29sb3IYCyABKAkSFwoPdGV4ZWxzX3Blcl9jZWxsGAwgASgBEg0KBXdpZHRoGA0gASgBEgwKBGxvb3AYDiABKAhCCAoGX2Fzc2V0QgcKBV9zaXplIi0KB1BvbHlnb24SIgoFcG9pbnQYASADKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjIiiAEKDUluc3RhbmNlR3JvdXASCgoCaWQYASABKAkSIAoFYXNzZXQYAiABKAsyES5zY3JlZW5zLnYxLkFzc2V0EiEKBHNpemUYAyABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISJgoIaW5zdGFuY2UYBCADKAsyFC5zY3JlZW5zLnYxLkluc3RhbmNlInMKCEluc3RhbmNlEgkKAXgYASABKAESCQoBeRgCIAEoARIQCghyb3RhdGlvbhgDIAEoARIPCgdzY2FsZV94GAQgASgBEg8KB3NjYWxlX3kYBSABKAESDgoGbWlycm9yGAYgASgIEg0KBWNvbG9yGAcgASgJIukBCgZFbnRpdHkSCgoCaWQYASABKAkSIAoFYXNzZXQYAiABKAsyES5zY3JlZW5zLnYxLkFzc2V0EiUKCHBvc2l0aW9uGAMgASgLMhMuc2NyZWVucy52MS5WZWN0b3IyEiEKBHNpemUYBCABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISEAoIcm90YXRpb24YBSABKAESDAoEbmFtZRgGIAEoCRIkCgRraW5kGAcgASgOMhYuc2NyZWVucy52MS5FbnRpdHlLaW5kEg4KBmhpZGRlbhgIIAEoCBIRCglhYm92ZV9mb2cYCSABKAgiQgoFQXNzZXQSDAoEbmFtZRgBIAEoCRILCgN1cmwYAiABKAkSCgoCaWQYAyABKAkSEgoKbWVkaWFfdHlwZRgEIAEoCSIfCgdWZWN0b3IyEgkKAXgYASABKAESCQoBeRgCIAEoASJtCgNGb2cSDwoHZW5hYmxlZBgBIAEoCBIjCgVzaGFwZRgCIAMoCzIULnNjcmVlbnMudjEuRm9nU2hhcGUSHgoEcm9vbRgDIAMoCzIQLnNjcmVlbnMudjEuUm9vbRIQCghlZGl0YWJsZRgEIAEoCCI+CghGb2dTaGFwZRIOCgZyZXZlYWwYASABKAgSIgoFcG9pbnQYAiADKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjIiRAoEUm9vbRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEiIKBXBvaW50GAMgAygLMhMuc2NyZWVucy52MS5WZWN0b3IyKq8BCghWaWV3S2luZBIZChVWSUVXX0tJTkRfVU5TUEVDSUZJRUQQABIXChNWSUVXX0tJTkRfQkFUVExFTUFQEAESFQoRVklFV19LSU5EX1NDRU5FUlkQAhIXChNWSUVXX0tJTkRfSU5GT0JPQVJEEAMSFAoQVklFV19LSU5EX0NVU1RPTRAEEhQKEFZJRVdfS0lORF9TUExBU0gQBRITCg9WSUVXX0tJTkRfQkxBTksQBip8CgtPdmVybGF5S2luZBIcChhPVkVSTEFZX0tJTkRfVU5TUEVDSUZJRUQQABIbChdPVkVSTEFZX0tJTkRfSU5JVElBVElWRRABEhkKFU9WRVJMQVlfS0lORF9FTlRJVElFUxACEhcKE09WRVJMQVlfS0lORF9DVVNUT00QAyqDAQoJTGF5ZXJLaW5kEhoKFkxBWUVSX0tJTkRfVU5TUEVDSUZJRUQQABIUChBMQVlFUl9LSU5EX0lNQUdFEAESFwoTTEFZRVJfS0lORF9FTlRJVElFUxACEhYKEkxBWUVSX0tJTkRfUE9MWUdPThADEhMKD0xBWUVSX0tJTkRfUEFUSBAEKoUBCgpFbnRpdHlLaW5kEhsKF0VOVElUWV9LSU5EX1VOU1BFQ0lGSUVEEAASFgoSRU5USVRZX0tJTkRfUExBWUVSEAESEwoPRU5USVRZX0tJTkRfTlBDEAISFQoRRU5USVRZX0tJTkRfRU5FTVkQAxIWChJFTlRJVFlfS0lORF9PQkpFQ1QQBEI+WjxnaXRodWIuY29tL0RhYW5WMi9tZWNoYW51cy9zZXJ2ZXIvcHJvdG8vc2NyZWVucy92MTtzY3JlZW5zdjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_screens_v1_splash_screen]);
+  fileDesc("ChZzY3JlZW5zL3YxL3N0YXRlLnByb3RvEgpzY3JlZW5zLnYxIq8CCgtTY3JlZW5TdGF0ZRIsCgtlbnZpcm9ubWVudBgBIAEoCzIXLnNjcmVlbnMudjEuRW52aXJvbm1lbnQSJgoEZ3JpZBgCIAEoCzIYLnNjcmVlbnMudjEuR3JpZFNldHRpbmdzEiAKBWxheWVyGAMgAygLMhEuc2NyZWVucy52MS5MYXllchIeCgR2aWV3GAQgASgLMhAuc2NyZWVucy52MS5WaWV3EiIKBmNhbWVyYRgFIAEoCzISLnNjcmVlbnMudjEuQ2FtZXJhEhwKA2ZvZxgGIAEoCzIPLnNjcmVlbnMudjEuRm9nEjQKDXNwbGFzaF9zY3JlZW4YFCABKAsyGC5zY3JlZW5zLnYxLlNwbGFzaFNjcmVlbkgAiAEBQhAKDl9zcGxhc2hfc2NyZWVuInIKC0Vudmlyb25tZW50EjAKDGN1cnJlbnRfdGltZRgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGAoQYmFja2dyb3VuZF9jb2xvchgCIAEoCRIXCg9saWdodF9pbnRlbnNpdHkYAyABKAEiqAEKDEdyaWRTZXR0aW5ncxIQCgh4X29mZnNldBgBIAEoBRIQCgh5X29mZnNldBgCIAEoBRIPCgd4X3JhdGlvGAMgASgFEg8KB3lfcmF0aW8YBCABKAUSDAoEc2hvdxgFIAEoCBIRCgljZWxsX3NpemUYBiABKAESEgoKbGluZV9jb2xvchgHIAEoCRIPCgdjb2x1bW5zGAggASgFEgwKBHJvd3MYCSABKAUiwwIKBFZpZXcSIgoEa2luZBgBIAEoDjIULnNjcmVlbnMudjEuVmlld0tpbmQSJQoFYXNzZXQYAiABKAsyES5zY3JlZW5zLnYxLkFzc2V0SACIAQESFgoJY29tcG9uZW50GAMgASgJSAGIAQESLAoGcGFyYW1zGAQgAygLMhwuc2NyZWVucy52MS5WaWV3LlBhcmFtc0VudHJ5EiQKB292ZXJsYXkYBSADKAsyEy5zY3JlZW5zLnYxLk92ZXJsYXkSLgoKaW5mb19ib2FyZBgGIAEoCzIVLnNjcmVlbnMudjEuSW5mb0JvYXJkSAKIAQEaLQoLUGFyYW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIICgZfYXNzZXRCDAoKX2NvbXBvbmVudEINCgtfaW5mb19ib2FyZCJ2CglJbmZvQm9hcmQSKQoFZW50cnkYASADKAsyGi5zY3JlZW5zLnYxLkluZm9Cb2FyZEVudHJ5EjIKB2hhbmRvdXQYAiABKAsyHC5zY3JlZW5zLnYxLkluZm9Cb2FyZEhhbmRvdXRIAIgBAUIKCghfaGFuZG91dCIrCg5JbmZvQm9hcmRFbnRyeRIKCgJpZBgBIAEoCRINCgV0aXRsZRgCIAEoCSJsChBJbmZvQm9hcmRIYW5kb3V0EgoKAmlkGAEgASgJEg0KBXRpdGxlGAIgASgJEgwKBHRleHQYAyABKAkSJQoFaW1hZ2UYBCABKAsyES5zY3JlZW5zLnYxLkFzc2V0SACIAQFCCAoGX2ltYWdlIrYBCgdPdmVybGF5EiUKBGtpbmQYASABKA4yFy5zY3JlZW5zLnYxLk92ZXJsYXlLaW5kEhYKCWNvbXBvbmVudBgCIAEoCUgAiAEBEi8KBnBhcmFtcxgDIAMoCzIfLnNjcmVlbnMudjEuT3ZlcmxheS5QYXJhbXNFbnRyeRotCgtQYXJhbXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBQgwKCl9jb21wb25lbnQiOwoGQ2FtZXJhEiMKBmNlbnRlchgBIAEoCzITLnNjcmVlbnMudjEuVmVjdG9yMhIMCgR6b29tGAIgASgBIrUDCgVMYXllchIiCgZlbnRpdHkYASADKAsyEi5zY3JlZW5zLnYxLkVudGl0eRIKCgJpZBgCIAEoCRIjCgRraW5kGAMgASgOMhUuc2NyZWVucy52MS5MYXllcktpbmQSJQoFYXNzZXQYBCABKAsyES5zY3JlZW5zLnYxLkFzc2V0SACIAQESJQoIcG9zaXRpb24YBSABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISJgoEc2l6ZRgGIAEoCzITLnNjcmVlbnMudjEuVmVjdG9yMkgBiAEBEg8KB29wYWNpdHkYByABKAESMQoOaW5zdGFuY2VfZ3JvdXAYCCADKAsyGS5zY3JlZW5zLnYxLkluc3RhbmNlR3JvdXASIgoFcG9pbnQYCSADKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISIQoEaG9sZRgKIAMoCzITLnNjcmVlbnMudjEuUG9seWdvbhINCgVjb2xvchgLIAEoCRIXCg90ZXhlbHNfcGVyX2NlbGwYDCABKAESDQoFd2lkdGgYDSABKAESDAoEbG9vcBgOIAEoCEIICgZfYXNzZXRCBwoFX3NpemUiLQoHUG9seWdvbhIiCgVwb2ludBgBIAMoCzITLnNjcmVlbnMudjEuVmVjdG9yMiKIAQoNSW5zdGFuY2VHcm91cBIKCgJpZBgBIAEoCRIgCgVhc3NldBgCIAEoCzIRLnNjcmVlbnMudjEuQXNzZXQSIQoEc2l6ZRgDIAEoCzITLnNjcmVlbnMudjEuVmVjdG9yMhImCghpbnN0YW5jZRgEIAMoCzIULnNjcmVlbnMudjEuSW5zdGFuY2UicwoISW5zdGFuY2USCQoBeBgBIAEoARIJCgF5GAIgASgBEhAKCHJvdGF0aW9uGAMgASgBEg8KB3NjYWxlX3gYBCABKAESDwoHc2NhbGVfeRgFIAEoARIOCgZtaXJyb3IYBiABKAgSDQoFY29sb3IYByABKAki6QEKBkVudGl0eRIKCgJpZBgBIAEoCRIgCgVhc3NldBgCIAEoCzIRLnNjcmVlbnMudjEuQXNzZXQSJQoIcG9zaXRpb24YAyABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISIQoEc2l6ZRgEIAEoCzITLnNjcmVlbnMudjEuVmVjdG9yMhIQCghyb3RhdGlvbhgFIAEoARIMCgRuYW1lGAYgASgJEiQKBGtpbmQYByABKA4yFi5zY3JlZW5zLnYxLkVudGl0eUtpbmQSDgoGaGlkZGVuGAggASgIEhEKCWFib3ZlX2ZvZxgJIAEoCCJCCgVBc3NldBIMCgRuYW1lGAEgASgJEgsKA3VybBgCIAEoCRIKCgJpZBgDIAEoCRISCgptZWRpYV90eXBlGAQgASgJIh8KB1ZlY3RvcjISCQoBeBgBIAEoARIJCgF5GAIgASgBIm0KA0ZvZxIPCgdlbmFibGVkGAEgASgIEiMKBXNoYXBlGAIgAygLMhQuc2NyZWVucy52MS5Gb2dTaGFwZRIeCgRyb29tGAMgAygLMhAuc2NyZWVucy52MS5Sb29tEhAKCGVkaXRhYmxlGAQgASgIIj4KCEZvZ1NoYXBlEg4KBnJldmVhbBgBIAEoCBIiCgVwb2ludBgCIAMoCzITLnNjcmVlbnMudjEuVmVjdG9yMiJECgRSb29tEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSIgoFcG9pbnQYAyADKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjIqrwEKCFZpZXdLaW5kEhkKFVZJRVdfS0lORF9VTlNQRUNJRklFRBAAEhcKE1ZJRVdfS0lORF9CQVRUTEVNQVAQARIVChFWSUVXX0tJTkRfU0NFTkVSWRACEhcKE1ZJRVdfS0lORF9JTkZPQk9BUkQQAxIUChBWSUVXX0tJTkRfQ1VTVE9NEAQSFAoQVklFV19LSU5EX1NQTEFTSBAFEhMKD1ZJRVdfS0lORF9CTEFOSxAGKnwKC092ZXJsYXlLaW5kEhwKGE9WRVJMQVlfS0lORF9VTlNQRUNJRklFRBAAEhsKF09WRVJMQVlfS0lORF9JTklUSUFUSVZFEAESGQoVT1ZFUkxBWV9LSU5EX0VOVElUSUVTEAISFwoTT1ZFUkxBWV9LSU5EX0NVU1RPTRADKoMBCglMYXllcktpbmQSGgoWTEFZRVJfS0lORF9VTlNQRUNJRklFRBAAEhQKEExBWUVSX0tJTkRfSU1BR0UQARIXChNMQVlFUl9LSU5EX0VOVElUSUVTEAISFgoSTEFZRVJfS0lORF9QT0xZR09OEAMSEwoPTEFZRVJfS0lORF9QQVRIEAQqhQEKCkVudGl0eUtpbmQSGwoXRU5USVRZX0tJTkRfVU5TUEVDSUZJRUQQABIWChJFTlRJVFlfS0lORF9QTEFZRVIQARITCg9FTlRJVFlfS0lORF9OUEMQAhIVChFFTlRJVFlfS0lORF9FTkVNWRADEhYKEkVOVElUWV9LSU5EX09CSkVDVBAEQj5aPGdpdGh1Yi5jb20vRGFhblYyL21lY2hhbnVzL3NlcnZlci9wcm90by9zY3JlZW5zL3YxO3NjcmVlbnN2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_screens_v1_splash_screen]);
 
 /**
  * ScreenState is everything a screen renders. It is sent as a full snapshot that replaces whatever
@@ -218,6 +218,13 @@ export type View = Message<"screens.v1.View"> & {
    * @generated from field: repeated screens.v1.Overlay overlay = 5;
    */
   overlay: Overlay[];
+
+  /**
+   * Content of a VIEW_KIND_INFOBOARD
+   *
+   * @generated from field: optional screens.v1.InfoBoard info_board = 6;
+   */
+  infoBoard?: InfoBoard | undefined;
 };
 
 /**
@@ -226,6 +233,94 @@ export type View = Message<"screens.v1.View"> & {
  */
 export const ViewSchema: GenMessage<View> = /*@__PURE__*/
   messageDesc(file_screens_v1_state, 3);
+
+/**
+ * InfoBoard is what a campaign's journal puts on a screen. Nothing of hidden entries is in it.
+ *
+ * @generated from message screens.v1.InfoBoard
+ */
+export type InfoBoard = Message<"screens.v1.InfoBoard"> & {
+  /**
+   * The visible entries, oldest first
+   *
+   * @generated from field: repeated screens.v1.InfoBoardEntry entry = 1;
+   */
+  entry: InfoBoardEntry[];
+
+  /**
+   * The entry shown in full, unset for none
+   *
+   * @generated from field: optional screens.v1.InfoBoardHandout handout = 2;
+   */
+  handout?: InfoBoardHandout | undefined;
+};
+
+/**
+ * Describes the message screens.v1.InfoBoard.
+ * Use `create(InfoBoardSchema)` to create a new message.
+ */
+export const InfoBoardSchema: GenMessage<InfoBoard> = /*@__PURE__*/
+  messageDesc(file_screens_v1_state, 4);
+
+/**
+ * @generated from message screens.v1.InfoBoardEntry
+ */
+export type InfoBoardEntry = Message<"screens.v1.InfoBoardEntry"> & {
+  /**
+   * The entry UUID
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string title = 2;
+   */
+  title: string;
+};
+
+/**
+ * Describes the message screens.v1.InfoBoardEntry.
+ * Use `create(InfoBoardEntrySchema)` to create a new message.
+ */
+export const InfoBoardEntrySchema: GenMessage<InfoBoardEntry> = /*@__PURE__*/
+  messageDesc(file_screens_v1_state, 5);
+
+/**
+ * @generated from message screens.v1.InfoBoardHandout
+ */
+export type InfoBoardHandout = Message<"screens.v1.InfoBoardHandout"> & {
+  /**
+   * The entry UUID
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string title = 2;
+   */
+  title: string;
+
+  /**
+   * Plain text
+   *
+   * @generated from field: string text = 3;
+   */
+  text: string;
+
+  /**
+   * @generated from field: optional screens.v1.Asset image = 4;
+   */
+  image?: Asset | undefined;
+};
+
+/**
+ * Describes the message screens.v1.InfoBoardHandout.
+ * Use `create(InfoBoardHandoutSchema)` to create a new message.
+ */
+export const InfoBoardHandoutSchema: GenMessage<InfoBoardHandout> = /*@__PURE__*/
+  messageDesc(file_screens_v1_state, 6);
 
 /**
  * @generated from message screens.v1.Overlay
@@ -256,7 +351,7 @@ export type Overlay = Message<"screens.v1.Overlay"> & {
  * Use `create(OverlaySchema)` to create a new message.
  */
 export const OverlaySchema: GenMessage<Overlay> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 4);
+  messageDesc(file_screens_v1_state, 7);
 
 /**
  * Camera is the part of the view that is visible on the screen.
@@ -284,7 +379,7 @@ export type Camera = Message<"screens.v1.Camera"> & {
  * Use `create(CameraSchema)` to create a new message.
  */
 export const CameraSchema: GenMessage<Camera> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 5);
+  messageDesc(file_screens_v1_state, 8);
 
 /**
  * @generated from message screens.v1.Layer
@@ -392,7 +487,7 @@ export type Layer = Message<"screens.v1.Layer"> & {
  * Use `create(LayerSchema)` to create a new message.
  */
 export const LayerSchema: GenMessage<Layer> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 6);
+  messageDesc(file_screens_v1_state, 9);
 
 /**
  * Polygon is a closed outline.
@@ -413,7 +508,7 @@ export type Polygon = Message<"screens.v1.Polygon"> & {
  * Use `create(PolygonSchema)` to create a new message.
  */
 export const PolygonSchema: GenMessage<Polygon> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 7);
+  messageDesc(file_screens_v1_state, 10);
 
 /**
  * InstanceGroup is one asset drawn at many positions.
@@ -453,7 +548,7 @@ export type InstanceGroup = Message<"screens.v1.InstanceGroup"> & {
  * Use `create(InstanceGroupSchema)` to create a new message.
  */
 export const InstanceGroupSchema: GenMessage<InstanceGroup> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 8);
+  messageDesc(file_screens_v1_state, 11);
 
 /**
  * Instance is one position of an instance group.
@@ -516,7 +611,7 @@ export type Instance = Message<"screens.v1.Instance"> & {
  * Use `create(InstanceSchema)` to create a new message.
  */
 export const InstanceSchema: GenMessage<Instance> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 9);
+  messageDesc(file_screens_v1_state, 12);
 
 /**
  * @generated from message screens.v1.Entity
@@ -589,7 +684,7 @@ export type Entity = Message<"screens.v1.Entity"> & {
  * Use `create(EntitySchema)` to create a new message.
  */
 export const EntitySchema: GenMessage<Entity> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 10);
+  messageDesc(file_screens_v1_state, 13);
 
 /**
  * @generated from message screens.v1.Asset
@@ -629,7 +724,7 @@ export type Asset = Message<"screens.v1.Asset"> & {
  * Use `create(AssetSchema)` to create a new message.
  */
 export const AssetSchema: GenMessage<Asset> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 11);
+  messageDesc(file_screens_v1_state, 14);
 
 /**
  * @generated from message screens.v1.Vector2
@@ -651,7 +746,7 @@ export type Vector2 = Message<"screens.v1.Vector2"> & {
  * Use `create(Vector2Schema)` to create a new message.
  */
 export const Vector2Schema: GenMessage<Vector2> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 12);
+  messageDesc(file_screens_v1_state, 15);
 
 /**
  * Fog is the fog of war of a battle map. While enabled the whole map is covered, except what the shapes reveal.
@@ -691,7 +786,7 @@ export type Fog = Message<"screens.v1.Fog"> & {
  * Use `create(FogSchema)` to create a new message.
  */
 export const FogSchema: GenMessage<Fog> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 13);
+  messageDesc(file_screens_v1_state, 16);
 
 /**
  * FogShape reveals, or fogs again, the area inside a polygon.
@@ -717,7 +812,7 @@ export type FogShape = Message<"screens.v1.FogShape"> & {
  * Use `create(FogShapeSchema)` to create a new message.
  */
 export const FogShapeSchema: GenMessage<FogShape> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 14);
+  messageDesc(file_screens_v1_state, 17);
 
 /**
  * Room is a named area of the map that can be revealed at once.
@@ -748,7 +843,7 @@ export type Room = Message<"screens.v1.Room"> & {
  * Use `create(RoomSchema)` to create a new message.
  */
 export const RoomSchema: GenMessage<Room> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 15);
+  messageDesc(file_screens_v1_state, 18);
 
 /**
  * ViewKind is the type of view a screen shows.

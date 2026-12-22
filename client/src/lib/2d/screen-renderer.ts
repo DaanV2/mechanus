@@ -13,6 +13,7 @@ import { SplashScreen } from './components/splashscreen';
 import { FogEditor, type FogShapeInput, type FogTool } from './fog-editor';
 import { createBackdrop } from './layers/backdrop';
 import { BattleMapView, createBattleMap } from './layers/battlemap';
+import { createInfoBoard } from './layers/info-board';
 import type { ViewContent } from './layers/layer';
 import { createOverlays } from './layers/overlay-layer';
 import { TextureCache } from './layers/textures';
@@ -234,7 +235,7 @@ export class ScreenRenderer {
   }
 }
 
-// TODO: infoboard and custom views
+// TODO: custom views
 function createView(state: ScreenState | undefined, textures: TextureCache): Promise<ViewContent> {
   switch (state?.view?.kind) {
     case ViewKind.BATTLEMAP:
@@ -243,6 +244,8 @@ function createView(state: ScreenState | undefined, textures: TextureCache): Pro
       return createBackdrop(state.view.asset, 'cover', textures);
     case ViewKind.SPLASH:
       return createBackdrop(state.view.asset, 'contain', textures);
+    case ViewKind.INFOBOARD:
+      return createInfoBoard(state.view.infoBoard, textures);
     default:
       return Promise.resolve({ root: new Container(), layout: () => {} });
   }
@@ -250,7 +253,10 @@ function createView(state: ScreenState | undefined, textures: TextureCache): Pro
 
 /** The URLs of every asset the state shows. */
 function usedAssets(state: ScreenState | undefined): Set<string> {
-  const assets: (Asset | undefined)[] = [state?.view?.asset];
+  const assets: (Asset | undefined)[] = [
+    state?.view?.asset,
+    state?.view?.infoBoard?.handout?.image
+  ];
   for (const layer of state?.layer ?? []) {
     assets.push(layer.asset);
     assets.push(...layer.entity.map((e) => e.asset));

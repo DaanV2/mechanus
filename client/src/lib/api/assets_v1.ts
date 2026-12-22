@@ -13,7 +13,7 @@ export function createAssetClient(transport: Transport): Client<typeof AssetServ
 }
 
 /** Where a screen, or an img element, loads an asset from. Asset URLs are relative to the server. */
-export function assetSource(asset: Asset): string {
+export function assetSource(asset: Pick<Asset, 'url'>): string {
   return new URL(asset.url, server_grpc_url()).toString();
 }
 
