@@ -22,6 +22,9 @@ const (
 // ErrInvalidTouch is returned for touch settings that don't make sense.
 var ErrInvalidTouch = errors.New("invalid touch setting")
 
+// ErrEmptyDevice is returned for a device entry of a room without any settings.
+var ErrEmptyDevice = errors.New("device has no settings")
+
 // TouchMode returns the device's touch setting, [TouchView] when it has none.
 func (d *Device) TouchMode() TouchMode {
 	if d.Touch == "" {
@@ -57,7 +60,11 @@ func (d *Device) ValidateTouch() error {
 // Validate checks the settings of the room's devices.
 func (r *Room) Validate() error {
 	for _, id := range slices.Sorted(maps.Keys(r.Devices)) {
-		if err := r.Devices[id].ValidateTouch(); err != nil {
+		device := r.Devices[id]
+		if device == nil {
+			return fmt.Errorf("device %q: %w", id, ErrEmptyDevice)
+		}
+		if err := device.ValidateTouch(); err != nil {
 			return fmt.Errorf("device %q: %w", id, err)
 		}
 	}

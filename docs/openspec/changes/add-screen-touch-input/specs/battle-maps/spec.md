@@ -18,11 +18,11 @@ The system SHALL apply a per-device `touch` setting: `none` ignores touch, `view
 - **THEN** every token can be moved by touch, and fogged tokens stay hidden on it
 
 ### Requirement: Touch lock
-The system SHALL let the GM disable touch input on screens live.
+The system SHALL let the GM disable touch input on screens live, for the active scene.
 
 #### Scenario: Lock touch
 - **WHEN** the GM locks touch
-- **THEN** touch input on screens is ignored until unlocked
+- **THEN** touch input on screens is ignored until unlocked or another scene is activated
 
 ## MODIFIED Requirements
 
