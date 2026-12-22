@@ -133,6 +133,45 @@ test.describe("info board", { tag: ["@scenes", "@infoboard"] }, () => {
     });
   });
 
+  test("does not scroll a handout that is only an image", async ({ page }) => {
+    test.setTimeout(60000);
+    await login(page, User.createAdmin());
+
+    const png = await page.evaluate((color) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 64;
+      const context = canvas.getContext("2d")!;
+      context.fillStyle = `rgb(${color.join(",")})`;
+      context.fillRect(0, 0, 64, 64);
+
+      return canvas.toDataURL().split(",")[1];
+    }, HANDOUT_COLOR);
+    await page.route("**/assets/test-handout.png", (route) =>
+      route.fulfill({
+        body: Buffer.from(png, "base64"),
+        contentType: "image/png",
+        headers: { "Access-Control-Allow-Origin": "*" },
+      }),
+    );
+    await page.routeWebSocket("**/api/v1/screen/**", (socket) => {
+      const handout = { title: "A map", text: "", image: "/assets/test-handout.png" };
+      socket.onMessage(() => socket.send(boardState(["A map"], handout)));
+    });
+    await page.goto("/views/devices/?device=info-board-test");
+    await expect
+      .poll(() => countPixels(page, [0.3, 0], [1, 1], "handout"), { timeout: 15000 })
+      .toBeGreaterThan(5000);
+
+    const { width, height } = page.viewportSize()!;
+    const shown = async () => (await page.screenshot()).toString("base64");
+    const before = await shown();
+    await page.mouse.move(width * 0.6, height * 0.5);
+    await page.mouse.wheel(0, 600);
+    // Nothing should happen, so there is nothing to wait for but time
+    await page.waitForTimeout(500);
+    expect(await shown()).toBe(before);
+  });
+
   test("scrolls a handout that is longer than the screen", async ({ page }) => {
     test.setTimeout(60000);
     await login(page, User.createAdmin());

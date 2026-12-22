@@ -214,7 +214,9 @@ function createHandout(
     sprite.scale.set(scale);
     sprite.position.set(padding + (width - image.width * scale) / 2, y);
     content.addChild(sprite);
-    y += image.height * scale + padding / 2;
+    y += image.height * scale;
+    // No gap under an image that fills the panel, or there would be a little to scroll
+    if (handout.text) y += padding / 2;
   }
 
   const textStyle = style(size, MUTED);
