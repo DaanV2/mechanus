@@ -14,7 +14,7 @@ The client SHALL render an `infoboard` view that lists the titles of the journal
 - **THEN** the board is empty
 
 ### Requirement: Info board handout
-The system SHALL show on info boards the entry the scene instruction names as handout, and SHALL let a GM show another entry or none during play. A hidden entry SHALL NOT be shown.
+The system SHALL show on info boards the entry the scene instruction names as handout, and SHALL let a GM show another entry or none during play. A hidden entry, or an entry of another campaign, SHALL NOT be shown.
 
 #### Scenario: Handout from the scene
 - **WHEN** a variant's info board instruction names a visible entry

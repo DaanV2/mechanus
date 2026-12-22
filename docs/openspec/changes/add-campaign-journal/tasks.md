@@ -10,7 +10,7 @@
 ## 2. Journal page
 
 - [ ] 2.1 Add the journal page with entries and notes, linked from the campaign page; verify with a Playwright test
-- [ ] 2.2 Add entry editing, hiding and the shared image picker for those managing the campaign; verify with a Playwright test
+- [ ] 2.2 Add entry editing, hiding and the shared image picker for GMs; verify with a Playwright test
 - [ ] 2.3 Document the journal in docs/
 - [ ] 2.4 Run `just client lint` and `npm run check` in client/ and fix every reported issue
 

@@ -7,7 +7,7 @@ Milestone M3 (Live play on the battle map). A campaign has nowhere to keep quest
 ## What Changes
 
 - Campaign journal of entries: title, text, optional image and a hidden flag
-- Those who manage the campaign write the entries; hidden entries are not shown to other members
+- GMs write the entries and can mark them hidden; hidden entries are shown to GMs only
 - Members add notes to entries, each private or shared, chosen by its author
 - A journal page per campaign, usable on a phone
 
