@@ -1,6 +1,6 @@
 name: ⚙️ Main
 # A reduced set of checks: the ruleset has pull requests up to date before they are squashed, so
-# what lands here was tested. nightly.yaml runs everything.
+# what lands here was tested. To run everything, start pr.yaml by hand.
 #
 # Pull requests can only read caches written on main, so a change of dependencies also runs the
 # jobs that write the affected ones.
@@ -62,13 +62,7 @@ jobs:
     name: 📝 Summary
     needs: [changes, proto, client, server, docker, release]
     if: always()
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      actions: read
-    steps:
-      - name: 📦 Checkout Repository
-        uses: actions/checkout@v7
-
-      - name: 📝 Summary
-        uses: ./.github/actions/check-summary
+    uses: ./.github/workflows/gate.yaml
+    permissions: {}
+    with:
+      needs: ${{ toJSON(needs) }}

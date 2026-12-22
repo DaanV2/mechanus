@@ -95,21 +95,7 @@ jobs:
     needs: [changes, workflows, proto, client, server, docker, multiarch, e2e, release, openspec, docs]
     # Always: a required check that is skipped counts as passed.
     if: always()
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      actions: read
-    steps:
-      - name: 📦 Checkout Repository
-        uses: actions/checkout@v7
-
-      - name: 📝 Summary
-        uses: ./.github/actions/check-summary
-        continue-on-error: true # the report never decides the verdict
-
-      # The verdict comes from `needs`, not from the list of the summary. Skips don't count.
-      - name: 🚦 Block on failed checks
-        if: always()
-        env:
-          NEEDS: ${{ toJSON(needs) }}
-        run: bash .github/scripts/verdict.sh
+    uses: ./.github/workflows/gate.yaml
+    permissions: {}
+    with:
+      needs: ${{ toJSON(needs) }}

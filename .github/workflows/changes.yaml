@@ -42,15 +42,6 @@ jobs:
       npmdeps: ${{ steps.areas.outputs.npmdeps }}
       image: ${{ steps.areas.outputs.image }}
     steps:
-      - name: 📦 Checkout Repository
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0 # a push is compared with the commit before it
-          filter: blob:none
-
-      - name: 🧪 Test the path map and the gate
-        run: bash .github/scripts/test.sh
-
       # Anything that goes wrong here, or an event without a list of files, runs everything.
       - name: 🔀 Map changed files to areas
         id: areas
@@ -61,14 +52,58 @@ jobs:
           PR_FILES: ${{ github.event.pull_request.changed_files }}
           BEFORE: ${{ github.event.before }}
         run: |
-          mode=""
+          everything=false
+          names='.filename, .previous_filename // empty'
           if [[ "$EVENT" == "pull_request" ]] && ((PR_FILES < 3000)); then # the API lists no more
             gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" \
-              --jq '.[] | .filename, .previous_filename // empty' > changed.txt || mode=all
+              --jq ".[] | $names" > changed.txt || everything=true
           elif [[ "$EVENT" == "push" ]]; then
-            git diff --name-only --no-renames "$BEFORE" "$GITHUB_SHA" > changed.txt || mode=all
+            gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$GITHUB_SHA" \
+              --jq ".files[] | $names" > changed.txt || everything=true
+            (($(wc -l < changed.txt) < 300)) || everything=true # the API lists no more
           else
-            mode=all
+            everything=true
           fi
           touch changed.txt
-          bash .github/scripts/changes.sh "$mode" < changed.txt | tee -a "$GITHUB_OUTPUT"
+
+          areas=(workflows proto server client docker multiarch e2e release openspec docs godeps npmdeps image)
+          declare -A on
+          for area in "${areas[@]}"; do on[$area]=false; done
+
+          mark() { for area in "$@"; do on[$area]=true; done; }
+          # godeps, npmdeps and image (the Dockerfile) only matter for refreshing caches on main
+          all() { mark workflows proto server client docker multiarch e2e release openspec docs; }
+
+          if [[ "$everything" == "true" ]]; then all; fi
+
+          while IFS= read -r path; do
+            [[ -z "$path" ]] && continue
+
+            # Dependencies and cross-folder reads, on top of the area the file is in
+            case "$path" in
+              server/go.mod | server/go.sum) mark godeps multiarch proto ;;
+              client/package.json | client/package-lock.json) mark npmdeps multiarch ;;
+              Dockerfile | .dockerignore) mark image ;;
+              server/proto/* | client/src/proto/*) mark proto ;;
+              server/cmd/* | server/infrastructure/*) mark docs ;;
+              docs/examples/*) mark server docker e2e ;; # read by a server test, mounted by the e2e tests
+            esac
+
+            # A path that is not listed runs everything
+            case "$path" in
+              .github/workflows/* | .github/actions/* | .justfile) all ;;
+              CLAUDE.md | AGENTS.md | .claude/* | .agents/* | .vscode/* | .github/* | docker/*) ;;
+              docker-compose.yaml | .gitignore | .gitattributes | .editorconfig) ;;
+              shared/proto/* | buf*.yaml) mark proto server client docker e2e release ;;
+              server/* | go.work*) mark server docker e2e release ;;
+              client/*) mark client docker e2e release ;;
+              tests/*) mark docker e2e ;;
+              Dockerfile | .dockerignore) mark docker multiarch e2e ;;
+              .goreleaser.yaml | LICENSE | README.md) mark release ;;
+              docs/openspec/*) mark openspec ;;
+              docs/*) mark docs ;;
+              *) all ;;
+            esac
+          done < changed.txt
+
+          for area in "${areas[@]}"; do echo "$area=${on[$area]}"; done | tee -a "$GITHUB_OUTPUT"

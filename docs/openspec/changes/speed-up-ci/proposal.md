@@ -7,8 +7,8 @@ Parking lot (no milestone). A ready pull request takes 9 to 13 minutes, every jo
 ## What Changes
 
 - One required check, `✅ PR gate`, that summarises every job and fails on any failed or cancelled one, ignoring skipped ones
-- Jobs run only when what they check has changed; `main` runs a reduced set and everything runs nightly
-- Jobs live once in reusable workflows, repeated steps in composite actions, called by `pr.yaml`, `main.yaml` and `nightly.yaml`
+- Jobs run only when what they check has changed; `main` runs a reduced set
+- Jobs live once in reusable workflows, repeated steps in composite actions, called by `pr.yaml` and `main.yaml`
 - OpenSpec and docs site checks move into `pr.yaml` so they can block merging
 - New checks: generated proto code is up to date, workflow lint
 - Playwright: shards, no `dependencies` on the mobile projects, only the needed browsers installed (from #574)

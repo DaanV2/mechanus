@@ -56,22 +56,22 @@ Jobs no longer wait for `proto`: it gates the merge through the PR gate instead.
 
 ### Workflow layout
 
-The job graph above is what `pr.yaml` and `nightly.yaml` run. Three thin entry workflows decide what runs; the jobs themselves live once, in reusable workflows (`workflow_call`). Steps repeated inside jobs become composite actions, as reusable workflows can only share whole jobs.
+Two thin entry workflows decide what runs; the jobs themselves live once, in reusable workflows (`workflow_call`). Steps repeated inside jobs become composite actions, as reusable workflows can only share whole jobs. There are no script files: the logic sits in the workflow that uses it.
 
 | Entry workflow | Trigger | Runs |
 | --- | --- | --- |
-| `pr.yaml` (replaces `ci.yaml`) | pull request | what the changed paths need, then `✅ PR gate` |
+| `pr.yaml` (replaces `ci.yaml`) | pull request, or by hand (runs everything) | what the changed paths need, then `✅ PR gate` |
 | `main.yaml` | push to `main` | the reduced set below |
-| `nightly.yaml` | schedule, `workflow_dispatch` | everything |
 
 | Reusable workflow | Inputs |
 | --- | --- |
 | `changes.yaml` | none; outputs one boolean per area |
+| `gate.yaml` | the caller's `needs` as JSON; writes the summary and fails on a failed check |
 | `proto-checks.yaml` | |
 | `server-checks.yaml` | OS list, lint, databases |
 | `client-checks.yaml` | OS list, lint |
 | `docker-checks.yaml` | default build, multi-arch |
-| `integration-tests.yaml` | shard count |
+| `integration-tests.yaml` | |
 | `release-checks.yaml` | |
 | `openspec-checks.yaml` | |
 | `docs-site.yaml` (from `pages.yaml`) | upload the site; also called by `pages.yaml` |
@@ -80,10 +80,7 @@ The job graph above is what `pr.yaml` and `nightly.yaml` run. Three thin entry w
 | Composite action in `.github/actions/` | Does |
 | --- | --- |
 | `setup-go` | Go from `server/go.mod`, with its cache |
-| `setup-node` | Node and `npm ci` for a folder, with or without install scripts and browsers |
-| `check-summary` | the summary step, used by all three entry workflows |
-
-The block step and the `✅ PR gate` job stay in `pr.yaml`: a job inside a reusable workflow reports as `caller / job`, and the required check should keep one plain name.
+| `setup-node` | Node and `npm ci` for a folder, without install scripts, plus the browsers asked for |
 
 ### Reduced checks on `main`
 
@@ -96,15 +93,15 @@ The ruleset requires an up-to-date branch and only squash merges, so what lands 
 
 No lint, Playwright, database matrix, Windows, macOS, multi-arch or release build. Pull requests can only read caches that `main` wrote, so a push that changes `server/go.sum`, a `package-lock.json` or the `Dockerfile` also runs the jobs that write the affected caches. `pages.yaml` still builds and deploys the docs on `main`.
 
-`nightly.yaml` runs everything. It is the safety net for a wrong path filter, finds new advisories with `govulncheck`, and refreshes the caches. A failed run opens or updates an issue: GitHub only notifies whoever last changed the schedule.
+There is no scheduled run: it was more than this project needs. A wrong path filter or a new advisory therefore shows up at the next pull request that runs the job, or when `pr.yaml` is started by hand.
 
 ### PR gate
 
-One job, last in `pr.yaml`, and the only required check.
+The last job of `pr.yaml`, and the only required check. It calls `gate.yaml`, so it reports as `✅ PR gate / 🚦 Verdict` and needs no checkout and no permissions.
 
 - `needs` every job, including `changes`, with `if: always()`. A required job that is skipped counts as passing, so no other condition is safe.
-- **Summary step**: lists this run's jobs through the API (`actions: read`), so each OS and database has its own row. Skipped jobs are left out. Failed and cancelled jobs are listed first, then successful ones, in `$GITHUB_STEP_SUMMARY`.
-- **Block step**: takes the verdict from `needs`, not from the API list. It fails when any result is `failure` or `cancelled`, or when `changes` did not succeed. `skipped` is ignored.
+- **Summary step**: one row per calling job, from `toJSON(needs)`; a job that runs on several platforms is one row. Skipped jobs are left out. Failed and cancelled jobs are listed first, then successful ones.
+- **Block step**: fails when any result is `failure` or `cancelled`, or when `changes` did not succeed. `skipped` is ignored.
 
 This reads "filtering out failed" in the request as "filtering out skipped".
 
@@ -164,13 +161,12 @@ Below about 5 minutes, the multi-arch build and the Windows server tests are the
 
 The gate and the path filters land in one pull request. The maintainer swaps the required checks just before merging it:
 1. The pull request shows `✅ PR gate` green.
-2. A maintainer replaces the 9 required checks in the `main` ruleset with `✅ PR gate`, and merges.
+2. A maintainer replaces the 9 required checks in the `main` ruleset with `✅ PR gate / 🚦 Verdict`, and merges.
 
 ## Risks / Trade-offs
 
-- [A path filter misses a dependency] → nightly full run; unknown cases run everything.
-- [GitHub disables schedules in a public repository after 60 days without activity] → re-enable `nightly.yaml` after a quiet period.
-- [A break on `main` outside the smoke set shows up only the next night, possibly after a release was cut from it] → run `nightly.yaml` by hand before publishing a release.
+- [A path filter misses a dependency] → unknown paths run everything; `pr.yaml` can be started by hand.
+- [Without a scheduled run, caches and advisories are only refreshed by pull requests and dependency changes] → accepted; `release-assets` builds everything from scratch.
 - [Sharding exposes tests that depend on each other] → each shard has its own server; verify over repeated runs.
 - [The proto check generates the TypeScript code with a remote buf.build plugin, which limits unauthenticated calls] → re-run; add a `BUF_TOKEN` if it recurs.
 - [A draft's green gate satisfies the ruleset right after "ready for review"] → drafts run the same checks, so their result is a real one.
@@ -182,4 +178,4 @@ Decided on 2026-12-22: drafts run the same checks as ready pull requests, and Wi
 
 1. **Native arm64 runner** for the multi-arch build (task 4.1).
 2. **Release cache in `cd.yaml`** (task 5.3).
-3. **Up-to-date branches.** The ruleset requires a branch to be up to date before merging, so each merge makes every other open pull request run CI again. Turning that off (maintainer) saves those runs, but lets untested combinations reach `main`, where only the smoke set and the nightly run would catch them. The reduced `main` relies on this rule, so keeping it on is recommended.
+3. **Up-to-date branches.** The ruleset requires a branch to be up to date before merging, so each merge makes every other open pull request run CI again. Turning that off (maintainer) saves those runs, but lets untested combinations reach `main`, where only the smoke set would catch them. The reduced `main` relies on this rule, so keeping it on is recommended.

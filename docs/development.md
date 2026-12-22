@@ -64,11 +64,11 @@ The following ports are exposed:
 | --- | --- | --- |
 | [`pr.yaml`](../.github/workflows/pr.yaml) | pull requests, drafts too | the checks for what changed; `✅ PR gate` is the one required check |
 | [`main.yaml`](../.github/workflows/main.yaml) | push to `main` | a reduced set: proto, Linux build and test, Docker build |
-| [`nightly.yaml`](../.github/workflows/nightly.yaml) | every night, or by hand | everything; a failure opens an issue. Run it before publishing a release |
 
 The jobs are reusable workflows in [`.github/workflows/`](../.github/workflows/), their shared steps composite actions in [`.github/actions/`](../.github/actions/).
-Which paths run which checks is in [`.github/scripts/changes.sh`](../.github/scripts/changes.sh); a path it does not know runs everything.
-Test the scripts with `bash .github/scripts/test.sh` (needs `jq`).
+Which paths run which checks is in [`changes.yaml`](../.github/workflows/changes.yaml); a path it does not know runs everything.
+
+To run everything, start `pr.yaml` by hand from the Actions tab.
 
 ## Docs generated from Go comments
 
