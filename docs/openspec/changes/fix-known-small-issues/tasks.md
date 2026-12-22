@@ -36,6 +36,7 @@
 ## 7. Found while adding the info board
 
 - [ ] 7.1 Find why `a player manages their characters` (tests/general/campaigns/characters.spec.ts) timed out once on Desktop Firefox in a parallel local run and passed alone, and fix it; verify with repeated full runs
+- [ ] 7.2 Find why `players can't manage the campaign, but can leave it` (tests/general/campaigns/campaign-management.spec.ts) timed out once on Desktop WebKit in a parallel local run (31s, normally 1s) and fix it; verify with repeated full runs
 
 ## Workflow follow-up
 
