@@ -163,6 +163,34 @@ Positions and sizes in a map are in grid units: 1 is one cell. One map pixel is 
 
 The grid lines are drawn above the image layers and below the first entities layer.
 
+### Rooms
+
+The map can name areas the GM reveals from the fog of war with one click:
+
+```json
+"rooms": [
+  {
+    "id": "cellar",
+    "name": "Cellar",
+    "points": [{ "x": 2, "y": 2 }, { "x": 6, "y": 2 }, { "x": 6, "y": 5 }, { "x": 2, "y": 5 }]
+  }
+]
+```
+
+| Field    | Required | Description                                                  |
+| -------- | -------- | ------------------------------------------------------------ |
+| `id`     | yes      | Unique within the map                                        |
+| `name`   |          | Shown to the GM, the `id` when left out                      |
+| `points` | yes      | 3 to 200 corners of a polygon, in grid units from the origin |
+
+Only GMs receive the rooms.
+
+## Fog of war
+
+Open a screen that shows the battle map (`/views/devices/?device=<id>`) while logged in as a GM: the toolbar switches the fog on, after which the whole map is covered. **Reveal** and **Hide** work on a room of the map, or on a polygon you draw corner by corner (finish with the button, Enter, or a click on the first corner). **Cover all** fogs everything again. You see through the fog; the TV and players don't, and they aren't sent the tokens whose center is fogged, except those a player controls. The fog is the same for all variants of the scene and is kept until the scene is reset.
+
+Fog covers what screens draw, not the files: the map's images are still loaded by every screen. A screen opened by a logged in GM sees through the fog, so show the table with a paired device.
+
 ### Image layer (`"kind": "image"`)
 
 | Field      | Required | Description                                                           |

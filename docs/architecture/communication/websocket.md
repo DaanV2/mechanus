@@ -63,6 +63,7 @@ Request/response correlation: if a `ClientMessage` carries a non-empty `id` fiel
 | `InitialSetupRequest` | Sent on connect; server responds with initial screen state, plus the splash screen while the screen has not been instructed (view `blank`) |
 | `MoveEntity`          | Move a token on the battle map the screen shows (entity ID, top left corner in grid units). Logged in users who control the entity, and GMs |
 | `SetCamera`           | Pan / zoom the battle map the screen shows (center in grid units, zoom between 0.1 and 10). Users and the screen's own device |
+| `ChangeFog`           | GMs only: switch the fog of war on or off, reveal or fog a polygon, or cover everything again |
 
 Play actions (`MoveEntity`, `SetCamera`) are handed to the `screens.SceneController` set on the `ScreenManager` (`infrastructure/outputs/screen.Controller`), which validates them and applies them to the active scene through `SceneService`. They need the screen to show a battle map of the active scene. GMs may move every token; other users only the tokens in whose `controlled_by` they are, and none while the GM has locked movement (`SceneService.SetEntityControllers` / `SetMovementLock`). A refused action is answered with an `ActionError` carrying the request's `id`; the connection stays open. A move is sent to every screen showing a battle map of the scene as an `EntityUpdate`, a camera change as a `camera_update` to every screen bound to the same target; both are kept in the scene's state, see [scenes.md](../scenes.md#entities). A paired device can only pan and zoom: touch control per device is not built yet. The device view (`/views/devices/`) lets a logged in user drag tokens (snapped to the grid), drag the map to pan and use the wheel to zoom.
 
@@ -91,7 +92,9 @@ Play actions (`MoveEntity`, `SetCamera`) are handed to the `screens.SceneControl
 | `environment`   | In-game time, background colour, light intensity                                                                                                          |
 | `splash_screen` | Optional title card                                                                                                                                       |
 
-The server-side model is `engine/screens/state`; `ScreenState.ToProto()` converts it. `EntityUpdate` and `camera_update` are sent for token and camera moves (`ScreenHandler.MoveEntity` / `SetCamera`, which also update the screen's state so a later connection gets them); `EntityRemove` is defined but nothing sends it yet, as reveal / hide / remove re-send the battle map. Fog of war and walls are not in the model yet; they are added as battle map layer kinds with the feature that needs them (see [scenes.md](../scenes.md#screens--views)).
+The server-side model is `engine/screens/state`; `ScreenState.ToProto()` converts it. `EntityUpdate` and `camera_update` are sent for token and camera moves (`ScreenHandler.MoveEntity` / `SetCamera`, which also update the screen's state so a later connection gets them); Reveal / hide / remove of an entity re-send the battle map. Walls are not in the model yet.
+
+A screen has one state but not every connection gets the same of it: while fog of war is on, only GM connections get fogged tokens and the map's rooms (`ToProto` / `GMProto`). A fog change is sent as a `fog_update`, with `EntityUpdate` / `EntityRemove` for the tokens it uncovers or hides from the others; `EntityRemove` is also sent when a token moves into the fog.
 
 ## Server-side flow
 

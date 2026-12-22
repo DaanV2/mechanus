@@ -55,6 +55,24 @@ var _ = Describe("Driver during play", func() {
 		return nil
 	}
 
+	It("keeps player controlled tokens above the fog of the scene", func() {
+		fog := &scenes.Fog{Enabled: true}
+		st := stateFor(&scenes.ScreenInstruction{
+			View:  scenes.ViewBattleMap,
+			Asset: "maps/tavern.map.json",
+			Fog:   fog,
+			Entities: []scenes.Entity{
+				{ID: "hero", Kind: scenes.EntityPlayer, ControlledBy: []string{"user-1"}},
+				{ID: "barkeep", Kind: scenes.EntityNPC},
+			},
+		})
+
+		Expect(st.Fog.Fog).To(Equal(*fog))
+		tokens := entitiesOf(st, "tokens")
+		Expect(st.Fogged(tokens["hero"])).To(BeFalse())
+		Expect(st.Fogged(tokens["barkeep"])).To(BeTrue())
+	})
+
 	It("draws moved entities at their position from the state instead of the map's", func() {
 		st := stateFor(&scenes.ScreenInstruction{
 			View:      scenes.ViewBattleMap,

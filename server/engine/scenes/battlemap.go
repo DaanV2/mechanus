@@ -48,6 +48,15 @@ type BattleMap struct {
 	BackgroundColor string     `json:"background_color,omitempty"` // Hex color code behind all layers
 	Grid            MapGrid    `json:"grid"`
 	Layers          []MapLayer `json:"layers"` // Rendered in order, the first layer at the bottom
+	// Rooms are areas the GM can reveal from the fog of war in one click. Only GMs receive them.
+	Rooms []MapRoom `json:"rooms,omitempty"`
+}
+
+// MapRoom is a named polygon of a battle map.
+type MapRoom struct {
+	ID     string             `json:"id"`             // Unique within the map
+	Name   string             `json:"name,omitempty"` // Display name
+	Points []vectors.Vector2D `json:"points"`         // Corners, in grid units from the map's origin
 }
 
 // MapGrid describes the grid of a battle map. One map pixel is one pixel of an image at its natural size.
@@ -162,6 +171,7 @@ func (m *BattleMap) Validate() error {
 		fail("background_color %q is not a hex color", m.BackgroundColor)
 	}
 	errs = append(errs, m.Grid.validate()...)
+	errs = append(errs, m.validateRooms()...)
 
 	layerIDs := map[string]bool{}
 	entities := map[string]bool{}
@@ -402,4 +412,26 @@ func (l *MapLayer) validateGroup() error {
 	}
 
 	return nil
+}
+
+// validateRooms checks every room has its own ID and can be revealed as a fog shape.
+func (m *BattleMap) validateRooms() []error {
+	var errs []error
+	ids := map[string]bool{}
+	for i := range m.Rooms {
+		r := &m.Rooms[i]
+		if r.ID == "" {
+			errs = append(errs, fmt.Errorf("room %d: empty id", i))
+		}
+		if ids[r.ID] {
+			errs = append(errs, fmt.Errorf("room %q: duplicate id", r.ID))
+		}
+		ids[r.ID] = true
+
+		if err := (FogShape{Points: r.Points}).Validate(); err != nil {
+			errs = append(errs, fmt.Errorf("room %q: %w", r.ID, err))
+		}
+	}
+
+	return errs
 }

@@ -4,6 +4,7 @@ import (
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
+	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	util_test "github.com/DaanV2/mechanus/server/tests/util"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -25,6 +26,9 @@ var _ = Describe("scenestore StateStore", func() {
 			Entities:  map[string]scenes.EntityState{"troll": {Hidden: false, Removed: true}},
 			Spawned:   []scenes.Entity{{ID: "bat", Kind: scenes.EntityEnemy, Name: "Bat"}},
 			Overrides: scenes.Instructions{Lights: map[string]scenes.LightInstruction{"ambient": {On: false}}},
+			Fog: &scenes.Fog{Enabled: true, Shapes: []scenes.FogShape{
+				{Reveal: true, Points: []vectors.Vector2D{{}, {X: 4}, {Y: 4}}},
+			}},
 		}
 		Expect(store.SaveSceneState(ctx, state)).To(Succeed())
 

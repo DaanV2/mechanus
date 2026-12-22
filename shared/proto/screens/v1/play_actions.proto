@@ -17,6 +17,16 @@ message SetCamera {
   Camera camera = 1;
 }
 
+// ChangeFog changes the fog of war of the active scene. Only GMs may. Every screen showing a battle map of the scene
+// gets a fog update.
+message ChangeFog {
+  oneof change {
+    bool enabled = 1; // Switch the fog on or off
+    FogShape shape = 2; // Reveal or fog an area
+    bool reset = 3; // Fog the whole map again
+  }
+}
+
 // ActionErrorCode is why an action was refused.
 enum ActionErrorCode {
   ACTION_ERROR_CODE_UNSPECIFIED = 0;

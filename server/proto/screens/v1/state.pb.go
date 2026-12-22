@@ -258,6 +258,7 @@ type ScreenState struct {
 	Layer         []*Layer               `protobuf:"bytes,3,rep,name=layer,proto3" json:"layer,omitempty"`   // Rendered in order, the first layer at the bottom
 	View          *View                  `protobuf:"bytes,4,opt,name=view,proto3" json:"view,omitempty"`     // What the screen shows
 	Camera        *Camera                `protobuf:"bytes,5,opt,name=camera,proto3" json:"camera,omitempty"` // Which part of the view is visible
+	Fog           *Fog                   `protobuf:"bytes,6,opt,name=fog,proto3" json:"fog,omitempty"`       // Fog of war over a battle map, unset without
 	SplashScreen  *SplashScreen          `protobuf:"bytes,20,opt,name=splash_screen,json=splashScreen,proto3,oneof" json:"splash_screen,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -324,6 +325,13 @@ func (x *ScreenState) GetView() *View {
 func (x *ScreenState) GetCamera() *Camera {
 	if x != nil {
 		return x.Camera
+	}
+	return nil
+}
+
+func (x *ScreenState) GetFog() *Fog {
+	if x != nil {
+		return x.Fog
 	}
 	return nil
 }
@@ -1057,7 +1065,8 @@ type Entity struct {
 	Rotation      float64                `protobuf:"fixed64,5,opt,name=rotation,proto3" json:"rotation,omitempty"` // Rotation in degrees
 	Name          string                 `protobuf:"bytes,6,opt,name=name,proto3" json:"name,omitempty"`           // Display name
 	Kind          EntityKind             `protobuf:"varint,7,opt,name=kind,proto3,enum=screens.v1.EntityKind" json:"kind,omitempty"`
-	Hidden        bool                   `protobuf:"varint,8,opt,name=hidden,proto3" json:"hidden,omitempty"` // Hidden from players, only sent to screens allowed to see hidden entities
+	Hidden        bool                   `protobuf:"varint,8,opt,name=hidden,proto3" json:"hidden,omitempty"`                     // Hidden from players, only sent to screens allowed to see hidden entities
+	AboveFog      bool                   `protobuf:"varint,9,opt,name=above_fog,json=aboveFog,proto3" json:"above_fog,omitempty"` // A player controls it: draw it above the fog
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1144,6 +1153,13 @@ func (x *Entity) GetKind() EntityKind {
 func (x *Entity) GetHidden() bool {
 	if x != nil {
 		return x.Hidden
+	}
+	return false
+}
+
+func (x *Entity) GetAboveFog() bool {
+	if x != nil {
+		return x.AboveFog
 	}
 	return false
 }
@@ -1268,18 +1284,202 @@ func (x *Vector2) GetY() float64 {
 	return 0
 }
 
+// Fog is the fog of war of a battle map. While enabled the whole map is covered, except what the shapes reveal.
+type Fog struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Enabled       bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	Shape         []*FogShape            `protobuf:"bytes,2,rep,name=shape,proto3" json:"shape,omitempty"`        // Applied in order: the last one covering a point decides
+	Room          []*Room                `protobuf:"bytes,3,rep,name=room,proto3" json:"room,omitempty"`          // Rooms of the map, only sent to GMs
+	Editable      bool                   `protobuf:"varint,4,opt,name=editable,proto3" json:"editable,omitempty"` // The connection is a GM's: draw the fog see-through, and allow changing it
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Fog) Reset() {
+	*x = Fog{}
+	mi := &file_screens_v1_state_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Fog) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Fog) ProtoMessage() {}
+
+func (x *Fog) ProtoReflect() protoreflect.Message {
+	mi := &file_screens_v1_state_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Fog.ProtoReflect.Descriptor instead.
+func (*Fog) Descriptor() ([]byte, []int) {
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *Fog) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *Fog) GetShape() []*FogShape {
+	if x != nil {
+		return x.Shape
+	}
+	return nil
+}
+
+func (x *Fog) GetRoom() []*Room {
+	if x != nil {
+		return x.Room
+	}
+	return nil
+}
+
+func (x *Fog) GetEditable() bool {
+	if x != nil {
+		return x.Editable
+	}
+	return false
+}
+
+// FogShape reveals, or fogs again, the area inside a polygon.
+type FogShape struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Reveal        bool                   `protobuf:"varint,1,opt,name=reveal,proto3" json:"reveal,omitempty"`
+	Point         []*Vector2             `protobuf:"bytes,2,rep,name=point,proto3" json:"point,omitempty"` // Corners in grid units, from the map's origin
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FogShape) Reset() {
+	*x = FogShape{}
+	mi := &file_screens_v1_state_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FogShape) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FogShape) ProtoMessage() {}
+
+func (x *FogShape) ProtoReflect() protoreflect.Message {
+	mi := &file_screens_v1_state_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FogShape.ProtoReflect.Descriptor instead.
+func (*FogShape) Descriptor() ([]byte, []int) {
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *FogShape) GetReveal() bool {
+	if x != nil {
+		return x.Reveal
+	}
+	return false
+}
+
+func (x *FogShape) GetPoint() []*Vector2 {
+	if x != nil {
+		return x.Point
+	}
+	return nil
+}
+
+// Room is a named area of the map that can be revealed at once.
+type Room struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Point         []*Vector2             `protobuf:"bytes,3,rep,name=point,proto3" json:"point,omitempty"` // Corners in grid units, from the map's origin
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Room) Reset() {
+	*x = Room{}
+	mi := &file_screens_v1_state_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Room) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Room) ProtoMessage() {}
+
+func (x *Room) ProtoReflect() protoreflect.Message {
+	mi := &file_screens_v1_state_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Room.ProtoReflect.Descriptor instead.
+func (*Room) Descriptor() ([]byte, []int) {
+	return file_screens_v1_state_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *Room) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Room) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Room) GetPoint() []*Vector2 {
+	if x != nil {
+		return x.Point
+	}
+	return nil
+}
+
 var File_screens_v1_state_proto protoreflect.FileDescriptor
 
 const file_screens_v1_state_proto_rawDesc = "" +
 	"\n" +
 	"\x16screens/v1/state.proto\x12\n" +
-	"screens.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1escreens/v1/splash_screen.proto\"\xc7\x02\n" +
+	"screens.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1escreens/v1/splash_screen.proto\"\xea\x02\n" +
 	"\vScreenState\x129\n" +
 	"\venvironment\x18\x01 \x01(\v2\x17.screens.v1.EnvironmentR\venvironment\x12,\n" +
 	"\x04grid\x18\x02 \x01(\v2\x18.screens.v1.GridSettingsR\x04grid\x12'\n" +
 	"\x05layer\x18\x03 \x03(\v2\x11.screens.v1.LayerR\x05layer\x12$\n" +
 	"\x04view\x18\x04 \x01(\v2\x10.screens.v1.ViewR\x04view\x12*\n" +
-	"\x06camera\x18\x05 \x01(\v2\x12.screens.v1.CameraR\x06camera\x12B\n" +
+	"\x06camera\x18\x05 \x01(\v2\x12.screens.v1.CameraR\x06camera\x12!\n" +
+	"\x03fog\x18\x06 \x01(\v2\x0f.screens.v1.FogR\x03fog\x12B\n" +
 	"\rsplash_screen\x18\x14 \x01(\v2\x18.screens.v1.SplashScreenH\x00R\fsplashScreen\x88\x01\x01B\x10\n" +
 	"\x0e_splash_screen\"\xa0\x01\n" +
 	"\vEnvironment\x12=\n" +
@@ -1353,7 +1553,7 @@ const file_screens_v1_state_proto_rawDesc = "" +
 	"\ascale_x\x18\x04 \x01(\x01R\x06scaleX\x12\x17\n" +
 	"\ascale_y\x18\x05 \x01(\x01R\x06scaleY\x12\x16\n" +
 	"\x06mirror\x18\x06 \x01(\bR\x06mirror\x12\x14\n" +
-	"\x05color\x18\a \x01(\tR\x05color\"\x8f\x02\n" +
+	"\x05color\x18\a \x01(\tR\x05color\"\xac\x02\n" +
 	"\x06Entity\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12'\n" +
 	"\x05asset\x18\x02 \x01(\v2\x11.screens.v1.AssetR\x05asset\x12/\n" +
@@ -1362,7 +1562,8 @@ const file_screens_v1_state_proto_rawDesc = "" +
 	"\brotation\x18\x05 \x01(\x01R\brotation\x12\x12\n" +
 	"\x04name\x18\x06 \x01(\tR\x04name\x12*\n" +
 	"\x04kind\x18\a \x01(\x0e2\x16.screens.v1.EntityKindR\x04kind\x12\x16\n" +
-	"\x06hidden\x18\b \x01(\bR\x06hidden\"\\\n" +
+	"\x06hidden\x18\b \x01(\bR\x06hidden\x12\x1b\n" +
+	"\tabove_fog\x18\t \x01(\bR\baboveFog\"\\\n" +
 	"\x05Asset\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x10\n" +
 	"\x03url\x18\x02 \x01(\tR\x03url\x12\x0e\n" +
@@ -1371,7 +1572,19 @@ const file_screens_v1_state_proto_rawDesc = "" +
 	"media_type\x18\x04 \x01(\tR\tmediaType\"%\n" +
 	"\aVector2\x12\f\n" +
 	"\x01x\x18\x01 \x01(\x01R\x01x\x12\f\n" +
-	"\x01y\x18\x02 \x01(\x01R\x01y*\xaf\x01\n" +
+	"\x01y\x18\x02 \x01(\x01R\x01y\"\x8d\x01\n" +
+	"\x03Fog\x12\x18\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12*\n" +
+	"\x05shape\x18\x02 \x03(\v2\x14.screens.v1.FogShapeR\x05shape\x12$\n" +
+	"\x04room\x18\x03 \x03(\v2\x10.screens.v1.RoomR\x04room\x12\x1a\n" +
+	"\beditable\x18\x04 \x01(\bR\beditable\"M\n" +
+	"\bFogShape\x12\x16\n" +
+	"\x06reveal\x18\x01 \x01(\bR\x06reveal\x12)\n" +
+	"\x05point\x18\x02 \x03(\v2\x13.screens.v1.Vector2R\x05point\"U\n" +
+	"\x04Room\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12)\n" +
+	"\x05point\x18\x03 \x03(\v2\x13.screens.v1.Vector2R\x05point*\xaf\x01\n" +
 	"\bViewKind\x12\x19\n" +
 	"\x15VIEW_KIND_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13VIEW_KIND_BATTLEMAP\x10\x01\x12\x15\n" +
@@ -1412,7 +1625,7 @@ func file_screens_v1_state_proto_rawDescGZIP() []byte {
 }
 
 var file_screens_v1_state_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_screens_v1_state_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_screens_v1_state_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_screens_v1_state_proto_goTypes = []any{
 	(ViewKind)(0),                 // 0: screens.v1.ViewKind
 	(OverlayKind)(0),              // 1: screens.v1.OverlayKind
@@ -1431,10 +1644,13 @@ var file_screens_v1_state_proto_goTypes = []any{
 	(*Entity)(nil),                // 14: screens.v1.Entity
 	(*Asset)(nil),                 // 15: screens.v1.Asset
 	(*Vector2)(nil),               // 16: screens.v1.Vector2
-	nil,                           // 17: screens.v1.View.ParamsEntry
-	nil,                           // 18: screens.v1.Overlay.ParamsEntry
-	(*SplashScreen)(nil),          // 19: screens.v1.SplashScreen
-	(*timestamppb.Timestamp)(nil), // 20: google.protobuf.Timestamp
+	(*Fog)(nil),                   // 17: screens.v1.Fog
+	(*FogShape)(nil),              // 18: screens.v1.FogShape
+	(*Room)(nil),                  // 19: screens.v1.Room
+	nil,                           // 20: screens.v1.View.ParamsEntry
+	nil,                           // 21: screens.v1.Overlay.ParamsEntry
+	(*SplashScreen)(nil),          // 22: screens.v1.SplashScreen
+	(*timestamppb.Timestamp)(nil), // 23: google.protobuf.Timestamp
 }
 var file_screens_v1_state_proto_depIdxs = []int32{
 	5,  // 0: screens.v1.ScreenState.environment:type_name -> screens.v1.Environment
@@ -1442,36 +1658,41 @@ var file_screens_v1_state_proto_depIdxs = []int32{
 	10, // 2: screens.v1.ScreenState.layer:type_name -> screens.v1.Layer
 	7,  // 3: screens.v1.ScreenState.view:type_name -> screens.v1.View
 	9,  // 4: screens.v1.ScreenState.camera:type_name -> screens.v1.Camera
-	19, // 5: screens.v1.ScreenState.splash_screen:type_name -> screens.v1.SplashScreen
-	20, // 6: screens.v1.Environment.current_time:type_name -> google.protobuf.Timestamp
-	0,  // 7: screens.v1.View.kind:type_name -> screens.v1.ViewKind
-	15, // 8: screens.v1.View.asset:type_name -> screens.v1.Asset
-	17, // 9: screens.v1.View.params:type_name -> screens.v1.View.ParamsEntry
-	8,  // 10: screens.v1.View.overlay:type_name -> screens.v1.Overlay
-	1,  // 11: screens.v1.Overlay.kind:type_name -> screens.v1.OverlayKind
-	18, // 12: screens.v1.Overlay.params:type_name -> screens.v1.Overlay.ParamsEntry
-	16, // 13: screens.v1.Camera.center:type_name -> screens.v1.Vector2
-	14, // 14: screens.v1.Layer.entity:type_name -> screens.v1.Entity
-	2,  // 15: screens.v1.Layer.kind:type_name -> screens.v1.LayerKind
-	15, // 16: screens.v1.Layer.asset:type_name -> screens.v1.Asset
-	16, // 17: screens.v1.Layer.position:type_name -> screens.v1.Vector2
-	16, // 18: screens.v1.Layer.size:type_name -> screens.v1.Vector2
-	12, // 19: screens.v1.Layer.instance_group:type_name -> screens.v1.InstanceGroup
-	16, // 20: screens.v1.Layer.point:type_name -> screens.v1.Vector2
-	11, // 21: screens.v1.Layer.hole:type_name -> screens.v1.Polygon
-	16, // 22: screens.v1.Polygon.point:type_name -> screens.v1.Vector2
-	15, // 23: screens.v1.InstanceGroup.asset:type_name -> screens.v1.Asset
-	16, // 24: screens.v1.InstanceGroup.size:type_name -> screens.v1.Vector2
-	13, // 25: screens.v1.InstanceGroup.instance:type_name -> screens.v1.Instance
-	15, // 26: screens.v1.Entity.asset:type_name -> screens.v1.Asset
-	16, // 27: screens.v1.Entity.position:type_name -> screens.v1.Vector2
-	16, // 28: screens.v1.Entity.size:type_name -> screens.v1.Vector2
-	3,  // 29: screens.v1.Entity.kind:type_name -> screens.v1.EntityKind
-	30, // [30:30] is the sub-list for method output_type
-	30, // [30:30] is the sub-list for method input_type
-	30, // [30:30] is the sub-list for extension type_name
-	30, // [30:30] is the sub-list for extension extendee
-	0,  // [0:30] is the sub-list for field type_name
+	17, // 5: screens.v1.ScreenState.fog:type_name -> screens.v1.Fog
+	22, // 6: screens.v1.ScreenState.splash_screen:type_name -> screens.v1.SplashScreen
+	23, // 7: screens.v1.Environment.current_time:type_name -> google.protobuf.Timestamp
+	0,  // 8: screens.v1.View.kind:type_name -> screens.v1.ViewKind
+	15, // 9: screens.v1.View.asset:type_name -> screens.v1.Asset
+	20, // 10: screens.v1.View.params:type_name -> screens.v1.View.ParamsEntry
+	8,  // 11: screens.v1.View.overlay:type_name -> screens.v1.Overlay
+	1,  // 12: screens.v1.Overlay.kind:type_name -> screens.v1.OverlayKind
+	21, // 13: screens.v1.Overlay.params:type_name -> screens.v1.Overlay.ParamsEntry
+	16, // 14: screens.v1.Camera.center:type_name -> screens.v1.Vector2
+	14, // 15: screens.v1.Layer.entity:type_name -> screens.v1.Entity
+	2,  // 16: screens.v1.Layer.kind:type_name -> screens.v1.LayerKind
+	15, // 17: screens.v1.Layer.asset:type_name -> screens.v1.Asset
+	16, // 18: screens.v1.Layer.position:type_name -> screens.v1.Vector2
+	16, // 19: screens.v1.Layer.size:type_name -> screens.v1.Vector2
+	12, // 20: screens.v1.Layer.instance_group:type_name -> screens.v1.InstanceGroup
+	16, // 21: screens.v1.Layer.point:type_name -> screens.v1.Vector2
+	11, // 22: screens.v1.Layer.hole:type_name -> screens.v1.Polygon
+	16, // 23: screens.v1.Polygon.point:type_name -> screens.v1.Vector2
+	15, // 24: screens.v1.InstanceGroup.asset:type_name -> screens.v1.Asset
+	16, // 25: screens.v1.InstanceGroup.size:type_name -> screens.v1.Vector2
+	13, // 26: screens.v1.InstanceGroup.instance:type_name -> screens.v1.Instance
+	15, // 27: screens.v1.Entity.asset:type_name -> screens.v1.Asset
+	16, // 28: screens.v1.Entity.position:type_name -> screens.v1.Vector2
+	16, // 29: screens.v1.Entity.size:type_name -> screens.v1.Vector2
+	3,  // 30: screens.v1.Entity.kind:type_name -> screens.v1.EntityKind
+	18, // 31: screens.v1.Fog.shape:type_name -> screens.v1.FogShape
+	19, // 32: screens.v1.Fog.room:type_name -> screens.v1.Room
+	16, // 33: screens.v1.FogShape.point:type_name -> screens.v1.Vector2
+	16, // 34: screens.v1.Room.point:type_name -> screens.v1.Vector2
+	35, // [35:35] is the sub-list for method output_type
+	35, // [35:35] is the sub-list for method input_type
+	35, // [35:35] is the sub-list for extension type_name
+	35, // [35:35] is the sub-list for extension extendee
+	0,  // [0:35] is the sub-list for field type_name
 }
 
 func init() { file_screens_v1_state_proto_init() }
@@ -1490,7 +1711,7 @@ func file_screens_v1_state_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_screens_v1_state_proto_rawDesc), len(file_screens_v1_state_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   15,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

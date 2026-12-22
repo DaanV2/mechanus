@@ -32,6 +32,7 @@ type fakeController struct {
 	lock    sync.Mutex
 	moves   []move
 	cameras []state.Camera
+	fog     []screens.FogChange
 	err     error
 }
 
@@ -51,6 +52,14 @@ func (c *fakeController) SetCamera(_ context.Context, _ *screens.ConnectionInfo,
 	return c.err
 }
 
+func (c *fakeController) ChangeFog(_ context.Context, _ *screens.ConnectionInfo, _ string, change screens.FogChange) error {
+	c.lock.Lock()
+	defer c.lock.Unlock()
+	c.fog = append(c.fog, change)
+
+	return c.err
+}
+
 // screenClient is a WebSocket client connected to a screen of the manager.
 type screenClient struct {
 	conn *websocket.Conn
@@ -66,7 +75,7 @@ func connectScreen(ctx context.Context, manager *screens.ScreenManager, screenID
 		conn, err := websocket.Accept(w, r, nil)
 		Expect(err).ToNot(HaveOccurred())
 
-		sc := screens.NewScreenConn("conn-"+screenID, screenID, r.Context(), conn, info)
+		sc := screens.NewScreenConn("conn-"+screenID+"-"+info.ID, screenID, r.Context(), conn, info)
 		manager.GetOrCreate(screenID).AddListener(r.Context(), sc)
 		close(connected)
 		<-sc.Context().Done()
@@ -232,3 +241,17 @@ var _ = Describe("Play actions", func() {
 		})
 	})
 })
+
+// readAll reads the next batch of messages the server sent together.
+func (c *screenClient) readAll(ctx context.Context) []*screensv1.ServerMessage {
+	GinkgoHelper()
+	readCtx, stop := context.WithTimeout(ctx, 5*time.Second)
+	defer stop()
+
+	_, data, err := c.conn.Read(readCtx)
+	Expect(err).ToNot(HaveOccurred())
+	var msgs screensv1.ServerMessages
+	Expect(proto.Unmarshal(data, &msgs)).To(Succeed())
+
+	return msgs.GetAction()
+}

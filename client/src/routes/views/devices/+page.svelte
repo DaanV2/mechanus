@@ -1,16 +1,28 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
+  import type { FogTool } from '$lib/2d/fog-editor';
   import { ScreenRenderer } from '$lib/2d/screen-renderer';
+  import FogTools from '$lib/components/scenes/fog-tools.svelte';
   import { Session } from '$lib/authentication/session';
   import { DeviceCredentials } from '$lib/devices/credentials';
   import { deviceId, randomId, type HardwareType } from '$lib/devices/identity';
   import { WebsocketHandler } from '$lib/networking/websocket';
   import { create } from '@bufbuild/protobuf';
   import { onMount } from 'svelte';
-  import { MoveEntitySchema, SetCameraSchema } from '../../../proto/screens/v1/play_actions_pb';
+  import {
+    ChangeFogSchema,
+    MoveEntitySchema,
+    SetCameraSchema,
+    type ChangeFog
+  } from '../../../proto/screens/v1/play_actions_pb';
   import { InitialSetupRequestSchema } from '../../../proto/screens/v1/setup_pb';
-  import { CameraSchema, Vector2Schema } from '../../../proto/screens/v1/state_pb';
+  import {
+    CameraSchema,
+    FogShapeSchema,
+    Vector2Schema,
+    type Fog
+  } from '../../../proto/screens/v1/state_pb';
 
   const RECONNECT_DELAY_MS = 3000;
   /** WebSocket close status the server uses when the credential of a connection expired or got revoked */
@@ -19,6 +31,15 @@
   let container: HTMLDivElement;
   let status = $state<'connecting' | 'connected' | 'disconnected'>('connecting');
   let screenId = $state('');
+  // Only a GM's connection gets an editable fog
+  let fog = $state.raw<Fog>();
+  let fogTool = $state.raw<FogTool>();
+  let fogActions = $state.raw<{
+    change: (change: ChangeFog['change']) => void;
+    tool: (tool: FogTool | undefined) => void;
+    finish: () => void;
+    cancel: () => void;
+  }>();
 
   onMount(() => {
     // `?device=<id>` overrides the persisted device ID, `?type=<hardware>` reports the hardware type
@@ -59,6 +80,7 @@
       conn.events.add('entityUpdate', (_, msg) => renderer.updateEntity(msg));
       conn.events.add('entityRemove', (_, msg) => renderer.removeEntity(msg));
       conn.events.add('cameraUpdate', (_, msg) => renderer.setCamera(msg));
+      conn.events.add('fogUpdate', (_, msg) => renderer.setFog(msg));
       conn.events.add('actionError', (id, msg) => {
         console.warn('action refused', id, msg.code, msg.message);
         renderer.redraw();
@@ -116,6 +138,31 @@
       });
     }
 
+    const changeFog = (change: ChangeFog['change']) =>
+      conn?.send({ action: { case: 'changeFog', value: create(ChangeFogSchema, { change }) } });
+    fogActions = {
+      change: changeFog,
+      tool: (tool) => {
+        fogTool = tool;
+        renderer.setFogTool(tool, ({ reveal, point }) =>
+          changeFog({
+            case: 'shape',
+            value: create(FogShapeSchema, {
+              reveal,
+              point: point.map((p) => create(Vector2Schema, p))
+            })
+          })
+        );
+      },
+      finish: () => renderer.finishFogShape(),
+      cancel: () => renderer.cancelFogShape()
+    };
+    renderer.onFog((next) => {
+      fog = next;
+      // Without fog there is nothing to draw on, so the pointer moves tokens again
+      if (fogTool && !next?.enabled) fogActions?.tool(undefined);
+    });
+
     renderer.init(container).then(connect);
 
     return () => {
@@ -132,6 +179,18 @@
 </svelte:head>
 
 <div class="fixed inset-0 bg-black" bind:this={container}></div>
+
+{#if fog?.editable && fogActions}
+  <FogTools
+    {fog}
+    tool={fogTool}
+    onenabled={(enabled) => fogActions?.change({ case: 'enabled', value: enabled })}
+    ontool={fogActions.tool}
+    onfinish={fogActions.finish}
+    oncancel={fogActions.cancel}
+    onreset={() => fogActions?.change({ case: 'reset', value: true })}
+  />
+{/if}
 
 {#if status !== 'connected'}
   <div class="fixed right-2 bottom-2 rounded bg-gray-800/80 px-3 py-1 text-sm text-gray-200">

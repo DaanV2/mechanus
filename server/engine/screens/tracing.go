@@ -50,6 +50,8 @@ func messageSpanName(msg *screensv1.ClientMessage) string {
 		return "screen.MoveEntity"
 	case *screensv1.ClientMessage_SetCamera:
 		return "screen.SetCamera"
+	case *screensv1.ClientMessage_ChangeFog:
+		return "screen.ChangeFog"
 	default:
 		return ""
 	}

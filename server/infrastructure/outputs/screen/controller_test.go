@@ -90,6 +90,50 @@ var _ = Describe("Controller", func() {
 		Expect(err).ToNot(HaveOccurred())
 	})
 
+	Describe("ChangeFog", func() {
+		var gm *screens.ConnectionInfo
+		enabled := true
+
+		BeforeEach(func() {
+			gm = &screens.ConnectionInfo{ID: "gm-1", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
+		})
+
+		fog := func() *screensv1.Fog {
+			GinkgoHelper()
+			handler, ok := manager.Get("tv")
+			Expect(ok).To(BeTrue())
+
+			return handler.State().GetFog()
+		}
+
+		It("lets the GM switch, reveal and reset the fog of the screen", func(ctx SpecContext) {
+			shape := scenes.FogShape{Reveal: true, Points: []vectors.Vector2D{{}, {X: 2}, {Y: 2}}}
+			Expect(controller.ChangeFog(ctx, gm, "tv", screens.FogChange{Enabled: &enabled})).To(Succeed())
+			Expect(controller.ChangeFog(ctx, gm, "tv", screens.FogChange{Shape: &shape})).To(Succeed())
+			Expect(fog().GetEnabled()).To(BeTrue())
+			Expect(fog().GetShape()).To(HaveLen(1))
+
+			Expect(controller.ChangeFog(ctx, gm, "tv", screens.FogChange{Reset: true})).To(Succeed())
+			Expect(fog().GetShape()).To(BeEmpty())
+		})
+
+		It("refuses players and devices", func(ctx SpecContext) {
+			for _, conn := range []*screens.ConnectionInfo{user, device} {
+				err := controller.ChangeFog(ctx, conn, "tv", screens.FogChange{Enabled: &enabled})
+				Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED))
+			}
+			Expect(fog()).To(BeNil())
+		})
+
+		It("refuses invalid shapes and screens without a battle map", func(ctx SpecContext) {
+			err := controller.ChangeFog(ctx, gm, "tv", screens.FogChange{Shape: &scenes.FogShape{}})
+			Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_INVALID_ARGUMENT))
+
+			err = controller.ChangeFog(ctx, gm, "wall", screens.FogChange{Enabled: &enabled})
+			Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_FAILED_PRECONDITION))
+		})
+	})
+
 	Describe("MoveEntity", func() {
 		It("moves the token for the users who control it", func(ctx SpecContext) {
 			Expect(controller.MoveEntity(ctx, user, "tv", "hero", vectors.Vector2D{X: 2, Y: 3})).To(Succeed())

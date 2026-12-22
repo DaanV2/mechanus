@@ -28,6 +28,7 @@ message ServerMessage {
     EntityRemove entity_remove = 9;
     Camera camera_update = 10;
     ActionError action_error = 11; // An action of this client was refused
+    Fog fog_update = 12; // Replaces the fog of the state
   }
 }
 

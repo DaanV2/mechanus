@@ -144,6 +144,10 @@ func (d *Driver) applyBattleMap(st *state.ScreenState, sceneID string, ins *scen
 	st.Grid.XOffset = m.Grid.XOffset
 	st.Grid.YOffset = m.Grid.YOffset
 	st.Grid.Show = !m.Grid.Hidden
+	st.Fog = &state.Fog{Rooms: m.Rooms}
+	if ins.Fog != nil {
+		st.Fog.Fog = *ins.Fog
+	}
 	if m.Grid.LineColor != "" {
 		st.Grid.LineColor = m.Grid.LineColor
 	}
@@ -219,6 +223,7 @@ func unplacedTokens(m *scenes.BattleMap, ins *scenes.ScreenInstruction) map[stri
 			Kind:     e.Kind,
 			Position: pos,
 			Size:     vectors.Vector2D{X: 1, Y: 1},
+			AboveFog: len(e.ControlledBy) > 0,
 		}
 	}
 
@@ -229,6 +234,15 @@ func unplacedTokens(m *scenes.BattleMap, ins *scenes.ScreenInstruction) map[stri
 func (d *Driver) MoveEntity(ctx context.Context, _ scenes.Ref, device *devices.Device, entityID string, position vectors.Vector2D) error {
 	if screen, ok := d.screens.Get(device.ID); ok {
 		screen.MoveEntity(ctx, entityID, position)
+	}
+
+	return nil
+}
+
+// SetFog implements application.BattleMapDriver: the device's screen gets only the fog, and the tokens it changes.
+func (d *Driver) SetFog(ctx context.Context, _ scenes.Ref, device *devices.Device, fog scenes.Fog) error {
+	if screen, ok := d.screens.Get(device.ID); ok {
+		screen.SetFog(ctx, fog)
 	}
 
 	return nil
@@ -294,6 +308,7 @@ func (d *Driver) layer(sceneID string, l *scenes.MapLayer, present map[string]*s
 			Kind:     entity.Kind,
 			Position: placed.Position,
 			Size:     cellsOrOne(placed.Size),
+			AboveFog: len(entity.ControlledBy) > 0,
 			Rotation: placed.Rotation,
 		}
 		if pos, ok := positions[entity.ID]; ok {

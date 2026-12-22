@@ -14,6 +14,7 @@ type ScreenState struct {
 	Layers       []*Layer      `json:"layers"`                  // List of layers, each containing entities, bottom first
 	View         *View         `json:"view"`                    // What the screen shows
 	Camera       *Camera       `json:"camera"`                  // Which part of the view is visible
+	Fog          *Fog          `json:"fog,omitempty"`           // Fog of war, nil for a view without one
 	SplashScreen *SplashScreen `json:"splash_screen,omitempty"` // Optional splash screen, if nil assumed to be not shown
 }
 

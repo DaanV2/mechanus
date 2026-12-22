@@ -39,8 +39,31 @@ var layerKinds = map[scenes.MapLayerKind]screensv1.LayerKind{
 	scenes.MapLayerPath:     screensv1.LayerKind_LAYER_KIND_PATH,
 }
 
-// ToProto converts the screen state into the message sent to screen clients.
+// ToProto converts the screen state into the message sent to screens, without what the fog hides.
 func (s *ScreenState) ToProto() *screensv1.ScreenState {
+	if s == nil {
+		return nil
+	}
+	msg := s.toProto(func(e *Entity) bool { return !s.Fogged(e) })
+	if s.Fog != nil && s.Fog.Enabled {
+		msg.Fog = s.Fog.PlayerProto()
+	}
+
+	return msg
+}
+
+// GMProto converts the screen state into the message sent to a GM, who sees everything.
+func (s *ScreenState) GMProto() *screensv1.ScreenState {
+	if s == nil {
+		return nil
+	}
+	msg := s.toProto(func(*Entity) bool { return true })
+	msg.Fog = s.Fog.GMProto()
+
+	return msg
+}
+
+func (s *ScreenState) toProto(shown func(*Entity) bool) *screensv1.ScreenState {
 	if s == nil {
 		return nil
 	}
@@ -48,7 +71,7 @@ func (s *ScreenState) ToProto() *screensv1.ScreenState {
 	layers := make([]*screensv1.Layer, 0, len(s.Layers))
 	for _, l := range s.Layers {
 		if l != nil {
-			layers = append(layers, l.ToProto())
+			layers = append(layers, l.toProto(shown))
 		}
 	}
 
@@ -96,13 +119,17 @@ func (g *GridSettings) ToProto() *screensv1.GridSettings {
 
 // ToProto converts the layer into its proto message, entities are sorted by ID.
 func (l *Layer) ToProto() *screensv1.Layer {
+	return l.toProto(func(*Entity) bool { return true })
+}
+
+func (l *Layer) toProto(shown func(*Entity) bool) *screensv1.Layer {
 	if l == nil {
 		return nil
 	}
 
 	entities := make([]*screensv1.Entity, 0, len(l.Entities))
 	for _, id := range slices.Sorted(maps.Keys(l.Entities)) {
-		if e := l.Entities[id]; e != nil {
+		if e := l.Entities[id]; e != nil && shown(e) {
 			entities = append(entities, e.ToProto())
 		}
 	}
@@ -176,6 +203,7 @@ func (e *Entity) ToProto() *screensv1.Entity {
 		Size:     vectorToProto(e.Size),
 		Rotation: e.Rotation,
 		Hidden:   e.Hidden,
+		AboveFog: e.AboveFog,
 	}
 }
 

@@ -14,6 +14,7 @@ message ScreenState {
   repeated Layer layer = 3; // Rendered in order, the first layer at the bottom
   View view = 4; // What the screen shows
   Camera camera = 5; // Which part of the view is visible
+  Fog fog = 6; // Fog of war over a battle map, unset without
   optional SplashScreen splash_screen = 20;
 }
 
@@ -143,6 +144,7 @@ message Entity {
   string name = 6; // Display name
   EntityKind kind = 7;
   bool hidden = 8; // Hidden from players, only sent to screens allowed to see hidden entities
+  bool above_fog = 9; // A player controls it: draw it above the fog
 }
 
 message Asset {
@@ -155,4 +157,25 @@ message Asset {
 message Vector2 {
   double x = 1;
   double y = 2;
+}
+
+// Fog is the fog of war of a battle map. While enabled the whole map is covered, except what the shapes reveal.
+message Fog {
+  bool enabled = 1;
+  repeated FogShape shape = 2; // Applied in order: the last one covering a point decides
+  repeated Room room = 3; // Rooms of the map, only sent to GMs
+  bool editable = 4; // The connection is a GM's: draw the fog see-through, and allow changing it
+}
+
+// FogShape reveals, or fogs again, the area inside a polygon.
+message FogShape {
+  bool reveal = 1;
+  repeated Vector2 point = 2; // Corners in grid units, from the map's origin
+}
+
+// Room is a named area of the map that can be revealed at once.
+message Room {
+  string id = 1;
+  string name = 2;
+  repeated Vector2 point = 3; // Corners in grid units, from the map's origin
 }

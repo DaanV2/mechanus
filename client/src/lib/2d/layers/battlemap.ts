@@ -3,10 +3,13 @@ import {
   LayerKind,
   type Camera,
   type Entity,
+  type Fog,
   type GridSettings,
+  type Room,
   type ScreenState
 } from '../../../proto/screens/v1/state_pb';
 import { createEntityLayer } from './entity-layer';
+import { createFogGuides, createFogLayer } from './fog-layer';
 import { createGridLayer } from './grid-layer';
 import { createImageLayer } from './image-layer';
 import { createPathLayer, createPolygonLayer } from './shape-layer';
@@ -29,6 +32,10 @@ export class BattleMapView implements ViewContent {
   // Center of the screen in map pixels, and the zoom on top of fitting the map to the screen
   private focus = { x: 0, y: 0 };
   private zoom = 1;
+  // Above all layers: the fog, then the tokens it never hides, then the guides of the GM
+  private readonly fog = new Container({ label: 'fog-slot' });
+  private readonly aboveFog = new Container({ label: 'above-fog' });
+  private readonly guides = new Container({ label: 'guide-slot' });
 
   constructor(
     readonly space: MapSpace,
@@ -84,11 +91,51 @@ export class BattleMapView implements ViewContent {
     this.layout(this.screen);
   }
 
+  /** Draws the fog over the layers. Call after the layers were added. */
+  addFog(state: ScreenState) {
+    this.root.addChild(this.fog, this.aboveFog, this.guides);
+    this.setFog(state.fog);
+    if (!state.fog?.enabled) return;
+
+    for (const layer of state.layer) {
+      const above = new Container({ label: layer.id });
+      for (const entity of layer.entity) {
+        const token = entity.aboveFog ? this.token(layer.id, entity.id) : undefined;
+        if (token) above.addChild(token);
+      }
+      this.aboveFog.addChild(above);
+    }
+  }
+
+  /** Redraws the fog with the given shapes. */
+  setFog(fog: Fog | undefined) {
+    for (const old of this.fog.removeChildren()) old.destroy();
+    const sprite = createFogLayer(fog, this.space, this.size);
+    if (sprite) this.fog.addChild(sprite);
+  }
+
+  /** Shows what the GM draws fog with. */
+  setGuides(rooms: Room[], draft: GridPoint[]) {
+    for (const old of this.guides.removeChildren()) old.destroy({ children: true });
+    this.guides.addChild(createFogGuides(rooms, draft, this.space));
+  }
+
+  /** Converts a point on the screen to grid units. */
+  toGrid(x: number, y: number): GridPoint {
+    const p = this.toMap(x, y);
+
+    return {
+      x: (p.x - this.space.xOffset) / this.space.cell,
+      y: (p.y - this.space.yOffset) / this.space.cell
+    };
+  }
+
   /** The token of an entity, if this map draws it. */
   token(layerId: string, entityId: string): Container | undefined {
-    const layer = this.root.getChildByLabel(layerId);
+    const find = (parent: Container) =>
+      parent.getChildByLabel(layerId)?.getChildByLabel(entityId) ?? undefined;
 
-    return layer?.getChildByLabel(entityId) ?? undefined;
+    return find(this.root) ?? find(this.aboveFog);
   }
 
   /** Every token, with the layer it is on. */
@@ -186,6 +233,7 @@ export async function createBattleMap(
     if (layer) view.root.addChild(layer);
   });
   if (firstEntityLayer < 0 && grid.show) view.root.addChild(createGridLayer(grid, size));
+  view.addFog(state);
   view.setCamera(state.camera);
 
   return view;

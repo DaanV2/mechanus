@@ -84,6 +84,7 @@ func (s *Scene) Instructions() (Instructions, error) {
 		if len(s.State.LayerGroups) > 0 {
 			screen.LayerGroups = maps.Clone(s.State.LayerGroups)
 		}
+		screen.Fog = s.State.Fog.Clone()
 		if camera, ok := s.State.Cameras[target]; ok {
 			screen.Camera = &camera
 		}

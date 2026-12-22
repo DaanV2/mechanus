@@ -78,6 +78,8 @@ type BattleMapDriver interface {
 	MoveEntity(ctx context.Context, scene scenes.Ref, device *devices.Device, entityID string, position vectors.Vector2D) error
 	// SetCamera moves the part of the battle map the device shows.
 	SetCamera(ctx context.Context, scene scenes.Ref, device *devices.Device, camera scenes.Camera) error
+	// SetFog replaces the fog of war of the battle map the device shows.
+	SetFog(ctx context.Context, scene scenes.Ref, device *devices.Device, fog scenes.Fog) error
 }
 
 // SceneService loads, switches and exits scenes and instructs the devices in the room.

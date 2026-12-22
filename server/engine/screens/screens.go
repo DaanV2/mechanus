@@ -57,9 +57,20 @@ func (s *ScreenHandler) SetState(ctx context.Context, st *state.ScreenState) {
 	defer s.stateLock.Unlock()
 
 	s.state = st
-	s.Broadcast(ctx, &screensv1.ServerMessage{
-		Action: &screensv1.ServerMessage_ScreenState{ScreenState: st.ToProto()},
+	s.broadcastByViewer(ctx, func(gm bool) []*screensv1.ServerMessage {
+		return []*screensv1.ServerMessage{{
+			Action: &screensv1.ServerMessage_ScreenState{ScreenState: viewOf(st, gm)},
+		}}
 	})
+}
+
+// viewOf is the state as a listener gets it: a GM sees through the fog of war.
+func viewOf(st *state.ScreenState, gm bool) *screensv1.ScreenState {
+	if gm {
+		return st.GMProto()
+	}
+
+	return st.ToProto()
 }
 
 // GetID returns the screen's unique identifier.
@@ -153,11 +164,13 @@ func (s *ScreenHandler) HandleMessage(ctx context.Context, listener *ScreenConn,
 		// be queued before this older one
 		s.stateLock.RLock()
 		defer s.stateLock.RUnlock()
-		response = initialSetup(s.state.ToProto())
+		response = initialSetup(viewOf(s.state, listener.info.IsGM()))
 	case *screensv1.ClientMessage_MoveEntity:
 		response = s.HandleMoveEntity(ctx, listener, v.MoveEntity)
 	case *screensv1.ClientMessage_SetCamera:
 		response = s.HandleSetCamera(ctx, listener, v.SetCamera)
+	case *screensv1.ClientMessage_ChangeFog:
+		response = s.HandleChangeFog(ctx, listener, v.ChangeFog)
 	}
 	if len(response) == 0 {
 		return err

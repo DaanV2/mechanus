@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/engine/screens/state"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
@@ -20,6 +21,7 @@ import (
 type SceneController interface {
 	MoveEntity(ctx context.Context, conn *ConnectionInfo, screenID, entityID string, position vectors.Vector2D) error
 	SetCamera(ctx context.Context, conn *ConnectionInfo, screenID string, camera state.Camera) error
+	ChangeFog(ctx context.Context, conn *ConnectionInfo, screenID string, change FogChange) error
 }
 
 // RefusedError is an action that was refused, with the reason the client is told.
@@ -43,6 +45,9 @@ func (e *RefusedError) Unwrap() error {
 
 // errNoController is reported when a play action arrives on a server without a scene controller.
 var errNoController = errors.New("play actions are not available")
+
+// errNoFogChange is reported for a fog message that changes nothing.
+var errNoFogChange = errors.New("no fog change given")
 
 // HandleMoveEntity hands a token move to the scene controller.
 func (s *ScreenHandler) HandleMoveEntity(ctx context.Context, listener *ScreenConn, msg *screensv1.MoveEntity) []*screensv1.ServerMessage {
@@ -70,6 +75,33 @@ func (s *ScreenHandler) HandleSetCamera(ctx context.Context, listener *ScreenCon
 	err := ctrl.SetCamera(ctx, listener.info, s.id, camera)
 
 	return s.actionResult(ctx, "set camera", err)
+}
+
+// HandleChangeFog hands a fog change to the scene controller.
+func (s *ScreenHandler) HandleChangeFog(ctx context.Context, listener *ScreenConn, msg *screensv1.ChangeFog) []*screensv1.ServerMessage {
+	ctrl := s.control()
+	if ctrl == nil {
+		return actionError(Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_FAILED_PRECONDITION, errNoController))
+	}
+
+	var change FogChange
+	switch v := msg.GetChange().(type) {
+	case *screensv1.ChangeFog_Enabled:
+		change.Enabled = &v.Enabled
+	case *screensv1.ChangeFog_Shape:
+		shape := scenes.FogShape{Reveal: v.Shape.GetReveal()}
+		for _, p := range v.Shape.GetPoint() {
+			shape.Points = append(shape.Points, vectors.Vector2D{X: p.GetX(), Y: p.GetY()})
+		}
+		change.Shape = &shape
+	case *screensv1.ChangeFog_Reset_:
+		change.Reset = v.Reset_
+	}
+	if change == (FogChange{}) {
+		return actionError(Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_INVALID_ARGUMENT, errNoFogChange))
+	}
+
+	return s.actionResult(ctx, "change fog", ctrl.ChangeFog(ctx, listener.info, s.id, change))
 }
 
 func (s *ScreenHandler) actionResult(ctx context.Context, action string, err error) []*screensv1.ServerMessage {
@@ -104,33 +136,39 @@ func actionError(err error) []*screensv1.ServerMessage {
 	}}
 }
 
-// MoveEntity moves an entity's token on the screen and sends it to every listener. Returns false,
-// and sends nothing, when the screen doesn't draw the entity.
+// MoveEntity moves an entity's token on the screen and sends it to every listener that may see it. A token that moves
+// into the fog is removed for everyone but GMs. Returns false, and sends nothing, when the screen doesn't draw the
+// entity.
 func (s *ScreenHandler) MoveEntity(ctx context.Context, entityID string, position vectors.Vector2D) bool {
 	s.stateLock.Lock()
 	defer s.stateLock.Unlock()
 
-	var update *screensv1.EntityUpdate
 	for _, layer := range s.state.Layers {
-		if e, ok := layer.Entities[entityID]; ok {
-			e.Position = position
-			update = &screensv1.EntityUpdate{LayerId: layer.ID, Entity: e.ToProto()}
-
-			break
+		e, ok := layer.Entities[entityID]
+		if !ok {
+			continue
 		}
+		wasFogged := s.state.Fogged(e)
+		e.Position = position
+
+		s.broadcastByViewer(ctx, func(gm bool) []*screensv1.ServerMessage {
+			switch {
+			case gm || !s.state.Fogged(e):
+				return []*screensv1.ServerMessage{updateMessage(layer.ID, e)}
+			case !wasFogged:
+				return []*screensv1.ServerMessage{removeMessage(layer.ID, e.ID)}
+			default:
+				return nil // It stays in the fog, its position is nobody else's business
+			}
+		})
+
+		return true
 	}
 
-	if update == nil {
-		return false
-	}
-	s.Broadcast(ctx, &screensv1.ServerMessage{
-		Action: &screensv1.ServerMessage_EntityUpdate{EntityUpdate: update},
-	})
-
-	return true
+	return false
 }
 
-// SetCamera moves the part of the view the screen shows and sends it to every listener.
+// SetCamera moves the part of the view
 func (s *ScreenHandler) SetCamera(ctx context.Context, camera state.Camera) {
 	s.stateLock.Lock()
 	defer s.stateLock.Unlock()
