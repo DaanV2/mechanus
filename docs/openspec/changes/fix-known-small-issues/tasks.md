@@ -29,14 +29,15 @@
 
 ## 6. Found while adding fog of war
 
-- [ ] 6.1 Find why the Playwright test `a wrong code is refused` (tests/general/admin/devices.spec.ts) failed once in a full local Chromium run and passed alone, and fix it; verify with repeated full runs
-- [ ] 6.2 Find why `admin creates an account with roles` (tests/general/admin/accounts.spec.ts) failed once filling the create dialog in a full local run on a reused server and passed on a fresh one; verify with repeated full runs
-- [ ] 6.3 Let `a device can be bound to a target` (tests/general/admin/devices.spec.ts) wait for the bind to be answered before it reloads, and find why `a revoked invite can't be used` (tests/general/admin/invites.spec.ts) timed out once with several workers; verify with repeated full runs
+- [ ] 6.1 Find why the Playwright test `a wrong code is refused` (tests/browser/general/admin/devices.spec.ts) failed once in a full local Chromium run and passed alone, and fix it; verify with repeated full runs
+- [ ] 6.2 Find why `admin creates an account with roles` (tests/browser/general/admin/accounts.spec.ts) failed once filling the create dialog in a full local run on a reused server and passed on a fresh one. It later also failed on a freshly started server, in two browsers of one run: in Chromium filling the create dialog, in Firefox waiting for the "has been created" status, and passed in both when rerun alone; verify with repeated full runs
+- [ ] 6.3 Let `a device can be bound to a target` (tests/browser/general/admin/devices.spec.ts) wait for the bind to be answered before it reloads, and find why `a revoked invite can't be used` (tests/browser/general/admin/invites.spec.ts) timed out once with several workers; verify with repeated full runs
 
-## 7. Found while adding the info board
+## 7. Found while adding the info board, and the business rule tests
 
-- [ ] 7.1 Find why `a player manages their characters` (tests/general/campaigns/characters.spec.ts) timed out once on Desktop Firefox in a parallel local run and passed alone, and fix it; verify with repeated full runs
-- [ ] 7.2 Find why `players can't manage the campaign, but can leave it` (tests/general/campaigns/campaign-management.spec.ts) timed out once on Desktop WebKit in a parallel local run (31s, normally 1s) and fix it; verify with repeated full runs
+- [ ] 7.1 Find why `a player manages their characters` (tests/browser/general/campaigns/characters.spec.ts) timed out once on Desktop Firefox in a parallel local run and passed alone, and fix it; verify with repeated full runs
+- [ ] 7.2 Find why `players can't manage the campaign, but can leave it` (tests/browser/general/campaigns/campaign-management.spec.ts) timed out once on Desktop WebKit in a parallel local run (31s, normally 1s) and fix it; verify with repeated full runs
+- [ ] 7.3 Find why `a revoked session is logged out` (tests/browser/general/user/session.spec.ts) failed once on Mobile Safari in a parallel local run and passed when repeated alone, and fix it; verify with repeated full runs
 
 ## 8. Found while merging campaign sessions
 
