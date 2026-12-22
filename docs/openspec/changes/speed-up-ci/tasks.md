@@ -2,20 +2,20 @@
 
 ## 1. PR gate
 
-- [ ] 1.1 Add the `✅ PR gate` job (summary step, then block step) next to the current checks; verify on a branch that a failed, a cancelled and a skipped job are each treated as designed
+- [ ] 1.1 Add the `✅ PR gate` job (summary step as the `check-summary` composite action, then block step) next to the current checks; verify on a branch that a failed, a cancelled and a skipped job are each treated as designed
 - [ ] 1.2 Decide how drafts are handled (design.md, question 1); verify that a pull request cannot merge on the draft's gate right after "ready for review"
-- [ ] 1.3 Call the OpenSpec and docs site checks from `pr.yaml`, with the docs build in `docs-site.yaml` that `pages.yaml` also calls; keep the Pages deploy on `main` and move the `pages` concurrency group to it
-- [ ] 1.4 Maintainer: replace the 9 required checks in the `main` ruleset with `✅ PR gate`
+- [ ] 1.3 Call the OpenSpec and docs site checks from `ci.yaml` (renamed to `pr.yaml` in 2.4), with the docs build in `docs-site.yaml` that `pages.yaml` also calls; keep the Pages deploy on `main` and move the `pages` concurrency group to it
+- [ ] 1.4 Maintainer: add a `main` ruleset with no bypass actors requiring `✅ PR gate` and an up-to-date branch, and remove the 9 checks from the current ruleset
 
 ## 2. Conditional jobs (after 1.4)
 
 - [ ] 2.1 Decide what stays on pull requests (design.md, question 2)
 - [ ] 2.2 Add the `changes` job with the path map in design.md; verify with a documentation, client, server and workflow change
-- [ ] 2.3 Split `ci.yaml` into `pr.yaml`, `main.yaml` (reduced set) and `nightly.yaml` (everything); verify a dependency change on `main` still writes the caches pull requests read
-- [ ] 2.4 Cancel superseded pull request runs; stop jobs waiting on `proto`; add `reopened` to the pull request triggers
-- [ ] 2.5 Add the generated proto code check and `actionlint`
-- [ ] 2.6 Update the "CI layout" notes in CLAUDE.md and `docs/development.md`
-- [ ] 2.7 Add the `setup-go`, `setup-node` and `check-summary` composite actions and the reusable workflow inputs in design.md
+- [ ] 2.3 Add the `setup-go` and `setup-node` composite actions and the reusable workflow inputs in design.md
+- [ ] 2.4 Split `ci.yaml` into `pr.yaml`, `main.yaml` (reduced set) and `nightly.yaml` (everything); verify a dependency change on `main` still writes the caches pull requests read
+- [ ] 2.5 Cancel superseded pull request runs; stop jobs waiting on `proto`; add `reopened` to the pull request triggers
+- [ ] 2.6 Add the generated proto code check and `actionlint`
+- [ ] 2.7 Update the "CI layout" notes in CLAUDE.md and `docs/development.md`
 
 ## 3. Playwright and npm
 
