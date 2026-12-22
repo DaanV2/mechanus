@@ -16,5 +16,6 @@
 
 - **Other roles.** Should `touch_role` accept `player` (any token some player controls), for a table all players share? Today it takes one account or the GM.
 - **Naming the account.** `touch_user` takes an account ID, which `users.v1.UserService/List` returns but the app does not show. Should it take a username instead?
+- **Shared camera.** The camera is kept per target, so panning on a phone that shows the same target as the table moves the table too. Should a user's own device pan and zoom for itself only?
 - **Lock across scenes.** The lock belongs to the active scene, so activating another scene or resetting this one lifts it. Should it stay on until the GM unlocks it?
 - **Handout scrolling (task 1.6).** Should a touch screen scroll a long handout on the info board, which cuts it off today? If so, in which touch modes, and do other screens follow?

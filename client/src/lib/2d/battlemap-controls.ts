@@ -271,6 +271,21 @@ export function attachBattleMapControls(
     wheelTimer = setTimeout(sendCamera, WHEEL_SEND_DELAY_MS);
   };
 
+  // The system took the pointer away, which Pixi doesn't pass on: give the gesture up
+  const cancel = (e: PointerEvent) => {
+    if (!pointers.delete(e.pointerId)) return;
+
+    if (holding?.pointerId === e.pointerId) release();
+    if (measuring === e.pointerId) stopMeasuring();
+    if (dragging?.pointerId === e.pointerId) cancelDrag();
+    if (pointers.size > 0) return;
+
+    if (pinching || panning?.moved) sendCamera();
+    pinching = false;
+    panning = undefined;
+  };
+  window.addEventListener('pointercancel', cancel);
+
   stage.eventMode = 'static';
   stage.hitArea = screen;
   stage.on('pointerdown', down);
@@ -284,6 +299,7 @@ export function attachBattleMapControls(
     clearTimeout(wheelTimer);
     release();
     stopMeasuring();
+    window.removeEventListener('pointercancel', cancel);
     stage.off('pointerdown', down);
     stage.off('globalpointermove', move);
     stage.off('pointerup', up);

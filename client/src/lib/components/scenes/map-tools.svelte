@@ -31,9 +31,8 @@
     Ruler
   </button>
   {#if tool === 'ruler'}
-    <label class="flex items-center gap-2 px-1">
-      <input type="checkbox" checked={share} onchange={(e) => onshare(e.currentTarget.checked)} />
+    <button class={button} aria-pressed={share} onclick={() => onshare(!share)}>
       Show others
-    </label>
+    </button>
   {/if}
 </div>
