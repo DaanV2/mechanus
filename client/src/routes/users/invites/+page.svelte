@@ -160,21 +160,18 @@
       <TableBody>
         {#each invites as invite (invite.id)}
           <TableBodyRow data-testid={`invite-${invite.id}`}>
-            <TableBodyCell
-              >{invite.createdAt
-                ? timestampDate(invite.createdAt).toLocaleString()
-                : ''}</TableBodyCell
-            >
+            <TableBodyCell>
+              {invite.createdAt ? timestampDate(invite.createdAt).toLocaleString() : ''}
+            </TableBodyCell>
             <TableBodyCell>{expiresAt(invite)}</TableBodyCell>
-            <TableBodyCell
-              >{campaigns.find((campaign) => campaign.id === invite.campaignId)?.name ??
-                ''}</TableBodyCell
-            >
+            <TableBodyCell>
+              {campaigns.find((campaign) => campaign.id === invite.campaignId)?.name ?? ''}
+            </TableBodyCell>
             <TableBodyCell class="space-x-1 text-right">
               <Button size="xs" color="alternative" onclick={() => show(invite)}>Show</Button>
-              <ActionButton intent="delete" size="xs" onclick={() => revoke(invite)}
-                >Revoke</ActionButton
-              >
+              <ActionButton intent="delete" size="xs" onclick={() => revoke(invite)}>
+                Revoke
+              </ActionButton>
             </TableBodyCell>
           </TableBodyRow>
         {:else}

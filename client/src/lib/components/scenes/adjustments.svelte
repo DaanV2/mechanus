@@ -29,9 +29,9 @@
 {#snippet adjustedMarker(kind: TargetKind, target: string)}
   <span class="ms-auto flex items-center gap-2">
     <Badge color="yellow">Adjusted</Badge>
-    <Button size="xs" color="alternative" disabled={busy} onclick={() => onclear(kind, target)}
-      >Drop</Button
-    >
+    <Button size="xs" color="alternative" disabled={busy} onclick={() => onclear(kind, target)}>
+      Drop
+    </Button>
   </span>
 {/snippet}
 
@@ -46,8 +46,10 @@
           color={entry.on ? 'primary' : 'alternative'}
           aria-pressed={entry.on}
           disabled={busy}
-          onclick={() => light(entry.target, { on: !entry.on })}>{entry.on ? 'On' : 'Off'}</Button
+          onclick={() => light(entry.target, { on: !entry.on })}
         >
+          {entry.on ? 'On' : 'Off'}
+        </Button>
         <label class="flex items-center gap-2 text-sm">
           Brightness
           <input
@@ -89,8 +91,9 @@
           disabled={busy}
           onclick={() =>
             music(entry.target, { action: playing ? MusicAction.PAUSE : MusicAction.PLAY })}
-          >{playing ? 'Pause' : 'Play'}</Button
         >
+          {playing ? 'Pause' : 'Play'}
+        </Button>
         <label class="flex items-center gap-2 text-sm">
           Volume
           <input
@@ -124,8 +127,9 @@
             aria-pressed={preset.active}
             disabled={busy}
             onclick={() => onadjust({ adjustment: { case: 'presetId', value: preset.id } })}
-            >{preset.name || preset.id}</Button
           >
+            {preset.name || preset.id}
+          </Button>
         {/each}
         {#if entry.adjusted}
           {@render adjustedMarker(TargetKind.CUSTOM, entry.target)}

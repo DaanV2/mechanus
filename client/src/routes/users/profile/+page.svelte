@@ -94,14 +94,16 @@
         <Input type="password" required bind:value={newPassword} />
       </Label>
       <Label class="space-y-2">
-        <span class="font-bold {passwordsMatch ? 'text-ink' : 'text-error-700 dark:text-error-400'}"
-          >Confirm new password</span
+        <span
+          class="font-bold {passwordsMatch ? 'text-ink' : 'text-error-700 dark:text-error-400'}"
         >
+          Confirm new password
+        </span>
         <Input type="password" required bind:value={confirmPassword} />
       </Label>
-      <ActionButton type="submit" class="w-full" disabled={!canChangePassword}
-        >Change password</ActionButton
-      >
+      <ActionButton type="submit" class="w-full" disabled={!canChangePassword}>
+        Change password
+      </ActionButton>
       {#if passwordChanged}
         <p class="text-ok-700 dark:text-ok-400 text-sm">Password changed.</p>
       {/if}

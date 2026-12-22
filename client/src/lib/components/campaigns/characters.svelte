@@ -101,15 +101,17 @@
                   color="alternative"
                   aria-label={`Rename ${character.name}`}
                   onclick={() => ((renaming = character.id), (newName = character.name))}
-                  >Rename</Button
                 >
+                  Rename
+                </Button>
                 <ActionButton
                   intent="delete"
                   size="xs"
                   aria-label={`Delete ${character.name}`}
                   onclick={() => run(() => createCharacterClient().delete({ id: character.id }))}
-                  >Delete</ActionButton
                 >
+                  Delete
+                </ActionButton>
               </span>
             {/if}
           </div>
@@ -132,9 +134,9 @@
           <Select items={owners} bind:value={ownerId} />
         </Label>
       {/if}
-      <ActionButton intent="create" type="submit" disabled={name.trim() === ''}
-        >Add character</ActionButton
-      >
+      <ActionButton intent="create" type="submit" disabled={name.trim() === ''}>
+        Add character
+      </ActionButton>
     </form>
   {/if}
   <ErrorMessage title="Characters" error={errorObj} />

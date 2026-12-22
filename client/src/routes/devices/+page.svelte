@@ -184,9 +184,9 @@
             <TableBodyCell>{lastSeen(device)}</TableBodyCell>
             <TableBodyCell class="text-right">
               {#if device.paired}
-                <ActionButton intent="delete" size="xs" onclick={() => revoke(device)}
-                  >Revoke</ActionButton
-                >
+                <ActionButton intent="delete" size="xs" onclick={() => revoke(device)}>
+                  Revoke
+                </ActionButton>
               {/if}
             </TableBodyCell>
           </TableBodyRow>

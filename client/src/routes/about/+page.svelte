@@ -122,9 +122,9 @@
                     <pre
                       class="bg-page text-ink mt-2 max-h-64 overflow-auto rounded p-2 text-xs whitespace-pre-wrap">{entry.text}</pre>
                   {:else}
-                    <P class="text-muted dark:text-muted mt-1 text-xs"
-                      >No licence file was found in this package.</P
-                    >
+                    <P class="text-muted dark:text-muted mt-1 text-xs">
+                      No licence file was found in this package.
+                    </P>
                   {/if}
                 </details>
               </li>

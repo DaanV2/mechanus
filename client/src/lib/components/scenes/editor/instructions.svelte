@@ -100,8 +100,9 @@
                 checked={screen.overlays.some((o) => o.kind === overlay)}
                 onchange={(event) =>
                   setOverlay(screen, overlay, (event.currentTarget as HTMLInputElement).checked)}
-                >{overlay} overlay</Checkbox
               >
+                {overlay} overlay
+              </Checkbox>
             {/each}
           </div>
         {:else if kind === 'lights'}
@@ -195,9 +196,9 @@
           <option value={target}></option>
         {/each}
       </datalist>
-      <Button size="xs" color="alternative" onclick={() => add(kind)}
-        >Add {title.toLowerCase()} target</Button
-      >
+      <Button size="xs" color="alternative" onclick={() => add(kind)}>
+        Add {title.toLowerCase()} target
+      </Button>
     </div>
   </section>
 {/each}

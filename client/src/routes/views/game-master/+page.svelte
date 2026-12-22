@@ -297,15 +297,19 @@
             size="sm"
             color={active.variantId === '' ? 'primary' : 'alternative'}
             disabled={busy}
-            onclick={() => setVariant('')}>Base</Button
+            onclick={() => setVariant('')}
           >
+            Base
+          </Button>
           {#each active.scene.variants as variant (variant.id)}
             <Button
               size="sm"
               color={active.variantId === variant.id ? 'primary' : 'alternative'}
               disabled={busy}
-              onclick={() => setVariant(variant.id)}>{variant.name || variant.id}</Button
+              onclick={() => setVariant(variant.id)}
             >
+              {variant.name || variant.id}
+            </Button>
           {/each}
           <Button
             size="sm"
@@ -313,8 +317,10 @@
             outline
             class="ms-auto"
             disabled={busy}
-            onclick={() => active?.scene && askReset(active.scene)}>Reset scene</Button
+            onclick={() => active?.scene && askReset(active.scene)}
           >
+            Reset scene
+          </Button>
         </div>
         {#if deviceErrors.length > 0}
           <ul class="mt-3 text-sm text-red-600 dark:text-red-400">
@@ -342,8 +348,9 @@
               aria-pressed={group.visible}
               data-testid={`layer-group-${group.name}`}
               onclick={() => setLayerGroup(group.name, !group.visible)}
-              >{group.name}: {group.visible ? 'shown' : 'hidden'}</Button
             >
+              {group.name}: {group.visible ? 'shown' : 'hidden'}
+            </Button>
           {/each}
         </div>
       </div>
@@ -358,8 +365,9 @@
           disabled={busy}
           aria-pressed={active.movementLocked}
           onclick={() => setLock(!active?.movementLocked)}
-          >{active.movementLocked ? 'Unlock player movement' : 'Lock player movement'}</Button
         >
+          {active.movementLocked ? 'Unlock player movement' : 'Lock player movement'}
+        </Button>
       </div>
       <Table>
         <TableHead>
@@ -403,8 +411,10 @@
                       setControllers(
                         entity,
                         entity.controlledBy.filter((id) => id !== userId)
-                      )}>{userName(userId)} ×</Button
+                      )}
                   >
+                    {userName(userId)} ×
+                  </Button>
                 {/each}
                 <Select
                   size="sm"
@@ -424,20 +434,22 @@
               </TableBodyCell>
               <TableBodyCell class="space-x-1 text-right">
                 {#if entity.hidden}
-                  <Button size="xs" disabled={busy} onclick={() => setHidden(entity, false)}
-                    >Reveal</Button
-                  >
+                  <Button size="xs" disabled={busy} onclick={() => setHidden(entity, false)}>
+                    Reveal
+                  </Button>
                 {:else}
                   <Button
                     size="xs"
                     color="alternative"
                     disabled={busy}
-                    onclick={() => setHidden(entity, true)}>Hide</Button
+                    onclick={() => setHidden(entity, true)}
                   >
+                    Hide
+                  </Button>
                 {/if}
-                <Button size="xs" color="red" disabled={busy} onclick={() => remove(entity)}
-                  >Remove</Button
-                >
+                <Button size="xs" color="red" disabled={busy} onclick={() => remove(entity)}>
+                  Remove
+                </Button>
               </TableBodyCell>
             </TableBodyRow>
           {:else}
@@ -486,9 +498,9 @@
     <p class="text-muted p-4">Loading scenes...</p>
   {:else if scenes.length === 0}
     <p class="text-muted p-4">
-      No scenes configured yet. Create one with New scene, or add scene files to the <code
-        >scenes</code
-      >
+      No scenes configured yet. Create one with New scene, or add scene files to the <code>
+        scenes
+      </code>
       folder of the server's config folder.
     </p>
   {:else}
@@ -500,22 +512,25 @@
             {#if active?.scene?.id === scene.id}
               <Badge color="green">Active</Badge>
             {:else}
-              <Button size="sm" disabled={busy || !campaignId} onclick={() => activate(scene)}
-                >Activate</Button
-              >
+              <Button size="sm" disabled={busy || !campaignId} onclick={() => activate(scene)}>
+                Activate
+              </Button>
               <Button
                 size="sm"
                 color="alternative"
                 disabled={busy || !campaignId}
-                onclick={() => askReset(scene)}>Reset</Button
+                onclick={() => askReset(scene)}
               >
+                Reset
+              </Button>
             {/if}
             <Button
               size="sm"
               color="alternative"
               href={`/views/game-master/scene?id=${encodeURIComponent(scene.id)}`}
-              >{scene.pack ? 'View' : 'Edit'}</Button
             >
+              {scene.pack ? 'View' : 'Edit'}
+            </Button>
             {#if scene.variants.length > 0}
               <span class="text-muted text-sm">{scene.variants.length} variant(s)</span>
             {/if}
@@ -550,9 +565,9 @@
                 {#if device.error}
                   <span class="block text-xs text-red-600 dark:text-red-400">{device.error}</span>
                 {:else if device.lastApplyError}
-                  <span class="block text-xs text-red-600 dark:text-red-400"
-                    >Last instruction: {device.lastApplyError}</span
-                  >
+                  <span class="block text-xs text-red-600 dark:text-red-400">
+                    Last instruction: {device.lastApplyError}
+                  </span>
                 {/if}
               </TableBodyCell>
             </TableBodyRow>
