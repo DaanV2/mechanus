@@ -31,6 +31,9 @@ test.beforeAll(async ({ request }) => {
   await Campaign.play(request, await apiLogin(request, User.createAdmin()));
 });
 
+/** A screenshot takes seconds where the browser renders in software, such as on CI. */
+const SLOW = { timeout: 15000 };
+
 type RGB = [number, number, number];
 
 /** The colours at the given screen positions, read from a screenshot of the canvas as the user sees it. */
@@ -723,9 +726,9 @@ test.describe("touch screens and map tools", { tag: ["@scenes", "@battlemap", "@
       await own.page.mouse.move(...cell(4, 3));
       await own.page.mouse.down();
       await own.page.mouse.move(...cell(7, 6), { steps: 8 });
-      expect(await shown(own.page), "the ruler").not.toBe(before);
+      await expect.poll(() => shown(own.page), { message: "the ruler", ...SLOW }).not.toBe(before);
       await own.page.mouse.up();
-      await expect.poll(() => shown(own.page)).toBe(before);
+      await expect.poll(() => shown(own.page), SLOW).toBe(before);
       expect(own.frames.sent).toEqual([]);
     });
 
@@ -735,9 +738,9 @@ test.describe("touch screens and map tools", { tag: ["@scenes", "@battlemap", "@
       await own.page.mouse.move(...cell(4, 3));
       await own.page.mouse.down();
       await own.page.mouse.move(...cell(7, 6), { steps: 8 });
-      await expect.poll(() => shown(table.page)).not.toBe(before);
+      await expect.poll(() => shown(table.page), SLOW).not.toBe(before);
       await own.page.mouse.up();
-      await expect.poll(() => shown(table.page)).toBe(before);
+      await expect.poll(() => shown(table.page), SLOW).toBe(before);
     });
 
     await test.step("a cancelled touch stops being sent", async () => {
@@ -776,11 +779,11 @@ test.describe("touch screens and map tools", { tag: ["@scenes", "@battlemap", "@
     await test.step("and keeps that view when the table moves, until following again", async () => {
       const own = await shown(player.page);
       await table.touch.drag([900, 500], [780, 410]);
-      await expect.poll(() => shown(gm.page)).not.toBe(start);
+      await expect.poll(() => shown(gm.page), SLOW).not.toBe(start);
       expect(await shown(player.page)).toBe(own);
 
       await button(player.page, "Follow table").click();
-      await expect.poll(() => shown(player.page)).toBe(await shown(gm.page));
+      await expect.poll(() => shown(player.page), SLOW).toBe(await shown(gm.page));
       await expect(button(player.page, "Follow table")).toHaveCount(0);
     });
 
@@ -793,7 +796,7 @@ test.describe("touch screens and map tools", { tag: ["@scenes", "@battlemap", "@
       await button(gm.page, "Move the table").click();
       await mouseDrag(gm.page, [700, 500], [880, 500]);
       await expect.poll(() => gm.frames.sent).toEqual(["camera"]);
-      await expect.poll(() => shown(table.page)).not.toBe(tableBefore);
+      await expect.poll(() => shown(table.page), SLOW).not.toBe(tableBefore);
     });
   });
 });

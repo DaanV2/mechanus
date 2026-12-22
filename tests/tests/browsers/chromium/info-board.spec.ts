@@ -6,6 +6,9 @@ import { expect, test } from "../../lib/fixtures";
 import { User } from "../../lib/users/create";
 import { login } from "../../lib/users/login";
 
+/** A screenshot takes seconds where the browser renders in software, such as on CI. */
+const SLOW = { timeout: 15000 };
+
 const TOUCH_NONE = 1;
 const TOUCH_VIEW = 2;
 
@@ -206,16 +209,16 @@ test.describe("info board", { tag: ["@scenes", "@infoboard"] }, () => {
     await test.step("with the wheel", async () => {
       await page.mouse.move(width * 0.6, height * 0.5);
       await page.mouse.wheel(0, 600);
-      await expect.poll(shown).not.toBe(top);
+      await expect.poll(shown, SLOW).not.toBe(top);
       await page.mouse.wheel(0, -10000);
-      await expect.poll(shown).toBe(top);
+      await expect.poll(shown, SLOW).toBe(top);
     });
 
     await test.step("by dragging", async () => {
       await page.mouse.down();
       await page.mouse.move(width * 0.6, height * 0.25, { steps: 5 });
       await page.mouse.up();
-      await expect.poll(shown).not.toBe(top);
+      await expect.poll(shown, SLOW).not.toBe(top);
     });
   });
 
@@ -242,7 +245,7 @@ test.describe("info board", { tag: ["@scenes", "@infoboard"] }, () => {
     const finger = await fingers(page);
     const top = await shown();
     await finger.drag([770, 500], [770, 200]);
-    await expect.poll(shown).not.toBe(top);
+    await expect.poll(shown, SLOW).not.toBe(top);
 
     await test.step("keeping its place when touch is taken away", async () => {
       const scrolled = await shown();
