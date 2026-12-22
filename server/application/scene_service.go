@@ -114,6 +114,8 @@ type SceneService struct {
 	battleMaps map[string]BattleMapDriver
 	journal    JournalReader
 	board      []scenes.JournalEntry // What the info boards of the active scene show of the journal
+	characters CharacterLookReader
+	looks      map[string][]scenes.Look // Looks of the characters the entities of the active scene refer to, by character ID
 }
 
 // NewSceneService creates a new SceneService with the given drivers.
@@ -211,6 +213,7 @@ func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) 
 	}
 
 	s.board = s.readBoard(ctx, s.campaignID)
+	s.looks = s.readLooks(ctx, next)
 
 	// No previous instructions: a new scene instructs every device, even where nothing would change.
 	return s.transition(ctx, from, scenes.Instructions{}, next)
@@ -314,6 +317,7 @@ func (s *SceneService) Reset(ctx context.Context, sceneID string) (*scenes.Trans
 	// No previous instructions: the reset scene instructs every device, as cameras and overrides that
 	// were sent live are gone too.
 	s.board = s.readBoard(ctx, s.campaignID)
+	s.looks = s.readLooks(ctx, next)
 
 	return s.transition(ctx, s.active.Ref(), scenes.Instructions{}, next)
 }
@@ -536,9 +540,9 @@ func (s *SceneService) ActiveEntities() []ActiveEntity {
 
 	entities := s.active.Entities()
 	result := make([]ActiveEntity, 0, len(entities))
-	for _, e := range entities {
-		ae := ActiveEntity{Entity: e}
-		if pos, ok := s.active.Position(e.ID); ok {
+	for i := range entities {
+		ae := ActiveEntity{Entity: entities[i]}
+		if pos, ok := s.active.Position(ae.ID); ok {
 			ae.Position = &pos
 		}
 		result = append(result, ae)
@@ -767,7 +771,7 @@ func (s *SceneService) exit(ctx context.Context) error {
 	}
 	SceneLogger.From(ctx, "sceneId", s.active.ID()).Debug("saved the state of the exited scene")
 	s.active = nil
-	s.board = nil
+	s.board, s.looks = nil, nil
 
 	return nil
 }

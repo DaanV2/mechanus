@@ -105,6 +105,8 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	// Info boards show the journal of the campaign, and follow its changes
 	sceneService.SetJournal(journalService)
 	journalService.SetListener(sceneService)
+	sceneService.SetCharacters(characterService)
+	characterService.SetListener(sceneService)
 	campaignService.SetJournalListener(sceneService)
 
 	// Servers
@@ -133,7 +135,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	routerRpcs := &RouterRPCS{
 		Asset:     grpc.NewAssetServiceHandler(assetManager),
 		Campaign:  campaignHandler,
-		Character: grpc.NewCharacterServiceHandler(characterService, campaignHandler),
+		Character: grpc.NewCharacterServiceHandler(characterService, campaignHandler, assetStore),
 		Journal:   grpc.NewJournalServiceHandler(journalService, campaignHandler, assetStore),
 		Login:     grpc.NewLoginServiceHandler(userService, jwtService, jtiService),
 		Scene:     grpc.NewSceneServiceHandler(sceneService, deviceMonitor, sceneConfigs, characterService, userService, campaignService),

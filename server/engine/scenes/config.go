@@ -33,6 +33,11 @@ type Entity struct {
 	CharacterID  string     `json:"-"`      // Set during play from [EntityState.CharacterID], not authored
 	ControlledBy []string   `json:"-"`      // Set during play from [EntityState.ControlledBy], not authored
 	Hidden       bool       `json:"hidden"` // In a [Config]: hidden when the scene is first loaded. Otherwise: currently hidden.
+	// Token is the token the entity looks like: one of the scene's [Config.Tokens], or else a shared token
+	Token string `json:"token,omitempty"`
+	// CharacterToken is the ID of a character whose token the entity looks like, not to be combined with Token
+	CharacterToken string    `json:"character_token,omitempty"`
+	Art            *TokenArt `json:"-"` // What it is drawn with, filled in for battle map views, never stored
 }
 
 // validate checks the entity has an ID and a known kind.
@@ -59,6 +64,11 @@ type Config struct {
 	Instructions   Instructions `json:"instructions"`              // Base instructions for every output
 	Variants       []Variant    `json:"variants,omitempty"`        // Alternative states of this scene
 	DefaultVariant string       `json:"default_variant,omitempty"` // Variant applied on first load, empty for base only
+	// Tokens are the scene's own tokens, only its entities can use them
+	Tokens []Token `json:"tokens,omitempty"`
+	// SharedTokens are the shared tokens the entities refer to, by the reference as written. Filled in by the config
+	// store, not part of the scene file.
+	SharedTokens map[string]Token `json:"-"`
 	// Presets are named payloads per custom target, to use during play
 	Presets map[string][]Preset `json:"presets,omitempty"`
 }

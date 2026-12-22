@@ -246,11 +246,18 @@ func (s *State) sync(cfg *Config) {
 	if s.Entities == nil {
 		s.Entities = map[string]EntityState{}
 	}
-	for _, e := range cfg.Entities {
-		if _, ok := s.Entities[e.ID]; !ok {
+	for i := range cfg.Entities {
+		if e := &cfg.Entities[i]; !s.has(e.ID) {
 			s.Entities[e.ID] = EntityState{Hidden: e.Hidden}
 		}
 	}
+}
+
+// has reports whether there is state for the entity.
+func (s *State) has(entityID string) bool {
+	_, ok := s.Entities[entityID]
+
+	return ok
 }
 
 // ValidatePosition checks a position is finite and no further than [MaxCoordinate] from the origin.

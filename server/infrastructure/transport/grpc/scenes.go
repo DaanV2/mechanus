@@ -561,7 +561,8 @@ func fromEntityKind(kind scenesv1.EntityKind) scenes.EntityKind {
 
 func toEntities(entities []application.ActiveEntity) []*scenesv1.Entity {
 	result := make([]*scenesv1.Entity, 0, len(entities))
-	for _, e := range entities {
+	for i := range entities {
+		e := &entities[i]
 		pe := &scenesv1.Entity{Id: e.ID, Kind: toEntityKind(e.Kind), Name: e.Name, Hidden: e.Hidden, CharacterId: e.CharacterID, ControlledBy: e.ControlledBy}
 		if e.Position != nil {
 			pe.Position = &scenesv1.Position{X: e.Position.X, Y: e.Position.Y}

@@ -7,6 +7,7 @@
 - [configuration/battle-maps](./configuration/battle-maps.md)
 - [configuration/config-file](./configuration/config-file.md)
 - [configuration/content-packs](./configuration/content-packs.md) — drop-in folders with scenes and assets
+- [configuration/tokens](./configuration/tokens.md) — how entities look on battle maps
 - [configuration/database](./configuration/database.md)
 - [configuration/integrations](./configuration/integrations.md)
 - [configuration/opentelemetry](./configuration/opentelemetry.md)

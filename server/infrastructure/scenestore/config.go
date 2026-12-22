@@ -66,6 +66,7 @@ type ConfigStore struct {
 	lock        sync.RWMutex
 	room        roomRead
 	sceneErrors map[string]error // Relative file path -> error, from the last scan of the scenes folder
+	tokenErrors map[string]error // The same for the shared tokens
 }
 
 const (
@@ -80,6 +81,7 @@ func NewConfigStore(dir, roomID string) *ConfigStore {
 		dir:         dir,
 		roomID:      roomID,
 		sceneErrors: map[string]error{},
+		tokenErrors: map[string]error{},
 	}
 }
 
@@ -89,7 +91,7 @@ func NewFileConfigStore(ctx context.Context, roomID string) (*ConfigStore, error
 	if err != nil {
 		return nil, fmt.Errorf("app config dir: %w", err)
 	}
-	for _, folder := range []string{scenesFolder, roomsFolder, scenes.PacksFolder} {
+	for _, folder := range []string{scenesFolder, roomsFolder, tokensFolder, scenes.PacksFolder} {
 		if err := os.MkdirAll(filepath.Join(dir, folder), 0o750); err != nil {
 			return nil, fmt.Errorf("creating %s folder: %w", folder, err)
 		}
@@ -112,6 +114,11 @@ func (c *ConfigStore) Load(ctx context.Context) {
 	for file, err := range sceneErrs {
 		ConfigLogger.From(ctx).Warn("scene config could not be loaded, skipping it", "file", file, "error", err)
 	}
+	for _, e := range c.Errors() {
+		if strings.Contains(e.File, tokensFolder+"/") {
+			ConfigLogger.From(ctx).Warn("shared token could not be loaded, skipping it", "file", e.File, "error", e.Message)
+		}
+	}
 }
 
 // Errors returns the config files that could not be loaded, sorted by file, as found by the last read
@@ -121,7 +128,7 @@ func (c *ConfigStore) Errors() []FileError {
 	defer c.lock.RUnlock()
 
 	result := make([]FileError, 0, len(c.room.err)+len(c.sceneErrors))
-	for _, errs := range []map[string]error{c.room.err, c.sceneErrors} {
+	for _, errs := range []map[string]error{c.room.err, c.sceneErrors, c.tokenErrors} {
 		for file, err := range errs {
 			result = append(result, FileError{File: file, Message: err.Error()})
 		}
@@ -154,6 +161,7 @@ func (c *ConfigStore) GetSceneConfig(ctx context.Context, sceneID string) (*scen
 	if cfg == nil {
 		return nil, fmt.Errorf("%q: %w", sceneID, scenes.ErrSceneNotFound)
 	}
+	c.addSharedTokens(ctx, cfg)
 
 	return cfg, nil
 }
@@ -196,8 +204,13 @@ func (c *ConfigStore) scanScenes(ctx context.Context) (configs []*scenes.Config,
 	}
 	slices.SortFunc(configs, func(a, b *scenes.Config) int { return cmp.Compare(a.ID, b.ID) })
 
+	tokenErrs := c.scanTokens(ctx)
+	for file, err := range tokenErrs {
+		ConfigLogger.From(ctx).Debug("shared token could not be loaded, skipping it", "file", file, "error", err)
+	}
+
 	c.lock.Lock()
-	c.sceneErrors = errs
+	c.sceneErrors, c.tokenErrors = errs, tokenErrs
 	c.lock.Unlock()
 
 	return configs, errs
@@ -277,6 +290,12 @@ func loadScene(files []configFile, pack, id string) (*scenes.Config, string, err
 			return fmt.Errorf("declares id %q, expected the file name %q: %w", cfg.ID, id, ErrInvalidID)
 		}
 
+		if err := cfg.ValidateTokens(); err != nil {
+			return err
+		}
+		if err := checkTokenReferences(cfg, pack); err != nil {
+			return err
+		}
 		if err := cfg.ValidatePresets(); err != nil {
 			return err
 		}

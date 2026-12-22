@@ -3,6 +3,7 @@ package repositories
 import (
 	"context"
 
+	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
@@ -65,6 +66,19 @@ func (repo *CharacterRepository) Rename(ctx context.Context, id, name string) er
 	CharacterLogger.From(ctx, "characterId", id).Debug("renaming character")
 
 	tx := repo.db.WithContext(ctx).Model(&models.Character{}).Where("id = ?", id).Update("name", name)
+	if tx.Error == nil && tx.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+
+	return tx.Error
+}
+
+// SetLooks replaces the looks of the character's token.
+func (repo *CharacterRepository) SetLooks(ctx context.Context, id string, looks []scenes.Look) error {
+	CharacterLogger.From(ctx, "characterId", id).Debug("setting the looks of a character")
+
+	tx := repo.db.WithContext(ctx).Model(&models.Character{}).Where("id = ?", id).
+		Select("Looks").Updates(&models.Character{Looks: looks})
 	if tx.Error == nil && tx.RowsAffected == 0 {
 		return gorm.ErrRecordNotFound
 	}

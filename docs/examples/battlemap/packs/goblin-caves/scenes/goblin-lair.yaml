@@ -3,7 +3,7 @@ version: 1
 name: Goblin lair
 description: A scene from the example content pack
 entities:
-  - { id: boss, kind: enemy, name: Goblin boss }
+  - { id: boss, kind: enemy, name: Goblin boss, token: goblin-boss }
 instructions:
   screens:
     table:

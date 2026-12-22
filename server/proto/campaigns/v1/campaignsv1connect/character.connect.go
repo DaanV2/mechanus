@@ -41,6 +41,9 @@ const (
 	CharacterServiceRenameProcedure = "/campaigns.v1.CharacterService/Rename"
 	// CharacterServiceDeleteProcedure is the fully-qualified name of the CharacterService's Delete RPC.
 	CharacterServiceDeleteProcedure = "/campaigns.v1.CharacterService/Delete"
+	// CharacterServiceSetTokenProcedure is the fully-qualified name of the CharacterService's SetToken
+	// RPC.
+	CharacterServiceSetTokenProcedure = "/campaigns.v1.CharacterService/SetToken"
 )
 
 // CharacterServiceClient is a client for the campaigns.v1.CharacterService service.
@@ -54,6 +57,8 @@ type CharacterServiceClient interface {
 	Rename(context.Context, *connect.Request[v1.RenameCharacterRequest]) (*connect.Response[v1.RenameCharacterResponse], error)
 	// Delete a character, only available to its player, GMs and admins
 	Delete(context.Context, *connect.Request[v1.DeleteCharacterRequest]) (*connect.Response[v1.DeleteCharacterResponse], error)
+	// Replace the looks of the character's token, only available to its player, GMs and admins
+	SetToken(context.Context, *connect.Request[v1.SetCharacterTokenRequest]) (*connect.Response[v1.SetCharacterTokenResponse], error)
 }
 
 // NewCharacterServiceClient constructs a client for the campaigns.v1.CharacterService service. By
@@ -91,15 +96,22 @@ func NewCharacterServiceClient(httpClient connect.HTTPClient, baseURL string, op
 			connect.WithSchema(characterServiceMethods.ByName("Delete")),
 			connect.WithClientOptions(opts...),
 		),
+		setToken: connect.NewClient[v1.SetCharacterTokenRequest, v1.SetCharacterTokenResponse](
+			httpClient,
+			baseURL+CharacterServiceSetTokenProcedure,
+			connect.WithSchema(characterServiceMethods.ByName("SetToken")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // characterServiceClient implements CharacterServiceClient.
 type characterServiceClient struct {
-	create *connect.Client[v1.CreateCharacterRequest, v1.CreateCharacterResponse]
-	list   *connect.Client[v1.ListCharactersRequest, v1.ListCharactersResponse]
-	rename *connect.Client[v1.RenameCharacterRequest, v1.RenameCharacterResponse]
-	delete *connect.Client[v1.DeleteCharacterRequest, v1.DeleteCharacterResponse]
+	create   *connect.Client[v1.CreateCharacterRequest, v1.CreateCharacterResponse]
+	list     *connect.Client[v1.ListCharactersRequest, v1.ListCharactersResponse]
+	rename   *connect.Client[v1.RenameCharacterRequest, v1.RenameCharacterResponse]
+	delete   *connect.Client[v1.DeleteCharacterRequest, v1.DeleteCharacterResponse]
+	setToken *connect.Client[v1.SetCharacterTokenRequest, v1.SetCharacterTokenResponse]
 }
 
 // Create calls campaigns.v1.CharacterService.Create.
@@ -122,6 +134,11 @@ func (c *characterServiceClient) Delete(ctx context.Context, req *connect.Reques
 	return c.delete.CallUnary(ctx, req)
 }
 
+// SetToken calls campaigns.v1.CharacterService.SetToken.
+func (c *characterServiceClient) SetToken(ctx context.Context, req *connect.Request[v1.SetCharacterTokenRequest]) (*connect.Response[v1.SetCharacterTokenResponse], error) {
+	return c.setToken.CallUnary(ctx, req)
+}
+
 // CharacterServiceHandler is an implementation of the campaigns.v1.CharacterService service.
 type CharacterServiceHandler interface {
 	// Create a character. Members create their own, GMs and admins also for another member
@@ -133,6 +150,8 @@ type CharacterServiceHandler interface {
 	Rename(context.Context, *connect.Request[v1.RenameCharacterRequest]) (*connect.Response[v1.RenameCharacterResponse], error)
 	// Delete a character, only available to its player, GMs and admins
 	Delete(context.Context, *connect.Request[v1.DeleteCharacterRequest]) (*connect.Response[v1.DeleteCharacterResponse], error)
+	// Replace the looks of the character's token, only available to its player, GMs and admins
+	SetToken(context.Context, *connect.Request[v1.SetCharacterTokenRequest]) (*connect.Response[v1.SetCharacterTokenResponse], error)
 }
 
 // NewCharacterServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -166,6 +185,12 @@ func NewCharacterServiceHandler(svc CharacterServiceHandler, opts ...connect.Han
 		connect.WithSchema(characterServiceMethods.ByName("Delete")),
 		connect.WithHandlerOptions(opts...),
 	)
+	characterServiceSetTokenHandler := connect.NewUnaryHandler(
+		CharacterServiceSetTokenProcedure,
+		svc.SetToken,
+		connect.WithSchema(characterServiceMethods.ByName("SetToken")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/campaigns.v1.CharacterService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case CharacterServiceCreateProcedure:
@@ -176,6 +201,8 @@ func NewCharacterServiceHandler(svc CharacterServiceHandler, opts ...connect.Han
 			characterServiceRenameHandler.ServeHTTP(w, r)
 		case CharacterServiceDeleteProcedure:
 			characterServiceDeleteHandler.ServeHTTP(w, r)
+		case CharacterServiceSetTokenProcedure:
+			characterServiceSetTokenHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -199,4 +226,8 @@ func (UnimplementedCharacterServiceHandler) Rename(context.Context, *connect.Req
 
 func (UnimplementedCharacterServiceHandler) Delete(context.Context, *connect.Request[v1.DeleteCharacterRequest]) (*connect.Response[v1.DeleteCharacterResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("campaigns.v1.CharacterService.Delete is not implemented"))
+}
+
+func (UnimplementedCharacterServiceHandler) SetToken(context.Context, *connect.Request[v1.SetCharacterTokenRequest]) (*connect.Response[v1.SetCharacterTokenResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("campaigns.v1.CharacterService.SetToken is not implemented"))
 }

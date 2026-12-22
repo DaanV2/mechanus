@@ -4,16 +4,19 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
+	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xerrors"
+	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	campaignsv1 "github.com/DaanV2/mechanus/server/proto/campaigns/v1"
 	"github.com/DaanV2/mechanus/server/proto/campaigns/v1/campaignsv1connect"
 )
@@ -29,6 +32,8 @@ var (
 	ErrInvalidCharacterName = errors.New("character name cannot be empty")
 	// ErrNotCharacterOwner is returned when someone else than its player or a GM changes a character.
 	ErrNotCharacterOwner = errors.New("only the player of the character, a GM or an admin can do this")
+	// ErrInvalidTokenImage is returned when the art of a look is not a shared image asset.
+	ErrInvalidTokenImage = errors.New("the image has to be an existing shared image asset")
 )
 
 // CharacterServiceHandler implements the characters gRPC service.
@@ -36,11 +41,13 @@ type CharacterServiceHandler struct {
 	characters *application.CharacterService
 	// campaigns decides who can see a campaign
 	campaigns *CampaignServiceHandler
+	// assets checks the art of a token exists
+	assets AssetReferences
 }
 
 // NewCharacterServiceHandler creates a new CharacterServiceHandler.
-func NewCharacterServiceHandler(characters *application.CharacterService, campaigns *CampaignServiceHandler) *CharacterServiceHandler {
-	return &CharacterServiceHandler{characters: characters, campaigns: campaigns}
+func NewCharacterServiceHandler(characters *application.CharacterService, campaigns *CampaignServiceHandler, assetReferences AssetReferences) *CharacterServiceHandler {
+	return &CharacterServiceHandler{characters: characters, campaigns: campaigns, assets: assetReferences}
 }
 
 // Create implements campaignsv1connect.CharacterServiceHandler.
@@ -176,6 +183,85 @@ func (h *CharacterServiceHandler) delete(ctx context.Context, jwt authentication
 	return connect.NewResponse(&campaignsv1.DeleteCharacterResponse{}), nil
 }
 
+// SetToken implements campaignsv1connect.CharacterServiceHandler.
+func (h *CharacterServiceHandler) SetToken(ctx context.Context, req *connect.Request[campaignsv1.SetCharacterTokenRequest]) (*connect.Response[campaignsv1.SetCharacterTokenResponse], error) {
+	jwt, err := requireRole(ctx, roles.User)
+	if err != nil {
+		return nil, err
+	}
+
+	character, err := h.manageableCharacter(ctx, jwt, req.Msg.GetId())
+	if err != nil {
+		return nil, err
+	}
+	looks := toLooks(req.Msg.GetLooks())
+	if err := h.checkLooks(looks, character.Looks); err != nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+	}
+
+	return h.setToken(ctx, jwt, character, looks)
+}
+
+// setToken saves the looks, the caller has done the checks.
+func (h *CharacterServiceHandler) setToken(ctx context.Context, jwt authentication.JWTContext, character *models.Character, looks []scenes.Look) (*connect.Response[campaignsv1.SetCharacterTokenResponse], error) {
+	if err := h.characters.SetLooks(ctx, character.ID, looks); err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("setting the token of character %q: %w", character.ID, err))
+	}
+	character.Looks = looks
+	CharacterLogger.From(ctx).Info("character token changed",
+		"characterId", character.ID, "userId", jwt.Claims.User.ID, "looks", len(looks))
+
+	return connect.NewResponse(&campaignsv1.SetCharacterTokenResponse{Character: toCharacter(jwt, character)}), nil
+}
+
+// checkLooks accepts usable looks of which the art is a shared image. An image that was removed from the assets
+// stays usable for the looks that already had it, so it doesn't block editing the others.
+func (h *CharacterServiceHandler) checkLooks(looks, current []scenes.Look) error {
+	if err := scenes.ValidateLooks(looks); err != nil {
+		return err
+	}
+	for _, look := range looks {
+		if slices.ContainsFunc(current, func(c scenes.Look) bool { return c.Asset == look.Asset }) {
+			continue
+		}
+		if !scenes.IsSharedAsset(look.Asset) {
+			return fmt.Errorf("look %q: %w", look.Name, ErrInvalidTokenImage)
+		}
+		resolved, err := h.assets.Resolve("", look.Asset)
+		if err != nil || !strings.HasPrefix(resolved.MediaType, "image/") {
+			return fmt.Errorf("look %q: %w", look.Name, ErrInvalidTokenImage)
+		}
+	}
+
+	return nil
+}
+
+func toLooks(looks []*campaignsv1.TokenLook) []scenes.Look {
+	result := make([]scenes.Look, 0, len(looks))
+	for _, l := range looks {
+		look := scenes.Look{Name: strings.TrimSpace(l.GetName()), Asset: l.GetAsset()}
+		if l.GetWidth() != 0 || l.GetHeight() != 0 {
+			look.Size = &vectors.Vector2D{X: l.GetWidth(), Y: l.GetHeight()}
+		}
+		result = append(result, look)
+	}
+
+	return result
+}
+
+func fromLooks(looks []scenes.Look) []*campaignsv1.TokenLook {
+	result := make([]*campaignsv1.TokenLook, 0, len(looks))
+	for _, l := range looks {
+		look := &campaignsv1.TokenLook{Name: l.Name, Asset: l.Asset}
+		if l.Size != nil {
+			look.Width, look.Height = l.Size.X, l.Size.Y
+		}
+		result = append(result, look)
+	}
+
+	return result
+}
+
 // manageableCharacter looks up a character the caller may change. A character of a campaign the caller can't
 // see answers not found, so character ids can't be probed.
 func (h *CharacterServiceHandler) manageableCharacter(ctx context.Context, jwt authentication.JWTContext, id string) (*models.Character, error) {
@@ -200,7 +286,7 @@ func (h *CharacterServiceHandler) manageableCharacter(ctx context.Context, jwt a
 	return character, nil
 }
 
-// canManageCharacter tells whenever the caller may rename and delete the character: its player, GMs and admins.
+// canManageCharacter tells whenever the caller may rename, delete and set the token of the character: its player, GMs and admins.
 func canManageCharacter(jwt authentication.JWTContext, character *models.Character) bool {
 	return jwt.IsAuthenicatedWithRole(roles.GM) || character.OwnerID == jwt.Claims.User.ID
 }
@@ -212,5 +298,6 @@ func toCharacter(jwt authentication.JWTContext, character *models.Character) *ca
 		CampaignId: character.CampaignID,
 		OwnerId:    character.OwnerID,
 		CanManage:  canManageCharacter(jwt, character),
+		Looks:      fromLooks(character.Looks),
 	}
 }

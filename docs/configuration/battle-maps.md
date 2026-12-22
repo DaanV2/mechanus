@@ -118,7 +118,7 @@ The import writes one battle map file, `scenes/tavern/maps/tavern.map.json`, wit
         }
       ],
       "entities": [
-        { "entity": "barkeep", "asset": "tokens/barkeep.svg", "position": { "x": 11, "y": 2 } },
+        { "entity": "barkeep", "position": { "x": 11, "y": 2 } },
         { "entity": "hero", "position": { "x": 4, "y": 4 } }
       ]
     }
@@ -239,13 +239,13 @@ Holds `instance_groups` and, on top of them, `entities`. An `id` is required, un
 
 **`entities`** places the scene's entities (`entities` in the scene config) on the map. A placement draws nothing while its entity is hidden, removed or not in the scene: hidden entities are never sent to a screen. An entity can be placed once per map. Within a layer, tokens are drawn sorted by entity ID.
 
-| Field      | Required | Description                                                  |
-| ---------- | -------- | ------------------------------------------------------------ |
-| `entity`   | yes      | ID of the entity in the scene                                |
-| `asset`    |          | Token image. Default a coloured disc with the name's initial |
-| `position` | yes      | Top left corner in grid units                                |
-| `size`     |          | Size in grid units. Default one cell                         |
-| `rotation` |          | Degrees around the center                                    |
+| Field      | Required | Description                   |
+| ---------- | -------- | ----------------------------- |
+| `entity`   | yes      | ID of the entity in the scene |
+| `position` | yes      | Top left corner in grid units |
+| `rotation` |          | Degrees around the center     |
+
+The image and size of an entity come from its [token](./tokens.md), not from the map.
 
 The position is where the entity starts. Moving tokens during play is not built yet; those positions will be stored in the scene's state, not in this file.
 

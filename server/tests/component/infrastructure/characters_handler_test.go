@@ -2,12 +2,14 @@ package infrastructure_test
 
 import (
 	"context"
+	"testing/fstest"
 
 	"connectrpc.com/connect"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
 	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
@@ -31,6 +33,7 @@ var _ = Describe("CharacterServiceHandler", func() {
 		handler = grpc.NewCharacterServiceHandler(
 			application.NewCharacterService(repositories.NewCharacterRepository(db)),
 			grpc.NewCampaignServiceHandler(campaigns, application.NewUserService(userRepo)),
+			assets.NewStore(fstest.MapFS{"shared/druid.png": {Data: []byte("druid")}, "shared/bear.png": {Data: []byte("bear")}, "shared/note.txt": {Data: []byte("note")}}),
 		)
 
 		alice, bob, gm, outsider = util_test.CreateUser(), util_test.CreateUser(), util_test.CreateGM(), util_test.CreateUser()
@@ -122,6 +125,66 @@ var _ = Describe("CharacterServiceHandler", func() {
 		Expect(campaigns.Delete(ctx, campaign.ID)).To(Succeed())
 		Expect(list(asGM(ctx), "")).To(BeEmpty(), "characters of deleted campaigns are left out")
 	})
+
+	setToken := func(ctx context.Context, id string, looks ...*campaignsv1.TokenLook) (*campaignsv1.Character, error) {
+		resp, err := handler.SetToken(ctx, connect.NewRequest(&campaignsv1.SetCharacterTokenRequest{Id: id, Looks: looks}))
+		if err != nil {
+			return nil, err
+		}
+
+		return resp.Msg.GetCharacter(), nil
+	}
+	druid := &campaignsv1.TokenLook{Name: "normal", Asset: "shared:/druid.png"}
+	bear := &campaignsv1.TokenLook{Name: "bear", Asset: "shared:/bear.png", Width: 2, Height: 2}
+
+	It("stores the token the player or a gm gives a character", func(ctx SpecContext) {
+		character, err := create(asAlice(ctx), "Robin", "")
+		Expect(err).ToNot(HaveOccurred())
+
+		_, err = setToken(asAlice(ctx), character.GetId(), druid)
+		Expect(err).ToNot(HaveOccurred())
+		_, err = setToken(asGM(ctx), character.GetId(), druid, bear)
+		Expect(err).ToNot(HaveOccurred())
+
+		listed, err := list(asBob(ctx), campaign.ID)
+		Expect(err).ToNot(HaveOccurred())
+		looks := listed[0].GetLooks()
+		Expect(looks).To(HaveLen(2))
+		Expect(looks[0].GetWidth()).To(BeZero())
+		Expect(looks[1].GetName()).To(Equal("bear"))
+		Expect(looks[1].GetHeight()).To(Equal(2.0))
+
+		_, err = setToken(asAlice(ctx), character.GetId())
+		Expect(err).ToNot(HaveOccurred())
+		listed, err = list(asBob(ctx), campaign.ID)
+		Expect(err).ToNot(HaveOccurred())
+		Expect(listed[0].GetLooks()).To(BeEmpty(), "no looks removes the token")
+	})
+
+	It("refuses to change the token of another player's character", func(ctx SpecContext) {
+		character, err := create(asAlice(ctx), "Robin", "")
+		Expect(err).ToNot(HaveOccurred())
+
+		_, err = setToken(asBob(ctx), character.GetId(), druid)
+		Expect(connect.CodeOf(err)).To(Equal(connect.CodePermissionDenied))
+		_, err = setToken(asSomeoneOutside(ctx), character.GetId(), druid)
+		Expect(connect.CodeOf(err)).To(Equal(connect.CodeNotFound))
+	})
+
+	DescribeTable("refuses looks that can't be drawn",
+		func(ctx SpecContext, looks []*campaignsv1.TokenLook) {
+			character, err := create(asAlice(ctx), "Robin", "")
+			Expect(err).ToNot(HaveOccurred())
+
+			_, err = setToken(asAlice(ctx), character.GetId(), looks...)
+			Expect(connect.CodeOf(err)).To(Equal(connect.CodeInvalidArgument))
+		},
+		Entry("an image that doesn't exist", []*campaignsv1.TokenLook{{Name: "a", Asset: "shared:/gone.png"}}),
+		Entry("a file that isn't an image", []*campaignsv1.TokenLook{{Name: "a", Asset: "shared:/note.txt"}}),
+		Entry("a reference outside the shared folder", []*campaignsv1.TokenLook{{Name: "a", Asset: "https://example.com/a.png"}}),
+		Entry("two looks with one name", []*campaignsv1.TokenLook{druid, druid}),
+		Entry("a size without height", []*campaignsv1.TokenLook{{Name: "a", Asset: "shared:/druid.png", Width: 1}}),
+	)
 
 	It("needs a player of the campaign and a name", func(ctx SpecContext) {
 		_, err := create(asGM(ctx), "Nobody", outsider.ID)

@@ -101,13 +101,12 @@ type MapLayer struct {
 
 // MapEntity places one of the scene's entities on the map. It is only drawn while that entity is present
 // and visible; a removed, hidden, or unknown entity draws nothing. The position is where the entity
-// starts: it is configuration, a position changed during play belongs in [State].
+// starts: it is configuration, a position changed during play belongs in [State]. Art and size come from the
+// entity's [Token].
 type MapEntity struct {
-	Entity   string            `json:"entity"`             // ID of the [Entity] in the scene
-	Asset    string            `json:"asset,omitempty"`    // Token image, empty for a placeholder token
-	Position vectors.Vector2D  `json:"position"`           // Top left corner in grid units
-	Size     *vectors.Vector2D `json:"size,omitempty"`     // Size in grid units, nil for one cell
-	Rotation float64           `json:"rotation,omitempty"` // Rotation in degrees, around the center
+	Entity   string           `json:"entity"`             // ID of the [Entity] in the scene
+	Position vectors.Vector2D `json:"position"`           // Top left corner in grid units
+	Rotation float64          `json:"rotation,omitempty"` // Rotation in degrees, around the center
 }
 
 // InstanceGroup draws one asset at many positions (trees, barrels, rubble), so a map can hold thousands
@@ -329,10 +328,6 @@ func (l *MapLayer) validateEntities(seen map[string]bool) []error {
 			errs = append(errs, fmt.Errorf("entity %q: placed more than once on the map", e.Entity))
 		}
 		seen[e.Entity] = true
-
-		if err := validateSize(e.Size); err != nil {
-			errs = append(errs, fmt.Errorf("entity %q: %w", e.Entity, err))
-		}
 	}
 
 	groups := map[string]bool{}

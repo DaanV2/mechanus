@@ -15,9 +15,12 @@ There is no token definition yet. `MapEntity` in a battle map file places an ent
 - Placing a character on the map is a new action, separate from linking. Linking an existing entity to a character only gives control and keeps the entity's looks
 - A player's uploads go in a folder per character, below one per player (`<player>/<character>`), so characters with the same name don't collide. Its owner and GMs may add and remove images, with the file size limit of GM uploads
 
+- An entity names a scene or shared token with `token` and a character's with `character_token`. With `token`, a token of the scene comes before a shared one with the same ID
+- A character's token is named after the character, so only its looks are stored
+
 ## Open Questions
 
 - Are the player and character folders named by ID or by name? A name can change, and a user's name may not be a valid folder name
 - Is there an in-app editor for shared tokens in this change, or are they files only until `add-scene-editor`?
-- Can two shared tokens in different nested folders have the same ID, or is the folder part of the ID?
+- Can two shared tokens in different nested folders have the same ID, or is the folder part of the ID? Interim, as built: the ID is the file name, and two files with the same name are reported and neither is used
 - Can a character be placed on the map more than once?

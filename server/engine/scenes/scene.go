@@ -77,12 +77,18 @@ func (s *Scene) Instructions() (Instructions, error) {
 			continue
 		}
 		screen.Entities = s.VisibleEntities()
-		for _, e := range screen.Entities {
-			if pos, ok := s.Position(e.ID); ok {
+		for i := range screen.Entities {
+			if ref := screen.Entities[i].Token; ref != "" {
+				screen.Entities[i].Art = s.Config.TokenArt(ref)
+			}
+		}
+		for i := range screen.Entities {
+			id := screen.Entities[i].ID
+			if pos, ok := s.Position(id); ok {
 				if screen.Positions == nil {
 					screen.Positions = map[string]vectors.Vector2D{}
 				}
-				screen.Positions[e.ID] = pos
+				screen.Positions[id] = pos
 			}
 		}
 		if len(s.State.LayerGroups) > 0 {
@@ -154,7 +160,7 @@ func (s *Scene) Adjust(overrides Instructions) {
 // been removed, with their runtime hidden status.
 func (s *Scene) Entities() []Entity {
 	var result []Entity
-	add := func(e Entity) {
+	add := func(e Entity) { //nolint:gocritic // a copy, it is changed
 		es, ok := s.State.Entities[e.ID]
 		if !ok || es.Removed {
 			return
@@ -165,11 +171,11 @@ func (s *Scene) Entities() []Entity {
 		result = append(result, e)
 	}
 
-	for _, e := range s.Config.Entities {
-		add(e)
+	for i := range s.Config.Entities {
+		add(s.Config.Entities[i])
 	}
-	for _, e := range s.State.Spawned {
-		add(e)
+	for i := range s.State.Spawned {
+		add(s.State.Spawned[i])
 	}
 
 	return result
@@ -178,9 +184,10 @@ func (s *Scene) Entities() []Entity {
 // VisibleEntities returns the present entities that are not hidden from players.
 func (s *Scene) VisibleEntities() []Entity {
 	var result []Entity
-	for _, e := range s.Entities() {
-		if !e.Hidden {
-			result = append(result, e)
+	entities := s.Entities()
+	for i := range entities {
+		if !entities[i].Hidden {
+			result = append(result, entities[i])
 		}
 	}
 

@@ -1,0 +1,5 @@
+# A token of this pack, known as goblin-caves:goblin-boss outside of it
+version: 1
+name: Goblin boss
+looks:
+  - { name: normal, asset: "shared:/goblin.svg", size: { x: 2, y: 2 } }
