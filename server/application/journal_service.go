@@ -18,6 +18,7 @@ type JournalListener interface {
 // JournalService manages the journals of the campaigns.
 type JournalService struct {
 	repo     *repositories.JournalRepository
+	users    *repositories.UserRepository
 	listener JournalListener
 }
 
@@ -53,8 +54,8 @@ func (s *JournalService) changed(ctx context.Context, campaignID string, err err
 }
 
 // NewJournalService creates a new JournalService.
-func NewJournalService(repo *repositories.JournalRepository) *JournalService {
-	return &JournalService{repo: repo}
+func NewJournalService(repo *repositories.JournalRepository, users *repositories.UserRepository) *JournalService {
+	return &JournalService{repo: repo, users: users}
 }
 
 // Journal is the content of a campaign's journal.
@@ -88,7 +89,7 @@ func (s *JournalService) Get(ctx context.Context, campaignID string) (*Journal, 
 			authors = append(authors, n.AuthorID)
 		}
 	}
-	journal.Authors, err = s.repo.UserNames(ctx, authors)
+	journal.Authors, err = s.users.Names(ctx, authors)
 	if err != nil {
 		return nil, fmt.Errorf("looking up authors: %w", err)
 	}
@@ -108,7 +109,7 @@ func (s *JournalService) Notes(ctx context.Context, entryID string) ([]*models.J
 
 // AuthorNames returns the names of the users by their ID.
 func (s *JournalService) AuthorNames(ctx context.Context, ids []string) (map[string]string, error) {
-	return s.repo.UserNames(ctx, ids)
+	return s.users.Names(ctx, ids)
 }
 
 // CreateEntry stores a new entry.

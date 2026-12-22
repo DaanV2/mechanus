@@ -8,7 +8,7 @@ import (
 
 	"github.com/DaanV2/mechanus/server/infrastructure/lifecycle"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
-	"github.com/DaanV2/mechanus/server/infrastructure/storage"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/keyvalue"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xcrypto"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xsync"
 )
@@ -21,7 +21,7 @@ const (
 
 // KeyManager manages cryptographic keys for JWT signing and verification.
 type KeyManager struct {
-	storage storage.Storage[*KeyData]
+	storage keyvalue.Storage[*KeyData]
 	keys    *xsync.Map[string, *KeyData]
 
 	// Guards picking / generating the signing key, so concurrent requests don't each generate a key.
@@ -33,7 +33,7 @@ type KeyManager struct {
 }
 
 // NewKeyManager creates a new key manager with the provided storage provider.
-func NewKeyManager(sp storage.StorageProvider[*KeyData]) (*KeyManager, error) {
+func NewKeyManager(sp keyvalue.StorageProvider[*KeyData]) (*KeyManager, error) {
 	s, err := sp.AppStorage()
 	if err != nil {
 		return nil, err

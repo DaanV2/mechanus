@@ -78,7 +78,7 @@ Every token contains:
 
 ## RSA key management
 
-Keys are generated as RSA key pairs and persisted via `infrastructure/storage`, with their creation time in the PEM headers. The `KeyManager` loads all keys from storage on startup (`AfterInitialize` lifecycle hook) and caches them in memory.
+Keys are generated as RSA key pairs and persisted via `infrastructure/persistence/stores/keyvalue`, with their creation time in the PEM headers. The `KeyManager` loads all keys from storage on startup (`AfterInitialize` lifecycle hook) and caches them in memory.
 
 Each key has a `kid` (key ID) stored in the JWT header. On validation the server looks up the public key by `kid`, so tokens signed with an older key stay valid as long as that key is still in storage.
 

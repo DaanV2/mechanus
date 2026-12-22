@@ -8,7 +8,7 @@ import (
 
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
-	"github.com/DaanV2/mechanus/server/infrastructure/storage"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/keyvalue"
 )
 
 // currentCampaignID is the key of the only [currentCampaign] record.
@@ -17,9 +17,9 @@ const currentCampaignID = "current"
 // StateStore persists the runtime state of scenes, one record per campaign and scene, the session of every
 // campaign and which campaign is being played.
 type StateStore struct {
-	states   storage.Storage[*stateRecord]
-	sessions storage.Storage[*sessionRecord]
-	current  storage.Storage[*currentCampaign]
+	states   keyvalue.Storage[*stateRecord]
+	sessions keyvalue.Storage[*sessionRecord]
+	current  keyvalue.Storage[*currentCampaign]
 }
 
 // stateRecord is the state of a scene in a campaign as it is stored.
@@ -28,7 +28,7 @@ type stateRecord struct {
 	State      *scenes.State `json:"state"`
 }
 
-// GetID implements storage.Identifiable.
+// GetID implements keyvalue.Identifiable.
 func (r *stateRecord) GetID() string {
 	return stateID(r.CampaignID, r.State.SceneID)
 }
@@ -42,7 +42,7 @@ type sessionRecord struct {
 	scenes.Session
 }
 
-// GetID implements storage.Identifiable.
+// GetID implements keyvalue.Identifiable.
 func (r *sessionRecord) GetID() string {
 	return r.CampaignID
 }
@@ -52,22 +52,22 @@ type currentCampaign struct {
 	CampaignID string `json:"campaign_id"`
 }
 
-// GetID implements storage.Identifiable, there is only one.
+// GetID implements keyvalue.Identifiable, there is only one.
 func (c *currentCampaign) GetID() string {
 	return currentCampaignID
 }
 
 // NewDBStateStore creates a state store backed by the database.
 func NewDBStateStore(db *persistence.DB) (*StateStore, error) {
-	states, err := storage.NamedDBStorage[*stateRecord](db, "scene").StateStorage()
+	states, err := keyvalue.NamedDBStorage[*stateRecord](db, "scene").StateStorage()
 	if err != nil {
 		return nil, fmt.Errorf("scene state storage: %w", err)
 	}
-	sessions, err := storage.NamedDBStorage[*sessionRecord](db, "session").StateStorage()
+	sessions, err := keyvalue.NamedDBStorage[*sessionRecord](db, "session").StateStorage()
 	if err != nil {
 		return nil, fmt.Errorf("session storage: %w", err)
 	}
-	current, err := storage.NamedDBStorage[*currentCampaign](db, "campaign").StateStorage()
+	current, err := keyvalue.NamedDBStorage[*currentCampaign](db, "campaign").StateStorage()
 	if err != nil {
 		return nil, fmt.Errorf("current campaign storage: %w", err)
 	}

@@ -31,7 +31,6 @@ Orchestrates flows by combining engine rules with infrastructure ports:
 - `CampaignService` — campaign CRUD
 - `SceneService` — loads / exits scenes (restoring and saving their state), switches variants, and dispatches instructions to `OutputDriver`s
 - `DeviceMonitor` — tracks the health / connection status of every device, limits how long an instruction can take
-- `Manager` — top-level coordinator _(stub)_
 
 ### infrastructure — adapters
 
@@ -42,20 +41,21 @@ All technical adapters. See dedicated sub-docs for detail:
 | `authentication`      | JWT issuance & validation, RSA key management, JTI service     | [authentication.md](./authentication.md)                                  |
 | `config`              | Viper-based config loading                                     | [../../configuration/config-file.md](../configuration/config-file.md)     |
 | `config/configfile`   | Decodes authored YAML / JSON files (version, migrations)       | [scene-service.md](./scene-service.md#storage-layout)                     |
+| `config/paths`        | Config, state and user data folders per platform               | —                                                                         |
 | `health`              | `/health` and `/ready` HTTP endpoints                          | —                                                                         |
 | `lifecycle`           | Ordered AfterInitialize / BeforeShutdown / AfterShutDown hooks | —                                                                         |
 | `logging`             | Charm.sh structured logger + HTTP middleware                   | —                                                                         |
 | `persistence`         | GORM + SQLite/Postgres/MySQL; auto-migrations; repositories    | [database.md](./database.md)                                              |
+| `persistence/stores/keyvalue` | Generic key-value storage in the database                      | —                                                                         |
 | `persistence/stores/scenestore` | Scene config (file storage) and scene state (database) stores  | [scene-service.md](./scene-service.md#storage-layout)                     |
-| `storage`             | Generic file / database key-value storage providers            | —                                                                         |
 | `telemetry`           | OpenTelemetry setup (traces, logs, metrics); HTTP middleware   | [../../configuration/opentelemetry.md](../configuration/opentelemetry.md) |
 | `transport/cors`      | CORS middleware                                                | —                                                                         |
 | `transport/grpc`      | gRPC interceptors                                              | [communication.md](./communication/README.md)                                    |
 | `transport/http`      | WebSocket splitter                                             | [communication.md](./communication/README.md)                                    |
+| `transport/http/routers` | Options to build the HTTP router with                          | [communication.md](./communication/README.md)                             |
 | `transport/http/servers` | `net/http` server wrapper with graceful shutdown               | —                                                                         |
 | `transport/http/web`  | Embedded web client, installed into the static folder          | [communication.md](./communication/README.md)                             |
 | `transport/mdns`      | mDNS LAN discovery                                             | [mdns.md](./mdns.md)                                                      |
-| `transport/routers`   | Assembles all HTTP routes                                      | [communication.md](./communication/README.md)                                    |
 | `transport/websocket` | WebSocket upgrade + screen state streaming                     | [communication.md](./communication/README.md)                                    |
 | `vttrpg`              | Reads Universal VTT and Dungeondraft maps, and ports Dungeondraft textures       | [../../configuration/battle-maps.md](../configuration/battle-maps.md)     |
 

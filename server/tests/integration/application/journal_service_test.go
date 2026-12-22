@@ -20,7 +20,7 @@ var _ = Describe("Journal Service", func() {
 
 	BeforeEach(func(setupCtx SpecContext) {
 		db := util_test.CreateIntegrationDatabase(setupCtx)
-		service = application.NewJournalService(repositories.NewJournalRepository(db))
+		service = application.NewJournalService(repositories.NewJournalRepository(db), repositories.NewUserRepository(db))
 		campaigns = application.NewCampaignService(repositories.NewCampaignRepository(db))
 	})
 

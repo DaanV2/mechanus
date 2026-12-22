@@ -12,7 +12,7 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
-	"github.com/DaanV2/mechanus/server/infrastructure/storage"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/keyvalue"
 	util_test "github.com/DaanV2/mechanus/server/tests/util"
 )
 
@@ -29,7 +29,7 @@ func newAuthEnv(ctx context.Context) *authEnv {
 	GinkgoHelper()
 
 	db := util_test.CreateDatabase(ctx)
-	keys, err := authentication.NewKeyManager(storage.DBStorage[*authentication.KeyData](db))
+	keys, err := authentication.NewKeyManager(keyvalue.DBStorage[*authentication.KeyData](db))
 	Expect(err).ShouldNot(HaveOccurred())
 	jtis := authentication.NewJTIService(db)
 

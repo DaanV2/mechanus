@@ -57,24 +57,6 @@ func (repo *JournalRepository) ListNotes(ctx context.Context, entryIDs []string)
 	return notes, err
 }
 
-// UserNames returns the names of the users by their ID, deleted users included.
-func (repo *JournalRepository) UserNames(ctx context.Context, ids []string) (map[string]string, error) {
-	names := make(map[string]string, len(ids))
-	if len(ids) == 0 {
-		return names, nil
-	}
-
-	var users []*models.User
-	if err := repo.db.WithContext(ctx).Unscoped().Select("id", "username").Find(&users, "id IN ?", ids).Error; err != nil {
-		return nil, err
-	}
-	for _, u := range users {
-		names[u.ID] = u.Username
-	}
-
-	return names, nil
-}
-
 // GetEntry looks up the entry by the given id.
 func (repo *JournalRepository) GetEntry(ctx context.Context, id string) (*models.JournalEntry, error) {
 	var entry models.JournalEntry

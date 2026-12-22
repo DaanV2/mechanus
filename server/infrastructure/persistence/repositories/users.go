@@ -101,3 +101,21 @@ func (repo *UserRepository) Find(ctx context.Context, queries *models.User) ([]*
 
 	return users, tx.Error
 }
+
+// Names returns the names of the users by their ID, deleted users included.
+func (repo *UserRepository) Names(ctx context.Context, ids []string) (map[string]string, error) {
+	names := make(map[string]string, len(ids))
+	if len(ids) == 0 {
+		return names, nil
+	}
+
+	var users []*models.User
+	if err := repo.db.WithContext(ctx).Unscoped().Select("id", "username").Find(&users, "id IN ?", ids).Error; err != nil {
+		return nil, err
+	}
+	for _, u := range users {
+		names[u.ID] = u.Username
+	}
+
+	return names, nil
+}

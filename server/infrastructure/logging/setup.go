@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/DaanV2/mechanus/server/infrastructure/config"
-	"github.com/DaanV2/mechanus/server/pkg/tui"
 	"github.com/charmbracelet/log"
 	"github.com/spf13/viper"
 )
@@ -40,7 +39,7 @@ func SetupLogger() {
 
 	// Initialize the default logger.
 	logger := log.NewWithOptions(consoleOut, logOptions)
-	logger.SetStyles(tui.LogStyle())
+	logger.SetStyles(logStyle())
 
 	console = newConsole(consoleOut)
 
@@ -65,7 +64,7 @@ func newConsole(w io.Writer) *log.Logger {
 		Formatter:  log.TextFormatter,
 		Level:      log.DebugLevel,
 	})
-	c.SetStyles(tui.LogStyle())
+	c.SetStyles(logStyle())
 
 	return c
 }

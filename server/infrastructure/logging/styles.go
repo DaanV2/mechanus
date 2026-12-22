@@ -1,12 +1,12 @@
-package tui
+package logging
 
 import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/log"
 )
 
-// LogStyle returns a customized log style with standardized level names and error colors.
-func LogStyle() *log.Styles {
+// logStyle returns a customized log style with standardized level names and error colors.
+func logStyle() *log.Styles {
 	styles := log.DefaultStyles()
 
 	styles.Levels[log.DebugLevel] = styles.Levels[log.DebugLevel].SetString("DEBUG")

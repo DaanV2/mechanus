@@ -88,8 +88,8 @@ func filePaths(sceneID, ref string) ([]string, error) {
 			return nil, fmt.Errorf("%q: %w: a pack can't refer to another pack", ref, ErrInvalidAsset)
 		}
 		paths, err = below(rest, sharedFolder(other))
-	case strings.HasPrefix(ref, SharedPrefix):
-		rest = strings.TrimPrefix(ref, SharedPrefix)
+	case strings.HasPrefix(ref, scenes.SharedAssetPrefix):
+		rest = strings.TrimPrefix(ref, scenes.SharedAssetPrefix)
 		if pack == "" {
 			paths = []string{path.Join(sharedDir, rest)}
 		} else {
@@ -119,7 +119,7 @@ func filePaths(sceneID, ref string) ([]string, error) {
 
 // cutPackShared splits a reference to the shared folder of a named pack, such as goblin-caves:shared:/barrel.png.
 func cutPackShared(ref string) (pack, rest string, ok bool) {
-	pack, rest, ok = strings.Cut(ref, scenes.PackSeparator+SharedPrefix)
+	pack, rest, ok = strings.Cut(ref, scenes.PackSeparator+scenes.SharedAssetPrefix)
 	if !ok || !scenes.ValidID(pack) {
 		return "", "", false
 	}

@@ -7,7 +7,7 @@ import (
 
 	"github.com/DaanV2/mechanus/server/infrastructure/lifecycle"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
-	"github.com/DaanV2/mechanus/server/pkg/extensions/xgorm"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/xgorm"
 	"github.com/charmbracelet/log"
 	"github.com/glebarez/sqlite"
 	"gorm.io/driver/mysql"

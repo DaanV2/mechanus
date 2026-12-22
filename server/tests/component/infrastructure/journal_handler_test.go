@@ -38,7 +38,7 @@ var _ = Describe("JournalServiceHandler", func() {
 			"shared/video.mp4": {Data: []byte("video")},
 		}
 		handler = grpc.NewJournalServiceHandler(
-			application.NewJournalService(repositories.NewJournalRepository(db)),
+			application.NewJournalService(repositories.NewJournalRepository(db), repositories.NewUserRepository(db)),
 			grpc.NewCampaignServiceHandler(campaigns, application.NewUserService(userRepo)),
 			assets.NewStore(files),
 		)

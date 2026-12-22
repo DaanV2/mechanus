@@ -11,7 +11,7 @@ import (
 	. "github.com/onsi/gomega"
 
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
-	"github.com/DaanV2/mechanus/server/infrastructure/storage"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/keyvalue"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
 	usersv1 "github.com/DaanV2/mechanus/server/proto/users/v1"
 	util_test "github.com/DaanV2/mechanus/server/tests/util"
@@ -32,7 +32,7 @@ var _ = Describe("Authenticator", func() {
 	BeforeEach(func(setupCtx SpecContext) {
 		db := util_test.CreateDatabase(setupCtx)
 		jtiService = authentication.NewJTIService(db)
-		keyManager, err := authentication.NewKeyManager(storage.DBStorage[*authentication.KeyData](db))
+		keyManager, err := authentication.NewKeyManager(keyvalue.DBStorage[*authentication.KeyData](db))
 		Expect(err).ShouldNot(HaveOccurred())
 		jwtService = authentication.NewJWTService(jtiService, keyManager)
 

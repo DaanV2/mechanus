@@ -11,7 +11,7 @@ import (
 
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
-	"github.com/DaanV2/mechanus/server/infrastructure/storage"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/keyvalue"
 	util_test "github.com/DaanV2/mechanus/server/tests/util"
 )
 
@@ -33,7 +33,7 @@ var _ = Describe("JwtService", func() {
 
 		db = util_test.CreateDatabase(setupCtx)
 		jtiService = authentication.NewJTIService(db)
-		dbstore := storage.DBStorage[*authentication.KeyData](db)
+		dbstore := keyvalue.DBStorage[*authentication.KeyData](db)
 		keyManager, err = authentication.NewKeyManager(dbstore)
 		Expect(err).ShouldNot(HaveOccurred())
 

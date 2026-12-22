@@ -15,7 +15,7 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
-	"github.com/DaanV2/mechanus/server/infrastructure/storage"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/keyvalue"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/websocket"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xos"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
@@ -40,7 +40,7 @@ var _ = Describe("WebsocketHandler", func() {
 
 	BeforeEach(func(setupCtx SpecContext) {
 		db := util_test.CreateDatabase(setupCtx)
-		keyManager, err := authentication.NewKeyManager(storage.DBStorage[*authentication.KeyData](db))
+		keyManager, err := authentication.NewKeyManager(keyvalue.DBStorage[*authentication.KeyData](db))
 		Expect(err).ShouldNot(HaveOccurred())
 		jtiService = authentication.NewJTIService(db)
 		jwtService = authentication.NewJWTService(jtiService, keyManager)

@@ -69,7 +69,7 @@ Not covered by the framework: the Spotify OAuth flow on a LAN-only server is sti
 
 ## Storage layout
 
-`infrastructure/persistence/stores/scenestore` reads configuration with `infrastructure/config/configfile` and keeps state with the generic `infrastructure/storage` providers:
+`infrastructure/persistence/stores/scenestore` reads configuration with `infrastructure/config/configfile` and keeps state with the generic `infrastructure/persistence/stores/keyvalue` providers:
 
 | Data          | Provider                                     | Location                                  |
 | ------------- | -------------------------------------------- | ----------------------------------------- |
@@ -115,7 +115,7 @@ server/
     ├── outputs/screen/     Screen driver: ScreenInstruction → ScreenState on the device's screen, live token / camera moves; Controller for screen play actions
     ├── outputs/mqtt/       MQTT driver: CustomInstruction → retained envelope on the device's topic
     ├── persistence/stores/scenestore/  ConfigStore (file storage, written only by the editor), StateStore (database)
-    └── storage/            Generic file / database storage providers
+    └── persistence/stores/keyvalue/    Generic key-value storage in the database
 ```
 
 ## Extending

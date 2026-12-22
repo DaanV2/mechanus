@@ -7,15 +7,15 @@ import (
 	. "github.com/onsi/gomega"
 
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
-	"github.com/DaanV2/mechanus/server/infrastructure/storage"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/keyvalue"
 	util_test "github.com/DaanV2/mechanus/server/tests/util"
 )
 
 var _ = Describe("KeyManager", func() {
-	var provider storage.StorageProvider[*authentication.KeyData]
+	var provider keyvalue.StorageProvider[*authentication.KeyData]
 
 	BeforeEach(func(setupCtx SpecContext) {
-		provider = storage.DBStorage[*authentication.KeyData](util_test.CreateIntegrationDatabase(setupCtx))
+		provider = keyvalue.DBStorage[*authentication.KeyData](util_test.CreateIntegrationDatabase(setupCtx))
 	})
 
 	newManager := func() *authentication.KeyManager {

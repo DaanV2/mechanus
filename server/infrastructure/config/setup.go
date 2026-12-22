@@ -3,6 +3,7 @@ package config
 import (
 	"errors"
 
+	"github.com/DaanV2/mechanus/server/infrastructure/config/paths"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xio"
 	"github.com/charmbracelet/log"
 	"github.com/spf13/viper"
@@ -33,4 +34,11 @@ func SetupViper() {
 	for _, v := range cfgs {
 		viper.AddConfigPath(v)
 	}
+}
+
+// SetupFolders makes sure the folders of the app exist, looking one up creates it.
+func SetupFolders() {
+	_, _ = paths.GetAppConfigDir()
+	_, _ = paths.GetStateDir()
+	_, _ = paths.GetUserDataDir()
 }

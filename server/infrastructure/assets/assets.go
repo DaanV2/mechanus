@@ -17,12 +17,10 @@ import (
 	"time"
 
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/pkg/paths"
+	"github.com/DaanV2/mechanus/server/infrastructure/config/paths"
 )
 
 const (
-	// SharedPrefix marks an asset reference as pointing into the shared assets folder.
-	SharedPrefix = "shared:/"
 	// RoutePrefix is the URL path assets are served under.
 	RoutePrefix = "/assets/"
 	// VersionQuery is the query parameter holding the content hash.

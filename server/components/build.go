@@ -12,8 +12,8 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/lifecycle"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/screen"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/keyvalue"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
-	"github.com/DaanV2/mechanus/server/infrastructure/storage"
 	"github.com/DaanV2/mechanus/server/infrastructure/telemetry"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/cors"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
@@ -57,7 +57,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	userRepo := repositories.NewUserRepository(db)
 	campaignRepo := repositories.NewCampaignRepository(db)
 	jtiService := authentication.NewJTIService(db)
-	storageProvider := storage.DBStorage[*authentication.KeyData](db)
+	storageProvider := keyvalue.DBStorage[*authentication.KeyData](db)
 
 	// Service and Managers
 	keyManager, keyErr := authentication.NewKeyManager(storageProvider)
@@ -69,7 +69,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	userService := application.NewUserService(userRepo)
 	campaignService := application.NewCampaignService(campaignRepo)
 	characterService := application.NewCharacterService(repositories.NewCharacterRepository(db))
-	journalService := application.NewJournalService(repositories.NewJournalRepository(db))
+	journalService := application.NewJournalService(repositories.NewJournalRepository(db), userRepo)
 	inviteService := application.NewInviteService(repositories.NewInviteRepository(db), userService, campaignService, authCfg.InviteDuration)
 	screenManager := screens.NewScreenManager()
 	deviceService := application.NewDeviceService(repositories.NewDeviceRepository(db), jwtService, jtiService, screenManager)
