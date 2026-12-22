@@ -4,6 +4,7 @@
 
 - [ ] 1.1 Confirm why the admin page tests time out under load; verify with a test that interacts while the client's scripts are held back
 - [ ] 1.2 Keep controls unusable until the page works, or make the tests wait for that, depending on the cause; verify by running the Chromium tests five times, each on a fresh server
+- [ ] 1.3 Check whether the one-off Firefox failures of the token tests have this cause; verify by repeating them in Firefox and WebKit together on a fresh server
 
 ## 2. Login pages
 
