@@ -43,7 +43,7 @@ looks:
 | `name`  | yes      | Name of the token                                               |
 | `looks` | yes      | At least one look, each with its own `name`                     |
 | `asset` | yes      | Per look: the image. Shared tokens can only use `shared:/` ones |
-| `size`  |          | Per look: size in grid units. Default one cell                  |
+| `size`  |          | Per look: grid units, at most 20. Default one cell              |
 
 The GM view reports token files that can't be loaded. Changes show the next time the scene is activated. Entities that refer to a token that isn't there are drawn as placeholders.
 

@@ -2,6 +2,7 @@ package infrastructure_test
 
 import (
 	"context"
+	"math"
 	"testing/fstest"
 
 	"connectrpc.com/connect"
@@ -33,7 +34,7 @@ var _ = Describe("CharacterServiceHandler", func() {
 		handler = grpc.NewCharacterServiceHandler(
 			application.NewCharacterService(repositories.NewCharacterRepository(db)),
 			grpc.NewCampaignServiceHandler(campaigns, application.NewUserService(userRepo)),
-			assets.NewStore(fstest.MapFS{"shared/druid.png": {Data: []byte("druid")}, "shared/bear.png": {Data: []byte("bear")}, "shared/note.txt": {Data: []byte("note")}}),
+			assets.NewStore(fstest.MapFS{"shared/druid.png": {Data: []byte("druid")}, "shared/bear.png": {Data: []byte("bear")}, "shared/note.txt": {Data: []byte("note")}, "scenes/cave/secret.png": {Data: []byte("secret")}}),
 		)
 
 		alice, bob, gm, outsider = util_test.CreateUser(), util_test.CreateUser(), util_test.CreateGM(), util_test.CreateUser()
@@ -182,6 +183,9 @@ var _ = Describe("CharacterServiceHandler", func() {
 		Entry("an image that doesn't exist", []*campaignsv1.TokenLook{{Name: "a", Asset: "shared:/gone.png"}}),
 		Entry("a file that isn't an image", []*campaignsv1.TokenLook{{Name: "a", Asset: "shared:/note.txt"}}),
 		Entry("a reference outside the shared folder", []*campaignsv1.TokenLook{{Name: "a", Asset: "https://example.com/a.png"}}),
+		Entry("a path out of the shared folder", []*campaignsv1.TokenLook{{Name: "a", Asset: "shared:/../scenes/cave/secret.png"}}),
+		Entry("a size that is too large", []*campaignsv1.TokenLook{{Name: "a", Asset: "shared:/druid.png", Width: 21, Height: 1}}),
+		Entry("a size that is not a number", []*campaignsv1.TokenLook{{Name: "a", Asset: "shared:/druid.png", Width: math.NaN(), Height: 1}}),
 		Entry("two looks with one name", []*campaignsv1.TokenLook{druid, druid}),
 		Entry("a size without height", []*campaignsv1.TokenLook{{Name: "a", Asset: "shared:/druid.png", Width: 1}}),
 	)

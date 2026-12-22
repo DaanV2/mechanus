@@ -3,6 +3,7 @@ package scenes
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"strings"
 
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
@@ -11,6 +12,9 @@ import (
 // SharedAssetPrefix starts an asset reference into a shared folder. After a pack ID and [PackSeparator] it points
 // into the shared folder of that pack.
 const SharedAssetPrefix = "shared:/"
+
+// MaxLookSize is the largest width and height of a look, in grid units.
+const MaxLookSize = 20
 
 // ErrInvalidToken is returned for a token definition that can't be used.
 var ErrInvalidToken = errors.New("invalid token")
@@ -81,7 +85,7 @@ func ValidateLooks(looks []Look) error {
 		if l.Asset == "" {
 			return fmt.Errorf("%w: look %q: no asset", ErrInvalidToken, l.Name)
 		}
-		if err := validateSize(l.Size); err != nil {
+		if err := validateLookSize(l.Size); err != nil {
 			return fmt.Errorf("%w: look %q: %w", ErrInvalidToken, l.Name, err)
 		}
 	}
@@ -89,16 +93,30 @@ func ValidateLooks(looks []Look) error {
 	return nil
 }
 
+// validateLookSize is [validateSize] with a limit: players set the size of their characters' tokens.
+func validateLookSize(size *vectors.Vector2D) error {
+	if size != nil && !(size.X <= MaxLookSize && size.Y <= MaxLookSize) { // Not a >, so NaN is refused too
+		return fmt.Errorf("size must be at most %d, got %v x %v", MaxLookSize, size.X, size.Y)
+	}
+
+	return validateSize(size)
+}
+
 // IsSharedAsset reports whether ref points into a shared folder, the only art a token outside a scene can use.
 // A pack ID limits it to the shared folder of that pack.
 func IsSharedAsset(ref string) bool {
 	if pack, rest, ok := strings.Cut(ref, PackSeparator+SharedAssetPrefix); ok {
-		return ValidID(pack) && rest != ""
+		return ValidID(pack) && below(rest)
 	}
 
 	rest, ok := strings.CutPrefix(ref, SharedAssetPrefix)
 
-	return ok && rest != ""
+	return ok && below(rest)
+}
+
+// below reports whether a path stays inside the folder it starts in.
+func below(p string) bool {
+	return p != "." && fs.ValidPath(p)
 }
 
 // ValidateTokens checks the scene's own tokens and the way its entities refer to tokens.
