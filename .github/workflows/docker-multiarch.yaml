@@ -1,0 +1,49 @@
+name: 🐳 Docker multi-arch
+env:
+  FORCE_COLOR: true
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docker-multi-arch:
+    name: 🧩 amd64 + arm64
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📦 Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: ⚒️ Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: ⚒️ Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: 🛠️ Build
+        uses: docker/build-push-action@v7
+        with:
+          push: false
+          load: false
+          platforms: linux/amd64,linux/arm64
+          cache-from: type=gha,scope=multi-arch
+          # Only main writes the cache (see the default build above).
+          cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max,scope=multi-arch' || '' }}
+          tags: mechanus:multi-arch
+
+      - name: 🛠️ Load and run the arm64 image
+        uses: docker/build-push-action@v7
+        with:
+          push: false
+          load: true
+          platforms: linux/arm64
+          cache-from: type=gha,scope=multi-arch
+          tags: mechanus:arm64
+
+      - name: 🔥 Run arm64 image under QEMU
+        run: |
+          docker run --rm --platform linux/arm64 mechanus:arm64 /app/mechanus --help
+          docker image inspect mechanus:arm64 --format '{{.Architecture}}' | grep -x arm64

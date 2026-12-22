@@ -14,6 +14,51 @@ service CharacterService {
   rpc Rename(RenameCharacterRequest) returns (RenameCharacterResponse) {}
   // Delete a character, only available to its player, GMs and admins
   rpc Delete(DeleteCharacterRequest) returns (DeleteCharacterResponse) {}
+  // Replace the looks of the character's token, only available to its player, GMs and admins
+  rpc SetToken(SetCharacterTokenRequest) returns (SetCharacterTokenResponse) {}
+  // List the images uploaded for the character's token, only available to its player, GMs and admins.
+  // Images are uploaded with a POST to /api/assets/upload?character_id=<id>&path=<file name>
+  rpc ListImages(ListCharacterImagesRequest) returns (ListCharacterImagesResponse) {}
+  // Delete an image of the character, only available to its player, GMs and admins
+  rpc DeleteImage(DeleteCharacterImageRequest) returns (DeleteCharacterImageResponse) {}
+}
+
+message ListCharacterImagesRequest {
+  string id = 1; // The character UUID
+}
+
+message ListCharacterImagesResponse {
+  repeated CharacterImage images = 1;
+}
+
+message CharacterImage {
+  string name = 1; // The file name
+  string asset = 2; // What a look of the token refers to it with
+  string url = 3; // Where to load it from, relative to the server
+}
+
+message DeleteCharacterImageRequest {
+  string id = 1; // The character UUID
+  string name = 2; // The file name
+}
+
+message DeleteCharacterImageResponse {}
+
+message SetCharacterTokenRequest {
+  string id = 1; // The character UUID
+  repeated TokenLook looks = 2; // The first one is drawn unless another is chosen, none removes the token
+}
+
+message SetCharacterTokenResponse {
+  Character character = 1;
+}
+
+// One appearance of a token
+message TokenLook {
+  string name = 1; // Unique within the token
+  string asset = 2; // A shared image asset. A player only uses the images of the character, see ListImages
+  double width = 3; // Size in grid units, leave width and height at 0 for one cell
+  double height = 4;
 }
 
 message CreateCharacterRequest {
@@ -54,5 +99,6 @@ message Character {
   string name = 2; // The character name
   string campaign_id = 3; // The campaign the character is part of
   string owner_id = 4; // The player the character belongs to
-  bool can_manage = 5; // Whenever the calling user may rename and delete the character
+  bool can_manage = 5; // Whenever the calling user may rename, delete and set the token of the character
+  repeated TokenLook looks = 6; // The looks of the character's token, none without a token
 }

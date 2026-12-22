@@ -5,7 +5,6 @@ import (
 
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/pkg/must"
 )
 
 // ScreenState represents the complete state of a screen.
@@ -26,7 +25,8 @@ type ScreenState struct {
 func NewScreenState() *ScreenState {
 	return &ScreenState{
 		Environment: &Environment{
-			CurrentTime:     must.Do(time.Parse("15:04", "12:00")),
+			// Noon. The date does not matter, but has to be one a proto timestamp can hold
+			CurrentTime:     time.Date(1970, time.January, 1, 12, 0, 0, 0, time.UTC),
 			BackgroundColor: "#000000",
 			LightIntensity:  1,
 		},

@@ -32,9 +32,9 @@
         }
       ],
       "entities": [
-        { "entity": "barkeep", "asset": "tokens/barkeep.svg", "position": { "x": 11, "y": 2 } },
+        { "entity": "barkeep", "position": { "x": 11, "y": 2 } },
         { "entity": "hero", "position": { "x": 4, "y": 4 } },
-        { "entity": "spy", "asset": "tokens/spy.svg", "position": { "x": 5, "y": 7 } }
+        { "entity": "spy", "position": { "x": 5, "y": 7 } }
       ]
     }
   ],

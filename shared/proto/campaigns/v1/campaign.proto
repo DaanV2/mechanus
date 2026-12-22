@@ -16,7 +16,7 @@ service CampaignService {
   rpc List(ListCampaignsRequest) returns (ListCampaignsResponse) {}
   // Update the name and description of a campaign, only available to GMs, admins and the owner of the campaign
   rpc Update(UpdateCampaignRequest) returns (UpdateCampaignResponse) {}
-  // Delete a campaign, only available to admins and the owner of the campaign. The campaign is soft deleted
+  // Delete a campaign, only available to GMs, admins and the owner of the campaign. The campaign is soft deleted
   rpc Delete(DeleteCampaignRequest) returns (DeleteCampaignResponse) {}
   // List the players of a campaign, only available to GMs, admins and members of the campaign
   rpc ListPlayers(ListPlayersRequest) returns (ListPlayersResponse) {}

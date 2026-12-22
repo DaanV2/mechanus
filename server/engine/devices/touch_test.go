@@ -25,7 +25,7 @@ var _ = Describe("Touch settings", func() {
 			room := devices.NewRoom("room", "Room")
 			device.ID = "tv"
 			room.AddDevice(&device)
-			Expect(room.Validate()).To(MatchError(devices.ErrInvalidTouch))
+			Expect(room.CheckLoaded()).To(MatchError(devices.ErrInvalidTouch))
 		},
 		Entry("an unknown mode", devices.Device{Kind: devices.KindScreen, Touch: "drag"}),
 		Entry("control without anyone to act as", devices.Device{Kind: devices.KindScreen, Touch: devices.TouchControl}),

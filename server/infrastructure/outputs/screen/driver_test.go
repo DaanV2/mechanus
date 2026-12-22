@@ -27,9 +27,9 @@ const tavernMap = `{
 			"kind": "entities",
 			"instance_groups": [{"id": "barrels", "asset": "shared:/barrel.png", "instances": [{"x": 1, "y": 1}, {"x": 2, "y": 1, "rotation": 45}]}],
 			"entities": [
-				{"entity": "barkeep", "asset": "tokens/barkeep.png", "position": {"x": 4, "y": 5}, "size": {"x": 2, "y": 2}, "rotation": 90},
+				{"entity": "barkeep", "position": {"x": 4, "y": 5}, "rotation": 90},
 				{"entity": "hero", "position": {"x": 1, "y": 3}},
-				{"entity": "spy", "asset": "tokens/spy.png", "position": {"x": 6, "y": 1}}
+				{"entity": "spy", "position": {"x": 6, "y": 1}}
 			]
 		}
 	]
@@ -43,7 +43,9 @@ var _ = Describe("Driver", func() {
 	)
 
 	present := []scenes.Entity{
-		{ID: "barkeep", Kind: scenes.EntityNPC, Name: "Barkeep"},
+		{ID: "barkeep", Kind: scenes.EntityNPC, Name: "Barkeep", Art: &scenes.TokenArt{
+			Asset: "tokens/barkeep.png", Size: &vectors.Vector2D{X: 2, Y: 2}, Location: "tavern",
+		}},
 		{ID: "hero", Kind: scenes.EntityPlayer, Name: "Hero"},
 	}
 
@@ -70,8 +72,33 @@ var _ = Describe("Driver", func() {
 			"scenes/tavern/wall.png":             {Data: []byte("wall")},
 			"shared/rug.png":                     {Data: []byte("rug")},
 			"shared/barrel.png":                  {Data: []byte("barrel")},
+			"packs/goblins/shared/goblin.png":    {Data: []byte("goblin")},
 		}))
 	})
+
+	DescribeTable("resolves the art of a token where the token is from, not where the scene is",
+		func(art scenes.TokenArt, url string) {
+			st, err := driver.State(ref, &scenes.ScreenInstruction{
+				View:      scenes.ViewBattleMap,
+				Asset:     "maps/tavern.map.json",
+				Entities:  []scenes.Entity{{ID: "hero", Kind: scenes.EntityPlayer, Art: &art}, {ID: "wolf", Kind: scenes.EntityEnemy, Art: &art}},
+				Positions: map[string]vectors.Vector2D{"wolf": {X: 1, Y: 1}},
+			})
+			Expect(err).ToNot(HaveOccurred())
+
+			tokens := st.Layers[2].Entities
+			for _, id := range []string{"hero", "wolf"} {
+				if url == "" {
+					Expect(tokens[id].Asset).To(BeNil(), "%s is a placeholder", id)
+				} else {
+					Expect(tokens[id].Asset.Url).To(HavePrefix(url))
+				}
+			}
+		},
+		Entry("a pack's shared token", scenes.TokenArt{Asset: "shared:/goblin.png", Location: "goblins:"}, "/assets/packs/goblins/shared/goblin.png?v="),
+		Entry("the GM's own shared folder", scenes.TokenArt{Asset: "shared:/rug.png"}, "/assets/shared/rug.png?v="),
+		Entry("an image that is gone", scenes.TokenArt{Asset: "shared:/gone.png"}, ""),
+	)
 
 	battleMap := func() *state.ScreenState {
 		GinkgoHelper()

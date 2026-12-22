@@ -8,6 +8,7 @@ Milestone M3 (Live play on the battle map). A touch screen that moves tokens (`t
 
 - `touch_user` names the account by username
 - `touch_role: player` moves any token that some player controls
+- The room editor gets controls for the touch settings. It keeps them when saving, but can only be set in the room file
 
 Both are still to be decided, see design.md.
 

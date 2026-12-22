@@ -1,4 +1,4 @@
-import { flatItems, legacyRoute, routeOf, sections, type NavItem, type NavSection } from './nav.js';
+import { flatItems, redirects, routeOf, sections, type NavItem, type NavSection } from './nav.js';
 
 // The Markdown of docs/ sits one folder above this project; the docsMarkdown Vite plugin renders each file to HTML.
 const modules = import.meta.glob<{ default: string }>(
@@ -20,20 +20,14 @@ const pages: Page[] = sections.flatMap((section) =>
 /** The page at a route such as `get-started/docker`. */
 export const pageAt = (route: string) => pages.find((p) => p.route === route);
 
-/** The page a pre-site docs path such as `getting-started/docker` now lives at. */
-export function pageForLegacy(route: string) {
-  return pages.find((p) => p.item.source && legacyRoute(p.item.source) === route);
-}
+const moved = redirects();
 
-/** The routes rendered from Markdown, and the old routes that redirect to them. */
+/** The page an old path such as `getting-started/docker` now lives at. */
+export const pageForOldPath = (route: string) => moved.get(route);
+
+/** The routes rendered from Markdown, and the old routes that redirect. */
 export function allRoutes(): string[] {
-  const routes = pages.filter((p) => p.item.source).map((p) => p.route);
-  const legacy = pages
-    .filter((p) => p.item.source)
-    .map((p) => legacyRoute(p.item.source as string))
-    .filter((r) => !routes.includes(r));
-
-  return [...routes, ...legacy];
+  return [...pages.filter((p) => p.item.source).map((p) => p.route), ...moved.keys()];
 }
 
 export async function loadMarkdown(source: string): Promise<string> {

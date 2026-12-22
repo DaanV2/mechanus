@@ -128,7 +128,8 @@ func (s *SceneService) ActiveInfoBoard() *ActiveInfoBoard {
 	return result
 }
 
-// instructions returns the instructions of the scene, with the content of the info boards filled in.
+// instructions returns the instructions of the scene, with the content of the info boards and the art of
+// character tokens filled in.
 func (s *SceneService) instructions(scene *scenes.Scene) (scenes.Instructions, error) {
 	ins, err := scene.Instructions()
 	if err != nil {
@@ -136,6 +137,7 @@ func (s *SceneService) instructions(scene *scenes.Scene) (scenes.Instructions, e
 	}
 	for target := range ins.Screens {
 		screen := ins.Screens[target]
+		dressCharacters(screen.Entities, s.looks)
 		if screen.View == scenes.ViewBattleMap {
 			ruler := s.ruler
 			screen.Ruler = &ruler

@@ -53,6 +53,9 @@ const (
 	// SceneServiceSpawnEntityProcedure is the fully-qualified name of the SceneService's SpawnEntity
 	// RPC.
 	SceneServiceSpawnEntityProcedure = "/scenes.v1.SceneService/SpawnEntity"
+	// SceneServicePlaceCharacterProcedure is the fully-qualified name of the SceneService's
+	// PlaceCharacter RPC.
+	SceneServicePlaceCharacterProcedure = "/scenes.v1.SceneService/PlaceCharacter"
 	// SceneServiceRemoveEntityProcedure is the fully-qualified name of the SceneService's RemoveEntity
 	// RPC.
 	SceneServiceRemoveEntityProcedure = "/scenes.v1.SceneService/RemoveEntity"
@@ -103,6 +106,8 @@ type SceneServiceClient interface {
 	SetLayerGroupVisible(context.Context, *connect.Request[v1.SetLayerGroupVisibleRequest]) (*connect.Response[v1.SetLayerGroupVisibleResponse], error)
 	// Add an entity to the active scene during play
 	SpawnEntity(context.Context, *connect.Request[v1.SpawnEntityRequest]) (*connect.Response[v1.SpawnEntityResponse], error)
+	// Put a character on the map, with its token and controlled by its player
+	PlaceCharacter(context.Context, *connect.Request[v1.PlaceCharacterRequest]) (*connect.Response[v1.PlaceCharacterResponse], error)
 	// Remove an entity from the active scene (defeated, fled, ...)
 	RemoveEntity(context.Context, *connect.Request[v1.RemoveEntityRequest]) (*connect.Response[v1.RemoveEntityResponse], error)
 	// Move an entity of the active scene on the battle map
@@ -189,6 +194,12 @@ func NewSceneServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			connect.WithSchema(sceneServiceMethods.ByName("SpawnEntity")),
 			connect.WithClientOptions(opts...),
 		),
+		placeCharacter: connect.NewClient[v1.PlaceCharacterRequest, v1.PlaceCharacterResponse](
+			httpClient,
+			baseURL+SceneServicePlaceCharacterProcedure,
+			connect.WithSchema(sceneServiceMethods.ByName("PlaceCharacter")),
+			connect.WithClientOptions(opts...),
+		),
 		removeEntity: connect.NewClient[v1.RemoveEntityRequest, v1.RemoveEntityResponse](
 			httpClient,
 			baseURL+SceneServiceRemoveEntityProcedure,
@@ -268,6 +279,7 @@ type sceneServiceClient struct {
 	setEntityHidden      *connect.Client[v1.SetEntityHiddenRequest, v1.SetEntityHiddenResponse]
 	setLayerGroupVisible *connect.Client[v1.SetLayerGroupVisibleRequest, v1.SetLayerGroupVisibleResponse]
 	spawnEntity          *connect.Client[v1.SpawnEntityRequest, v1.SpawnEntityResponse]
+	placeCharacter       *connect.Client[v1.PlaceCharacterRequest, v1.PlaceCharacterResponse]
 	removeEntity         *connect.Client[v1.RemoveEntityRequest, v1.RemoveEntityResponse]
 	moveEntity           *connect.Client[v1.MoveEntityRequest, v1.MoveEntityResponse]
 	setEntityControllers *connect.Client[v1.SetEntityControllersRequest, v1.SetEntityControllersResponse]
@@ -319,6 +331,11 @@ func (c *sceneServiceClient) SetLayerGroupVisible(ctx context.Context, req *conn
 // SpawnEntity calls scenes.v1.SceneService.SpawnEntity.
 func (c *sceneServiceClient) SpawnEntity(ctx context.Context, req *connect.Request[v1.SpawnEntityRequest]) (*connect.Response[v1.SpawnEntityResponse], error) {
 	return c.spawnEntity.CallUnary(ctx, req)
+}
+
+// PlaceCharacter calls scenes.v1.SceneService.PlaceCharacter.
+func (c *sceneServiceClient) PlaceCharacter(ctx context.Context, req *connect.Request[v1.PlaceCharacterRequest]) (*connect.Response[v1.PlaceCharacterResponse], error) {
+	return c.placeCharacter.CallUnary(ctx, req)
 }
 
 // RemoveEntity calls scenes.v1.SceneService.RemoveEntity.
@@ -395,6 +412,8 @@ type SceneServiceHandler interface {
 	SetLayerGroupVisible(context.Context, *connect.Request[v1.SetLayerGroupVisibleRequest]) (*connect.Response[v1.SetLayerGroupVisibleResponse], error)
 	// Add an entity to the active scene during play
 	SpawnEntity(context.Context, *connect.Request[v1.SpawnEntityRequest]) (*connect.Response[v1.SpawnEntityResponse], error)
+	// Put a character on the map, with its token and controlled by its player
+	PlaceCharacter(context.Context, *connect.Request[v1.PlaceCharacterRequest]) (*connect.Response[v1.PlaceCharacterResponse], error)
 	// Remove an entity from the active scene (defeated, fled, ...)
 	RemoveEntity(context.Context, *connect.Request[v1.RemoveEntityRequest]) (*connect.Response[v1.RemoveEntityResponse], error)
 	// Move an entity of the active scene on the battle map
@@ -475,6 +494,12 @@ func NewSceneServiceHandler(svc SceneServiceHandler, opts ...connect.HandlerOpti
 		SceneServiceSpawnEntityProcedure,
 		svc.SpawnEntity,
 		connect.WithSchema(sceneServiceMethods.ByName("SpawnEntity")),
+		connect.WithHandlerOptions(opts...),
+	)
+	sceneServicePlaceCharacterHandler := connect.NewUnaryHandler(
+		SceneServicePlaceCharacterProcedure,
+		svc.PlaceCharacter,
+		connect.WithSchema(sceneServiceMethods.ByName("PlaceCharacter")),
 		connect.WithHandlerOptions(opts...),
 	)
 	sceneServiceRemoveEntityHandler := connect.NewUnaryHandler(
@@ -561,6 +586,8 @@ func NewSceneServiceHandler(svc SceneServiceHandler, opts ...connect.HandlerOpti
 			sceneServiceSetLayerGroupVisibleHandler.ServeHTTP(w, r)
 		case SceneServiceSpawnEntityProcedure:
 			sceneServiceSpawnEntityHandler.ServeHTTP(w, r)
+		case SceneServicePlaceCharacterProcedure:
+			sceneServicePlaceCharacterHandler.ServeHTTP(w, r)
 		case SceneServiceRemoveEntityProcedure:
 			sceneServiceRemoveEntityHandler.ServeHTTP(w, r)
 		case SceneServiceMoveEntityProcedure:
@@ -622,6 +649,10 @@ func (UnimplementedSceneServiceHandler) SetLayerGroupVisible(context.Context, *c
 
 func (UnimplementedSceneServiceHandler) SpawnEntity(context.Context, *connect.Request[v1.SpawnEntityRequest]) (*connect.Response[v1.SpawnEntityResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scenes.v1.SceneService.SpawnEntity is not implemented"))
+}
+
+func (UnimplementedSceneServiceHandler) PlaceCharacter(context.Context, *connect.Request[v1.PlaceCharacterRequest]) (*connect.Response[v1.PlaceCharacterResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scenes.v1.SceneService.PlaceCharacter is not implemented"))
 }
 
 func (UnimplementedSceneServiceHandler) RemoveEntity(context.Context, *connect.Request[v1.RemoveEntityRequest]) (*connect.Response[v1.RemoveEntityResponse], error) {

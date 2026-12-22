@@ -108,6 +108,8 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	// Info boards show the journal of the campaign, and follow its changes
 	sceneService.SetJournal(journalService)
 	journalService.SetListener(sceneService)
+	sceneService.SetCharacters(characterService)
+	characterService.SetListener(sceneService)
 	campaignService.SetJournalListener(sceneService)
 
 	// Servers
@@ -119,10 +121,12 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		Server:  serverCfg,
 		Tracing: tracingCfg,
 	}
+	campaignHandler := grpc.NewCampaignServiceHandler(campaignService, userService)
+	characterHandler := grpc.NewCharacterServiceHandler(characterService, campaignHandler, assetStore, assetManager)
 	routerSetup := &RouterSetup{
 		WebsocketHandler: websocketHandler,
 		Assets:           assetStore,
-		AssetUpload:      http.NewAssetUploadHandler(identities, assetManager),
+		AssetUpload:      http.NewAssetUploadHandler(identities, assetManager, characterHandler),
 		WebClient:        installWebClient(setupCtx, serverCfg.StaticFolder),
 		HealthChecker:    lfManager,
 		ReadyChecker:     lfManager,
@@ -132,14 +136,15 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 			&grpc.LoggingInterceptor{}, // After the authenticator, so failed calls are logged with who made them
 		},
 	}
-	campaignHandler := grpc.NewCampaignServiceHandler(campaignService, userService)
 	routerRpcs := &RouterRPCS{
 		Asset:     grpc.NewAssetServiceHandler(assetManager),
 		Campaign:  campaignHandler,
-		Character: grpc.NewCharacterServiceHandler(characterService, campaignHandler),
+		Character: characterHandler,
+		Token:     grpc.NewTokenServiceHandler(sceneConfigs, assetStore),
 		Journal:   grpc.NewJournalServiceHandler(journalService, campaignHandler, assetStore),
 		Login:     grpc.NewLoginServiceHandler(userService, jwtService, jtiService),
 		Scene:     grpc.NewSceneServiceHandler(sceneService, deviceMonitor, sceneConfigs, characterService, userService, campaignService),
+		Authoring: grpc.NewAuthoringServiceHandler(application.NewAuthoringService(sceneConfigs), sceneService, screenDriver),
 		User:      grpc.NewUserServiceHandler(userService, jtiService, grpc.UserServiceOptions{SignupEnabled: authCfg.SignupEnabled}),
 		Invite:    grpc.NewInviteServiceHandler(inviteService),
 		Device:    grpc.NewDeviceServiceHandler(identities, deviceService),

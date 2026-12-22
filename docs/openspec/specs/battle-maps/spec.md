@@ -35,11 +35,15 @@ The system SHALL NOT serve battle map files under `/assets/`; screens SHALL rece
 - **THEN** no screen receives that entity
 
 ### Requirement: Entity tokens
-The system SHALL draw entity tokens at the position from the map file, unless the scene state holds a moved position, which takes precedence.
+The system SHALL draw entity tokens at the position from the map file, unless the scene state holds a moved position, which takes precedence. The art and size SHALL come from the entity's token; an entity without one is drawn as a placeholder.
 
 #### Scenario: Token moved earlier
 - **WHEN** a scene is re-activated after a token was moved
 - **THEN** the token is drawn at its moved position
+
+#### Scenario: Same entity on two maps
+- **WHEN** two battle maps of a scene place the `druid` entity
+- **THEN** both draw it with the art and size of its token
 
 ### Requirement: Token moves, pan and zoom from screens
 The system SHALL accept token moves, pans and zooms from screens over the screen WebSocket, validate them server-side, and send the result to the screens of the scene without reloading the map. Of the logged-in users only GMs SHALL move the camera of a target. Paired devices SHALL be limited by their touch mode and the touch lock.

@@ -183,6 +183,22 @@
     await run(() => createSceneClient().reset({ sceneId }));
   }
 
+  // Place form: a character, with its token and controlled by its player
+  let placeId = $state('');
+  let placeX = $state(0);
+  let placeY = $state(0);
+
+  async function placeCharacter(event: SubmitEvent) {
+    event.preventDefault();
+    if (!placeId) return;
+    await run(() =>
+      createSceneClient().placeCharacter({
+        characterId: placeId,
+        position: { x: Number(placeX), y: Number(placeY) }
+      })
+    );
+  }
+
   // Spawn form: a new entity, by default hidden so the GM can place it before revealing it
   let spawnId = $state('');
   let spawnName = $state('');
@@ -251,7 +267,10 @@
         onchange={(event) => switchCampaign(event.currentTarget)}
       />
     </Label>
+    <Button size="sm" href="/views/game-master/scene">New scene</Button>
+    <Button size="sm" color="alternative" href="/views/game-master/room">Edit room</Button>
     <Button size="sm" color="alternative" href="/views/game-master/assets">Manage assets</Button>
+    <Button size="sm" color="alternative" href="/views/game-master/tokens">Manage tokens</Button>
   </div>
 </div>
 <Hr />
@@ -457,6 +476,31 @@
         </TableBody>
       </Table>
 
+      <form
+        class="mt-3 flex flex-wrap items-end gap-2"
+        aria-label="Place character"
+        onsubmit={placeCharacter}
+      >
+        <Label class="min-w-48 space-y-1">
+          <span>Character</span>
+          <Select
+            size="sm"
+            placeholder="Select a character"
+            items={characterItems.filter((item) => item.value !== '')}
+            bind:value={placeId}
+          />
+        </Label>
+        <Label class="w-20 space-y-1">
+          <span>Column</span>
+          <Input type="number" size="sm" step="any" bind:value={placeX} />
+        </Label>
+        <Label class="w-20 space-y-1">
+          <span>Row</span>
+          <Input type="number" size="sm" step="any" bind:value={placeY} />
+        </Label>
+        <Button type="submit" size="sm" disabled={busy || !placeId}>Place</Button>
+      </form>
+
       <form class="mt-3 flex flex-wrap items-end gap-2" aria-label="Spawn entity" onsubmit={spawn}>
         <Label class="space-y-1">
           <span>ID</span>
@@ -495,8 +539,10 @@
     <p class="text-muted p-4">Loading scenes...</p>
   {:else if scenes.length === 0}
     <p class="text-muted p-4">
-      No scenes configured yet. Add scene files to the <code>scenes</code> folder of the server's config
-      folder.
+      No scenes configured yet. Create one with New scene, or add scene files to the <code
+        >scenes</code
+      >
+      folder of the server's config folder.
     </p>
   {:else}
     <Fluid>
@@ -517,6 +563,12 @@
                 onclick={() => askReset(scene)}>Reset</Button
               >
             {/if}
+            <Button
+              size="sm"
+              color="alternative"
+              href={`/views/game-master/scene?id=${encodeURIComponent(scene.id)}`}
+              >{scene.pack ? 'View' : 'Edit'}</Button
+            >
             {#if scene.variants.length > 0}
               <span class="text-muted text-sm">{scene.variants.length} variant(s)</span>
             {/if}

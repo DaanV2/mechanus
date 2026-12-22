@@ -69,11 +69,11 @@ Every token contains:
 
 - `UserService.Create` requires the admin role unless `auth.signup-enabled` is on (the dev / test compose files turn it on).
 - Admins create accounts and change roles on the users page (`/users`).
-- Roles are one ranking, each including the ones below: `admin` > `operator` > `gm` > `user` > `viewer`. The `gm` role runs the game: the whole `SceneService`, `AssetService` and asset uploads, inviting players, seeing every campaign and editing it or its players (not deleting it), and opening every screen.
+- Roles are one ranking, each including the ones below: `admin` > `operator` > `gm` > `user` > `viewer`. The `gm` role runs the game: the whole `SceneService`, `AssetService` and asset uploads, inviting players, seeing every campaign, editing it or its players and deleting it, and opening every screen.
 - `InviteService` (GM) hands out single use invite links (`/users/signup?invite=<id>`, also shown as a QR code on `/users/invites`). The invite ID is a random UUID and the secret part of the link; an invite expires after the chosen duration (default `auth.invite-duration`, capped at 30 days) and can be revoked. An invite can name a campaign, which the new account joins on sign-up. Only admins list and revoke the invites of others. `InviteService.Check` and `InviteService.Accept` need no login: accepting creates an account with the `user` role and uses up the invite. The invite is claimed before the account is created, so concurrent accepts can't both succeed; when the account can't be created (username taken) the invite stays usable. Unknown, expired, used and revoked invites all give the same answer.
 - `UserService.ResetPassword` (admin) revokes every session of the user.
 - `UserService.ChangePassword` (the user, needs the current password) revokes every other session of the user, keeping the one that made the call.
-- `UserService.SetRoles` (admin) replaces a user's roles; an admin can't remove their own admin role.
+- `UserService.SetRoles` (admin) replaces a user's roles; an admin can't remove their own admin role, and the `device` role of paired devices can't be given to a user.
 - `LoginService.Login` locks a username out for 15 minutes after 5 failed attempts (in memory, per server), and compares against a dummy hash when the username doesn't exist, so an unknown username takes as long as a wrong password.
 
 ## RSA key management

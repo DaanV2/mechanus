@@ -25,6 +25,8 @@ var (
 	ErrWrongPassword = errors.New("current password is wrong")
 	// ErrNoRoles is returned when roles are set to an empty list.
 	ErrNoRoles = errors.New("a user needs atleast one role")
+	// ErrDeviceRole is returned when a user is given the role of paired devices.
+	ErrDeviceRole = errors.New("the device role can't be given to a user")
 	// ErrRemoveOwnAdmin is returned when an admin tries to remove their own admin role.
 	ErrRemoveOwnAdmin = errors.New("you can't remove your own admin role")
 )
@@ -277,6 +279,9 @@ func (u *UserServiceHandler) SetRoles(ctx context.Context, req *connect.Request[
 		role, perr := roles.ParseRole(r)
 		if perr != nil {
 			return nil, connect.NewError(connect.CodeInvalidArgument, perr)
+		}
+		if role == roles.Device {
+			return nil, connect.NewError(connect.CodeInvalidArgument, ErrDeviceRole)
 		}
 		if !slices.Contains(newRoles, role.String()) {
 			newRoles = append(newRoles, role.String())

@@ -3,13 +3,55 @@ package application
 import (
 	"context"
 
+	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
 )
 
 // CharacterService manages the characters of the campaigns.
 type CharacterService struct {
-	repo *repositories.CharacterRepository
+	repo     *repositories.CharacterRepository
+	listener CharacterListener
+}
+
+var _ CharacterLookReader = &CharacterService{}
+
+// CharacterListener is told when the token of a character changed.
+type CharacterListener interface {
+	CharacterTokenChanged(ctx context.Context, characterID string)
+}
+
+// SetListener registers who is told about changed tokens, to call before the service is used.
+func (s *CharacterService) SetListener(listener CharacterListener) {
+	s.listener = listener
+}
+
+// CharacterLooks implements [CharacterLookReader].
+func (s *CharacterService) CharacterLooks(ctx context.Context, id string) ([]scenes.Look, error) {
+	character, err := s.repo.Get(ctx, id)
+	if persistence.IsNotExist(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	return character.Looks, nil
+}
+
+// SetLooks replaces the looks of a character's token, none removes the token.
+func (s *CharacterService) SetLooks(ctx context.Context, id string, looks []scenes.Look) error {
+	return s.changed(ctx, id, s.repo.SetLooks(ctx, id, looks))
+}
+
+// changed tells the listener when a change of a token succeeded, and returns its error.
+func (s *CharacterService) changed(ctx context.Context, id string, err error) error {
+	if err == nil && s.listener != nil {
+		s.listener.CharacterTokenChanged(ctx, id)
+	}
+
+	return err
 }
 
 // NewCharacterService creates a new CharacterService.
@@ -39,5 +81,5 @@ func (s *CharacterService) Rename(ctx context.Context, id, name string) error {
 
 // Delete removes a character.
 func (s *CharacterService) Delete(ctx context.Context, id string) error {
-	return s.repo.Delete(ctx, id)
+	return s.changed(ctx, id, s.repo.Delete(ctx, id))
 }

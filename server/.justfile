@@ -94,6 +94,12 @@ checks: fix format build vet test format lint vulncheck documentation
 [group('script')]
 documentation:
   go run ./scripts/documentation
+  go tool go-document-it .
+
+# Fail when a markdown section generated from a Go comment is out of date (what CI runs)
+[group('script')]
+documentation-check:
+  go tool go-document-it --check .
 
 # Start the server
 [group('dev')]

@@ -72,9 +72,26 @@ func (d *Driver) Apply(ctx context.Context, scene scenes.Ref, _ string, device *
 	if ins.TouchLocked {
 		st.Touch = devices.TouchNone
 	}
+	warnMissingArt(ctx, scene.SceneID, device.ID, st, ins.Entities)
 	d.screens.GetOrCreate(device.ID).SetState(ctx, st)
 
 	return nil
+}
+
+// warnMissingArt logs the tokens drawn as a placeholder while they have art.
+func warnMissingArt(ctx context.Context, sceneID, deviceID string, st *state.ScreenState, entities []scenes.Entity) {
+	for i := range entities {
+		e := &entities[i]
+		if e.Art == nil {
+			continue
+		}
+		for _, layer := range st.Layers {
+			if token, ok := layer.Entities[e.ID]; ok && token.Asset == nil {
+				ControllerLogger.From(ctx, "sceneId", sceneID, "deviceId", deviceID, "entityId", e.ID, "asset", e.Art.Asset).
+					Warn("token drawn as a placeholder, its image is not available")
+			}
+		}
+	}
 }
 
 // CheckDevice implements application.DeviceChecker: a screen device can be reached while it has
@@ -199,7 +216,7 @@ func (d *Driver) applyBattleMap(st *state.ScreenState, sceneID string, ins *scen
 		present[ins.Entities[i].ID] = &ins.Entities[i]
 	}
 
-	unplaced := unplacedTokens(m, ins)
+	unplaced := d.unplacedTokens(m, ins)
 	for i := range m.Layers {
 		if !layerShown(&m.Layers[i], ins.LayerGroups) {
 			continue
@@ -240,9 +257,22 @@ func layerShown(l *scenes.MapLayer, chosen map[string]bool) bool {
 // that were given a position during play.
 const PlayLayerID = "play"
 
-// unplacedTokens returns placeholder tokens of the visible entities the map doesn't place but that have
+// dress gives a token the size and image of its art, without art it is a placeholder of one cell. Art that can't
+// be loaded is left out: one token must not keep the whole map from the screen.
+func (d *Driver) dress(token *state.Entity, art *scenes.TokenArt) {
+	token.Size = vectors.Vector2D{X: 1, Y: 1}
+	if art == nil {
+		return
+	}
+	token.Size = cellsOrOne(art.Size)
+	if asset, err := d.asset(art.Location, art.Asset); err == nil {
+		token.Asset = asset
+	}
+}
+
+// unplacedTokens returns tokens of the visible entities the map doesn't place but that have
 // a position in the state, nil when there are none.
-func unplacedTokens(m *scenes.BattleMap, ins *scenes.ScreenInstruction) map[string]*state.Entity {
+func (d *Driver) unplacedTokens(m *scenes.BattleMap, ins *scenes.ScreenInstruction) map[string]*state.Entity {
 	placed := map[string]bool{}
 	for i := range m.Layers {
 		for _, e := range m.Layers[i].Entities {
@@ -251,7 +281,8 @@ func unplacedTokens(m *scenes.BattleMap, ins *scenes.ScreenInstruction) map[stri
 	}
 
 	var result map[string]*state.Entity
-	for _, e := range ins.Entities {
+	for i := range ins.Entities {
+		e := &ins.Entities[i]
 		pos, ok := ins.Positions[e.ID]
 		if !ok || placed[e.ID] {
 			continue
@@ -264,9 +295,9 @@ func unplacedTokens(m *scenes.BattleMap, ins *scenes.ScreenInstruction) map[stri
 			Name:     e.Name,
 			Kind:     e.Kind,
 			Position: pos,
-			Size:     vectors.Vector2D{X: 1, Y: 1},
 			AboveFog: len(e.ControlledBy) > 0,
 		}
+		d.dress(result[e.ID], e.Art)
 	}
 
 	return result
@@ -371,20 +402,13 @@ func (d *Driver) layer(sceneID string, l *scenes.MapLayer, present map[string]*s
 			Name:     entity.Name,
 			Kind:     entity.Kind,
 			Position: placed.Position,
-			Size:     cellsOrOne(placed.Size),
 			AboveFog: len(entity.ControlledBy) > 0,
 			Rotation: placed.Rotation,
 		}
 		if pos, ok := positions[entity.ID]; ok {
 			token.Position = pos
 		}
-		if placed.Asset != "" {
-			asset, err := d.asset(sceneID, placed.Asset)
-			if err != nil {
-				return nil, fmt.Errorf("entity %q: %w", placed.Entity, err)
-			}
-			token.Asset = asset
-		}
+		d.dress(token, entity.Art)
 		result.Entities[entity.ID] = token
 	}
 

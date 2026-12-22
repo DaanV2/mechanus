@@ -1,0 +1,109 @@
+name: 🔀 Changes
+
+on:
+  workflow_call:
+    outputs:
+      workflows: { value: "${{ jobs.changes.outputs.workflows }}" }
+      proto: { value: "${{ jobs.changes.outputs.proto }}" }
+      server: { value: "${{ jobs.changes.outputs.server }}" }
+      client: { value: "${{ jobs.changes.outputs.client }}" }
+      docker: { value: "${{ jobs.changes.outputs.docker }}" }
+      multiarch: { value: "${{ jobs.changes.outputs.multiarch }}" }
+      e2e: { value: "${{ jobs.changes.outputs.e2e }}" }
+      release: { value: "${{ jobs.changes.outputs.release }}" }
+      openspec: { value: "${{ jobs.changes.outputs.openspec }}" }
+      docs: { value: "${{ jobs.changes.outputs.docs }}" }
+      godeps: { value: "${{ jobs.changes.outputs.godeps }}" }
+      npmdeps: { value: "${{ jobs.changes.outputs.npmdeps }}" }
+      image: { value: "${{ jobs.changes.outputs.image }}" }
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: 🔀 Detect changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      workflows: ${{ steps.areas.outputs.workflows }}
+      proto: ${{ steps.areas.outputs.proto }}
+      server: ${{ steps.areas.outputs.server }}
+      client: ${{ steps.areas.outputs.client }}
+      docker: ${{ steps.areas.outputs.docker }}
+      multiarch: ${{ steps.areas.outputs.multiarch }}
+      e2e: ${{ steps.areas.outputs.e2e }}
+      release: ${{ steps.areas.outputs.release }}
+      openspec: ${{ steps.areas.outputs.openspec }}
+      docs: ${{ steps.areas.outputs.docs }}
+      godeps: ${{ steps.areas.outputs.godeps }}
+      npmdeps: ${{ steps.areas.outputs.npmdeps }}
+      image: ${{ steps.areas.outputs.image }}
+    steps:
+      # Anything that goes wrong here, or an event without a list of files, runs everything.
+      - name: 🔀 Map changed files to areas
+        id: areas
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+          PR_FILES: ${{ github.event.pull_request.changed_files }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          everything=false
+          names='.filename, .previous_filename // empty'
+          if [[ "$EVENT" == "pull_request" ]] && ((PR_FILES < 3000)); then # the API lists no more
+            gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" \
+              --jq ".[] | $names" > changed.txt || everything=true
+          elif [[ "$EVENT" == "push" ]]; then
+            gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$GITHUB_SHA" \
+              --jq ".files[] | $names" > changed.txt || everything=true
+            (($(wc -l < changed.txt) < 300)) || everything=true # the API lists no more
+          else
+            everything=true
+          fi
+          touch changed.txt
+
+          areas=(workflows proto server client docker multiarch e2e release openspec docs godeps npmdeps image)
+          declare -A on
+          for area in "${areas[@]}"; do on[$area]=false; done
+
+          mark() { for area in "$@"; do on[$area]=true; done; }
+          # godeps, npmdeps and image (the Dockerfile) only matter for refreshing caches on main
+          all() { mark workflows proto server client docker multiarch e2e release openspec docs; }
+
+          if [[ "$everything" == "true" ]]; then all; fi
+
+          while IFS= read -r path; do
+            [[ -z "$path" ]] && continue
+
+            # Dependencies and cross-folder reads, on top of the area the file is in
+            case "$path" in
+              server/go.mod | server/go.sum) mark godeps multiarch proto docs ;;
+              client/package.json | client/package-lock.json) mark npmdeps multiarch ;;
+              Dockerfile | .dockerignore) mark image ;;
+              server/proto/* | client/src/proto/*) mark proto ;;
+              server/*.go) mark docs ;; # sections of docs/ and the schema come from it
+              docs/examples/*) mark server docker e2e ;; # read by a server test, mounted by the e2e tests
+            esac
+
+            # A path that is not listed runs everything
+            case "$path" in
+              .github/workflows/* | .github/actions/* | .justfile) all ;;
+              CLAUDE.md | AGENTS.md | .claude/* | .agents/* | .vscode/* | .github/* | docker/*) ;;
+              docker-compose.yaml | .gitignore | .gitattributes | .editorconfig) ;;
+              shared/proto/* | buf*.yaml) mark proto server client docker e2e release ;;
+              server/* | go.work*) mark server docker e2e release ;;
+              client/*) mark client docker e2e release ;;
+              tests/*) mark docker e2e ;;
+              Dockerfile | .dockerignore) mark docker multiarch e2e ;;
+              .goreleaser.yaml | LICENSE | README.md) mark release ;;
+              docs/openspec/*) mark openspec ;;
+              docs/*) mark docs ;;
+              *) all ;;
+            esac
+          done < changed.txt
+
+          for area in "${areas[@]}"; do echo "$area=${on[$area]}"; done | tee -a "$GITHUB_OUTPUT"

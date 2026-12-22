@@ -25,6 +25,7 @@ import (
 	"github.com/DaanV2/mechanus/server/proto/campaigns/v1/campaignsv1connect"
 	"github.com/DaanV2/mechanus/server/proto/devices/v1/devicesv1connect"
 	"github.com/DaanV2/mechanus/server/proto/scenes/v1/scenesv1connect"
+	"github.com/DaanV2/mechanus/server/proto/tokens/v1/tokensv1connect"
 	"github.com/DaanV2/mechanus/server/proto/users/v1/usersv1connect"
 )
 
@@ -56,11 +57,13 @@ type RouterSetup struct {
 // RouterRPCS contains the gRPC service handlers for the router.
 type RouterRPCS struct {
 	Asset     assetsv1connect.AssetServiceHandler
+	Token     tokensv1connect.TokenServiceHandler
 	Campaign  campaignsv1connect.CampaignServiceHandler
 	Character campaignsv1connect.CharacterServiceHandler
 	Journal   campaignsv1connect.JournalServiceHandler
 	Login     usersv1connect.LoginServiceHandler
 	Scene     scenesv1connect.SceneServiceHandler
+	Authoring scenesv1connect.AuthoringServiceHandler
 	User      usersv1connect.UserServiceHandler
 	Invite    usersv1connect.InviteServiceHandler
 	Device    devicesv1connect.DeviceServiceHandler
@@ -84,11 +87,13 @@ func CreateRouter(setup *RouterSetup, rpcs *RouterRPCS, cfgs RouterConfig) (goht
 
 	reflecter := grpcreflect.NewStaticReflector(
 		assetsv1connect.AssetServiceName,
+		tokensv1connect.TokenServiceName,
 		campaignsv1connect.CampaignServiceName,
 		campaignsv1connect.CharacterServiceName,
 		campaignsv1connect.JournalServiceName,
 		usersv1connect.LoginServiceName,
 		scenesv1connect.SceneServiceName,
+		scenesv1connect.AuthoringServiceName,
 		usersv1connect.UserServiceName,
 		usersv1connect.InviteServiceName,
 		devicesv1connect.DeviceServiceName,
@@ -104,11 +109,13 @@ func CreateRouter(setup *RouterSetup, rpcs *RouterRPCS, cfgs RouterConfig) (goht
 	router := routers.CreateRouter(
 		// gRPC
 		routers.WithGrpcRoute(assetsv1connect.NewAssetServiceHandler, rpcs.Asset, grpcOpts),
+		routers.WithGrpcRoute(tokensv1connect.NewTokenServiceHandler, rpcs.Token, grpcOpts),
 		routers.WithGrpcRoute(campaignsv1connect.NewCampaignServiceHandler, rpcs.Campaign, grpcOpts),
 		routers.WithGrpcRoute(campaignsv1connect.NewCharacterServiceHandler, rpcs.Character, grpcOpts),
 		routers.WithGrpcRoute(campaignsv1connect.NewJournalServiceHandler, rpcs.Journal, grpcOpts),
 		routers.WithGrpcRoute(usersv1connect.NewLoginServiceHandler, rpcs.Login, grpcOpts),
 		routers.WithGrpcRoute(scenesv1connect.NewSceneServiceHandler, rpcs.Scene, grpcOpts),
+		routers.WithGrpcRoute(scenesv1connect.NewAuthoringServiceHandler, rpcs.Authoring, grpcOpts),
 		routers.WithGrpcRoute(usersv1connect.NewUserServiceHandler, rpcs.User, grpcOpts),
 		routers.WithGrpcRoute(usersv1connect.NewInviteServiceHandler, rpcs.Invite, grpcOpts),
 		routers.WithGrpcRoute(devicesv1connect.NewDeviceServiceHandler, rpcs.Device, grpcOpts),

@@ -2,11 +2,12 @@ version: v2
 clean: true
 plugins:
   # Server
-  - local: protoc-gen-go
+  # go tool: the versions pinned in server/go.mod, which CI checks the generated code against
+  - local: [go, tool, protoc-gen-go]
     out: server/proto
     opt:
       - paths=source_relative
-  - local: protoc-gen-connect-go
+  - local: [go, tool, protoc-gen-connect-go]
     out: server/proto
     opt:
       - paths=source_relative

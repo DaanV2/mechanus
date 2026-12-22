@@ -173,6 +173,29 @@ func (s *State) CheckControl(userID, entityID string) error {
 	return nil
 }
 
+// ErrCharacterPlaced is returned when a character that is in the scene already is placed again.
+var ErrCharacterPlaced = errors.New("the character is on the map already")
+
+// CharacterEntityID is the ID of the entity a character is placed as.
+func CharacterEntityID(characterID string) string {
+	return "character-" + characterID
+}
+
+// Place adds a character to the scene: an entity with the character's token that its player controls. A character
+// is in a scene once, see [Scene.HasCharacter]. One that was removed is added anew.
+func (s *State) Place(characterID, ownerID, name string) (string, error) {
+	id := CharacterEntityID(characterID)
+	if es, ok := s.Entities[id]; ok && es.Removed {
+		delete(s.Entities, id)
+		s.Spawned = slices.DeleteFunc(s.Spawned, func(e Entity) bool { return e.ID == id })
+	}
+	if err := s.Spawn(&Entity{ID: id, Kind: EntityPlayer, Name: name, CharacterToken: characterID}); err != nil {
+		return "", err
+	}
+
+	return id, s.SetCharacter(id, characterID, ownerID)
+}
+
 // Remove marks an entity as no longer present.
 func (s *State) Remove(entityID string) error {
 	es, ok := s.Entities[entityID]
@@ -248,11 +271,18 @@ func (s *State) sync(cfg *Config) {
 	if s.Entities == nil {
 		s.Entities = map[string]EntityState{}
 	}
-	for _, e := range cfg.Entities {
-		if _, ok := s.Entities[e.ID]; !ok {
+	for i := range cfg.Entities {
+		if e := &cfg.Entities[i]; !s.has(e.ID) {
 			s.Entities[e.ID] = EntityState{Hidden: e.Hidden}
 		}
 	}
+}
+
+// has reports whether there is state for the entity.
+func (s *State) has(entityID string) bool {
+	_, ok := s.Entities[entityID]
+
+	return ok
 }
 
 // ValidatePosition checks a position is finite and no further than [MaxCoordinate] from the origin.

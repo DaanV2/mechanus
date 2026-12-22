@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { defineBddProject } from "playwright-bdd";
 
 const CI = process.env.CI === "true" || false;
 
@@ -6,7 +7,7 @@ const CI = process.env.CI === "true" || false;
  * See https://playwright.dev/docs/test-configuration.
  */
 const config = defineConfig({
-  testDir: "./tests",
+  testDir: "./browser",
   /* Run tests in files in parallel */
   fullyParallel: true,
   workers: "100%",
@@ -25,12 +26,19 @@ const config = defineConfig({
     // to access services running on the host machine
     baseURL: process.env.BASE_URL ?? "http://localhost:8080",
     // headless: false,
-
-    ...devices["Pixel 5"],
   },
 
   /* Configure projects for major browsers */
   projects: [
+    // The business rules, written as Gherkin scenarios in ./business-rules. They only call the API, so this project
+    // has no browser or device settings and runs once. The projects below are the browser tests in ./browser
+    {
+      ...defineBddProject({
+        name: "business-rules",
+        features: "business-rules/features/**/*.feature",
+        steps: "business-rules/steps/**/*.ts",
+      }),
+    },
     {
       testMatch: ["browsers/chromium/**", "general/**"],
       name: "Desktop Chromium",
@@ -63,13 +71,11 @@ const config = defineConfig({
     {
       testMatch: ["devices/pixel/**", "general/**"],
       name: "Mobile Chrome",
-      dependencies: ["Desktop Chromium"],
       use: { ...devices["Pixel 5"] },
     },
     {
       testMatch: ["devices/iphone/**", "general/**"],
       name: "Mobile Safari",
-      dependencies: ["Desktop Webkit"],
       use: { ...devices["iPhone 12"] },
     },
   ],

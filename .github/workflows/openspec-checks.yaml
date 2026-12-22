@@ -5,20 +5,8 @@ env:
   # Pinned so a new OpenSpec release can't break CI unannounced; bump together with `just spec skills`.
   OPENSPEC_VERSION: 2.1.0
 
-# Standalone (not part of checks.yaml): only runs when the specs or this workflow change.
 on:
-  pull_request:
-    branches:
-      - main
-    paths:
-      - docs/openspec/**
-      - .github/workflows/openspec-checks.yaml
-  push:
-    branches:
-      - main
-    paths:
-      - docs/openspec/**
-      - .github/workflows/openspec-checks.yaml
+  workflow_call:
   workflow_dispatch:
 
 permissions:

@@ -24,6 +24,8 @@ service SceneService {
   rpc SetLayerGroupVisible(SetLayerGroupVisibleRequest) returns (SetLayerGroupVisibleResponse) {}
   // Add an entity to the active scene during play
   rpc SpawnEntity(SpawnEntityRequest) returns (SpawnEntityResponse) {}
+  // Put a character on the map, with its token and controlled by its player
+  rpc PlaceCharacter(PlaceCharacterRequest) returns (PlaceCharacterResponse) {}
   // Remove an entity from the active scene (defeated, fled, ...)
   rpc RemoveEntity(RemoveEntityRequest) returns (RemoveEntityResponse) {}
   // Move an entity of the active scene on the battle map
@@ -164,6 +166,16 @@ message SpawnEntityRequest {
 }
 
 message SpawnEntityResponse {
+  ActiveScene active = 1;
+  repeated string device_errors = 2; // Devices that could not be instructed; the change happened regardless
+}
+
+message PlaceCharacterRequest {
+  string character_id = 1; // The character UUID
+  Position position = 2; // Where to put it on the battle map
+}
+
+message PlaceCharacterResponse {
   ActiveScene active = 1;
   repeated string device_errors = 2; // Devices that could not be instructed; the change happened regardless
 }

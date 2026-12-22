@@ -61,7 +61,7 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 **Goal**: a GM can create and edit scenes, variants and the room setup from the app, and import existing maps, without touching JSON files.
 
-- [`add-scene-editor`](./changes/add-scene-editor/): scene and room editors, preview
+- [`extend-scene-editor`](./changes/extend-scene-editor/): the rest of the scene file in the editor, delete, asset picker
 - [`add-map-import`](./changes/add-map-import/): Universal VTT and Dungeondraft (texture port, layers over shared textures)
 
 ### M3 — Live play on the battle map
@@ -72,8 +72,7 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 - [`add-player-view`](./changes/add-player-view/)
 - [`refine-touch-accounts`](./changes/refine-touch-accounts/): open questions on who a `control` touch screen acts as
 - [`add-character-portraits`](./changes/add-character-portraits/): GM-chosen character art over any view
-- [`add-token-definitions`](./changes/add-token-definitions/): reusable tokens with looks: shared, per character or per scene
-- [`add-token-art`](./changes/add-token-art/): change a token's art during play, after `add-token-definitions`
+- [`add-token-art`](./changes/add-token-art/): change a token's art during play
 
 ### M4 — The room comes alive
 
@@ -96,13 +95,11 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 - [`add-client-server-discovery`](./changes/add-client-server-discovery/)
 - [`add-user-documentation`](./changes/add-user-documentation/)
-- [`docs-site`](./changes/docs-site/): GitHub Pages docs site (SvelteKit), docs reorganised by audience, `config schema` command and config builder
 
 ### Parking lot
 
 Changes that don't belong to a milestone yet.
 
-- [`widen-gm-access`](./changes/widen-gm-access/): GMs delete any campaign, client role checks follow the hierarchy, `device` not assignable
 - [`add-map-walls-and-lights`](./changes/add-map-walls-and-lights/): wall, door and light layers, kept when importing maps; waits on a feature that uses them
 - [`add-terrain-blending`](./changes/add-terrain-blending/): blend the edges between terrain textures of imported Dungeondraft maps
 - [`improve-dungeondraft-render`](./changes/improve-dungeondraft-render/): cave, tiles, paths, water, texts and shadows when importing Dungeondraft maps
@@ -110,7 +107,7 @@ Changes that don't belong to a milestone yet.
 - [`fix-client-startup-races`](./changes/fix-client-startup-races/): input lost before the client has started, login pages ignore the refresh token
 - [`fix-known-small-issues`](./changes/fix-known-small-issues/): concurrent writes on SQLite fail, the client only works on port 8080
 - [`extend-observability`](./changes/extend-observability/): own metrics and a dashboard, tests that fail on browser errors, one user key in the logs
-- [`speed-up-ci`](./changes/speed-up-ci/): Playwright and arm64 image build times
+- [`speed-up-ci`](./changes/speed-up-ci/): CI redesign: one required PR gate, jobs run by changed path, faster Playwright and image builds
 - [`push-device-statuses`](./changes/push-device-statuses/): push device status changes to the GM view instead of polling
 - [`add-custom-overlay`](./changes/add-custom-overlay/): draw `custom` overlays on screens
 - [`add-hue-light-driver`](./changes/add-hue-light-driver/), [`add-home-assistant-light-driver`](./changes/add-home-assistant-light-driver/), [`add-matter-light-driver`](./changes/add-matter-light-driver/): native light integrations, moved out of M4 to be built later

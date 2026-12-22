@@ -57,8 +57,8 @@ func (d *Device) ValidateTouch() error {
 	return nil
 }
 
-// Validate checks the settings of the room's devices.
-func (r *Room) Validate() error {
+// CheckLoaded checks what must be right for a room file to be played with: the devices' touch settings.
+func (r *Room) CheckLoaded() error {
 	for _, id := range slices.Sorted(maps.Keys(r.Devices)) {
 		device := r.Devices[id]
 		if device == nil {

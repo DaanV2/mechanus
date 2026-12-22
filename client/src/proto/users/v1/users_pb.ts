@@ -328,7 +328,7 @@ export const UserService: GenService<{
     output: typeof ChangePasswordResponseSchema;
   },
   /**
-   * Replace the roles of a user, requires the admin role.
+   * Replace the roles of a user, requires the admin role. The device role can't be given to a user.
    * Existing access tokens keep the old roles until they are refreshed.
    *
    * @generated from rpc users.v1.UserService.SetRoles

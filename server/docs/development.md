@@ -13,6 +13,8 @@ just lint            # golangci-lint --fix
 just format          # go fmt ./...
 just generate        # go generate ./...
 just start-server    # go run main.go server
+just documentation   # settings reference + docs sections generated from Go comments
+just documentation-check  # fail on a stale generated section, see ../../docs/development.md
 just checks          # build + test + format + lint + documentation
 ```
 

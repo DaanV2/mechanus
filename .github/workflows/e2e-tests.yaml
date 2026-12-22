@@ -1,0 +1,109 @@
+name: 🎭 E2E tests
+on:
+  workflow_call:
+  workflow_dispatch:
+env:
+  CI: "true"
+  FORCE_COLOR: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Needs the `docker-image` artifact of docker-checks.yaml from the same run.
+  test:
+    name: 🎭 Shard ${{ matrix.shard }}/3
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3] # each shard has its own server
+    env:
+      # One backend is enough here: the server's integration tests (server/tests/integration) cover
+      # what differs per database, on sqlite and postgres. SQLite is the default in production.
+      DB_BACKEND: sqlite
+    steps:
+      - name: 📦 Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: ⚒️ Setup Project
+        uses: ./.github/actions/setup-node
+        with:
+          directory: tests
+          browsers: chromium firefox webkit
+
+      - name: ⚒️ Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: 📥 Download Docker image artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: docker-image
+          path: /tmp
+
+      - name: 🐋 Load Docker image
+        run: gunzip < /tmp/mechanus.tar.gz | docker load
+
+      - name: 🐋 Start server
+        working-directory: tests
+        run: make server
+
+      - name: 🎭 Run Playwright tests
+        working-directory: tests
+        # bddgen writes the tests of the business-rules feature files, as `npm run test` does
+        run: |
+          npx bddgen
+          npx playwright test --shard=${{ matrix.shard }}/3 --reporter=blob,list,github
+
+      - name: ✒️ export server logs
+        if: ${{ !cancelled() }}
+        working-directory: tests
+        run: make server-logs
+
+      - name: 📤 Upload test results
+        uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: blob-report-${{ matrix.shard }}
+          path: tests/blob-report/
+          retention-days: 1
+
+      - name: 📤 Upload server logs
+        uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: server-logs-${{ matrix.shard }}
+          path: tests/playwright-report/server/
+          retention-days: 5
+
+  report:
+    name: 🎭 Merge report
+    needs: test
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📦 Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: ⚒️ Setup Project
+        uses: ./.github/actions/setup-node
+        with:
+          directory: tests
+
+      - name: 📥 Download test results
+        uses: actions/download-artifact@v8
+        with:
+          pattern: blob-report-*
+          path: tests/all-blob-reports
+          merge-multiple: true
+
+      - name: 📝 Merge into one HTML report
+        working-directory: tests
+        run: npx playwright merge-reports --reporter=html ./all-blob-reports
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: tests/playwright-report/
+          retention-days: 5

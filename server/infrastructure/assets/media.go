@@ -34,3 +34,10 @@ func mediaType(p string) string {
 
 	return mime.TypeByExtension(ext)
 }
+
+// IsImage reports whether a file name is that of an image screens can show.
+func IsImage(name string) bool {
+	t, ok := mediaTypes[strings.ToLower(path.Ext(name))]
+
+	return ok && strings.HasPrefix(t, "image/")
+}

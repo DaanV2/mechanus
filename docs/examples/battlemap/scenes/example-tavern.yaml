@@ -5,9 +5,15 @@ id: example-tavern
 name: Example tavern
 description: A small battle map to develop against, see docs/configuration/battle-maps.md
 entities:
-  - { id: barkeep, kind: npc, name: Barkeep }
+  - { id: barkeep, kind: npc, name: Barkeep, token: barkeep }
   - { id: hero, kind: player, name: Hero }
-  - { id: spy, kind: enemy, name: Spy, hidden: true }
+  - { id: spy, kind: enemy, name: Spy, hidden: true, token: people/spy }
+tokens:
+  # A token of this scene only. people/spy is a shared one, see tokens/people/spy.yaml
+  - id: barkeep
+    name: Barkeep
+    looks:
+      - { name: normal, asset: tokens/barkeep.svg }
 instructions:
   screens:
     table:

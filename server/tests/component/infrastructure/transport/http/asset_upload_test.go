@@ -2,6 +2,7 @@ package http_test
 
 import (
 	"context"
+	"errors"
 	"io/fs"
 	"net/http"
 	"net/http/httptest"
@@ -10,6 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"connectrpc.com/connect"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
@@ -28,9 +30,10 @@ var _ = Describe("AssetUploadHandler", func() {
 	const maxSize = 64
 
 	var (
-		jwts    *authentication.JWTService
-		handler *mhttp.AssetUploadHandler
-		dir     string
+		characters *fakeCharacters
+		jwts       *authentication.JWTService
+		handler    *mhttp.AssetUploadHandler
+		dir        string
 	)
 
 	BeforeEach(func(setupCtx SpecContext) {
@@ -42,7 +45,8 @@ var _ = Describe("AssetUploadHandler", func() {
 		configStore, configDir := util_test.CreateConfigStore(setupCtx, nil, &scenes.Config{ID: "cave"})
 		dir = configDir
 		manager := assets.NewManager(dir, assets.NewStore(os.DirFS(dir)), configStore, maxSize)
-		handler = mhttp.NewAssetUploadHandler(authentication.NewIdentityResolver(jwts), manager)
+		characters = &fakeCharacters{}
+		handler = mhttp.NewAssetUploadHandler(authentication.NewIdentityResolver(jwts), manager, characters)
 	})
 
 	token := func(ctx context.Context, userRole roles.Role) string {
@@ -170,9 +174,48 @@ var _ = Describe("AssetUploadHandler", func() {
 		}, http.StatusUnauthorized),
 	)
 
+	Describe("an image of a character", func() {
+		post := func(ctx context.Context, headers http.Header) int {
+			query := url.Values{mhttp.AssetUploadCharacterQuery: {"robin"}, mhttp.AssetUploadPathQuery: {"token.png"}}
+			req := httptest.NewRequestWithContext(ctx, http.MethodPost, mhttp.AssetUploadRoute+"?"+query.Encode(), strings.NewReader("token"))
+			req.Header = headers
+			rec := httptest.NewRecorder()
+			handler.ServeHTTP(rec, req)
+
+			return rec.Code
+		}
+		asPlayer := func(ctx context.Context) http.Header {
+			return http.Header{"Authorization": {"Bearer " + token(ctx, roles.User)}}
+		}
+
+		It("goes where the character's images are, also for a player", func(ctx SpecContext) {
+			Expect(post(ctx, asPlayer(ctx))).To(Equal(http.StatusCreated))
+			Expect(filepath.Join(dir, "shared", "characters", "robin", "token.png")).To(BeAnExistingFile())
+		})
+
+		It("is refused when the character may not be changed", func(ctx SpecContext) {
+			characters.err = connect.NewError(connect.CodePermissionDenied, errors.New("not yours"))
+			before := files()
+
+			Expect(post(ctx, asPlayer(ctx))).To(Equal(http.StatusForbidden))
+			Expect(files()).To(Equal(before))
+		})
+
+		It("is refused without a user", func(ctx SpecContext) {
+			Expect(post(ctx, http.Header{})).To(Equal(http.StatusUnauthorized))
+		})
+	})
+
 	It("only accepts POST", func(ctx SpecContext) {
 		rec := call(ctx, http.MethodGet, asGM(ctx), "", "logo.png", "")
 		Expect(rec.Code).To(Equal(http.StatusMethodNotAllowed))
 		Expect(rec.Header().Get("Allow")).To(Equal(http.MethodPost))
 	})
 })
+
+// fakeCharacters stands in for the check of who may add an image to a character.
+type fakeCharacters struct{ err error }
+
+func (f *fakeCharacters) ImagePath(_ context.Context, _ authentication.JWTContext, characterID, name string) (string, error) {
+	return "characters/" + characterID + "/" + name, f.err
+}

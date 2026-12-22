@@ -60,7 +60,7 @@ type UserServiceClient interface {
 	ResetPassword(context.Context, *connect.Request[v1.ResetPasswordRequest]) (*connect.Response[v1.ResetPasswordResponse], error)
 	// Change the password of the logged in user, signs out all their other sessions
 	ChangePassword(context.Context, *connect.Request[v1.ChangePasswordRequest]) (*connect.Response[v1.ChangePasswordResponse], error)
-	// Replace the roles of a user, requires the admin role.
+	// Replace the roles of a user, requires the admin role. The device role can't be given to a user.
 	// Existing access tokens keep the old roles until they are refreshed.
 	SetRoles(context.Context, *connect.Request[v1.SetRolesRequest]) (*connect.Response[v1.SetRolesResponse], error)
 }
@@ -166,7 +166,7 @@ type UserServiceHandler interface {
 	ResetPassword(context.Context, *connect.Request[v1.ResetPasswordRequest]) (*connect.Response[v1.ResetPasswordResponse], error)
 	// Change the password of the logged in user, signs out all their other sessions
 	ChangePassword(context.Context, *connect.Request[v1.ChangePasswordRequest]) (*connect.Response[v1.ChangePasswordResponse], error)
-	// Replace the roles of a user, requires the admin role.
+	// Replace the roles of a user, requires the admin role. The device role can't be given to a user.
 	// Existing access tokens keep the old roles until they are refreshed.
 	SetRoles(context.Context, *connect.Request[v1.SetRolesRequest]) (*connect.Response[v1.SetRolesResponse], error)
 }
