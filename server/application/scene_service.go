@@ -682,14 +682,8 @@ func (s *SceneService) load(ctx context.Context, sceneID string) (*scenes.Scene,
 
 // loadState loads a configured scene the way the campaign left it.
 func (s *SceneService) loadState(ctx context.Context, campaignID string, cfg *scenes.Config) (*scenes.Scene, error) {
-	state, err := s.states.LoadSceneState(ctx, campaignID, cfg.ID)
-	if errors.Is(err, scenes.ErrStateNotFound) {
-		state, err = nil, nil
-	}
+	state, err := s.savedState(ctx, campaignID, cfg.ID)
 	if err != nil {
-		err = fmt.Errorf("loading state of scene %q: %w", cfg.ID, err)
-		xtrace.Fail(trace.SpanFromContext(ctx), err)
-
 		return nil, err
 	}
 
@@ -699,6 +693,22 @@ func (s *SceneService) loadState(ctx context.Context, campaignID string, cfg *sc
 	}
 
 	return scene, err
+}
+
+// savedState reads how the campaign left a scene, nil when it never played it.
+func (s *SceneService) savedState(ctx context.Context, campaignID, sceneID string) (*scenes.State, error) {
+	state, err := s.states.LoadSceneState(ctx, campaignID, sceneID)
+	if errors.Is(err, scenes.ErrStateNotFound) {
+		return nil, nil //nolint:nilnil // Never played
+	}
+	if err != nil {
+		err = fmt.Errorf("loading state of scene %q: %w", sceneID, err)
+		xtrace.Fail(trace.SpanFromContext(ctx), err)
+
+		return nil, err
+	}
+
+	return state, nil
 }
 
 // config reads the configuration of a scene. Asking for a scene that isn't configured is no failure of the

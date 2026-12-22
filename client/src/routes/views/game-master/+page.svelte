@@ -135,11 +135,19 @@
   async function switchCampaign(select: HTMLSelectElement) {
     const next = select.value;
     await run(() => createSceneClient().switchCampaign({ campaignId: next }));
-    if (errorObj) {
-      select.value = campaignId;
-    } else {
+    if (!errorObj) {
       campaignId = next;
+      return;
     }
+    // The server may have switched before it failed, so ask where it is. The error stays on screen
+    try {
+      const current = await createSceneClient().getActive({});
+      active = current.active;
+      campaignId = current.campaignId;
+    } catch (err) {
+      console.warn('could not read the current campaign', err);
+    }
+    select.value = campaignId;
   }
 
   const activate = (scene: Scene) => run(() => createSceneClient().activate({ sceneId: scene.id }));

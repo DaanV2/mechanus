@@ -152,18 +152,35 @@ func (s *SceneService) resume(ctx context.Context, campaignID string) (*scenes.S
 		return nil, nil //nolint:nilnil // Nothing was activated yet
 	}
 
-	cfg, err := s.config(ctx, session.SceneID)
-	if errors.Is(err, context.Canceled) {
-		return nil, err
-	}
-	if err != nil {
+	skip := func(err error) (*scenes.Scene, error) {
 		SceneLogger.From(ctx, "campaignId", campaignID, "sceneId", session.SceneID).
 			Warn("could not resume the scene of the campaign", "error", err)
 
 		return nil, nil //nolint:nilnil // Skipped
 	}
 
-	return s.loadState(ctx, campaignID, cfg)
+	cfg, err := s.config(ctx, session.SceneID)
+	if errors.Is(err, context.Canceled) {
+		return nil, err
+	}
+	if err != nil {
+		return skip(err)
+	}
+	// A state that can't be read is not skipped: activating the scene again would overwrite it
+	state, err := s.savedState(ctx, campaignID, session.SceneID)
+	if err != nil {
+		return nil, err
+	}
+	scene, err := scenes.Load(cfg, state)
+	if err != nil {
+		return skip(err)
+	}
+	// Checked here, so it can't fail after the campaign was switched
+	if _, err := scene.Instructions(); err != nil {
+		return skip(err)
+	}
+
+	return scene, nil
 }
 
 // saveSession remembers the scene the current campaign is playing.

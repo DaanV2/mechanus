@@ -21,7 +21,7 @@ The system SHALL let the GM list the available scenes with their variants, inclu
 - **THEN** the available scenes and their variants are listed
 
 ### Requirement: Activate a scene
-The system SHALL let the GM activate a scene, which saves the state of the previously active scene and instructs every bound device with the new scene's effective instructions.
+The system SHALL let the GM activate a scene while a campaign is selected (see `campaign-sessions`), which saves the state of the previously active scene and instructs every bound device with the new scene's effective instructions.
 
 #### Scenario: Activate
 - **WHEN** the GM activates the `cave` scene
@@ -49,14 +49,14 @@ The system SHALL NOT modify authored scene or room configuration during play; ev
 - **THEN** the scene's configuration files are unchanged and the move is recorded in scene state
 
 ### Requirement: Scene state is persisted on load and exit
-The system SHALL load a scene's saved state when it is activated and save it when the scene is exited, including when the server shuts down.
+The system SHALL load the current campaign's saved state of a scene when it is activated and save it when the scene is exited, including when the server shuts down.
 
 #### Scenario: Shutdown with an active scene
 - **WHEN** the server shuts down while a scene is active
-- **THEN** the scene's state is saved and restored the next time that scene is activated
+- **THEN** the scene's state is saved, and restored when the server starts again
 
 ### Requirement: Reset a scene
-The system SHALL let the GM reset a scene's state back to its configuration, discarding spawned entities, moves, visibility changes, overrides, cameras and the chosen variant.
+The system SHALL let the GM reset the current campaign's state of a scene back to its configuration, discarding spawned entities, moves, visibility changes, overrides, cameras and the chosen variant.
 
 #### Scenario: Reset button
 - **WHEN** the GM presses reset on a scene in the GM view

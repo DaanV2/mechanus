@@ -117,6 +117,19 @@ var _ = Describe("SceneService campaigns", func() {
 		Expect(states.sessions["a"].SceneID).To(Equal("road"), "kept for when the scene is back")
 	})
 
+	It("switches to a campaign whose scene no longer loads, without a scene", func(ctx SpecContext) {
+		play(ctx, svc, "a")
+		_, err := svc.Activate(ctx, "tavern", "")
+		Expect(err).ToNot(HaveOccurred())
+		play(ctx, svc, "b")
+		configs["tavern"].DefaultVariant = "gone"
+
+		play(ctx, svc, "a")
+
+		Expect(svc.CurrentCampaign()).To(Equal("a"))
+		Expect(svc.Active()).To(Equal(scenes.Ref{}))
+	})
+
 	It("stops playing a deleted campaign, not another one", func(ctx SpecContext) {
 		play(ctx, svc, "a")
 		_, err := svc.Activate(ctx, "tavern", "")
