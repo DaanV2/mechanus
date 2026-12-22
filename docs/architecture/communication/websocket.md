@@ -59,13 +59,16 @@ Request/response correlation: if a `ClientMessage` carries a non-empty `id` fiel
 
 | Message type          | Description                                                |
 | --------------------- | ---------------------------------------------------------- |
-| `Ping`                | Keep-alive / latency check                                 |
+| `Ping`                | Ping a spot of the battle map (grid units). Logged in users and paired touch screens |
+| `Measure`             | A ruler shown to others, sent while held and with `done` when let go |
 | `InitialSetupRequest` | Sent on connect; server responds with initial screen state, plus the splash screen while the screen has not been instructed (view `blank`) |
 | `MoveEntity`          | Move a token on the battle map the screen shows (entity ID, top left corner in grid units). Logged in users who control the entity, and GMs |
 | `SetCamera`           | Pan / zoom the battle map the screen shows (center in grid units, zoom between 0.1 and 10). Users and the screen's own device |
 | `ChangeFog`           | GMs only: switch the fog of war on or off, reveal or fog a polygon, or cover everything again |
 
 Play actions (`MoveEntity`, `SetCamera`) are handed to the `screens.SceneController` set on the `ScreenManager` (`infrastructure/outputs/screen.Controller`), which validates them and applies them to the active scene through `SceneService`. They need the screen to show a battle map of the active scene. GMs may move every token; other users only the tokens in whose `controlled_by` they are, and none while the GM has locked movement (`SceneService.SetEntityControllers` / `SetMovementLock`). A refused action is answered with an `ActionError` carrying the request's `id`; the connection stays open. A move is sent to every screen showing a battle map of the scene as an `EntityUpdate`, a camera change as a `camera_update` to every screen bound to the same target; both are kept in the scene's state, see [scenes.md](../scenes.md#entities). A paired device follows the `touch` setting of the room ([scene-files.md](../../configuration/scene-files.md#touch-screens)): it may pan and zoom unless it is `none`, and move tokens only with `control`, as the configured user or as a GM. The GM can lock the touch screens (`SceneService.SetTouchLock`), which refuses every action of a paired device. `ScreenState.touch` tells the screen what is allowed, so it doesn't show moves that would be refused. The device view (`/views/devices/`) lets whoever may drag tokens (snapped to the grid), drag the map to pan and use the wheel or two fingers to zoom.
+
+`Ping` and `Measure` go to every screen showing the same battle map file as the sender's (`SceneService.Ping` / `Measure`), and are not stored. The server sets the name. `ScreenState.ruler` says how the campaign counts distance.
 
 ## Server messages
 
@@ -78,7 +81,8 @@ Play actions (`MoveEntity`, `SetCamera`) are handed to the `screens.SceneControl
 | `Camera` (`camera_update`)             | Change the visible part of the view (pan / zoom)                                           |
 | `SplashScreen`                         | Show / hide the title card                                                                 |
 | `SceneChange` / `SceneChangeCompleted` | Scene load started / finished                                                              |
-| `Ping`                                 | Broadcast of a client ping                                                                 |
+| `Ping`                                 | A ping on the battle map, with the sender's name                                           |
+| `Measure` (`measure_update`)           | Somebody's ruler; dropped by the screen when it stops being sent                           |
 | `ActionError`                          | A play action of this client was refused (code + reason)                                   |
 
 `ScreenState` (`screens/v1/state.proto`) is what the Pixi.js renderer draws:

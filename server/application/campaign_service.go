@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xslices"
@@ -20,6 +21,23 @@ type CampaignService struct {
 	repo     *repositories.CampaignRepository
 	onDelete []func(ctx context.Context, campaignId string)
 	listener JournalListener
+	onUpdate []func(ctx context.Context, campaignId string)
+}
+
+// OnUpdate registers a function called after a campaign was updated. Register while wiring the application, before
+// it serves requests.
+func (s *CampaignService) OnUpdate(f func(ctx context.Context, campaignId string)) {
+	s.onUpdate = append(s.onUpdate, f)
+}
+
+// Ruler implements [RulerReader].
+func (s *CampaignService) Ruler(ctx context.Context, campaignId string) (scenes.Ruler, error) {
+	campaign, err := s.repo.Get(ctx, campaignId)
+	if err != nil {
+		return scenes.Ruler{}, fmt.Errorf("reading campaign %q: %w", campaignId, err)
+	}
+
+	return scenes.NewRuler(scenes.DiagonalRule(campaign.DiagonalRule), campaign.FeetPerSquare), nil
 }
 
 // SetJournalListener registers who is told that a campaign's journal is gone, to call before the service is used.
@@ -68,9 +86,16 @@ func (s *CampaignService) CreateWithUser(ctx context.Context, campaign *models.C
 	return nil
 }
 
-// Update saves the name and description of the campaign.
+// Update saves the name, description and distance settings of the campaign.
 func (s *CampaignService) Update(ctx context.Context, campaign *models.Campaign) error {
-	return s.repo.Update(ctx, campaign)
+	if err := s.repo.Update(ctx, campaign); err != nil {
+		return err
+	}
+	for _, f := range s.onUpdate {
+		f(ctx, campaign.ID)
+	}
+
+	return nil
 }
 
 // OnDelete registers a function called after a campaign was deleted, so it can let go of it. Register while

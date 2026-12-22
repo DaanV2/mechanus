@@ -9,15 +9,32 @@ import {
   type Fog,
   type ScreenState
 } from '../../proto/screens/v1/state_pb';
-import { attachBattleMapControls, type BattleMapActions } from './battlemap-controls';
+import {
+  attachBattleMapControls,
+  type BattleMapActions,
+  type RulerHandler
+} from './battlemap-controls';
 import { SplashScreen } from './components/splashscreen';
 import { FogEditor, type FogShapeInput, type FogTool } from './fog-editor';
 import { createBackdrop } from './layers/backdrop';
-import { BattleMapView, createBattleMap } from './layers/battlemap';
+import { BattleMapView, createBattleMap, type GridPoint } from './layers/battlemap';
+import type { Measure, Ping } from '../../proto/screens/v1/general_pb';
 import { createInfoBoard } from './layers/info-board';
 import type { ViewContent } from './layers/layer';
 import { createOverlays } from './layers/overlay-layer';
+import { distanceLabel, squareCenter } from './measure';
+import { Markers } from './markers';
+import { randomId } from '../devices/identity';
 import { TextureCache } from './layers/textures';
+
+/** What the pointer does besides panning and moving tokens. */
+export type MapTool = 'ping' | 'ruler';
+
+/** How often a shared ruler is sent while it moves, and while it is held still. */
+const RULER_SEND_MS = 100;
+const RULER_KEEP_ALIVE_MS = 1000;
+/** The ID under which the screen draws its own ruler. */
+const OWN_RULER = 'own';
 
 /**
  * Renders the screen state pushed by the server: the view (battle map layers, scenery, splash, blank),
@@ -39,6 +56,13 @@ export class ScreenRenderer {
   private current?: ViewContent;
   private controls?: BattleMapActions;
   private followTouch = false;
+  private readonly markers = new Markers();
+  private tool?: MapTool;
+  private shareRuler = false;
+  // The IDs of rulers this screen sent, the server sends them back
+  private readonly sentRulers = new Set<string>();
+  private stopRuler?: () => void;
+  private toolsListener?: (available: boolean) => void;
   private detachControls?: () => void;
   private fogListener?: (fog: Fog | undefined) => void;
   private readonly fogEditor = new FogEditor(
@@ -55,7 +79,9 @@ export class ScreenRenderer {
     await this.app.init({ background: '#000000', resizeTo: parent });
     parent.appendChild(this.app.canvas);
 
-    this.app.stage.addChild(this.view, this.overlays, this.splash);
+    this.app.stage.addChild(this.view, this.markers.root, this.overlays, this.splash);
+    // A long press is a ping, not a menu
+    this.app.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     this.splash.visible = false;
     this.app.renderer.on('resize', () => (this.resized = true));
     this.app.ticker.add(this.tick, this);
@@ -63,6 +89,7 @@ export class ScreenRenderer {
 
   destroy() {
     this.buildID++;
+    this.stopRuler?.();
     this.detachControls?.();
     this.app.destroy(true, { children: true });
     this.textures.clear();
@@ -121,7 +148,42 @@ export class ScreenRenderer {
   setFogTool(tool: FogTool | undefined, send: (shape: FogShapeInput) => void) {
     this.sendShape = send;
     this.fogEditor.use(tool);
+    if (tool) this.tool = undefined;
     this.attachControls();
+  }
+
+  /** Lets the pointer ping or measure, without one it moves tokens and the map again. */
+  setTool(tool: MapTool | undefined) {
+    this.tool = tool;
+    if (tool) this.fogEditor.use(undefined);
+    this.attachControls();
+  }
+
+  /** Whether the rulers drawn here are shown to others too. */
+  setShareRuler(share: boolean) {
+    this.shareRuler = share;
+  }
+
+  /** Tells whether there is a map the tools work on. */
+  onTools(listener: (available: boolean) => void) {
+    this.toolsListener = listener;
+  }
+
+  showPing(ping: Ping) {
+    if (this.current instanceof BattleMapView)
+      this.markers.ping({ x: ping.x, y: ping.y }, ping.name);
+  }
+
+  showMeasure(measure: Measure) {
+    if (this.sentRulers.has(measure.id) || !(this.current instanceof BattleMapView)) return;
+    if (measure.done) return this.markers.removeRuler(measure.id);
+
+    const start = { x: measure.startX, y: measure.startY };
+    const end = { x: measure.endX, y: measure.endY };
+    const label = [measure.name, distanceLabel(this.state?.ruler, start, end)]
+      .filter(Boolean)
+      .join(': ');
+    this.markers.setRuler(measure.id, start, end, label, true);
   }
 
   finishFogShape() {
@@ -166,6 +228,8 @@ export class ScreenRenderer {
       this.resized = false;
       this.layout();
     }
+    const view = this.current;
+    if (view instanceof BattleMapView) this.markers.update((p) => view.toScreen(p));
   }
 
   private layout() {
@@ -196,8 +260,9 @@ export class ScreenRenderer {
     this.overlays.addChild(overlays.root);
     this.contents = [view, overlays];
     this.current = view;
-    this.attachControls();
+    if (!(view instanceof BattleMapView)) this.markers.clear();
     this.layout();
+    this.attachControls();
   }
 
   private attachControls() {
@@ -205,8 +270,20 @@ export class ScreenRenderer {
     this.detachControls = undefined;
     const touch = this.followTouch ? this.state?.touch : TouchMode.CONTROL;
     const enabled = touch !== TouchMode.NONE;
-    if (enabled && this.controls && this.state && this.current instanceof BattleMapView) {
+    const available = !!(
+      enabled &&
+      this.controls &&
+      this.state &&
+      this.current instanceof BattleMapView
+    );
+    this.toolsListener?.(available);
+    if (available && this.controls && this.state && this.current instanceof BattleMapView) {
       const rooms = this.state.fog?.room ?? [];
+      const actions = this.controls;
+      const ping = (point: GridPoint) => actions.ping(point);
+      let click: ((point: GridPoint) => void) | undefined;
+      if (this.fogEditor.tool) click = (point) => this.fogEditor.click(point, rooms);
+      else if (this.tool === 'ping') click = ping;
       this.detachControls = attachBattleMapControls(
         this.app.stage,
         this.app.screen,
@@ -215,11 +292,74 @@ export class ScreenRenderer {
         this.controls,
         {
           moveTokens: touch === TouchMode.CONTROL,
-          click: this.fogEditor.tool ? (point) => this.fogEditor.click(point, rooms) : undefined
+          click,
+          // With a tool a press already means something
+          longPress: this.fogEditor.tool || this.tool ? undefined : ping,
+          ruler: this.tool === 'ruler' ? this.ruler(actions) : undefined
         }
       );
     }
     this.drawGuides();
+  }
+
+  /** The ruler of this screen: drawn here, and sent to the others while it is shared. */
+  private ruler(actions: BattleMapActions): RulerHandler {
+    let id = '';
+    let start: GridPoint = { x: 0, y: 0 };
+    let end = start;
+    let sentAt = 0;
+    let later: ReturnType<typeof setTimeout> | undefined;
+    let shared = false;
+
+    const send = (done: boolean) => {
+      clearTimeout(later);
+      sentAt = performance.now();
+      actions.measure(id, start, end, done);
+      // Sent again while held still, or the others drop it
+      if (!done) later = setTimeout(() => send(false), RULER_KEEP_ALIVE_MS);
+    };
+    const draw = () =>
+      this.markers.setRuler(
+        OWN_RULER,
+        start,
+        end,
+        distanceLabel(this.state?.ruler, start, end),
+        false
+      );
+    const finish = () => {
+      this.stopRuler = undefined;
+      this.markers.removeRuler(OWN_RULER);
+      if (shared) send(true);
+      shared = false;
+    };
+
+    return {
+      start: (point) => {
+        id = randomId();
+        start = end = squareCenter(point);
+        shared = this.shareRuler;
+        this.stopRuler = finish;
+        draw();
+        if (!shared) return;
+
+        this.sentRulers.add(id);
+        send(false);
+      },
+      move: (point) => {
+        const next = squareCenter(point);
+        if (next.x === end.x && next.y === end.y) return;
+
+        end = next;
+        draw();
+        if (!shared) return;
+
+        clearTimeout(later);
+        const wait = RULER_SEND_MS - (performance.now() - sentAt);
+        if (wait <= 0) send(false);
+        else later = setTimeout(() => send(false), wait);
+      },
+      end: finish
+    };
   }
 
   private drawGuides() {

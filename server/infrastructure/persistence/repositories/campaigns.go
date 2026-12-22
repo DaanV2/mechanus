@@ -85,7 +85,7 @@ func (repo *CampaignRepository) Create(ctx context.Context, campaign *models.Cam
 	return tx.Error
 }
 
-// Update writes the name and description of the campaign to the database, empty values included.
+// Update writes the name, description and distance settings of the campaign to the database, empty values included.
 // Other fields (owner, users, ...) are left alone.
 func (repo *CampaignRepository) Update(ctx context.Context, campaign *models.Campaign) error {
 	logger := CampaignLogger.From(ctx, "campaignId", campaign.ID)
@@ -94,8 +94,10 @@ func (repo *CampaignRepository) Update(ctx context.Context, campaign *models.Cam
 	tx := repo.db.WithContext(ctx).
 		Model(&models.Campaign{ID: campaign.ID}).
 		Updates(map[string]any{
-			"name":        campaign.Name,
-			"description": campaign.Description,
+			"name":            campaign.Name,
+			"description":     campaign.Description,
+			"diagonal_rule":   campaign.DiagonalRule,
+			"feet_per_square": campaign.FeetPerSquare,
 		})
 	if tx.Error != nil {
 		return tx.Error

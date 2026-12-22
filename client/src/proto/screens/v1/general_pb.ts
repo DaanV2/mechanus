@@ -10,32 +10,41 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file screens/v1/general.proto.
  */
 export const file_screens_v1_general: GenFile = /*@__PURE__*/
-  fileDesc("ChhzY3JlZW5zL3YxL2dlbmVyYWwucHJvdG8SCnNjcmVlbnMudjEiMgoEUGluZxIJCgF4GAEgASgCEgkKAXkYAiABKAISFAoMaW5pdGlhdG9yX2lkGAMgASgJQj5aPGdpdGh1Yi5jb20vRGFhblYyL21lY2hhbnVzL3NlcnZlci9wcm90by9zY3JlZW5zL3YxO3NjcmVlbnN2MWIGcHJvdG8z");
+  fileDesc("ChhzY3JlZW5zL3YxL2dlbmVyYWwucHJvdG8SCnNjcmVlbnMudjEiQAoEUGluZxIJCgF4GAEgASgCEgkKAXkYAiABKAISFAoMaW5pdGlhdG9yX2lkGAMgASgJEgwKBG5hbWUYBCABKAkicQoHTWVhc3VyZRIKCgJpZBgBIAEoCRIPCgdzdGFydF94GAIgASgBEg8KB3N0YXJ0X3kYAyABKAESDQoFZW5kX3gYBCABKAESDQoFZW5kX3kYBSABKAESDAoEZG9uZRgGIAEoCBIMCgRuYW1lGAcgASgJQj5aPGdpdGh1Yi5jb20vRGFhblYyL21lY2hhbnVzL3NlcnZlci9wcm90by9zY3JlZW5zL3YxO3NjcmVlbnN2MWIGcHJvdG8z");
 
 /**
+ * Ping points at a spot of the battle map. It is shown on every screen showing that map.
+ *
  * @generated from message screens.v1.Ping
  */
 export type Ping = Message<"screens.v1.Ping"> & {
   /**
-   * Coordinates
+   * In grid units
    *
    * @generated from field: float x = 1;
    */
   x: number;
 
   /**
-   * Coordinates
+   * In grid units
    *
    * @generated from field: float y = 2;
    */
   y: number;
 
   /**
-   * The player/device that initiated the ping
+   * The user or device that pinged, set by the server
    *
    * @generated from field: string initiator_id = 3;
    */
   initiatorId: string;
+
+  /**
+   * Their name, set by the server
+   *
+   * @generated from field: string name = 4;
+   */
+  name: string;
 };
 
 /**
@@ -44,4 +53,62 @@ export type Ping = Message<"screens.v1.Ping"> & {
  */
 export const PingSchema: GenMessage<Ping> = /*@__PURE__*/
   messageDesc(file_screens_v1_general, 0);
+
+/**
+ * Measure is a ruler its owner shows to others, shown on every screen showing that battle map. It is sent again
+ * while held, and once with done when released. A ruler that stops being sent is dropped by the screens.
+ *
+ * @generated from message screens.v1.Measure
+ */
+export type Measure = Message<"screens.v1.Measure"> & {
+  /**
+   * Chosen by the sender, one per drag
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * In grid units
+   *
+   * @generated from field: double start_x = 2;
+   */
+  startX: number;
+
+  /**
+   * @generated from field: double start_y = 3;
+   */
+  startY: number;
+
+  /**
+   * @generated from field: double end_x = 4;
+   */
+  endX: number;
+
+  /**
+   * @generated from field: double end_y = 5;
+   */
+  endY: number;
+
+  /**
+   * The ruler was let go
+   *
+   * @generated from field: bool done = 6;
+   */
+  done: boolean;
+
+  /**
+   * Who measures, set by the server
+   *
+   * @generated from field: string name = 7;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message screens.v1.Measure.
+ * Use `create(MeasureSchema)` to create a new message.
+ */
+export const MeasureSchema: GenMessage<Measure> = /*@__PURE__*/
+  messageDesc(file_screens_v1_general, 1);
 

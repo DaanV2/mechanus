@@ -94,6 +94,10 @@ type BattleMapDriver interface {
 	SetCamera(ctx context.Context, scene scenes.Ref, device *devices.Device, camera scenes.Camera) error
 	// SetFog replaces the fog of war of the battle map the device shows.
 	SetFog(ctx context.Context, scene scenes.Ref, device *devices.Device, fog scenes.Fog) error
+	// Ping shows a ping on the battle map the device shows.
+	Ping(ctx context.Context, device *devices.Device, ping scenes.Ping) error
+	// Measure shows somebody's ruler on the battle map the device shows.
+	Measure(ctx context.Context, device *devices.Device, measurement scenes.Measurement) error
 }
 
 // SceneService loads, switches and exits scenes and instructs the devices in the room.
@@ -114,6 +118,8 @@ type SceneService struct {
 	battleMaps map[string]BattleMapDriver
 	journal    JournalReader
 	board      []scenes.JournalEntry // What the info boards of the active scene show of the journal
+	rulers     RulerReader
+	ruler      scenes.Ruler // How the campaign being played measures distance
 }
 
 // NewSceneService creates a new SceneService with the given drivers.
@@ -211,6 +217,7 @@ func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) 
 	}
 
 	s.board = s.readBoard(ctx, s.campaignID)
+	s.ruler = s.readRuler(ctx, s.campaignID)
 
 	// No previous instructions: a new scene instructs every device, even where nothing would change.
 	return s.transition(ctx, from, scenes.Instructions{}, next)
@@ -314,6 +321,7 @@ func (s *SceneService) Reset(ctx context.Context, sceneID string) (*scenes.Trans
 	// No previous instructions: the reset scene instructs every device, as cameras and overrides that
 	// were sent live are gone too.
 	s.board = s.readBoard(ctx, s.campaignID)
+	s.ruler = s.readRuler(ctx, s.campaignID)
 
 	return s.transition(ctx, s.active.Ref(), scenes.Instructions{}, next)
 }

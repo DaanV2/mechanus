@@ -75,6 +75,7 @@ type ClientMessage struct {
 	//	*ClientMessage_MoveEntity
 	//	*ClientMessage_SetCamera
 	//	*ClientMessage_ChangeFog
+	//	*ClientMessage_Measure
 	Action        isClientMessage_Action `protobuf_oneof:"action"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -169,6 +170,15 @@ func (x *ClientMessage) GetChangeFog() *ChangeFog {
 	return nil
 }
 
+func (x *ClientMessage) GetMeasure() *Measure {
+	if x != nil {
+		if x, ok := x.Action.(*ClientMessage_Measure); ok {
+			return x.Measure
+		}
+	}
+	return nil
+}
+
 type isClientMessage_Action interface {
 	isClientMessage_Action()
 }
@@ -193,6 +203,10 @@ type ClientMessage_ChangeFog struct {
 	ChangeFog *ChangeFog `protobuf:"bytes,6,opt,name=change_fog,json=changeFog,proto3,oneof"`
 }
 
+type ClientMessage_Measure struct {
+	Measure *Measure `protobuf:"bytes,7,opt,name=measure,proto3,oneof"`
+}
+
 func (*ClientMessage_InitialSetupRequest) isClientMessage_Action() {}
 
 func (*ClientMessage_Ping) isClientMessage_Action() {}
@@ -203,6 +217,8 @@ func (*ClientMessage_SetCamera) isClientMessage_Action() {}
 
 func (*ClientMessage_ChangeFog) isClientMessage_Action() {}
 
+func (*ClientMessage_Measure) isClientMessage_Action() {}
+
 var File_screens_v1_client_proto protoreflect.FileDescriptor
 
 const file_screens_v1_client_proto_rawDesc = "" +
@@ -210,7 +226,7 @@ const file_screens_v1_client_proto_rawDesc = "" +
 	"\x17screens/v1/client.proto\x12\n" +
 	"screens.v1\x1a\x18screens/v1/general.proto\x1a\x1dscreens/v1/play_actions.proto\x1a\x16screens/v1/setup.proto\"C\n" +
 	"\x0eClientMessages\x121\n" +
-	"\x06action\x18\x01 \x03(\v2\x19.screens.v1.ClientMessageR\x06action\"\xdf\x02\n" +
+	"\x06action\x18\x01 \x03(\v2\x19.screens.v1.ClientMessageR\x06action\"\x90\x03\n" +
 	"\rClientMessage\x12\x13\n" +
 	"\x02id\x18\x01 \x01(\tH\x01R\x02id\x88\x01\x01\x12U\n" +
 	"\x15initial_setup_request\x18\x02 \x01(\v2\x1f.screens.v1.InitialSetupRequestH\x00R\x13initialSetupRequest\x12&\n" +
@@ -220,7 +236,8 @@ const file_screens_v1_client_proto_rawDesc = "" +
 	"\n" +
 	"set_camera\x18\x05 \x01(\v2\x15.screens.v1.SetCameraH\x00R\tsetCamera\x126\n" +
 	"\n" +
-	"change_fog\x18\x06 \x01(\v2\x15.screens.v1.ChangeFogH\x00R\tchangeFogB\b\n" +
+	"change_fog\x18\x06 \x01(\v2\x15.screens.v1.ChangeFogH\x00R\tchangeFog\x12/\n" +
+	"\ameasure\x18\a \x01(\v2\x13.screens.v1.MeasureH\x00R\ameasureB\b\n" +
 	"\x06actionB\x05\n" +
 	"\x03_idB>Z<github.com/DaanV2/mechanus/server/proto/screens/v1;screensv1b\x06proto3"
 
@@ -245,6 +262,7 @@ var file_screens_v1_client_proto_goTypes = []any{
 	(*MoveEntity)(nil),          // 4: screens.v1.MoveEntity
 	(*SetCamera)(nil),           // 5: screens.v1.SetCamera
 	(*ChangeFog)(nil),           // 6: screens.v1.ChangeFog
+	(*Measure)(nil),             // 7: screens.v1.Measure
 }
 var file_screens_v1_client_proto_depIdxs = []int32{
 	1, // 0: screens.v1.ClientMessages.action:type_name -> screens.v1.ClientMessage
@@ -253,11 +271,12 @@ var file_screens_v1_client_proto_depIdxs = []int32{
 	4, // 3: screens.v1.ClientMessage.move_entity:type_name -> screens.v1.MoveEntity
 	5, // 4: screens.v1.ClientMessage.set_camera:type_name -> screens.v1.SetCamera
 	6, // 5: screens.v1.ClientMessage.change_fog:type_name -> screens.v1.ChangeFog
-	6, // [6:6] is the sub-list for method output_type
-	6, // [6:6] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	7, // 6: screens.v1.ClientMessage.measure:type_name -> screens.v1.Measure
+	7, // [7:7] is the sub-list for method output_type
+	7, // [7:7] is the sub-list for method input_type
+	7, // [7:7] is the sub-list for extension type_name
+	7, // [7:7] is the sub-list for extension extendee
+	0, // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_screens_v1_client_proto_init() }
@@ -274,6 +293,7 @@ func file_screens_v1_client_proto_init() {
 		(*ClientMessage_MoveEntity)(nil),
 		(*ClientMessage_SetCamera)(nil),
 		(*ClientMessage_ChangeFog)(nil),
+		(*ClientMessage_Measure)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

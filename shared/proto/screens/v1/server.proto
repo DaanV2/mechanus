@@ -29,6 +29,7 @@ message ServerMessage {
     Camera camera_update = 10;
     ActionError action_error = 11; // An action of this client was refused
     Fog fog_update = 12; // Replaces the fog of the state
+    Measure measure_update = 13; // Somebody's ruler
   }
 }
 

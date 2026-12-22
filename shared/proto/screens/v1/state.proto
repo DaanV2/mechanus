@@ -16,6 +16,7 @@ message ScreenState {
   Camera camera = 5; // Which part of the view is visible
   Fog fog = 6; // Fog of war over a battle map, unset without
   TouchMode touch = 7; // What the screen's own touch input may do, ignored by the screens of logged in users
+  Ruler ruler = 8; // How distances on a battle map are counted, unset without one
   optional SplashScreen splash_screen = 20;
 }
 
@@ -35,6 +36,20 @@ message GridSettings {
   string line_color = 7; // Hex color code of the grid lines
   int32 columns = 8; // Width of the map in grid cells, 0 when the images on the map decide its size
   int32 rows = 9; // Height of the map in grid cells, 0 when the images on the map decide its size
+}
+
+// DiagonalRule is how a ruler counts squares.
+enum DiagonalRule {
+  DIAGONAL_RULE_UNSPECIFIED = 0; // The default: one square
+  DIAGONAL_RULE_ONE_SQUARE = 1; // Every diagonal step is one square (D&D 5e)
+  DIAGONAL_RULE_ALTERNATING = 2; // Diagonal steps count 1, 2, 1, 2, ...
+  DIAGONAL_RULE_STRAIGHT = 3; // The straight line
+}
+
+// Ruler is how the campaign being played measures distance.
+message Ruler {
+  DiagonalRule diagonal_rule = 1;
+  double feet_per_square = 2;
 }
 
 // TouchMode is what a paired device may do with its touch screen.

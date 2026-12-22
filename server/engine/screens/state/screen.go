@@ -17,6 +17,7 @@ type ScreenState struct {
 	Camera       *Camera           `json:"camera"`                  // Which part of the view is visible
 	Fog          *Fog              `json:"fog,omitempty"`           // Fog of war, nil for a view without one
 	Touch        devices.TouchMode `json:"touch,omitempty"`         // What the device's touch screen may do
+	Ruler        *scenes.Ruler     `json:"ruler,omitempty"`         // How distances on a battle map are counted
 	SplashScreen *SplashScreen     `json:"splash_screen,omitempty"` // Optional splash screen, if nil assumed to be not shown
 }
 

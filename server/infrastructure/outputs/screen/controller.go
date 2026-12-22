@@ -128,6 +128,58 @@ func (c *Controller) touchDevice(ctx context.Context, conn *screens.ConnectionIn
 	return device, nil
 }
 
+// Ping implements screens.SceneController.
+func (c *Controller) Ping(ctx context.Context, conn *screens.ConnectionInfo, screenID string, position vectors.Vector2D) error {
+	name, err := c.pointer(ctx, conn)
+	if err != nil {
+		return err
+	}
+
+	return c.shown(ctx, screenID, c.scenes.Ping(ctx, screenID, scenes.Ping{Position: position, InitiatorID: conn.ID, Name: name}))
+}
+
+// Measure implements screens.SceneController.
+func (c *Controller) Measure(ctx context.Context, conn *screens.ConnectionInfo, screenID string, measurement scenes.Measurement) error {
+	name, err := c.pointer(ctx, conn)
+	if err != nil {
+		return err
+	}
+	measurement.Name = name
+
+	return c.shown(ctx, screenID, c.scenes.Measure(ctx, screenID, measurement))
+}
+
+// pointer returns the name under which the connection may point things out to others: logged in users, and paired
+// devices whose touch screen may be used.
+func (c *Controller) pointer(ctx context.Context, conn *screens.ConnectionInfo) (string, error) {
+	switch {
+	case isUser(conn):
+		return conn.Name, nil
+	case conn == nil || conn.Type != devices.DeviceTypeDevice:
+		return "", screens.Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED,
+			fmt.Errorf("pointing at the map: %w, only logged in users and paired screens can", ErrNotAllowed))
+	}
+	device, err := c.touchDevice(ctx, conn)
+	if err != nil {
+		return "", err
+	}
+
+	return device.Name, nil
+}
+
+// shown is the result of showing something on the screens: a screen that could not be told is only logged.
+func (c *Controller) shown(ctx context.Context, screenID string, err error) error {
+	if err == nil || errors.Is(err, application.ErrDeviceUpdate) {
+		if err != nil {
+			ControllerLogger.From(ctx, "screenId", screenID).Warn("not shown on every screen", "error", err)
+		}
+
+		return nil
+	}
+
+	return refusal(err)
+}
+
 // SetCamera implements screens.SceneController.
 func (c *Controller) SetCamera(ctx context.Context, conn *screens.ConnectionInfo, screenID string, camera state.Camera) error {
 	if conn != nil && conn.Type == devices.DeviceTypeDevice {
@@ -208,7 +260,7 @@ func (c *Controller) requireBattleMap(ctx context.Context, screenID string) erro
 // refusal turns the errors of an invalid action into a refusal, any other error stays internal.
 func refusal(err error) error {
 	switch {
-	case errors.Is(err, scenes.ErrInvalidPosition), errors.Is(err, scenes.ErrInvalidCamera), errors.Is(err, scenes.ErrInvalidFog):
+	case errors.Is(err, scenes.ErrInvalidPosition), errors.Is(err, scenes.ErrInvalidCamera), errors.Is(err, scenes.ErrInvalidFog), errors.Is(err, scenes.ErrInvalidRuler):
 		return screens.Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_INVALID_ARGUMENT, err)
 	case errors.Is(err, scenes.ErrNotController):
 		return screens.Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED, err)

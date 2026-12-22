@@ -8,7 +8,8 @@
 - [x] 1.4 Run `just server lint` and `just server test` and fix every reported issue
 - [x] 1.5 Run `just client lint` and `npm run check` in client/ and fix every reported issue
 - [ ] 1.6 Decide whether a touch screen scrolls a long handout on the info board, which cuts it off today, and build it if so; verify with a Playwright test
-- [ ] 1.7 Add ping and measure to the `view` and `control` modes (neither exists yet; see design.md), with `none` and the lock refusing a ping server-side; verify with tests
+- [x] 1.7 Add ping (long press and tool) and a ruler tool with "show others", refused server-side with `none` and the lock; verify with tests and a touch-emulated run
+- [x] 1.8 Add the campaign distance setting (diagonal rule, feet per square); verify with tests
 
 ## Workflow follow-up
 

@@ -7,6 +7,17 @@ import type { BattleMapView, GridPoint } from './layers/battlemap';
 export interface BattleMapActions {
   moveEntity(entityId: string, position: GridPoint): void;
   setCamera(center: GridPoint, zoom: number): void;
+  ping(at: GridPoint): void;
+  /** A ruler shown to others, sent again while held and once with done when let go. */
+  measure(id: string, start: GridPoint, end: GridPoint, done: boolean): void;
+}
+
+/** Follows the pointer that measures, in grid units. */
+export interface RulerHandler {
+  start(point: GridPoint): void;
+  move(point: GridPoint): void;
+  /** Let go, or given up for a pinch. */
+  end(): void;
 }
 
 /** How long the wheel has to stop before the zoom is sent, so a scroll is sent once. */
@@ -14,6 +25,9 @@ const WHEEL_SEND_DELAY_MS = 200;
 const WHEEL_ZOOM_STEP = 1.1;
 /** How far a pointer may move, in screen pixels, and still click. */
 const CLICK_DISTANCE = 5;
+/** How long a pointer is held still to ping, and how far it may move meanwhile, in screen pixels. */
+const LONG_PRESS_MS = 500;
+const LONG_PRESS_DISTANCE = 10;
 
 interface Point {
   x: number;
@@ -25,6 +39,10 @@ export interface BattleMapControlOptions {
   moveTokens: boolean;
   /** Takes a click, rather than a drag. Tokens stay where they are. */
   click?: (point: GridPoint) => void;
+  /** Takes a pointer that is held still. */
+  longPress?: (point: GridPoint) => void;
+  /** Takes a pointer that is dragged: nothing else moves. */
+  ruler?: RulerHandler;
 }
 
 /**
@@ -38,7 +56,7 @@ export function attachBattleMapControls(
   view: BattleMapView,
   state: ScreenState,
   actions: BattleMapActions,
-  { moveTokens, click }: BattleMapControlOptions
+  { moveTokens, click, longPress, ruler }: BattleMapControlOptions
 ): () => void {
   // Every finger (or the mouse) that is down, by pointer ID
   const pointers = new Map<number, Point>();
@@ -58,6 +76,20 @@ export function attachBattleMapControls(
   let pinching = false;
   let wheelTimer: ReturnType<typeof setTimeout> | undefined;
 
+  let holding: { pointerId: number; x: number; y: number; timer: number } | undefined;
+  let measuring: number | undefined;
+
+  const release = () => {
+    clearTimeout(holding?.timer);
+    holding = undefined;
+  };
+  const stopMeasuring = () => {
+    if (measuring === undefined) return;
+
+    measuring = undefined;
+    ruler?.end();
+  };
+
   const sendCamera = () => {
     const camera = view.camera();
     actions.setCamera(camera.center, camera.zoom);
@@ -70,8 +102,34 @@ export function attachBattleMapControls(
       pinching = false;
       panning = undefined;
       dragging = undefined;
+      release();
+      stopMeasuring();
     }
     pointers.set(e.pointerId, { x: e.global.x, y: e.global.y });
+
+    if (!longPress || pointers.size !== 1) return;
+
+    const { x, y } = e.global;
+    holding = {
+      pointerId: e.pointerId,
+      x,
+      y,
+      timer: window.setTimeout(() => {
+        holding = undefined;
+        // Held, not dragged: a token goes back and letting go moves nothing
+        cancelDrag();
+        panning = undefined;
+        longPress(view.toGrid(x, y));
+      }, LONG_PRESS_MS)
+    };
+  };
+
+  const cancelDrag = () => {
+    if (!dragging) return;
+
+    dragging.token.position.set(dragging.from.x, dragging.from.y);
+    dragging.token.cursor = 'grab';
+    dragging = undefined;
   };
 
   const tokens = view.tokens(state);
@@ -79,7 +137,7 @@ export function attachBattleMapControls(
     // When tokens can't be dragged a press on a token is a press on the map
     token.eventMode = 'passive';
     token.cursor = 'default';
-    if (click || !moveTokens) continue;
+    if (click || ruler || !moveTokens) continue;
 
     token.eventMode = 'static';
     token.cursor = 'grab';
@@ -116,6 +174,12 @@ export function attachBattleMapControls(
 
   const down = (e: FederatedPointerEvent) => {
     press(e);
+    if (pointers.size === 1 && ruler) {
+      measuring = e.pointerId;
+      ruler.start(view.toGrid(e.global.x, e.global.y));
+
+      return;
+    }
     if (pointers.size === 1) {
       panning = { x: e.global.x, y: e.global.y, moved: false };
 
@@ -123,11 +187,9 @@ export function attachBattleMapControls(
     }
 
     // A second finger makes it a pinch: a token that was being dragged goes back
-    if (dragging) {
-      dragging.token.position.set(dragging.from.x, dragging.from.y);
-      dragging.token.cursor = 'grab';
-      dragging = undefined;
-    }
+    release();
+    stopMeasuring();
+    cancelDrag();
     panning = undefined;
     pinching = true;
   };
@@ -152,8 +214,17 @@ export function attachBattleMapControls(
   const move = (e: FederatedPointerEvent) => {
     if (!pointers.has(e.pointerId)) return;
 
+    if (holding?.pointerId === e.pointerId) {
+      // A finger is never perfectly still
+      if (Math.hypot(e.global.x - holding.x, e.global.y - holding.y) < LONG_PRESS_DISTANCE) return;
+
+      release();
+    }
+
     if (pinching) {
       if (pointers.size > 1) pinch(e);
+    } else if (measuring === e.pointerId) {
+      ruler?.move(view.toGrid(e.global.x, e.global.y));
     } else if (dragging) {
       const p = view.toMap(e.global.x, e.global.y);
       dragging.token.position.set(p.x - dragging.dx, p.y - dragging.dy);
@@ -170,7 +241,11 @@ export function attachBattleMapControls(
   const up = (e: FederatedPointerEvent) => {
     if (!pointers.delete(e.pointerId)) return;
 
-    if (pinching) {
+    if (holding?.pointerId === e.pointerId) release();
+
+    if (measuring === e.pointerId) {
+      stopMeasuring();
+    } else if (pinching) {
       if (pointers.size > 0) return;
 
       pinching = false;
@@ -207,6 +282,8 @@ export function attachBattleMapControls(
   return () => {
     for (const { token } of tokens) token.removeAllListeners('pointerdown');
     clearTimeout(wheelTimer);
+    release();
+    stopMeasuring();
     stage.off('pointerdown', down);
     stage.off('globalpointermove', move);
     stage.off('pointerup', up);

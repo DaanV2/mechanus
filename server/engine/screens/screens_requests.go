@@ -1,21 +1,8 @@
 package screens
 
 import (
-	"context"
-
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 )
-
-// HandlePingRequest processes a ping request from a client.
-func (s *ScreenHandler) HandlePingRequest(ctx context.Context, msg *screensv1.ClientMessage_Ping) ([]*screensv1.ServerMessage, error) {
-	s.Broadcast(ctx, &screensv1.ServerMessage{
-		Action: &screensv1.ServerMessage_Ping{
-			Ping: msg.Ping,
-		},
-	})
-
-	return nil, nil // TODO implement handler later
-}
 
 // initialSetup answers an initial setup request with the screen's state.
 func initialSetup(st *screensv1.ScreenState) []*screensv1.ServerMessage {

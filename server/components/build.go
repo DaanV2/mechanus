@@ -101,6 +101,9 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	// Token and camera moves reach the screens without re-sending the whole battle map
 	sceneService.AddBattleMapDriver(screenDriver)
 	campaignService.OnDelete(sceneService.CampaignDeleted)
+	// Rulers count distance as the campaign says
+	sceneService.SetRuler(campaignService)
+	campaignService.OnUpdate(sceneService.CampaignUpdated)
 	screenManager.SetController(screen.NewController(sceneService, deviceService.Room(sceneConfigs)))
 	// Info boards show the journal of the campaign, and follow its changes
 	sceneService.SetJournal(journalService)

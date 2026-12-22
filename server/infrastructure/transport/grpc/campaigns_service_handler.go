@@ -9,6 +9,8 @@ import (
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
+	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/engine/screens/state"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
@@ -153,14 +155,18 @@ func toMembers(users []*models.User) []*campaignsv1.CampaignMember {
 }
 
 func toCampaign(jwt authentication.JWTContext, campaign *models.Campaign) *campaignsv1.Campaign {
+	ruler := scenes.NewRuler(scenes.DiagonalRule(campaign.DiagonalRule), campaign.FeetPerSquare)
+
 	return &campaignsv1.Campaign{
-		Id:          campaign.ID,
-		Name:        campaign.Name,
-		Description: campaign.Description,
-		OwnerId:     campaign.OwnerID,
-		CanManage:   canManage(jwt, campaign),
-		CanDelete:   canDelete(jwt, campaign),
-		CreatedAt:   timestamppb.New(campaign.CreatedAt),
-		Members:     toMembers(campaign.Users),
+		DiagonalRule:  state.DiagonalRuleProto(ruler.Diagonal),
+		FeetPerSquare: ruler.FeetPerSquare,
+		Id:            campaign.ID,
+		Name:          campaign.Name,
+		Description:   campaign.Description,
+		OwnerId:       campaign.OwnerID,
+		CanManage:     canManage(jwt, campaign),
+		CanDelete:     canDelete(jwt, campaign),
+		CreatedAt:     timestamppb.New(campaign.CreatedAt),
+		Members:       toMembers(campaign.Users),
 	}
 }

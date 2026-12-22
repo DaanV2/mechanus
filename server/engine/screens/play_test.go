@@ -29,11 +29,13 @@ type move struct {
 }
 
 type fakeController struct {
-	lock    sync.Mutex
-	moves   []move
-	cameras []state.Camera
-	fog     []screens.FogChange
-	err     error
+	lock         sync.Mutex
+	moves        []move
+	cameras      []state.Camera
+	fog          []screens.FogChange
+	pings        []vectors.Vector2D
+	measurements []scenes.Measurement
+	err          error
 }
 
 func (c *fakeController) MoveEntity(_ context.Context, conn *screens.ConnectionInfo, screenID, entityID string, position vectors.Vector2D) error {
@@ -48,6 +50,22 @@ func (c *fakeController) SetCamera(_ context.Context, _ *screens.ConnectionInfo,
 	c.lock.Lock()
 	defer c.lock.Unlock()
 	c.cameras = append(c.cameras, camera)
+
+	return c.err
+}
+
+func (c *fakeController) Ping(_ context.Context, _ *screens.ConnectionInfo, _ string, position vectors.Vector2D) error {
+	c.lock.Lock()
+	defer c.lock.Unlock()
+	c.pings = append(c.pings, position)
+
+	return c.err
+}
+
+func (c *fakeController) Measure(_ context.Context, _ *screens.ConnectionInfo, _ string, m scenes.Measurement) error {
+	c.lock.Lock()
+	defer c.lock.Unlock()
+	c.measurements = append(c.measurements, m)
 
 	return c.err
 }

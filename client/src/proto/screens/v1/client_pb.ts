@@ -4,7 +4,7 @@
 
 import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
-import type { Ping } from "./general_pb";
+import type { Measure, Ping } from "./general_pb";
 import { file_screens_v1_general } from "./general_pb";
 import type { ChangeFog, MoveEntity, SetCamera } from "./play_actions_pb";
 import { file_screens_v1_play_actions } from "./play_actions_pb";
@@ -16,7 +16,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file screens/v1/client.proto.
  */
 export const file_screens_v1_client: GenFile = /*@__PURE__*/
-  fileDesc("ChdzY3JlZW5zL3YxL2NsaWVudC5wcm90bxIKc2NyZWVucy52MSI7Cg5DbGllbnRNZXNzYWdlcxIpCgZhY3Rpb24YASADKAsyGS5zY3JlZW5zLnYxLkNsaWVudE1lc3NhZ2UingIKDUNsaWVudE1lc3NhZ2USDwoCaWQYASABKAlIAYgBARJAChVpbml0aWFsX3NldHVwX3JlcXVlc3QYAiABKAsyHy5zY3JlZW5zLnYxLkluaXRpYWxTZXR1cFJlcXVlc3RIABIgCgRwaW5nGAMgASgLMhAuc2NyZWVucy52MS5QaW5nSAASLQoLbW92ZV9lbnRpdHkYBCABKAsyFi5zY3JlZW5zLnYxLk1vdmVFbnRpdHlIABIrCgpzZXRfY2FtZXJhGAUgASgLMhUuc2NyZWVucy52MS5TZXRDYW1lcmFIABIrCgpjaGFuZ2VfZm9nGAYgASgLMhUuc2NyZWVucy52MS5DaGFuZ2VGb2dIAEIICgZhY3Rpb25CBQoDX2lkQj5aPGdpdGh1Yi5jb20vRGFhblYyL21lY2hhbnVzL3NlcnZlci9wcm90by9zY3JlZW5zL3YxO3NjcmVlbnN2MWIGcHJvdG8z", [file_screens_v1_general, file_screens_v1_play_actions, file_screens_v1_setup]);
+  fileDesc("ChdzY3JlZW5zL3YxL2NsaWVudC5wcm90bxIKc2NyZWVucy52MSI7Cg5DbGllbnRNZXNzYWdlcxIpCgZhY3Rpb24YASADKAsyGS5zY3JlZW5zLnYxLkNsaWVudE1lc3NhZ2UixgIKDUNsaWVudE1lc3NhZ2USDwoCaWQYASABKAlIAYgBARJAChVpbml0aWFsX3NldHVwX3JlcXVlc3QYAiABKAsyHy5zY3JlZW5zLnYxLkluaXRpYWxTZXR1cFJlcXVlc3RIABIgCgRwaW5nGAMgASgLMhAuc2NyZWVucy52MS5QaW5nSAASLQoLbW92ZV9lbnRpdHkYBCABKAsyFi5zY3JlZW5zLnYxLk1vdmVFbnRpdHlIABIrCgpzZXRfY2FtZXJhGAUgASgLMhUuc2NyZWVucy52MS5TZXRDYW1lcmFIABIrCgpjaGFuZ2VfZm9nGAYgASgLMhUuc2NyZWVucy52MS5DaGFuZ2VGb2dIABImCgdtZWFzdXJlGAcgASgLMhMuc2NyZWVucy52MS5NZWFzdXJlSABCCAoGYWN0aW9uQgUKA19pZEI+WjxnaXRodWIuY29tL0RhYW5WMi9tZWNoYW51cy9zZXJ2ZXIvcHJvdG8vc2NyZWVucy92MTtzY3JlZW5zdjFiBnByb3RvMw", [file_screens_v1_general, file_screens_v1_play_actions, file_screens_v1_setup]);
 
 /**
  * @generated from message screens.v1.ClientMessages
@@ -79,6 +79,12 @@ export type ClientMessage = Message<"screens.v1.ClientMessage"> & {
      */
     value: ChangeFog;
     case: "changeFog";
+  } | {
+    /**
+     * @generated from field: screens.v1.Measure measure = 7;
+     */
+    value: Measure;
+    case: "measure";
   } | { case: undefined; value?: undefined };
 };
 

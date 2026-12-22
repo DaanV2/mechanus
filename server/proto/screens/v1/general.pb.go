@@ -21,11 +21,13 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// Ping points at a spot of the battle map. It is shown on every screen showing that map.
 type Ping struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	X             float32                `protobuf:"fixed32,1,opt,name=x,proto3" json:"x,omitempty"`                                      // Coordinates
-	Y             float32                `protobuf:"fixed32,2,opt,name=y,proto3" json:"y,omitempty"`                                      // Coordinates
-	InitiatorId   string                 `protobuf:"bytes,3,opt,name=initiator_id,json=initiatorId,proto3" json:"initiator_id,omitempty"` // The player/device that initiated the ping
+	X             float32                `protobuf:"fixed32,1,opt,name=x,proto3" json:"x,omitempty"`                                      // In grid units
+	Y             float32                `protobuf:"fixed32,2,opt,name=y,proto3" json:"y,omitempty"`                                      // In grid units
+	InitiatorId   string                 `protobuf:"bytes,3,opt,name=initiator_id,json=initiatorId,proto3" json:"initiator_id,omitempty"` // The user or device that pinged, set by the server
+	Name          string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`                                  // Their name, set by the server
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -81,16 +83,126 @@ func (x *Ping) GetInitiatorId() string {
 	return ""
 }
 
+func (x *Ping) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// Measure is a ruler its owner shows to others, shown on every screen showing that battle map. It is sent again
+// while held, and once with done when released. A ruler that stops being sent is dropped by the screens.
+type Measure struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`                         // Chosen by the sender, one per drag
+	StartX        float64                `protobuf:"fixed64,2,opt,name=start_x,json=startX,proto3" json:"start_x,omitempty"` // In grid units
+	StartY        float64                `protobuf:"fixed64,3,opt,name=start_y,json=startY,proto3" json:"start_y,omitempty"`
+	EndX          float64                `protobuf:"fixed64,4,opt,name=end_x,json=endX,proto3" json:"end_x,omitempty"`
+	EndY          float64                `protobuf:"fixed64,5,opt,name=end_y,json=endY,proto3" json:"end_y,omitempty"`
+	Done          bool                   `protobuf:"varint,6,opt,name=done,proto3" json:"done,omitempty"` // The ruler was let go
+	Name          string                 `protobuf:"bytes,7,opt,name=name,proto3" json:"name,omitempty"`  // Who measures, set by the server
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Measure) Reset() {
+	*x = Measure{}
+	mi := &file_screens_v1_general_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Measure) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Measure) ProtoMessage() {}
+
+func (x *Measure) ProtoReflect() protoreflect.Message {
+	mi := &file_screens_v1_general_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Measure.ProtoReflect.Descriptor instead.
+func (*Measure) Descriptor() ([]byte, []int) {
+	return file_screens_v1_general_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *Measure) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Measure) GetStartX() float64 {
+	if x != nil {
+		return x.StartX
+	}
+	return 0
+}
+
+func (x *Measure) GetStartY() float64 {
+	if x != nil {
+		return x.StartY
+	}
+	return 0
+}
+
+func (x *Measure) GetEndX() float64 {
+	if x != nil {
+		return x.EndX
+	}
+	return 0
+}
+
+func (x *Measure) GetEndY() float64 {
+	if x != nil {
+		return x.EndY
+	}
+	return 0
+}
+
+func (x *Measure) GetDone() bool {
+	if x != nil {
+		return x.Done
+	}
+	return false
+}
+
+func (x *Measure) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
 var File_screens_v1_general_proto protoreflect.FileDescriptor
 
 const file_screens_v1_general_proto_rawDesc = "" +
 	"\n" +
 	"\x18screens/v1/general.proto\x12\n" +
-	"screens.v1\"E\n" +
+	"screens.v1\"Y\n" +
 	"\x04Ping\x12\f\n" +
 	"\x01x\x18\x01 \x01(\x02R\x01x\x12\f\n" +
 	"\x01y\x18\x02 \x01(\x02R\x01y\x12!\n" +
-	"\finitiator_id\x18\x03 \x01(\tR\vinitiatorIdB>Z<github.com/DaanV2/mechanus/server/proto/screens/v1;screensv1b\x06proto3"
+	"\finitiator_id\x18\x03 \x01(\tR\vinitiatorId\x12\x12\n" +
+	"\x04name\x18\x04 \x01(\tR\x04name\"\x9d\x01\n" +
+	"\aMeasure\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
+	"\astart_x\x18\x02 \x01(\x01R\x06startX\x12\x17\n" +
+	"\astart_y\x18\x03 \x01(\x01R\x06startY\x12\x13\n" +
+	"\x05end_x\x18\x04 \x01(\x01R\x04endX\x12\x13\n" +
+	"\x05end_y\x18\x05 \x01(\x01R\x04endY\x12\x12\n" +
+	"\x04done\x18\x06 \x01(\bR\x04done\x12\x12\n" +
+	"\x04name\x18\a \x01(\tR\x04nameB>Z<github.com/DaanV2/mechanus/server/proto/screens/v1;screensv1b\x06proto3"
 
 var (
 	file_screens_v1_general_proto_rawDescOnce sync.Once
@@ -104,9 +216,10 @@ func file_screens_v1_general_proto_rawDescGZIP() []byte {
 	return file_screens_v1_general_proto_rawDescData
 }
 
-var file_screens_v1_general_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_screens_v1_general_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_screens_v1_general_proto_goTypes = []any{
-	(*Ping)(nil), // 0: screens.v1.Ping
+	(*Ping)(nil),    // 0: screens.v1.Ping
+	(*Measure)(nil), // 1: screens.v1.Measure
 }
 var file_screens_v1_general_proto_depIdxs = []int32{
 	0, // [0:0] is the sub-list for method output_type
@@ -127,7 +240,7 @@ func file_screens_v1_general_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_screens_v1_general_proto_rawDesc), len(file_screens_v1_general_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   1,
+			NumMessages:   2,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

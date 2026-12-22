@@ -86,6 +86,7 @@ func (s *SceneService) AfterInitialize(ctx context.Context) error {
 	}
 
 	s.board = s.readBoard(ctx, campaignID)
+	s.ruler = s.readRuler(ctx, campaignID)
 	t, err := s.transition(ctx, scenes.Ref{}, scenes.Instructions{}, next)
 	switch {
 	case t == nil:
@@ -133,6 +134,7 @@ func (s *SceneService) switchCampaign(ctx context.Context, campaignID string) (*
 	}
 
 	s.board = s.readBoard(ctx, campaignID)
+	s.ruler = s.readRuler(ctx, campaignID)
 
 	// No previous instructions: every device is instructed, the state of the scene differs per campaign
 	return s.transition(ctx, from, scenes.Instructions{}, next)

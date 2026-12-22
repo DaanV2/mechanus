@@ -2,7 +2,8 @@
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
   import type { FogTool } from '$lib/2d/fog-editor';
-  import { ScreenRenderer } from '$lib/2d/screen-renderer';
+  import { ScreenRenderer, type MapTool } from '$lib/2d/screen-renderer';
+  import MapTools from '$lib/components/scenes/map-tools.svelte';
   import FogTools from '$lib/components/scenes/fog-tools.svelte';
   import { Session } from '$lib/authentication/session';
   import { DeviceCredentials } from '$lib/devices/credentials';
@@ -16,6 +17,7 @@
     SetCameraSchema,
     type ChangeFog
   } from '../../../proto/screens/v1/play_actions_pb';
+  import { MeasureSchema, PingSchema } from '../../../proto/screens/v1/general_pb';
   import { InitialSetupRequestSchema } from '../../../proto/screens/v1/setup_pb';
   import {
     CameraSchema,
@@ -25,6 +27,7 @@
   } from '../../../proto/screens/v1/state_pb';
 
   const RECONNECT_DELAY_MS = 3000;
+  const SHARE_RULER_KEY = 'ruler-shared';
   /** WebSocket close status the server uses when the credential of a connection expired or got revoked */
   const STATUS_POLICY_VIOLATION = 1008;
 
@@ -34,6 +37,13 @@
   // Only a GM's connection gets an editable fog
   let fog = $state.raw<Fog>();
   let fogTool = $state.raw<FogTool>();
+  let toolsAvailable = $state(false);
+  let mapTool = $state.raw<MapTool>();
+  let shareRuler = $state(false);
+  let mapActions = $state.raw<{
+    tool: (tool: MapTool | undefined) => void;
+    share: (share: boolean) => void;
+  }>();
   let fogActions = $state.raw<{
     change: (change: ChangeFog['change']) => void;
     tool: (tool: FogTool | undefined) => void;
@@ -81,6 +91,8 @@
       conn.events.add('entityRemove', (_, msg) => renderer.removeEntity(msg));
       conn.events.add('cameraUpdate', (_, msg) => renderer.setCamera(msg));
       conn.events.add('fogUpdate', (_, msg) => renderer.setFog(msg));
+      conn.events.add('ping', (_, msg) => renderer.showPing(msg));
+      conn.events.add('measureUpdate', (_, msg) => renderer.showMeasure(msg));
       conn.events.add('actionError', (id, msg) => {
         console.warn('action refused', id, msg.code, msg.message);
         renderer.redraw();
@@ -134,10 +146,50 @@
                 camera: create(CameraSchema, { center: create(Vector2Schema, center), zoom })
               })
             }
+          }),
+        ping: ({ x, y }) =>
+          conn?.send({ action: { case: 'ping', value: create(PingSchema, { x, y }) } }),
+        measure: (id, start, end, done) =>
+          conn?.send({
+            action: {
+              case: 'measure',
+              value: create(MeasureSchema, {
+                id,
+                startX: start.x,
+                startY: start.y,
+                endX: end.x,
+                endY: end.y,
+                done
+              })
+            }
           })
       },
       asDevice
     );
+
+    // A paired screen without touch, like a TV, has nothing to use the tools with
+    const canPoint = !asDevice || navigator.maxTouchPoints > 0;
+    renderer.onTools((available) => {
+      toolsAvailable = available && canPoint;
+      if (!toolsAvailable && mapTool) {
+        mapTool = undefined;
+        renderer.setTool(undefined);
+      }
+    });
+    shareRuler = localStorage.getItem(SHARE_RULER_KEY) === 'true';
+    renderer.setShareRuler(shareRuler);
+    mapActions = {
+      tool: (tool) => {
+        mapTool = tool;
+        if (tool) fogTool = undefined;
+        renderer.setTool(tool);
+      },
+      share: (share) => {
+        shareRuler = share;
+        localStorage.setItem(SHARE_RULER_KEY, String(share));
+        renderer.setShareRuler(share);
+      }
+    };
 
     const changeFog = (change: ChangeFog['change']) =>
       conn?.send({ action: { case: 'changeFog', value: create(ChangeFogSchema, { change }) } });
@@ -145,6 +197,7 @@
       change: changeFog,
       tool: (tool) => {
         fogTool = tool;
+        if (tool) mapTool = undefined;
         renderer.setFogTool(tool, ({ reveal, point }) =>
           changeFog({
             case: 'shape',
@@ -191,6 +244,10 @@
     oncancel={fogActions.cancel}
     onreset={() => fogActions?.change({ case: 'reset', value: true })}
   />
+{/if}
+
+{#if toolsAvailable && mapActions}
+  <MapTools tool={mapTool} share={shareRuler} ontool={mapActions.tool} onshare={mapActions.share} />
 {/if}
 
 {#if status !== 'connected'}

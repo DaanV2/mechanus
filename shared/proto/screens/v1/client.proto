@@ -19,5 +19,6 @@ message ClientMessage {
     MoveEntity move_entity = 4;
     SetCamera set_camera = 5;
     ChangeFog change_fog = 6;
+    Measure measure = 7;
   }
 }

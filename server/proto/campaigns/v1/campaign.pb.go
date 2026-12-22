@@ -7,6 +7,7 @@
 package campaignsv1
 
 import (
+	v1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -290,9 +291,11 @@ func (x *ListCampaignsResponse) GetCampaigns() []*Campaign {
 
 type UpdateCampaignRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`                   // The campaign UUID to update
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`               // The new name of the campaign, cannot be empty
-	Description   string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"` // The new description of the campaign, can be empty
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`                                                                             // The campaign UUID to update
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`                                                                         // The new name of the campaign, cannot be empty
+	Description   string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`                                                           // The new description of the campaign, can be empty
+	DiagonalRule  *v1.DiagonalRule       `protobuf:"varint,4,opt,name=diagonal_rule,json=diagonalRule,proto3,enum=screens.v1.DiagonalRule,oneof" json:"diagonal_rule,omitempty"` // How rulers count distance, unchanged when unset
+	FeetPerSquare *float64               `protobuf:"fixed64,5,opt,name=feet_per_square,json=feetPerSquare,proto3,oneof" json:"feet_per_square,omitempty"`                        // Size of a grid square, unchanged when unset
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -346,6 +349,20 @@ func (x *UpdateCampaignRequest) GetDescription() string {
 		return x.Description
 	}
 	return ""
+}
+
+func (x *UpdateCampaignRequest) GetDiagonalRule() v1.DiagonalRule {
+	if x != nil && x.DiagonalRule != nil {
+		return *x.DiagonalRule
+	}
+	return v1.DiagonalRule(0)
+}
+
+func (x *UpdateCampaignRequest) GetFeetPerSquare() float64 {
+	if x != nil && x.FeetPerSquare != nil {
+		return *x.FeetPerSquare
+	}
+	return 0
 }
 
 type UpdateCampaignResponse struct {
@@ -746,14 +763,16 @@ func (*RemovePlayerResponse) Descriptor() ([]byte, []int) {
 
 type Campaign struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`                                 // The campaign UUID
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`                             // The campaign name
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`  // When the campaign was created
-	Members       []*CampaignMember      `protobuf:"bytes,4,rep,name=members,proto3" json:"members,omitempty"`                       // The users in the campaign
-	Description   string                 `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`               // The campaign description
-	OwnerId       string                 `protobuf:"bytes,6,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`        // The UUID of the user who owns (created) the campaign, empty when unknown
-	CanManage     bool                   `protobuf:"varint,7,opt,name=can_manage,json=canManage,proto3" json:"can_manage,omitempty"` // Whenever the calling user may edit and manage the players of the campaign
-	CanDelete     bool                   `protobuf:"varint,8,opt,name=can_delete,json=canDelete,proto3" json:"can_delete,omitempty"` // Whenever the calling user may delete the campaign
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`                                                                       // The campaign UUID
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`                                                                   // The campaign name
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`                                        // When the campaign was created
+	Members       []*CampaignMember      `protobuf:"bytes,4,rep,name=members,proto3" json:"members,omitempty"`                                                             // The users in the campaign
+	Description   string                 `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`                                                     // The campaign description
+	OwnerId       string                 `protobuf:"bytes,6,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`                                              // The UUID of the user who owns (created) the campaign, empty when unknown
+	CanManage     bool                   `protobuf:"varint,7,opt,name=can_manage,json=canManage,proto3" json:"can_manage,omitempty"`                                       // Whenever the calling user may edit and manage the players of the campaign
+	CanDelete     bool                   `protobuf:"varint,8,opt,name=can_delete,json=canDelete,proto3" json:"can_delete,omitempty"`                                       // Whenever the calling user may delete the campaign
+	DiagonalRule  v1.DiagonalRule        `protobuf:"varint,9,opt,name=diagonal_rule,json=diagonalRule,proto3,enum=screens.v1.DiagonalRule" json:"diagonal_rule,omitempty"` // How rulers count distance
+	FeetPerSquare float64                `protobuf:"fixed64,10,opt,name=feet_per_square,json=feetPerSquare,proto3" json:"feet_per_square,omitempty"`                       // Size of a grid square
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -844,6 +863,20 @@ func (x *Campaign) GetCanDelete() bool {
 	return false
 }
 
+func (x *Campaign) GetDiagonalRule() v1.DiagonalRule {
+	if x != nil {
+		return x.DiagonalRule
+	}
+	return v1.DiagonalRule(0)
+}
+
+func (x *Campaign) GetFeetPerSquare() float64 {
+	if x != nil {
+		return x.FeetPerSquare
+	}
+	return 0
+}
+
 type CampaignMember struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`     // The users UUID
@@ -900,7 +933,7 @@ var File_campaigns_v1_campaign_proto protoreflect.FileDescriptor
 
 const file_campaigns_v1_campaign_proto_rawDesc = "" +
 	"\n" +
-	"\x1bcampaigns/v1/campaign.proto\x12\fcampaigns.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"M\n" +
+	"\x1bcampaigns/v1/campaign.proto\x12\fcampaigns.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16screens/v1/state.proto\"M\n" +
 	"\x15CreateCampaignRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x02 \x01(\tR\vdescription\"L\n" +
@@ -912,11 +945,15 @@ const file_campaigns_v1_campaign_proto_rawDesc = "" +
 	"\bcampaign\x18\x01 \x01(\v2\x16.campaigns.v1.CampaignR\bcampaign\"\x16\n" +
 	"\x14ListCampaignsRequest\"M\n" +
 	"\x15ListCampaignsResponse\x124\n" +
-	"\tcampaigns\x18\x01 \x03(\v2\x16.campaigns.v1.CampaignR\tcampaigns\"]\n" +
+	"\tcampaigns\x18\x01 \x03(\v2\x16.campaigns.v1.CampaignR\tcampaigns\"\xf4\x01\n" +
 	"\x15UpdateCampaignRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x03 \x01(\tR\vdescription\"L\n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x12B\n" +
+	"\rdiagonal_rule\x18\x04 \x01(\x0e2\x18.screens.v1.DiagonalRuleH\x00R\fdiagonalRule\x88\x01\x01\x12+\n" +
+	"\x0ffeet_per_square\x18\x05 \x01(\x01H\x01R\rfeetPerSquare\x88\x01\x01B\x10\n" +
+	"\x0e_diagonal_ruleB\x12\n" +
+	"\x10_feet_per_square\"L\n" +
 	"\x16UpdateCampaignResponse\x122\n" +
 	"\bcampaign\x18\x01 \x01(\v2\x16.campaigns.v1.CampaignR\bcampaign\"'\n" +
 	"\x15DeleteCampaignRequest\x12\x0e\n" +
@@ -937,7 +974,7 @@ const file_campaigns_v1_campaign_proto_rawDesc = "" +
 	"\vcampaign_id\x18\x01 \x01(\tR\n" +
 	"campaignId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\"\x16\n" +
-	"\x14RemovePlayerResponse\"\x9c\x02\n" +
+	"\x14RemovePlayerResponse\"\x83\x03\n" +
 	"\bCampaign\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x129\n" +
@@ -949,7 +986,10 @@ const file_campaigns_v1_campaign_proto_rawDesc = "" +
 	"\n" +
 	"can_manage\x18\a \x01(\bR\tcanManage\x12\x1d\n" +
 	"\n" +
-	"can_delete\x18\b \x01(\bR\tcanDelete\"4\n" +
+	"can_delete\x18\b \x01(\bR\tcanDelete\x12=\n" +
+	"\rdiagonal_rule\x18\t \x01(\x0e2\x18.screens.v1.DiagonalRuleR\fdiagonalRule\x12&\n" +
+	"\x0ffeet_per_square\x18\n" +
+	" \x01(\x01R\rfeetPerSquare\"4\n" +
 	"\x0eCampaignMember\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name2\xb6\x05\n" +
@@ -995,38 +1035,41 @@ var file_campaigns_v1_campaign_proto_goTypes = []any{
 	(*RemovePlayerResponse)(nil),   // 15: campaigns.v1.RemovePlayerResponse
 	(*Campaign)(nil),               // 16: campaigns.v1.Campaign
 	(*CampaignMember)(nil),         // 17: campaigns.v1.CampaignMember
-	(*timestamppb.Timestamp)(nil),  // 18: google.protobuf.Timestamp
+	(v1.DiagonalRule)(0),           // 18: screens.v1.DiagonalRule
+	(*timestamppb.Timestamp)(nil),  // 19: google.protobuf.Timestamp
 }
 var file_campaigns_v1_campaign_proto_depIdxs = []int32{
 	16, // 0: campaigns.v1.CreateCampaignResponse.campaign:type_name -> campaigns.v1.Campaign
 	16, // 1: campaigns.v1.GetCampaignResponse.campaign:type_name -> campaigns.v1.Campaign
 	16, // 2: campaigns.v1.ListCampaignsResponse.campaigns:type_name -> campaigns.v1.Campaign
-	16, // 3: campaigns.v1.UpdateCampaignResponse.campaign:type_name -> campaigns.v1.Campaign
-	17, // 4: campaigns.v1.ListPlayersResponse.players:type_name -> campaigns.v1.CampaignMember
-	17, // 5: campaigns.v1.AddPlayerResponse.player:type_name -> campaigns.v1.CampaignMember
-	18, // 6: campaigns.v1.Campaign.created_at:type_name -> google.protobuf.Timestamp
-	17, // 7: campaigns.v1.Campaign.members:type_name -> campaigns.v1.CampaignMember
-	0,  // 8: campaigns.v1.CampaignService.Create:input_type -> campaigns.v1.CreateCampaignRequest
-	2,  // 9: campaigns.v1.CampaignService.Get:input_type -> campaigns.v1.GetCampaignRequest
-	4,  // 10: campaigns.v1.CampaignService.List:input_type -> campaigns.v1.ListCampaignsRequest
-	6,  // 11: campaigns.v1.CampaignService.Update:input_type -> campaigns.v1.UpdateCampaignRequest
-	8,  // 12: campaigns.v1.CampaignService.Delete:input_type -> campaigns.v1.DeleteCampaignRequest
-	10, // 13: campaigns.v1.CampaignService.ListPlayers:input_type -> campaigns.v1.ListPlayersRequest
-	12, // 14: campaigns.v1.CampaignService.AddPlayer:input_type -> campaigns.v1.AddPlayerRequest
-	14, // 15: campaigns.v1.CampaignService.RemovePlayer:input_type -> campaigns.v1.RemovePlayerRequest
-	1,  // 16: campaigns.v1.CampaignService.Create:output_type -> campaigns.v1.CreateCampaignResponse
-	3,  // 17: campaigns.v1.CampaignService.Get:output_type -> campaigns.v1.GetCampaignResponse
-	5,  // 18: campaigns.v1.CampaignService.List:output_type -> campaigns.v1.ListCampaignsResponse
-	7,  // 19: campaigns.v1.CampaignService.Update:output_type -> campaigns.v1.UpdateCampaignResponse
-	9,  // 20: campaigns.v1.CampaignService.Delete:output_type -> campaigns.v1.DeleteCampaignResponse
-	11, // 21: campaigns.v1.CampaignService.ListPlayers:output_type -> campaigns.v1.ListPlayersResponse
-	13, // 22: campaigns.v1.CampaignService.AddPlayer:output_type -> campaigns.v1.AddPlayerResponse
-	15, // 23: campaigns.v1.CampaignService.RemovePlayer:output_type -> campaigns.v1.RemovePlayerResponse
-	16, // [16:24] is the sub-list for method output_type
-	8,  // [8:16] is the sub-list for method input_type
-	8,  // [8:8] is the sub-list for extension type_name
-	8,  // [8:8] is the sub-list for extension extendee
-	0,  // [0:8] is the sub-list for field type_name
+	18, // 3: campaigns.v1.UpdateCampaignRequest.diagonal_rule:type_name -> screens.v1.DiagonalRule
+	16, // 4: campaigns.v1.UpdateCampaignResponse.campaign:type_name -> campaigns.v1.Campaign
+	17, // 5: campaigns.v1.ListPlayersResponse.players:type_name -> campaigns.v1.CampaignMember
+	17, // 6: campaigns.v1.AddPlayerResponse.player:type_name -> campaigns.v1.CampaignMember
+	19, // 7: campaigns.v1.Campaign.created_at:type_name -> google.protobuf.Timestamp
+	17, // 8: campaigns.v1.Campaign.members:type_name -> campaigns.v1.CampaignMember
+	18, // 9: campaigns.v1.Campaign.diagonal_rule:type_name -> screens.v1.DiagonalRule
+	0,  // 10: campaigns.v1.CampaignService.Create:input_type -> campaigns.v1.CreateCampaignRequest
+	2,  // 11: campaigns.v1.CampaignService.Get:input_type -> campaigns.v1.GetCampaignRequest
+	4,  // 12: campaigns.v1.CampaignService.List:input_type -> campaigns.v1.ListCampaignsRequest
+	6,  // 13: campaigns.v1.CampaignService.Update:input_type -> campaigns.v1.UpdateCampaignRequest
+	8,  // 14: campaigns.v1.CampaignService.Delete:input_type -> campaigns.v1.DeleteCampaignRequest
+	10, // 15: campaigns.v1.CampaignService.ListPlayers:input_type -> campaigns.v1.ListPlayersRequest
+	12, // 16: campaigns.v1.CampaignService.AddPlayer:input_type -> campaigns.v1.AddPlayerRequest
+	14, // 17: campaigns.v1.CampaignService.RemovePlayer:input_type -> campaigns.v1.RemovePlayerRequest
+	1,  // 18: campaigns.v1.CampaignService.Create:output_type -> campaigns.v1.CreateCampaignResponse
+	3,  // 19: campaigns.v1.CampaignService.Get:output_type -> campaigns.v1.GetCampaignResponse
+	5,  // 20: campaigns.v1.CampaignService.List:output_type -> campaigns.v1.ListCampaignsResponse
+	7,  // 21: campaigns.v1.CampaignService.Update:output_type -> campaigns.v1.UpdateCampaignResponse
+	9,  // 22: campaigns.v1.CampaignService.Delete:output_type -> campaigns.v1.DeleteCampaignResponse
+	11, // 23: campaigns.v1.CampaignService.ListPlayers:output_type -> campaigns.v1.ListPlayersResponse
+	13, // 24: campaigns.v1.CampaignService.AddPlayer:output_type -> campaigns.v1.AddPlayerResponse
+	15, // 25: campaigns.v1.CampaignService.RemovePlayer:output_type -> campaigns.v1.RemovePlayerResponse
+	18, // [18:26] is the sub-list for method output_type
+	10, // [10:18] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_campaigns_v1_campaign_proto_init() }
@@ -1034,6 +1077,7 @@ func file_campaigns_v1_campaign_proto_init() {
 	if File_campaigns_v1_campaign_proto != nil {
 		return
 	}
+	file_campaigns_v1_campaign_proto_msgTypes[6].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
