@@ -31,6 +31,8 @@ jobs:
 
       - name: ⚒️ Setup Go
         uses: ./.github/actions/setup-go
+        with:
+          cache: "false" # a short job must not save the cache the server jobs share
 
       # buf.gen.yaml runs the Go plugins with `go tool`, at the versions in server/go.mod
       - name: 🔎 Generated code is up to date

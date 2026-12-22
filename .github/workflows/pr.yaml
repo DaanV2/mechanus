@@ -52,11 +52,19 @@ jobs:
   docker:
     name: 🐳 Docker
     needs: changes
-    if: needs.changes.outputs.docker == 'true' || needs.changes.outputs.multiarch == 'true'
+    if: needs.changes.outputs.docker == 'true'
     uses: ./.github/workflows/docker-checks.yaml
     with:
-      default-build: ${{ needs.changes.outputs.docker == 'true' }}
-      multi-arch: ${{ needs.changes.outputs.multiarch == 'true' }}
+      multi-arch: false
+
+  # Its own job: e2e needs only the default build, and should not wait for this one
+  multiarch:
+    name: 🐳 Docker
+    needs: changes
+    if: needs.changes.outputs.multiarch == 'true'
+    uses: ./.github/workflows/docker-checks.yaml
+    with:
+      default-build: false
 
   e2e:
     name: 🎭 Integration tests
@@ -84,7 +92,7 @@ jobs:
 
   gate:
     name: ✅ PR gate
-    needs: [changes, workflows, proto, client, server, docker, e2e, release, openspec, docs]
+    needs: [changes, workflows, proto, client, server, docker, multiarch, e2e, release, openspec, docs]
     # Always: a required check that is skipped counts as passed.
     if: always()
     runs-on: ubuntu-latest
@@ -97,6 +105,7 @@ jobs:
 
       - name: 📝 Summary
         uses: ./.github/actions/check-summary
+        continue-on-error: true # the report never decides the verdict
 
       # The verdict comes from `needs`, not from the list of the summary. Skips don't count.
       - name: 🚦 Block on failed checks

@@ -7,7 +7,7 @@ Measured on 2026-12-22 from recent `⚙️ CI` runs.
 | Part | Time |
 | --- | --- |
 | Full run, ready PR or `main` | 9 to 13 minutes |
-| Critical path: proto, default Docker build, Playwright | 13 s, 112 to 164 s, 322 to 504 s |
+| Critical path: Playwright waits for the whole Docker workflow, so for the multi-arch build (248 s), then runs | 250 to 270 s, 322 to 504 s |
 | Playwright tests themselves (232 tests, one job) | 4.7 minutes |
 | Multi-arch Docker build | 192 to 251 s |
 | Server build and test on Windows | 146 to 252 s |
@@ -45,7 +45,7 @@ changes ─┬─ proto
          ├─ server:  lint, build & test × 3 OS, database × 2
          ├─ client:  lint, build & test × 3 OS
          ├─ docker (amd64) ── e2e × 3 shards
-         ├─ docker multi-arch
+         ├─ docker multi-arch (e2e does not wait for it)
          ├─ release build
          ├─ openspec
          └─ docs site

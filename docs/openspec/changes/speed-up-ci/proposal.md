@@ -11,7 +11,7 @@ Parking lot (no milestone). A ready pull request takes 9 to 13 minutes, every jo
 - Jobs live once in reusable workflows, repeated steps in composite actions, called by `pr.yaml`, `main.yaml` and `nightly.yaml`
 - OpenSpec and docs site checks move into `pr.yaml` so they can block merging
 - New checks: generated proto code is up to date, workflow lint
-- Playwright: shards, no `dependencies` on the mobile projects, cached browser install (from #574)
+- Playwright: shards, no `dependencies` on the mobile projects, only the needed browsers installed (from #574)
 - Docker: consider building arm64 on a native runner, which needs a step that merges both images into one manifest for the release (from #573)
 - Release build: shorter `npm ci`, and keep the Actions cache within its limit
 - CI only, no behaviour change

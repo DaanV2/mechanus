@@ -37,6 +37,15 @@ jobs:
   docker:
     name: 🐳 Docker
     uses: ./.github/workflows/docker-checks.yaml
+    with:
+      multi-arch: false
+
+  # Its own job: e2e needs only the default build, and should not wait for this one
+  multiarch:
+    name: 🐳 Docker
+    uses: ./.github/workflows/docker-checks.yaml
+    with:
+      default-build: false
 
   e2e:
     name: 🎭 Integration tests
@@ -57,7 +66,7 @@ jobs:
 
   summary:
     name: 📝 Summary
-    needs: [workflows, proto, client, server, docker, e2e, release, openspec, docs]
+    needs: [workflows, proto, client, server, docker, multiarch, e2e, release, openspec, docs]
     if: always()
     runs-on: ubuntu-latest
     permissions:

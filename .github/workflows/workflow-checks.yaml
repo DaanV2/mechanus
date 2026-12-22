@@ -17,6 +17,8 @@ jobs:
 
       - name: ⚒️ Setup Golang
         uses: ./.github/actions/setup-go
+        with:
+          cache: "false" # a short job must not save the cache the server jobs share
 
       # Also runs shellcheck, which the runner has, on every `run:` script
       - name: 🔍 Actionlint

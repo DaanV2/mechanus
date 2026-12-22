@@ -71,4 +71,4 @@ jobs:
             mode=all
           fi
           touch changed.txt
-          bash .github/scripts/changes.sh $mode < changed.txt | tee -a "$GITHUB_OUTPUT"
+          bash .github/scripts/changes.sh "$mode" < changed.txt | tee -a "$GITHUB_OUTPUT"
