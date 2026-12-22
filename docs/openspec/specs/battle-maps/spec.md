@@ -172,6 +172,10 @@ The system SHALL let the GM disable touch input on screens live, for the active 
 ### Requirement: Pings
 The system SHALL let logged-in users and paired touch screens ping a spot of the battle map, by holding a pointer still or with a ping tool, and SHALL show the ping with the sender's name on every screen showing that battle map. The name SHALL be set by the server. Pings SHALL NOT be stored.
 
+#### Scenario: Held token
+- **WHEN** a player holds a pointer still on a token until it pings, and then drags
+- **THEN** the token does not move
+
 #### Scenario: Ping from a phone
 - **WHEN** a player long presses the map on their own device
 - **THEN** the table screen showing that map shows a ping with the player's name

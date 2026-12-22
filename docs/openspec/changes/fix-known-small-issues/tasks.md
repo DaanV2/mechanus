@@ -47,10 +47,6 @@
 
 - [ ] 9.1 Replace `{@const}`, the legacy `export let` in `error-message.svelte` and the `class:` directive in the docs layout; verify `npm run check` reports no warnings in client/ and docs/site/
 
-## 10. Found while adding touch input
-
-- [ ] 10.1 Decide whether a token that is held until it pings can still be dragged, and make it so; verify with a Playwright test that pauses before the first move
-
 ## Workflow follow-up
 
 - Record anything deferred in an open change, then archive this one and update the milestone list in docs/openspec/README.md.
