@@ -28,6 +28,17 @@ The system SHALL let tokens be defined as shared tokens, on a character, and in 
 - **WHEN** an entity uses the token of a player's character
 - **THEN** it is drawn with the character's looks, whichever scene it is in
 
+### Requirement: Tokens of content packs
+The system SHALL read shared tokens from the `tokens` folder of every content pack, identified by `<pack id>:<token id>`. A file in a pack SHALL be able to refer to the pack's tokens without naming the pack, and SHALL NOT be able to refer to another pack's.
+
+#### Scenario: Reference within a pack
+- **WHEN** a scene of a pack refers to a token of the same pack by its plain ID
+- **THEN** the pack's token is used, also when the GM has a token with that ID
+
+#### Scenario: Remove a pack
+- **WHEN** the GM deletes the folder of a pack
+- **THEN** its tokens are no longer available, and the GM's own tokens are unchanged
+
 ### Requirement: Edit a character's token
 The system SHALL let the owner of a character and GMs edit the character's token, and refuse everyone else.
 

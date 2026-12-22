@@ -9,6 +9,7 @@ import (
 func (a *Asset) Proto() *assetsv1.Asset {
 	return &assetsv1.Asset{
 		SceneId:    a.SceneID,
+		Pack:       a.Pack,
 		Path:       a.Path,
 		Reference:  a.Reference,
 		Url:        a.URL,

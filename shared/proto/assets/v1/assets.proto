@@ -7,8 +7,8 @@ option go_package = "github.com/DaanV2/mechanus/server/proto/assets/v1;assetsv1"
 
 // A service for the GM to manage the image and video assets of scenes and the shared assets.
 // Files are uploaded with a plain HTTP request, as they can be large:
-// POST /api/assets/upload?scene_id=<scene id, empty for shared>&path=<path> with the file as body and the access
-// token in the Authorization header. The response body is an UploadAssetResponse as proto JSON.
+// POST /api/assets/upload?scene_id=<scene id, empty for shared>&pack=<pack id, only for a pack's shared assets>
+// &path=<path> with the file as body and the access token in the Authorization header. The response body is an UploadAssetResponse as proto JSON.
 service AssetService {
   // List the assets of a scene, or the shared assets
   rpc List(ListAssetsRequest) returns (ListAssetsResponse) {}
@@ -27,21 +27,25 @@ message Asset {
   string media_type = 5; // MIME type, e.g. image/webp
   int64 size = 6; // Size in bytes
   google.protobuf.Timestamp modified_at = 7;
+  string pack = 8; // The content pack the asset is from, empty for the GM's own
 }
 
 message ListAssetsRequest {
   string scene_id = 1; // The scene to list the assets of, empty for the shared assets
+  string pack = 2; // With an empty scene_id: list the shared assets of this content pack
 }
 
 message ListAssetsResponse {
   repeated Asset assets = 1; // Sorted by path
   int64 max_upload_size = 2; // The largest file that can be uploaded, in bytes
+  repeated string packs = 3; // The installed content packs, sorted
 }
 
 message RenameAssetRequest {
   string scene_id = 1; // The scene the asset belongs to, empty for a shared asset
   string path = 2; // The asset to rename
   string new_path = 3; // Its new path, which must not be in use
+  string pack = 4; // With an empty scene_id: the asset is a shared asset of this content pack
 }
 
 message RenameAssetResponse {
@@ -51,6 +55,7 @@ message RenameAssetResponse {
 message DeleteAssetRequest {
   string scene_id = 1; // The scene the asset belongs to, empty for a shared asset
   string path = 2; // The asset to delete
+  string pack = 3; // With an empty scene_id: the asset is a shared asset of this content pack
 }
 
 message DeleteAssetResponse {}

@@ -6,6 +6,7 @@
   import type { MechanusError } from '$lib/components/errors';
   import NavBar from '$lib/components/nav-bar.svelte';
   import Adjustments from '$lib/components/scenes/adjustments.svelte';
+  import PackBadge from '$lib/components/scenes/pack-badge.svelte';
   import { userHandler } from '$lib/handlers/user';
   import {
     createCampaignClient,
@@ -288,6 +289,7 @@
   {#if active?.scene}
     <div class="w-full max-w-3xl px-5">
       <SimpleCard title={`Active: ${active.scene.name || active.scene.id}`}>
+        <div class="mb-2 empty:hidden"><PackBadge pack={active.scene.pack} /></div>
         <div class="flex flex-wrap gap-2">
           <Button
             size="sm"
@@ -489,7 +491,8 @@
     <Fluid>
       {#each scenes as scene (scene.id)}
         <SimpleCard title={scene.name || scene.id} text={scene.description}>
-          <div class="mt-3 flex items-center gap-2">
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <PackBadge pack={scene.pack} />
             {#if active?.scene?.id === scene.id}
               <Badge color="green">Active</Badge>
             {:else}

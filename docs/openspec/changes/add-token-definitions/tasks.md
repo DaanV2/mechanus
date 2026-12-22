@@ -7,6 +7,7 @@
 - [ ] 1.3 Store a token on a character, editable by its owner and GMs; verify with tests, including a refused edit of another player's character
 - [ ] 1.4 Let entities refer to a token, draw its first look on battle maps and remove `asset` and `size` from the map's entities; verify with tests
 - [ ] 1.5 Let the GM place a character on the map; verify with tests and a Playwright test
+- [ ] 1.6 Read the shared tokens of content packs (`packs/<pack id>/tokens/`), identified by `<pack id>:<token id>`; a plain ID in a pack's file means the pack's token, also when the GM has one with that ID; verify with tests
 
 ## 2. Editing
 

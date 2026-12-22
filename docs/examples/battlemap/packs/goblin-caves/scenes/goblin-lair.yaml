@@ -1,0 +1,11 @@
+# An example content pack, see docs/configuration/content-packs.md. Its ID here is goblin-caves:goblin-lair
+version: 1
+name: Goblin lair
+description: A scene from the example content pack
+entities:
+  - { id: boss, kind: enemy, name: Goblin boss }
+instructions:
+  screens:
+    table:
+      view: battlemap
+      asset: lair.svg
