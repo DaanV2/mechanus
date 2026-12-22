@@ -2,6 +2,7 @@ import * as assets from '$lib/api/assets_v1';
 import * as campaigns from '$lib/api/campaigns_v1';
 import * as devices from '$lib/api/devices_v1';
 import * as scenes from '$lib/api/scenes_v1';
+import * as tokens from '$lib/api/tokens_v1';
 import { createClient } from '$lib/api/client';
 import * as users from '$lib/api/users_v1';
 import type { Transport } from '@connectrpc/connect';
@@ -21,4 +22,5 @@ export const createCampaignClient = () => campaigns.createCampaignClient(grpcTra
 export const createCharacterClient = () => campaigns.createCharacterClient(grpcTransport());
 export const createJournalClient = () => campaigns.createJournalClient(grpcTransport());
 export const createSceneClient = () => scenes.createSceneClient(grpcTransport());
+export const createTokenClient = () => tokens.createTokenClient(grpcTransport());
 export const createDeviceClient = () => devices.createDeviceClient(grpcTransport());

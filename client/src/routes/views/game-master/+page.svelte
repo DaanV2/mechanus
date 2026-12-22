@@ -267,6 +267,7 @@
       />
     </Label>
     <Button size="sm" color="alternative" href="/views/game-master/assets">Manage assets</Button>
+    <Button size="sm" color="alternative" href="/views/game-master/tokens">Manage tokens</Button>
   </div>
 </div>
 <Hr />
