@@ -48,8 +48,8 @@ type FileError struct {
 }
 
 // ConfigStore reads authored scene and room configuration from config files (YAML or JSON, see
-// [configfile]): <dir>/scenes/<scene id>.yaml and <dir>/rooms/<room id>.yaml. The server only writes the
-// GM's own shared tokens, when they are edited in the app (see [ConfigStore.SaveToken]).
+// [configfile]): <dir>/scenes/<scene id>.yaml and <dir>/rooms/<room id>.yaml. They are only written by the editor, see
+// [ConfigStore.WriteSceneConfig], as are the GM's own shared tokens, see [ConfigStore.SaveToken].
 //
 // A content pack adds scenes of its own in <dir>/packs/<pack id>/scenes, known as <pack id>:<scene id> (see
 // [scenes.JoinID]). A pack comes from someone else: links inside it are not followed.
@@ -64,7 +64,7 @@ type ConfigStore struct {
 	dir    string // The app config dir; scene and room folders are below it
 	roomID string
 
-	writeLock   sync.Mutex // Held while token files are changed
+	writeLock   sync.Mutex // Held from checking the file to be replaced or removed until that is done
 	lock        sync.RWMutex
 	room        roomRead
 	sceneErrors map[string]error // Relative file path -> error, from the last scan of the scenes folder
@@ -163,7 +163,7 @@ func (c *ConfigStore) GetSceneConfig(ctx context.Context, sceneID string) (*scen
 	if cfg == nil {
 		return nil, fmt.Errorf("%q: %w", sceneID, scenes.ErrSceneNotFound)
 	}
-	c.addSharedTokens(ctx, cfg)
+	c.ResolveSharedTokens(ctx, cfg)
 
 	return cfg, nil
 }

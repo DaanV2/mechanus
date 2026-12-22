@@ -79,11 +79,11 @@ func (s *SceneService) readLooks(ctx context.Context, scene *scenes.Scene) map[s
 	return result
 }
 
-// dressCharacters fills in the art of the entities that look like a character.
-func (s *SceneService) dressCharacters(entities []scenes.Entity) {
+// dressCharacters fills in the art of the entities that look like a character, from their looks.
+func dressCharacters(entities []scenes.Entity, looks map[string][]scenes.Look) {
 	for i := range entities {
 		if id := entities[i].CharacterToken; id != "" {
-			entities[i].Art = scenes.Art(s.looks[id], "")
+			entities[i].Art = scenes.Art(looks[id], "")
 		}
 	}
 }

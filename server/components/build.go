@@ -141,6 +141,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		Journal:   grpc.NewJournalServiceHandler(journalService, campaignHandler, assetStore),
 		Login:     grpc.NewLoginServiceHandler(userService, jwtService, jtiService),
 		Scene:     grpc.NewSceneServiceHandler(sceneService, deviceMonitor, sceneConfigs, characterService, userService, campaignService),
+		Authoring: grpc.NewAuthoringServiceHandler(application.NewAuthoringService(sceneConfigs), sceneService, screenDriver),
 		User:      grpc.NewUserServiceHandler(userService, jtiService, grpc.UserServiceOptions{SignupEnabled: authCfg.SignupEnabled}),
 		Invite:    grpc.NewInviteServiceHandler(inviteService),
 		Device:    grpc.NewDeviceServiceHandler(identities, deviceService),

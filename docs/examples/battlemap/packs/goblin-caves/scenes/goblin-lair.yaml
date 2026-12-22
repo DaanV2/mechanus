@@ -9,3 +9,9 @@ instructions:
     table:
       view: battlemap
       asset: lair.svg
+variants:
+  - id: dark
+    name: Dark
+    instructions:
+      screens:
+        table: { view: blank }

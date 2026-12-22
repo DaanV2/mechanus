@@ -96,7 +96,7 @@ func (c *ConfigStore) SaveToken(ctx context.Context, token *scenes.Token, create
 		return fmt.Errorf("encoding token %q: %w", token.ID, err)
 	}
 
-	return replaceFile(root, name, data)
+	return replaceTokenFile(root, name, data)
 }
 
 // DeleteToken removes the file of one of the GM's own shared tokens.
@@ -147,8 +147,8 @@ func anyTokenFile(root *os.Root, id string) bool {
 	})
 }
 
-// replaceFile writes a file in one go, so it is never read half written.
-func replaceFile(root *os.Root, name string, data []byte) error {
+// replaceTokenFile writes a file in one go, so it is never read half written.
+func replaceTokenFile(root *os.Root, name string, data []byte) error {
 	temp := path.Join(path.Dir(name), "."+path.Base(name)+".tmp")
 	if err := root.WriteFile(temp, data, 0o640); err != nil {
 		return fmt.Errorf("writing %q: %w", name, err)

@@ -1,12 +1,14 @@
 package configfile
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"math"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xjson"
@@ -88,22 +90,124 @@ func Decode(name string, data []byte, migrations Migrations, out any) error {
 	return nil
 }
 
-// Encode returns v as a file of the format of the file name's extension, with the given version.
+// Encode returns v as a file of the format of the file name's extension, with the given version. The version comes
+// first, then the fields in the order v encodes them; numbers are written as JSON writes them.
 func Encode(name string, version int, v any) ([]byte, error) {
-	var doc map[string]any
-	if err := xjson.Convert(v, &doc); err != nil {
-		return nil, fmt.Errorf("%T is not an object: %w", v, err)
-	}
-	doc[VersionField] = version
-
-	switch strings.ToLower(filepath.Ext(name)) {
-	case ".json":
-		return xjson.MarshalIndent(doc)
-	case ".yaml", ".yml":
-		return xyaml.MarshalIndent(doc)
-	default:
+	if !IsConfigFile(name) {
 		return nil, fmt.Errorf("%w: %q", ErrUnsupportedFormat, filepath.Ext(name))
 	}
+
+	data, err := json.Marshal(v)
+	if err != nil {
+		return nil, fmt.Errorf("encoding %T: %w", v, err)
+	}
+	body, ok := bytes.CutPrefix(data, []byte("{"))
+	if !ok {
+		return nil, fmt.Errorf("%T is not an object", v)
+	}
+
+	// Put the version in front of the other fields
+	doc := fmt.Appendf(nil, "{%q:%d", VersionField, version)
+	if !bytes.Equal(body, []byte("}")) {
+		doc = append(doc, ',')
+	}
+	doc = append(doc, body...)
+
+	if strings.EqualFold(filepath.Ext(name), ".json") {
+		var out bytes.Buffer
+		if err := json.Indent(&out, doc, "", "  "); err != nil {
+			return nil, err
+		}
+		out.WriteByte('\n')
+
+		return out.Bytes(), nil
+	}
+
+	// Built from the JSON itself, which keeps the order and the numbers. Reading the JSON as YAML would not do, they
+	// differ in what escapes and repeated keys mean
+	dec := json.NewDecoder(bytes.NewReader(doc))
+	dec.UseNumber()
+	node, err := yamlNode(dec)
+	if err != nil {
+		return nil, fmt.Errorf("converting to YAML: %w", err)
+	}
+
+	return xyaml.MarshalIndent(node)
+}
+
+// yamlNode reads the next JSON value as a YAML node, written in block style with strings quoted where needed. Of a
+// key used twice the last value is kept, as JSON decoding does.
+func yamlNode(dec *json.Decoder) (*yaml.Node, error) {
+	token, err := dec.Token()
+	if err != nil {
+		return nil, err
+	}
+	scalar := func(tag, value string) (*yaml.Node, error) {
+		return &yaml.Node{Kind: yaml.ScalarNode, Tag: tag, Value: value}, nil
+	}
+
+	switch v := token.(type) {
+	case nil:
+		return scalar("!!null", "null")
+	case bool:
+		return scalar("!!bool", strconv.FormatBool(v))
+	case json.Number:
+		if strings.ContainsAny(v.String(), ".eE") {
+			return scalar("!!float", v.String())
+		}
+
+		return scalar("!!int", v.String())
+	case string:
+		node := &yaml.Node{}
+		node.SetString(v)
+		if v == "<<" {
+			node.Style = yaml.DoubleQuotedStyle // Otherwise it merges maps
+		}
+
+		return node, nil
+	case json.Delim:
+		return yamlCollection(dec, v)
+	default:
+		return nil, fmt.Errorf("unexpected JSON token %v", token)
+	}
+}
+
+// yamlCollection reads the rest of the JSON object or array that open started.
+func yamlCollection(dec *json.Decoder, open json.Delim) (*yaml.Node, error) {
+	node := &yaml.Node{Kind: yaml.SequenceNode}
+	if open == '{' {
+		node.Kind = yaml.MappingNode
+	}
+
+	keys := map[string]int{} // Key -> index of its value in Content
+	for dec.More() {
+		var key *yaml.Node
+		if node.Kind == yaml.MappingNode {
+			var err error
+			if key, err = yamlNode(dec); err != nil {
+				return nil, err
+			}
+		}
+		value, err := yamlNode(dec)
+		if err != nil {
+			return nil, err
+		}
+		if key == nil {
+			node.Content = append(node.Content, value)
+
+			continue
+		}
+		if i, seen := keys[key.Value]; seen {
+			node.Content[i] = value
+
+			continue
+		}
+		keys[key.Value] = len(node.Content) + 1
+		node.Content = append(node.Content, key, value)
+	}
+	_, err := dec.Token() // The closing delimiter
+
+	return node, err
 }
 
 func parse(name string, data []byte) (map[string]any, error) {

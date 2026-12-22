@@ -38,6 +38,8 @@ type SceneConfigStore interface {
 	GetSceneConfig(ctx context.Context, sceneID string) (*scenes.Config, error)
 	// ListSceneConfigs returns all configured scenes, sorted by ID.
 	ListSceneConfigs(ctx context.Context) ([]*scenes.Config, error)
+	// ResolveSharedTokens fills in the shared tokens a configuration that wasn't read from here refers to.
+	ResolveSharedTokens(ctx context.Context, cfg *scenes.Config)
 }
 
 // RoomConfigStore reads the configured room (devices and target bindings). Backed by file storage.

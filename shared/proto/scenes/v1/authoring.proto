@@ -1,0 +1,190 @@
+syntax = "proto3";
+package scenes.v1;
+
+import "campaigns/v1/character.proto";
+import "google/protobuf/duration.proto";
+import "scenes/v1/scenes.proto";
+import "screens/v1/state.proto";
+
+option go_package = "github.com/DaanV2/mechanus/server/proto/scenes/v1;scenesv1";
+
+// A service for the GM to write the authored scene and room files, and to preview a scene. Every call requires the gm role
+service AuthoringService {
+  // Read the config file of a scene
+  rpc GetSceneConfig(GetSceneConfigRequest) returns (GetSceneConfigResponse) {}
+  // Create or replace the config file of a scene. A scene that is being played keeps its configuration until it is
+  // activated or reset again
+  rpc SaveSceneConfig(SaveSceneConfigRequest) returns (SaveSceneConfigResponse) {}
+  // Read the room file. Paired devices are not part of it
+  rpc GetRoomConfig(GetRoomConfigRequest) returns (GetRoomConfigResponse) {}
+  // Create or replace the room file
+  rpc SaveRoomConfig(SaveRoomConfigRequest) returns (SaveRoomConfigResponse) {}
+  // What each target would show for a scene and variant. No device is instructed and nothing is saved
+  rpc PreviewScene(PreviewSceneRequest) returns (PreviewSceneResponse) {}
+}
+
+message GetSceneConfigRequest {
+  string scene_id = 1;
+}
+
+message GetSceneConfigResponse {
+  SceneConfig config = 1;
+  string revision = 2; // Send it back when saving, so a change made to the file in the meantime isn't overwritten
+  bool read_only = 3; // The scene is from a content pack
+}
+
+message SaveSceneConfigRequest {
+  SceneConfig config = 1; // Replaces the whole file
+  string revision = 2; // The revision that was read, empty to create a new scene
+}
+
+message SaveSceneConfigResponse {
+  SceneConfig config = 1;
+  string revision = 2;
+}
+
+message GetRoomConfigRequest {}
+
+message GetRoomConfigResponse {
+  RoomConfig room = 1;
+  string revision = 2; // Empty when there is no room file yet
+}
+
+message SaveRoomConfigRequest {
+  RoomConfig room = 1; // Replaces the whole file
+  string revision = 2; // The revision that was read, empty when there was no room file
+}
+
+message SaveRoomConfigResponse {
+  RoomConfig room = 1;
+  string revision = 2;
+}
+
+message PreviewSceneRequest {
+  SceneConfig config = 1; // Saved or not
+  string variant_id = 2; // Empty for the default variant
+}
+
+message PreviewSceneResponse {
+  string variant_id = 1; // The variant that is shown, empty for the base instructions
+  repeated ScreenPreview screens = 2; // Sorted by target
+  InstructionsConfig instructions = 3; // The base instructions with the variant's on top
+}
+
+// What the screens of one target would show
+message ScreenPreview {
+  string target = 1;
+  screens.v1.ScreenState state = 2; // Unset when it can't be built
+  string error = 3; // Why it can't be built, such as a missing asset
+}
+
+// SceneConfig is the content of a scene file
+message SceneConfig {
+  string id = 1; // The file name without extension
+  string name = 2;
+  string description = 3;
+  string campaign_id = 4;
+  repeated EntityConfig entities = 5; // Present when the scene starts
+  InstructionsConfig instructions = 6; // Base instructions
+  repeated VariantConfig variants = 7;
+  string default_variant = 8; // Empty for the base instructions
+  map<string, PresetList> presets = 9; // Custom target -> presets
+  repeated TokenConfig tokens = 10; // Tokens of this scene only
+}
+
+message EntityConfig {
+  string id = 1;
+  EntityKind kind = 2;
+  string name = 3;
+  bool hidden = 4; // Hidden from the screens when the scene starts
+  string token = 5; // A token of the scene or a shared one, not together with character_token
+  string character_token = 6; // The ID of a character whose token it looks like
+}
+
+message TokenConfig {
+  string id = 1;
+  string name = 2;
+  repeated campaigns.v1.TokenLook looks = 3;
+}
+
+message VariantConfig {
+  string id = 1;
+  string name = 2;
+  map<string, string> tags = 3;
+  InstructionsConfig instructions = 4; // Overrides of the base instructions, per target
+}
+
+// What every target should do, keyed by target name per device kind
+message InstructionsConfig {
+  map<string, ScreenConfig> screens = 1;
+  map<string, LightConfig> lights = 2;
+  map<string, MusicConfig> music = 3;
+  map<string, CustomConfig> custom = 4;
+}
+
+message ScreenConfig {
+  string view = 1; // battlemap, scenery, infoboard, custom, splash or blank
+  string asset = 2;
+  string component = 3;
+  map<string, string> params = 4;
+  repeated OverlayConfig overlays = 5;
+  string handout = 6;
+}
+
+message OverlayConfig {
+  string kind = 1; // initiative, entities or custom
+  string component = 2;
+  map<string, string> params = 3;
+}
+
+message LightConfig {
+  bool on = 1;
+  string color = 2; // #rrggbb, or empty
+  double brightness = 3; // 0 to 1
+  string effect = 4;
+  google.protobuf.Duration fade = 5;
+}
+
+message MusicConfig {
+  string action = 1; // play, pause or stop
+  string source = 2;
+  double volume = 3; // 0 to 1
+  bool shuffle = 4;
+  bool loop = 5;
+  google.protobuf.Duration cross_fade = 6;
+}
+
+message CustomConfig {
+  string payload_json = 1;
+}
+
+message PresetList {
+  repeated PresetConfig presets = 1;
+}
+
+message PresetConfig {
+  string id = 1;
+  string name = 2;
+  string payload_json = 3;
+}
+
+// RoomConfig is the content of the room file
+message RoomConfig {
+  string id = 1;
+  string name = 2;
+  map<string, DeviceConfig> devices = 3; // Device ID -> device
+  map<string, DeviceList> bindings = 4; // Target -> devices
+}
+
+message DeviceConfig {
+  string id = 1;
+  string name = 2;
+  string kind = 3; // screen, light, music or custom
+  string integration = 4;
+  map<string, string> config = 5; // Integration specific settings
+  bool player_access = 6;
+}
+
+message DeviceList {
+  repeated string device_ids = 1;
+}

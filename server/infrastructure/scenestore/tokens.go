@@ -37,9 +37,10 @@ func (c *ConfigStore) scanTokens(ctx context.Context) map[string]error {
 	return errs
 }
 
-// addSharedTokens reads the shared tokens the entities of the scene refer to. A token that can't be found or
-// loaded is left out, its entities are drawn as placeholders.
-func (c *ConfigStore) addSharedTokens(ctx context.Context, cfg *scenes.Config) {
+// ResolveSharedTokens implements application.SceneConfigStore: it reads the shared tokens the entities of the
+// scene refer to into the configuration. A token that can't be found or loaded is left out, its entities are drawn
+// as placeholders.
+func (c *ConfigStore) ResolveSharedTokens(ctx context.Context, cfg *scenes.Config) {
 	own, _ := scenes.SplitID(cfg.ID)
 	folders := map[string]map[string][]configFile{} // Pack -> ID -> files
 	for i := range cfg.Entities {

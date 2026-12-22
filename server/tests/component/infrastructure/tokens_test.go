@@ -120,6 +120,23 @@ var _ = Describe("tokens", func() {
 		return images()
 	}
 
+	It("previews an unsaved scene with shared and character tokens", func(ctx SpecContext) {
+		tokenFile("tokens/goblin.yaml", "Goblin", "shared:/goblin.png")
+		Expect(characters.SetLooks(ctx, druid.ID, []scenes.Look{{Name: "normal", Asset: "shared:/druid.png"}})).To(Succeed())
+		cfg := &scenes.Config{ID: "new", Name: "New", Instructions: table, Entities: []scenes.Entity{
+			enemy("a", "goblin"), {ID: "b", Kind: scenes.EntityPlayer, CharacterToken: druid.ID},
+		}}
+
+		_, ins, err := service.Preview(ctx, cfg, "")
+		Expect(err).ToNot(HaveOccurred())
+		art := map[string]string{}
+		for _, e := range ins.Screens["table"].Entities {
+			Expect(e.Art).ToNot(BeNil(), e.ID)
+			art[e.ID] = e.Art.Asset
+		}
+		Expect(art).To(Equal(map[string]string{"a": "shared:/goblin.png", "b": "shared:/druid.png"}))
+	})
+
 	It("draws shared tokens from nested folders and a scene's own tokens", func(ctx SpecContext) {
 		tokenFile("tokens/monsters/goblins/goblin.yaml", "Goblin", "shared:/goblin.png")
 		writeScene("scenes/inn.yaml", &scenes.Config{

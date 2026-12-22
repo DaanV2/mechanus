@@ -220,3 +220,5 @@ var _ = Describe("Controller", func() {
 		})
 	})
 })
+
+func (oneScene) ResolveSharedTokens(context.Context, *scenes.Config) {}

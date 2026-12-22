@@ -266,6 +266,8 @@
         onchange={(event) => switchCampaign(event.currentTarget)}
       />
     </Label>
+    <Button size="sm" href="/views/game-master/scene">New scene</Button>
+    <Button size="sm" color="alternative" href="/views/game-master/room">Edit room</Button>
     <Button size="sm" color="alternative" href="/views/game-master/assets">Manage assets</Button>
     <Button size="sm" color="alternative" href="/views/game-master/tokens">Manage tokens</Button>
   </div>
@@ -526,8 +528,10 @@
     <p class="text-muted p-4">Loading scenes...</p>
   {:else if scenes.length === 0}
     <p class="text-muted p-4">
-      No scenes configured yet. Add scene files to the <code>scenes</code> folder of the server's config
-      folder.
+      No scenes configured yet. Create one with New scene, or add scene files to the <code
+        >scenes</code
+      >
+      folder of the server's config folder.
     </p>
   {:else}
     <Fluid>
@@ -548,6 +552,12 @@
                 onclick={() => askReset(scene)}>Reset</Button
               >
             {/if}
+            <Button
+              size="sm"
+              color="alternative"
+              href={`/views/game-master/scene?id=${encodeURIComponent(scene.id)}`}
+              >{scene.pack ? 'View' : 'Edit'}</Button
+            >
             {#if scene.variants.length > 0}
               <span class="text-muted text-sm">{scene.variants.length} variant(s)</span>
             {/if}

@@ -28,6 +28,8 @@ func (c configStore) ListSceneConfigs(context.Context) ([]*scenes.Config, error)
 	return slices.SortedFunc(maps.Values(c), func(a, b *scenes.Config) int { return cmp.Compare(a.ID, b.ID) }), nil
 }
 
+func (configStore) ResolveSharedTokens(context.Context, *scenes.Config) {}
+
 // campaign is the campaign the specs play.
 const campaign = "campaign"
 

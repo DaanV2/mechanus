@@ -137,7 +137,7 @@ func (s *SceneService) instructions(scene *scenes.Scene) (scenes.Instructions, e
 	}
 	for target := range ins.Screens {
 		screen := ins.Screens[target]
-		s.dressCharacters(screen.Entities)
+		dressCharacters(screen.Entities, s.looks)
 		if screen.View == scenes.ViewInfoBoard {
 			screen.InfoBoard = scenes.NewInfoBoard(s.board, screen.Handout)
 			ins.Screens[target] = screen

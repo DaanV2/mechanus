@@ -23,4 +23,4 @@ There is no token definition yet. `MapEntity` in a battle map file places an ent
 - A player's new looks can only use images of that character's folder, a GM's any shared image
 - Shared tokens can be edited as files and in the app. The app edits the GM's own tokens, not those of packs; saving rewrites the file, so comments in it are lost
 - A character can be on the map once per scene: placing one that is there, or that an entity is linked to, is refused
-- Picking an entity's token in the scene editor is part of `add-scene-editor`, which doesn't exist yet
+- Picking an entity's token in the scene editor is part of `extend-scene-editor`; the editor keeps the token fields of a file

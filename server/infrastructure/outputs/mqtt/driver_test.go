@@ -460,3 +460,5 @@ func (noState) LoadSession(_ context.Context, id string) (scenes.Session, error)
 }
 
 func (noState) SaveSession(context.Context, scenes.Session) error { return nil }
+
+func (staticScene) ResolveSharedTokens(context.Context, *scenes.Config) {}
