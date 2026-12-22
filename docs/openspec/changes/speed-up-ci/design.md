@@ -70,13 +70,15 @@ A `changes` job sets one boolean per area. Everything is true on `push` to `main
 
 | Changed path | Runs |
 | --- | --- |
-| `.github/**`, `.justfile` | everything |
+| `.github/workflows/**`, `.justfile` | everything |
+| `CLAUDE.md`, `AGENTS.md`, `.claude/**`, `.agents/**`, `.vscode/**`, `.github/` outside `workflows/`, `docker/**`, `docker-compose.yaml`, `.gitignore`, `.gitattributes`, `.editorconfig` | nothing |
+| any path not listed here | everything |
 | `shared/proto/**`, `buf*.yaml` | proto, server, client, docker, e2e, release |
 | `server/**`, `go.work*` | server, docker, e2e, release |
 | `client/**` | client, docker, e2e, release |
 | `server/proto/**`, `client/src/proto/**` | proto (drift check) |
 | `server/cmd/**`, `server/infrastructure/**`, `docs/**` without `docs/openspec/**` | docs site |
-| `docs/examples/**` | server (`battlemap_test.go` reads it) |
+| `docs/examples/**` | server (`battlemap_test.go` reads it), docker, e2e (the test compose files mount it) |
 | `tests/**` | docker, e2e |
 | `Dockerfile`, `.dockerignore` | docker, multi-arch, e2e |
 | `server/go.mod`, `server/go.sum`, `client/package*.json` | multi-arch |
@@ -87,7 +89,7 @@ The server's `govulncheck` also runs nightly, as a path filter would otherwise h
 
 ### OpenSpec and docs site
 
-The gate cannot wait on another workflow, so both checks become reusable workflows called from `ci.yaml`. Deploying Pages stays on `main` only, and the `pages` concurrency group moves to the deploy job.
+The gate cannot wait on another workflow, so both checks become reusable workflows called from `ci.yaml`. `pages.yaml` keeps building and deploying on `main`, so `ci.yaml` skips the docs site on pushes to `main` to avoid building it twice. The `pages` concurrency group moves to the deploy job.
 
 ### Speed
 
@@ -128,10 +130,12 @@ Below about 5 minutes, the multi-arch build and the Windows server tests are the
 - [Sharding exposes tests that depend on each other] → each shard has its own server; verify over repeated runs.
 - [Browser caches grow a full Actions cache] → shrink the Go and Docker caches in the same step.
 - [A draft's green gate satisfies the ruleset right after "ready for review", before the new run reports] → see Open Questions.
+- [About 20 jobs per full run, and several pull requests at once, can queue: GitHub limits concurrent jobs per account, macOS more tightly (20 and 5 on the Free plan)] → check queue times after sharding; the estimates assume no queueing.
 
 ## Open Questions
 
-1. **Drafts.** Run the same checks on drafts (recommended: free on a public repository, and superseded runs are cancelled), or keep skipping Docker, release and e2e there and make the gate fail on drafts? Either way, a gate must never pass on a draft that skipped checks.
+1. **Drafts.** Run the same checks on drafts (recommended: free on a public repository, superseded runs are cancelled, a draft's gate is then a real result, and the `ready_for_review` trigger is no longer needed), or keep skipping Docker, release and e2e there and make the gate fail on drafts? Either way, a gate must never pass on a draft that skipped checks.
 2. **Windows, macOS, multi-arch and release build.** Keep them on pull requests, filtered by path (recommended: they run in parallel, so moving them saves little time and lowers quality), or run them on `main` only?
 3. **Native arm64 runner** for the multi-arch build (task 4.1).
 4. **Release cache in `cd.yaml`** (task 5.3).
+5. **Up-to-date branches.** The ruleset requires a branch to be up to date before merging, so each merge makes every other open pull request run CI again. Turning that off (maintainer) saves those runs, but lets untested combinations reach `main`, where the full run catches them only after the merge.

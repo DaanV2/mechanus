@@ -19,7 +19,7 @@
 ## 3. Playwright and npm
 
 - [ ] 3.1 Remove the `dependencies` of the mobile projects; verify the suite passes
-- [ ] 3.2 Shard the suite over 3 jobs with merged reports; verify it stays stable over repeated runs
+- [ ] 3.2 Shard the suite over 3 jobs with merged reports; verify it stays stable over repeated runs, and check job queue times
 - [ ] 3.3 Skip browser downloads where unused and cache the rest; verify a second run restores them
 - [ ] 3.4 Stop the client tests' `webServer` rebuilding the app
 
