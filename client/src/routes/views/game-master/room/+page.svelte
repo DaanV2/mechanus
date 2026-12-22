@@ -182,9 +182,9 @@
             <div class="border-line space-y-2 rounded-lg border p-3" data-testid={`room-${id}`}>
               <div class="flex items-center justify-between gap-2">
                 <span class="font-medium">{id}</span>
-                <Button size="xs" color="red" outline onclick={() => removeDevice(id)}
-                  >Remove device</Button
-                >
+                <Button size="xs" color="red" outline onclick={() => removeDevice(id)}>
+                  Remove device
+                </Button>
               </div>
               <div class="flex flex-wrap items-end gap-2">
                 <Label class="space-y-1">
@@ -253,22 +253,25 @@
                   checked={room.bindings[target].deviceIds.includes(id)}
                   onchange={(event) =>
                     bind(target, id, (event.currentTarget as HTMLInputElement).checked)}
-                  >{id}</Checkbox
                 >
+                  {id}
+                </Checkbox>
               {/each}
               <!-- A file can name devices it doesn't have, which can't be saved -->
               {#each room.bindings[target].deviceIds.filter((id) => !(id in (room?.devices ?? {}))) as id (id)}
-                <Button size="xs" color="red" outline onclick={() => bind(target, id, false)}
-                  >Unknown device {id} ×</Button
-                >
+                <Button size="xs" color="red" outline onclick={() => bind(target, id, false)}>
+                  Unknown device {id} ×
+                </Button>
               {/each}
               <Button
                 size="xs"
                 color="red"
                 outline
                 class="ms-auto"
-                onclick={() => delete room?.bindings[target]}>Remove target</Button
+                onclick={() => delete room?.bindings[target]}
               >
+                Remove target
+              </Button>
             </div>
           {/each}
           <div class="flex flex-wrap items-center gap-2">

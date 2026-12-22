@@ -184,13 +184,17 @@
                 size="xs"
                 color="alternative"
                 aria-label={`Edit roles of ${user.name}`}
-                onclick={() => openRoles(user)}>Edit roles</Button
+                onclick={() => openRoles(user)}
               >
+                Edit roles
+              </Button>
               <Button
                 size="xs"
                 aria-label={`Reset password of ${user.name}`}
-                onclick={() => openReset(user)}>Reset password</Button
+                onclick={() => openReset(user)}
               >
+                Reset password
+              </Button>
             </TableBodyCell>
           </TableBodyRow>
         {/each}
@@ -230,9 +234,9 @@
         <Checkbox bind:group={createRoles} value={role}>{role}</Checkbox>
       {/each}
     </fieldset>
-    <ActionButton intent="create" type="submit" class="w-full" disabled={!isCreateValid}
-      >Create</ActionButton
-    >
+    <ActionButton intent="create" type="submit" class="w-full" disabled={!isCreateValid}>
+      Create
+    </ActionButton>
     <ErrorMessage error={createError} />
   </form>
 </Modal>
@@ -242,17 +246,17 @@
     <fieldset class="space-y-2">
       <legend class="sr-only">Roles</legend>
       {#each ROLES as role (role)}
-        <Checkbox bind:group={editRoles} value={role} disabled={isSelf && role === 'admin'}
-          >{role}</Checkbox
-        >
+        <Checkbox bind:group={editRoles} value={role} disabled={isSelf && role === 'admin'}>
+          {role}
+        </Checkbox>
       {/each}
     </fieldset>
     {#if isSelf}
       <p class="text-muted text-sm">You can't remove your own admin role.</p>
     {/if}
-    <ActionButton intent="create" type="submit" class="w-full" disabled={!isRolesValid}
-      >Save</ActionButton
-    >
+    <ActionButton intent="create" type="submit" class="w-full" disabled={!isRolesValid}>
+      Save
+    </ActionButton>
     <ErrorMessage error={rolesError} />
   </form>
 </Modal>

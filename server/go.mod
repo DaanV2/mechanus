@@ -24,7 +24,7 @@ require (
 	github.com/charmbracelet/fang v1.0.1
 	github.com/charmbracelet/lipgloss v1.1.1
 	github.com/charmbracelet/log v1.0.1
-	github.com/coder/websocket v1.8.16
+	github.com/coder/websocket v1.8.17
 	github.com/daanv2/go-kit v1.1.1
 	github.com/eclipse/paho.mqtt.golang v1.5.2
 	github.com/glebarez/sqlite v1.11.0

@@ -233,9 +233,9 @@
         <span class="text-ink">Files</span>
         <Fileupload multiple required accept={ACCEPT} bind:files bind:elementRef={fileInput} />
       </Label>
-      <ActionButton intent="create" type="submit" disabled={busy || !files?.length}
-        >Upload</ActionButton
-      >
+      <ActionButton intent="create" type="submit" disabled={busy || !files?.length}>
+        Upload
+      </ActionButton>
       {#if uploading}
         <p class="text-muted w-full text-sm" role="status">Uploading {uploading}...</p>
       {/if}
@@ -290,15 +290,17 @@
               </TableBodyCell>
               <TableBodyCell>{formatSize(Number(asset.size))}</TableBodyCell>
               <TableBodyCell class="space-x-1 text-right">
-                <ActionButton size="xs" disabled={busy} onclick={() => askRename(asset)}
-                  >Rename</ActionButton
-                >
+                <ActionButton size="xs" disabled={busy} onclick={() => askRename(asset)}>
+                  Rename
+                </ActionButton>
                 <ActionButton
                   size="xs"
                   intent="delete"
                   disabled={busy}
-                  onclick={() => askDelete(asset)}>Delete</ActionButton
+                  onclick={() => askDelete(asset)}
                 >
+                  Delete
+                </ActionButton>
               </TableBodyCell>
             </TableBodyRow>
           {:else}

@@ -71,9 +71,9 @@
           <p class="break-words whitespace-pre-line">{note.text}</p>
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-muted text-sm">{note.authorName}</span>
-            <Badge color={note.shared ? 'green' : 'gray'}
-              >{note.shared ? 'Shared' : 'Private'}</Badge
-            >
+            <Badge color={note.shared ? 'green' : 'gray'}>
+              {note.shared ? 'Shared' : 'Private'}
+            </Badge>
             {#if note.canEdit}
               <Button size="xs" color="alternative" onclick={() => edit(note)}>Edit note</Button>
             {/if}
@@ -82,8 +82,9 @@
                 intent="delete"
                 size="xs"
                 onclick={() => run(() => createJournalClient().deleteNote({ id: note.id }))}
-                >Delete note</ActionButton
               >
+                Delete note
+              </ActionButton>
             {/if}
           </div>
         {/if}
@@ -107,8 +108,10 @@
           intent="create"
           size="xs"
           type="submit"
-          disabled={saving || text.trim() === ''}>Add note</ActionButton
+          disabled={saving || text.trim() === ''}
         >
+          Add note
+        </ActionButton>
       </div>
     </form>
   {/if}

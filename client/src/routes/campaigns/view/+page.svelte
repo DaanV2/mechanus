@@ -254,9 +254,9 @@
               <span>Username</span>
               <Input placeholder="Username of an existing user" bind:value={addUsername} />
             </Label>
-            <ActionButton intent="create" type="submit" disabled={!isAddValid}
-              >Add player</ActionButton
-            >
+            <ActionButton intent="create" type="submit" disabled={!isAddValid}>
+              Add player
+            </ActionButton>
           </form>
           <p class="text-muted text-sm">
             {#if isGM}

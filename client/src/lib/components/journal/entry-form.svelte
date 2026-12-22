@@ -61,9 +61,9 @@
     <Checkbox bind:checked={draft.hidden}>Hidden, only GMs see it</Checkbox>
   {/if}
   <div class="flex gap-2">
-    <ActionButton intent="create" type="submit" disabled={saving || draft.title.trim() === ''}
-      >Save</ActionButton
-    >
+    <ActionButton intent="create" type="submit" disabled={saving || draft.title.trim() === ''}>
+      Save
+    </ActionButton>
     <Button color="alternative" onclick={oncancel}>Cancel</Button>
   </div>
 </form>

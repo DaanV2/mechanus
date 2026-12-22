@@ -22,17 +22,17 @@
       <div>
         <h2 class={heading}>Help & support</h2>
         <FooterLinkGroup class="text-gray-300">
-          <FooterLink liClass="mb-2" aClass={link} href="https://github.com/DaanV2/mechanus"
-            >GitHub</FooterLink
-          >
+          <FooterLink liClass="mb-2" aClass={link} href="https://github.com/DaanV2/mechanus">
+            GitHub
+          </FooterLink>
         </FooterLinkGroup>
       </div>
       <div>
         <h2 class={heading}>Follow us</h2>
         <FooterLinkGroup class="text-gray-300">
-          <FooterLink liClass="mb-2" aClass={link} href="https://github.com/DaanV2/mechanus"
-            >GitHub</FooterLink
-          >
+          <FooterLink liClass="mb-2" aClass={link} href="https://github.com/DaanV2/mechanus">
+            GitHub
+          </FooterLink>
         </FooterLinkGroup>
       </div>
       <div>
@@ -41,8 +41,10 @@
           <FooterLink
             liClass="mb-2"
             aClass={link}
-            href="https://github.com/DaanV2/mechanus/blob/main/LICENSE">LICENSE</FooterLink
+            href="https://github.com/DaanV2/mechanus/blob/main/LICENSE"
           >
+            LICENSE
+          </FooterLink>
         </FooterLinkGroup>
       </div>
     </div>
@@ -57,8 +59,10 @@
       <FooterIcon
         href="https://github.com/DaanV2/mechanus"
         ariaLabel="Mechanus on GitHub"
-        class="text-gray-300 hover:text-white"><GithubSolid /></FooterIcon
+        class="text-gray-300 hover:text-white"
       >
+        <GithubSolid />
+      </FooterIcon>
     </div>
   </div>
 </Footer>

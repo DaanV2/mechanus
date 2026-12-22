@@ -149,8 +149,10 @@
         for="confirm-password"
         class="font-bold {password_wrong
           ? 'text-error-700 dark:text-error-400'
-          : 'text-ink dark:text-ink'}">Confirm password</Label
+          : 'text-ink dark:text-ink'}"
       >
+        Confirm password
+      </Label>
       <ButtonGroup class="w-full">
         <Input
           id="confirm-password"
@@ -171,9 +173,9 @@
         </InputAddon>
       </ButtonGroup>
     </Label>
-    <ActionButton intent="create" type="submit" class="w-full" disabled={!isFormValid}
-      >Signup</ActionButton
-    >
+    <ActionButton intent="create" type="submit" class="w-full" disabled={!isFormValid}>
+      Signup
+    </ActionButton>
     <p class="text-muted text-sm">
       Already have an account? <a href="/users/login" class="link">Login</a>
     </p>
