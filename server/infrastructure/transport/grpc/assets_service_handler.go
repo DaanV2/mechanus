@@ -88,7 +88,7 @@ func (a *AssetServiceHandler) rename(ctx context.Context, sceneID, from, to stri
 	if err != nil {
 		return nil, assetError(ctx, err)
 	}
-	AssetLogger.From(ctx).Info("renamed asset", "location", sceneID, "from", from, "to", to)
+	AssetLogger.From(ctx).Info("renamed asset", append(assetLogFields(sceneID), "from", from, "to", to)...)
 
 	return connect.NewResponse(&assetsv1.RenameAssetResponse{Asset: asset.Proto()}), nil
 }
@@ -112,9 +112,19 @@ func (a *AssetServiceHandler) delete(ctx context.Context, sceneID, p string) (*c
 	if err := a.assets.Delete(ctx, sceneID, p); err != nil {
 		return nil, assetError(ctx, err)
 	}
-	AssetLogger.From(ctx).Info("deleted asset", "location", sceneID, "path", p)
+	AssetLogger.From(ctx).Info("deleted asset", append(assetLogFields(sceneID), "path", p)...)
 
 	return connect.NewResponse(&assetsv1.DeleteAssetResponse{}), nil
+}
+
+// assetLogFields names a location as the upload logs do: the scene and the pack it is in.
+func assetLogFields(location string) []any {
+	pack, scene := scenes.SplitID(location)
+	if scene == "" {
+		location = ""
+	}
+
+	return []any{"sceneId", location, "pack", pack}
 }
 
 func assetError(ctx context.Context, err error) error {

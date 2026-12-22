@@ -403,7 +403,14 @@ func (c *ConfigStore) listPacks(ctx context.Context) []string {
 func (c *ConfigStore) packSceneFiles(ctx context.Context, pack string) []configFile {
 	folder := path.Join(scenes.PacksFolder, pack, scenesFolder)
 	info, err := os.Lstat(filepath.Join(c.dir, filepath.FromSlash(folder)))
-	if err != nil || !info.IsDir() {
+	if err != nil {
+		if !errors.Is(err, fs.ErrNotExist) {
+			ConfigLogger.From(ctx).Warn("could not read the scenes of a pack", "folder", folder, "error", err)
+		}
+
+		return nil
+	}
+	if !info.IsDir() {
 		return nil
 	}
 
