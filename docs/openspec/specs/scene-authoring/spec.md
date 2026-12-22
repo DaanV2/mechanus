@@ -37,3 +37,10 @@ Saving SHALL keep every field of the file, including those the editor has no con
 #### Scenario: Pack scene
 - **WHEN** the GM opens a scene of a content pack in the editor
 - **THEN** it can be previewed but not saved
+
+### Requirement: Only the GM authors scenes
+The system SHALL refuse reading, saving and previewing scene and room configuration to anyone without the GM role.
+
+#### Scenario: A player opens the room editor
+- **WHEN** a user without the GM role asks for the room configuration
+- **THEN** the request is denied

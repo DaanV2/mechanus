@@ -1,0 +1,111 @@
+import { expect, test } from "../../../lib/fixtures";
+import { User } from "../../../lib/users/create";
+import { login } from "../../../lib/users/login";
+
+// These write the server's scene and room files. Scenes get a unique ID, and the room keeps what other tests use.
+// Nothing is activated, so tests that share the active scene are not disturbed
+
+test.describe("scene editor", { tag: ["@scenes", "@editor"] }, () => {
+  test("creates a scene with a variant, saves it and previews it", async ({ page }) => {
+    const id = `editor-${Date.now()}`;
+    await login(page, User.createAdmin());
+
+    await test.step("by filling in a new scene", async () => {
+      await page.goto("/views/game-master/");
+      await page.getByRole("link", { name: "New scene" }).click();
+      await page.getByRole("textbox", { name: "ID (file name)" }).fill(id);
+      await page.getByRole("textbox", { name: "Name", exact: true }).fill(`Editor ${id}`);
+
+      await page.getByRole("button", { name: "Add entity" }).click();
+      await page.getByRole("textbox", { name: "Entity ID" }).fill("goblin");
+      await page.getByRole("textbox", { name: "Entity name" }).fill("Goblin");
+
+      await page.getByRole("combobox", { name: "New screens target" }).fill("table");
+      await page.getByRole("button", { name: "Add screens target" }).click();
+      await page.getByRole("combobox", { name: "New lights target" }).fill("ambient");
+      await page.getByRole("button", { name: "Add lights target" }).click();
+    });
+
+    await test.step("by adding a night variant that dims the light", async () => {
+      await page.getByRole("textbox", { name: "New variant ID" }).fill("night");
+      await page.getByRole("button", { name: "Add variant" }).click();
+      await page.getByRole("combobox", { name: "New lights target" }).fill("ambient");
+      await page.getByRole("button", { name: "Add lights target" }).click();
+      await page.getByTestId("lights-ambient").getByRole("spinbutton", { name: "Brightness" }).fill("0.2");
+    });
+
+    await test.step("by saving it", async () => {
+      await page.getByRole("button", { name: "Save" }).click();
+      await expect(page.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
+    });
+
+    await test.step("by reading it back from the file", async () => {
+      await page.reload();
+      await expect(page.getByRole("textbox", { name: "Entity ID" })).toHaveValue("goblin");
+      await page.getByRole("button", { name: "night", exact: true }).click();
+      await expect(
+        page.getByTestId("lights-ambient").getByRole("spinbutton", { name: "Brightness" }),
+      ).toHaveValue("0.2");
+    });
+
+    await test.step("by previewing the variant", async () => {
+      await page.getByRole("combobox", { name: "Variant to preview" }).selectOption("night");
+      await page.getByRole("button", { name: "Preview" }).click();
+      await expect(page.getByTestId("preview-screen-table").locator("canvas")).toBeVisible();
+      await expect(page.getByTestId("preview-light-ambient")).toContainText("on, 20%");
+    });
+  });
+
+  test("shows a scene of a content pack without letting it change", async ({ page }) => {
+    await login(page, User.createAdmin());
+    await page.goto("/views/game-master/scene/?id=goblin-caves:goblin-lair");
+
+    await expect(page.getByRole("textbox", { name: "Name", exact: true })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Save" })).toHaveCount(0);
+
+    await test.step("by still showing its variants", async () => {
+      await page.getByRole("button", { name: "Dark", exact: true }).click();
+      await expect(page.getByRole("textbox", { name: "Variant name" })).toHaveValue("Dark");
+      await expect(page.getByRole("textbox", { name: "Variant name" })).toBeDisabled();
+      await expect(page.getByRole("button", { name: "Add variant" })).toBeDisabled();
+    });
+
+    await test.step("by previewing it", async () => {
+      await page.getByRole("button", { name: "Preview" }).click();
+      await expect(page.getByTestId("preview-screen-table").locator("canvas")).toBeVisible();
+    });
+  });
+
+  test("adds a light to the room", async ({ page }) => {
+    const id = `editor-light-${Date.now()}`;
+    await login(page, User.createAdmin());
+    await page.goto("/views/game-master/room/");
+
+    await test.step("by adding the device and binding it to a target", async () => {
+      await page.getByRole("textbox", { name: "New device ID" }).fill(id);
+      await page.getByRole("combobox", { name: "New device kind" }).selectOption("light");
+      await page.getByRole("button", { name: "Add device" }).click();
+      await page.getByRole("textbox", { name: "New target name" }).fill(id);
+      await page.getByRole("button", { name: "Add target" }).click();
+      await page.getByTestId(`binding-${id}`).getByRole("checkbox", { name: id }).check();
+      await page.getByRole("button", { name: "Save" }).click();
+      await expect(page.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
+    });
+
+    await test.step("by reading it back from the file", async () => {
+      await page.reload();
+      await expect(page.getByTestId(`room-${id}`)).toBeVisible();
+      await expect(page.getByTestId(`binding-${id}`).getByRole("checkbox", { name: id })).toBeChecked();
+    });
+
+    await test.step("by removing it again", async () => {
+      await page.getByTestId(`room-${id}`).getByRole("button", { name: "Remove device" }).click();
+      await page.getByTestId(`binding-${id}`).getByRole("button", { name: "Remove target" }).click();
+      await page.getByRole("button", { name: "Save" }).click();
+      await expect(page.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
+      await page.reload();
+      await expect(page.getByRole("textbox", { name: "Room name" })).toBeVisible();
+      await expect(page.getByTestId(`room-${id}`)).toHaveCount(0);
+    });
+  });
+});
