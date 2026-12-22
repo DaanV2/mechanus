@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { defineBddProject } from "playwright-bdd";
 
 const CI = process.env.CI === "true" || false;
 
@@ -31,6 +32,14 @@ const config = defineConfig({
 
   /* Configure projects for major browsers */
   projects: [
+    // Business rules written as Gherkin scenarios. They only use the API, so they run once and not per browser
+    {
+      ...defineBddProject({
+        name: "business-rules",
+        features: "rules/features/**/*.feature",
+        steps: "rules/steps/**/*.ts",
+      }),
+    },
     {
       testMatch: ["browsers/chromium/**", "general/**"],
       name: "Desktop Chromium",

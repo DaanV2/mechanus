@@ -199,7 +199,7 @@ See `.env.example`. Key ones:
 cd server && just test
 
 # Integration tests (requires a running server)
-cd tests && npx playwright test
+cd tests && npm run test   # also generates the Gherkin scenarios in tests/rules, see tests/README.md
 ```
 
 Alternative Docker Compose setups for testing different DB backends:

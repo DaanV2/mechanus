@@ -58,6 +58,13 @@ To run all tests:
 make test
 ```
 
+### Business Rules
+
+Who may do what, and who sees what, is written as Gherkin scenarios in `rules/features`, run with
+[playwright-bdd](https://vitalets.github.io/playwright-bdd/). Their `Rule:` blocks carry the names of the
+requirements in [`docs/openspec/specs`](../docs/openspec/specs). The steps in `rules/steps` only call the API, so
+the scenarios need a server but no browser or web client, and run once instead of per browser.
+
 ### Errors in the Browser
 
 A test fails when a page has an uncaught error or logs one with `console.error`. Import `test` and `expect` from
@@ -105,6 +112,10 @@ npx playwright test <test-file-path>
 
 # Run with UI mode for debugging:
 npx playwright test --ui
+
+# `npm run test` also turns the .feature files into tests. With npx, do that first, or the business rules are
+# skipped (or run as they were last generated):
+npx bddgen && npx playwright test --project=business-rules
 
 # View Test Results
 npx playwright show-report
