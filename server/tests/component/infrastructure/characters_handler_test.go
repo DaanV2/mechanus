@@ -35,7 +35,7 @@ var _ = Describe("CharacterServiceHandler", func() {
 		userRepo := repositories.NewUserRepository(db)
 		campaigns = application.NewCampaignService(repositories.NewCampaignRepository(db))
 		dir := GinkgoT().TempDir()
-		for _, file := range []string{"shared/druid.png", "shared/bear.png", "shared/note.txt", "scenes/cave/secret.png"} {
+		for _, file := range []string{"shared/druid.png", "shared/bear.png", "packs/caves/shared/bat.png", "shared/note.txt", "scenes/cave/secret.png"} {
 			util_test.WriteRawFile(dir, file, "content")
 		}
 		store := assets.NewStore(os.DirFS(dir))
@@ -295,6 +295,17 @@ var _ = Describe("CharacterServiceHandler", func() {
 		Expect(err).ToNot(HaveOccurred())
 		own := &campaignsv1.TokenLook{Name: "mine", Asset: "shared:/characters/" + alice.ID + "/" + character.GetId() + "/bear.png"}
 		_, err = setToken(asAlice(ctx), character.GetId(), druid, own)
+		Expect(err).ToNot(HaveOccurred())
+	})
+
+	It("lets a gm use the image of a content pack, and not a player", func(ctx SpecContext) {
+		character, err := create(asAlice(ctx), "Robin", "")
+		Expect(err).ToNot(HaveOccurred())
+		bat := &campaignsv1.TokenLook{Name: "bat", Asset: "caves:shared:/bat.png"}
+
+		_, err = setToken(asAlice(ctx), character.GetId(), bat)
+		Expect(connect.CodeOf(err)).To(Equal(connect.CodeInvalidArgument))
+		_, err = setToken(asGM(ctx), character.GetId(), bat)
 		Expect(err).ToNot(HaveOccurred())
 	})
 

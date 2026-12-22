@@ -84,7 +84,7 @@
     class="bg-surface border-line dark:bg-surface dark:border-line"
   >
     {#each characters as character (character.id)}
-      <ListgroupItem class="text-ink">
+      <ListgroupItem class="text-ink block min-w-0">
         {#if renaming === character.id}
           <form class="flex w-full items-center gap-2" onsubmit={rename}>
             <Input class="grow" aria-label="New name" bind:value={newName} required />
@@ -92,8 +92,8 @@
             <Button size="xs" color="alternative" onclick={() => (renaming = '')}>Cancel</Button>
           </form>
         {:else}
-          <div class="flex w-full items-center justify-between gap-2">
-            <span>
+          <div class="flex w-full flex-wrap items-center justify-between gap-2">
+            <span class="min-w-0 break-words">
               <span>{character.name}</span>
               <span class="text-muted text-sm">({playerName(character.ownerId)})</span>
             </span>

@@ -45,7 +45,7 @@
 <form class="space-y-2" aria-label={`Token of ${subject}`} onsubmit={save}>
   {#each looks as look, i (i)}
     {@const image = preview(look.asset)}
-    <fieldset class="flex flex-wrap items-end gap-2" aria-label={`Look ${i + 1}`}>
+    <fieldset class="flex min-w-0 flex-wrap items-end gap-2" aria-label={`Look ${i + 1}`}>
       {#if image}
         <img class="h-12 w-12 object-contain" src={assetSource(image)} alt={`Look ${look.name}`} />
       {/if}
@@ -53,7 +53,7 @@
         <span>Look name</span>
         <Input size="sm" required maxlength={64} bind:value={look.name} />
       </Label>
-      <Label class="text-ink dark:text-ink min-w-48 grow space-y-1">
+      <Label class="text-ink dark:text-ink min-w-40 grow space-y-1">
         <span>Image</span>
         <Select
           size="sm"

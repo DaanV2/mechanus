@@ -45,13 +45,17 @@ looks:
 | `asset` | yes      | Per look: the image. Shared tokens can only use `shared:/` ones |
 | `size`  |          | Per look: grid units, at most 20. Default one cell              |
 
+GMs can also create, change and delete their own shared tokens in the app: **Manage tokens** in the GM view. These are the same files; saving one there rewrites it, so comments in it are lost. Images are picked from the shared assets. The tokens of content packs are listed but can't be changed.
+
 The GM view reports token files that can't be loaded. Changes show the next time the scene is activated. Entities that refer to a token that isn't there are drawn as placeholders.
 
 ## Character tokens
 
-The player of a character, and GMs, set its looks with `campaigns.v1.CharacterService/SetToken`; the images have to be existing shared images. There is no page for it yet, and players can't upload images yet. A change shows on the battle maps right away.
+The player of a character, and GMs, edit its token on the campaign page: **Token** next to the character. A change shows on the battle maps right away.
 
-Linking an entity to a character during play only gives its player control, the entity keeps its own token.
+Images uploaded there are stored in `shared/characters/<user id>/<character id>/`, one folder per character, with the same file types and size limit as [other assets](../architecture/communication/assets.md). A player's looks can only use images from that folder; a GM's can use any shared image. Deleting a character leaves its images, the GM removes them in the asset browser.
+
+To put a character on the map, a GM picks it under **Place character** in the GM view. It gets an entity with the character's token that its player can move, once per scene. Linking an existing entity to a character only gives its player control, the entity keeps its own token.
 
 ## Content packs
 

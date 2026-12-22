@@ -157,7 +157,9 @@
       {/each}
     </Listgroup>
 
-    <ActionButton intent="create" disabled={busy} onclick={() => edit()}>New token</ActionButton>
+    <ActionButton intent="create" disabled={busy || !tokens} onclick={() => edit()}
+      >New token</ActionButton
+    >
 
     {#if editing}
       <section class="panel space-y-3" aria-label={editing.create ? 'New token' : 'Edit token'}>

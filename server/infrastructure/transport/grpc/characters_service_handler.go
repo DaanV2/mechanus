@@ -208,9 +208,9 @@ func (h *CharacterServiceHandler) SetToken(ctx context.Context, req *connect.Req
 	}
 	looks := toLooks(req.Msg.GetLooks())
 	// A player only uses the images of the character, a GM any shared one
-	within := scenes.SharedAssetPrefix
+	within := ""
 	if !jwt.IsAuthenicatedWithRole(roles.GM) {
-		within += scenes.CharacterImageFolder(character.OwnerID, character.ID) + "/"
+		within = scenes.SharedAssetPrefix + scenes.CharacterImageFolder(character.OwnerID, character.ID) + "/"
 	}
 	if err := checkLooks(h.assets, looks, character.Looks, within); err != nil {
 		return nil, connect.NewError(connect.CodeInvalidArgument, err)

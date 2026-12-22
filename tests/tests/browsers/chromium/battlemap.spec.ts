@@ -377,6 +377,30 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
       await expect(select).toHaveValue("");
     });
   });
+  test("the GM places a character on the map, once", async ({ page, request }) => {
+    const token = await apiLogin(request, User.createAdmin());
+    const campaign = await Campaign.create(request, token);
+    const name = `Gimli ${crypto.randomUUID().slice(0, 8)}`;
+    const { character } = await callRPC<{ character: { id: string } }>(
+      request,
+      "campaigns.v1.CharacterService/Create",
+      { campaignId: campaign.id, name },
+      token,
+    );
+
+    await login(page, User.createAdmin());
+    await page.goto("/views/game-master/");
+    const form = page.getByRole("form", { name: "Place character" });
+    await form.getByLabel("Character").selectOption({ label: `${name} (${campaign.name})` });
+    await form.getByLabel("Column").fill("2");
+    await form.getByLabel("Row").fill("3");
+    await form.getByRole("button", { name: "Place" }).click();
+    await expect(page.getByTestId(`entity-character-${character.id}`)).toContainText(name);
+
+    await form.getByRole("button", { name: "Place" }).click();
+    await expect(page.getByText(/on the map already/)).toBeVisible();
+  });
+
   test("the GM decides who may move a token and can freeze movement", async ({ browser, page, request }) => {
     test.setTimeout(90000);
     const player = User.createRandom();
