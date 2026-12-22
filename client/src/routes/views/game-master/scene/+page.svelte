@@ -230,9 +230,9 @@
                 <Select size="sm" items={KINDS} bind:value={entity.kind} placeholder="" />
               </Label>
               <Checkbox bind:checked={entity.hidden}>Hidden</Checkbox>
-              <Button size="xs" color="red" outline onclick={() => config?.entities.splice(i, 1)}
-                >Remove entity</Button
-              >
+              <Button size="xs" color="red" outline onclick={() => config?.entities.splice(i, 1)}>
+                Remove entity
+              </Button>
             </div>
           {/each}
           <Button size="xs" color="alternative" onclick={addEntity}>Add entity</Button>
@@ -247,14 +247,18 @@
             <Button
               size="sm"
               color={tab === 0 ? 'primary' : 'alternative'}
-              onclick={() => (tab = 0)}>Base</Button
+              onclick={() => (tab = 0)}
             >
+              Base
+            </Button>
             {#each config.variants as v, i (v)}
               <Button
                 size="sm"
                 color={tab === i + 1 ? 'primary' : 'alternative'}
-                onclick={() => (tab = i + 1)}>{v.name || v.id}</Button
+                onclick={() => (tab = i + 1)}
               >
+                {v.name || v.id}
+              </Button>
             {/each}
             <fieldset class="flex items-center gap-2" disabled={readOnly || busy}>
               <div class="w-40">
@@ -282,8 +286,9 @@
                   <span>Variant name</span>
                   <Input type="text" size="sm" bind:value={variant.name} />
                 </Label>
-                <Button size="sm" color="red" outline onclick={removeVariant}>Remove variant</Button
-                >
+                <Button size="sm" color="red" outline onclick={removeVariant}>
+                  Remove variant
+                </Button>
               </div>
               <p class="text-muted text-sm">
                 Only the targets listed here differ from the base instructions.

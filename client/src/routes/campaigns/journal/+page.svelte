@@ -190,9 +190,9 @@
 <NavBar />
 
 <Page>
-  <a href="/campaigns/view/?id={campaignId}" class="link mb-4 inline-block text-sm"
-    >&larr; Back to the campaign</a
-  >
+  <a href="/campaigns/view/?id={campaignId}" class="link mb-4 inline-block text-sm">
+    &larr; Back to the campaign
+  </a>
   <Heading tag="h2" class="text-ink dark:text-ink pb-3">Journal</Heading>
   {#if campaignName}
     <p class="text-muted pb-3">{campaignName}</p>
@@ -214,9 +214,9 @@
             oncancel={() => (adding = false)}
           />
         {:else}
-          <ActionButton intent="create" onclick={() => ((adding = true), loadImages())}
-            >New entry</ActionButton
-          >
+          <ActionButton intent="create" onclick={() => ((adding = true), loadImages())}>
+            New entry
+          </ActionButton>
         {/if}
       </section>
     {/if}
@@ -240,9 +240,9 @@
           />
         {:else}
           <div class="flex flex-wrap items-center gap-2">
-            <Heading tag="h3" class="text-ink dark:text-ink w-auto text-lg break-words"
-              >{entry.title}</Heading
-            >
+            <Heading tag="h3" class="text-ink dark:text-ink w-auto text-lg break-words">
+              {entry.title}
+            </Heading>
             {#if entry.hidden}
               <Badge color="yellow">Hidden</Badge>
             {/if}
@@ -264,28 +264,34 @@
             <p class="text-muted text-xs break-all">Entry ID: <code>{entry.id}</code></p>
             <div class="flex flex-wrap gap-2">
               {#if board && !entry.hidden}
-                <Button size="xs" color="alternative" onclick={() => show(entry.id)}
-                  >Show on info board</Button
-                >
+                <Button size="xs" color="alternative" onclick={() => show(entry.id)}>
+                  Show on info board
+                </Button>
               {/if}
               <Button
                 size="xs"
                 color="alternative"
-                onclick={() => ((editing = entry.id), loadImages())}>Edit entry</Button
+                onclick={() => ((editing = entry.id), loadImages())}
               >
+                Edit entry
+              </Button>
               <Button
                 size="xs"
                 color="alternative"
                 onclick={() =>
                   run(() =>
                     createJournalClient().setEntryHidden({ id: entry.id, hidden: !entry.hidden })
-                  )}>{entry.hidden ? 'Unhide' : 'Hide'}</Button
+                  )}
               >
+                {entry.hidden ? 'Unhide' : 'Hide'}
+              </Button>
               <ActionButton
                 intent="delete"
                 size="xs"
-                onclick={() => ((deleting = entry), (deleteOpen = true))}>Delete entry</ActionButton
+                onclick={() => ((deleting = entry), (deleteOpen = true))}
               >
+                Delete entry
+              </ActionButton>
             </div>
           {/if}
         {/if}
