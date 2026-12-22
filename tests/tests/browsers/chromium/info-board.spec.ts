@@ -132,4 +132,39 @@ test.describe("info board", { tag: ["@scenes", "@infoboard"] }, () => {
       await expect.poll(image, { timeout: 15000 }).toBe(0);
     });
   });
+
+  test("scrolls a handout that is longer than the screen", async ({ page }) => {
+    test.setTimeout(60000);
+    await login(page, User.createAdmin());
+
+    const text = Array.from({ length: 300 }, (_, i) => `Line ${i + 1} of the old letter.`).join("\n");
+    await page.routeWebSocket("**/api/v1/screen/**", (socket) => {
+      socket.onMessage(() => socket.send(boardState(["A letter"], { title: "A letter", text, image: "" })));
+    });
+    await page.goto("/views/devices/?device=info-board-test");
+    await expect
+      .poll(() => countPixels(page, [0.32, 0], [1, 1], "text"), { timeout: 15000 })
+      .toBeGreaterThan(200);
+
+    const { width, height } = page.viewportSize()!;
+    // Below the title, which stays where it is
+    const clip = { x: width * 0.4, y: height * 0.25, width: width * 0.4, height: height * 0.6 };
+    const shown = async () => (await page.screenshot({ clip })).toString("base64");
+    const top = await shown();
+
+    await test.step("with the wheel", async () => {
+      await page.mouse.move(width * 0.6, height * 0.5);
+      await page.mouse.wheel(0, 600);
+      await expect.poll(shown).not.toBe(top);
+      await page.mouse.wheel(0, -10000);
+      await expect.poll(shown).toBe(top);
+    });
+
+    await test.step("by dragging", async () => {
+      await page.mouse.down();
+      await page.mouse.move(width * 0.6, height * 0.25, { steps: 5 });
+      await page.mouse.up();
+      await expect.poll(shown).not.toBe(top);
+    });
+  });
 });

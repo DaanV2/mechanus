@@ -11,8 +11,8 @@ Milestone M3 (Live play on the battle map). Table screens are often touch screen
 - `control` acts as `touch_user` (an account) or `touch_role: gm`
 - Ping (long press or tool) and ruler (tool) for paired touch screens and for logged-in users on their own devices; a ruler is private unless shared
 - Campaign setting for how rulers count diagonals and the size of a square
-- Open: handout scrolling and the other questions in design.md
-- Decide whether touch screens scroll a long handout on the info board, which cuts it off (found while building the info board)
+- A handout that does not fit scrolls, on each screen on its own
+- Open: the questions in design.md
 
 ## Capabilities
 
@@ -24,6 +24,7 @@ None.
 
 - `battle-maps`: adds touch input modes on screens, pings and rulers
 - `campaigns`: adds the distance setting
+- `screen-views`: an operable info board scrolls a long handout
 - `screen-connection`: `Ping` is a map ping instead of an echo to one screen
 
 ## Impact

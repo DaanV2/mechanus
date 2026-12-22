@@ -122,7 +122,7 @@ Screens belong to the room: GMs and admins open every screen, a paired device it
 | `touch`   | Allows                                                        |
 | --------- | ------------------------------------------------------------- |
 | `none`    | Nothing                                                       |
-| `view`    | Panning, zooming, pinging and measuring, the default          |
+| `view`    | Panning, zooming, pinging, measuring and scrolling a handout, the default |
 | `control` | Also dragging tokens, as `touch_user` or `touch_role`           |
 
 ```yaml

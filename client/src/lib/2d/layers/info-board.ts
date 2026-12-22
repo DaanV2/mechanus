@@ -7,25 +7,130 @@ import type { TextureCache } from './textures';
 const TEXT = '#f4f4f5';
 const MUTED = '#a1a1aa';
 const PANEL = '#18181b';
+/** How many lines of a handout are one text: a text of many screens would not fit in a texture. */
+const CHUNK_LINES = 20;
+
+/** How far this screen scrolled which handout. Kept by the renderer, so it survives a redraw. */
+export interface HandoutScroll {
+  key: string;
+  offset: number;
+}
+
+/** The part of a handout that moves when it is scrolled. */
+interface Scrolled {
+  /** Where it can be dragged, in screen pixels. */
+  area: Area;
+  content: Container;
+  top: number;
+  /** How far it can move. */
+  max: number;
+  thumb: Graphics;
+  /** The room the scroll bar moves in. */
+  track: { x: number; height: number };
+}
 
 /**
- * Draws an info board: the titles of the journal entries in a list, and the handout next to it. Nothing
- * scrolls, as nobody operates a board: what doesn't fit is cut off.
+ * An info board: the titles of the journal entries in a list, and the handout next to it. A handout that
+ * doesn't fit is cut off, unless somebody can operate the screen: then it scrolls, on this screen only.
  */
+export class InfoBoardView implements ViewContent {
+  readonly root = new Container({ label: 'info-board' });
+  private screen?: ScreenSize;
+  private operable = false;
+  private scrolled?: Scrolled;
+
+  constructor(
+    private readonly board: InfoBoard | undefined,
+    private readonly image: Texture | undefined,
+    private readonly scroll: HandoutScroll
+  ) {
+    const handout = board?.handout;
+    const key = handout ? `${handout.title}\n${handout.text}` : '';
+    if (scroll.key !== key) {
+      scroll.key = key;
+      scroll.offset = 0;
+    }
+  }
+
+  layout(screen: ScreenSize) {
+    this.screen = screen;
+    this.draw();
+  }
+
+  /** Whether somebody can scroll here. A screen that was scrolled keeps its place when that is taken away. */
+  setOperable(operable: boolean) {
+    if (operable === this.operable) return;
+
+    this.operable = operable;
+    this.draw();
+  }
+
+  /** Whether the point is on a handout that has more to show. */
+  scrollsAt(x: number, y: number): boolean {
+    const area = this.scrolled?.area;
+
+    return (
+      !!area && x >= area.x && x <= area.x + area.width && y >= area.y && y <= area.y + area.height
+    );
+  }
+
+  /** Moves further down the handout, in screen pixels. */
+  scrollBy(distance: number) {
+    this.scroll.offset += distance;
+    this.place();
+  }
+
+  private place() {
+    if (!this.scrolled) return;
+
+    const { content, top, max, thumb, track, area } = this.scrolled;
+    this.scroll.offset = Math.min(max, Math.max(0, this.scroll.offset));
+    content.y = top - this.scroll.offset;
+
+    const height = Math.max(24, (track.height * area.height) / (area.height + max));
+    const y = top + (track.height - height) * (this.scroll.offset / max);
+    thumb.clear().roundRect(track.x, y, 4, height, 2).fill({ color: MUTED });
+  }
+
+  private draw() {
+    this.scrolled = undefined;
+    for (const child of this.root.removeChildren()) child.destroy({ children: true });
+    const { board, screen } = this;
+    if (!board || !screen) return;
+
+    // Sized to the screen, so it reads the same from across the room on any resolution
+    const size = Math.max(12, Math.round(Math.min(screen.width, screen.height) / 32));
+    const margin = size;
+    const full = {
+      x: margin,
+      y: margin,
+      width: screen.width - margin * 2,
+      height: screen.height - margin * 2
+    };
+
+    const listWidth = board.handout ? full.width * 0.3 : full.width;
+    if (board.entry.length > 0) {
+      const titles = board.entry.map((e) => e.title);
+      this.root.addChild(createList(titles, { ...full, width: listWidth }, size));
+    }
+    if (board.handout) {
+      const x = full.x + (board.entry.length > 0 ? listWidth + margin : 0);
+      const area = { ...full, x, width: full.x + full.width - x };
+      const scrolls = this.operable || this.scroll.offset > 0;
+      const handout = createHandout(board.handout, this.image, area, size, scrolls);
+      this.root.addChild(handout.panel);
+      this.scrolled = handout.scrolled;
+      this.place();
+    }
+  }
+}
+
 export async function createInfoBoard(
   board: InfoBoard | undefined,
-  textures: TextureCache
-): Promise<ViewContent> {
-  const root = new Container({ label: 'info-board' });
-  const image = await textures.load(board?.handout?.image);
-
-  return {
-    root,
-    layout(screen) {
-      for (const child of root.removeChildren()) child.destroy({ children: true });
-      if (board) draw(root, board, image, screen);
-    }
-  };
+  textures: TextureCache,
+  scroll: HandoutScroll
+): Promise<InfoBoardView> {
+  return new InfoBoardView(board, await textures.load(board?.handout?.image), scroll);
 }
 
 interface Area {
@@ -33,29 +138,6 @@ interface Area {
   y: number;
   width: number;
   height: number;
-}
-
-function draw(root: Container, board: InfoBoard, image: Texture | undefined, screen: ScreenSize) {
-  // Sized to the screen, so it reads the same from across the room on any resolution
-  const size = Math.max(12, Math.round(Math.min(screen.width, screen.height) / 32));
-  const margin = size;
-  const full = {
-    x: margin,
-    y: margin,
-    width: screen.width - margin * 2,
-    height: screen.height - margin * 2
-  };
-
-  const listWidth = board.handout ? full.width * 0.3 : full.width;
-  if (board.entry.length > 0) {
-    const titles = board.entry.map((e) => e.title);
-    root.addChild(createList(titles, { ...full, width: listWidth }, size));
-  }
-  if (board.handout) {
-    const x = full.x + (board.entry.length > 0 ? listWidth + margin : 0);
-    const area = { ...full, x, width: full.x + full.width - x };
-    root.addChild(createHandout(board.handout, image, area, size));
-  }
 }
 
 /** One title per line. When they don't all fit the oldest are left out, as the newest were just revealed. */
@@ -89,16 +171,16 @@ function createHandout(
   handout: NonNullable<InfoBoard['handout']>,
   image: Texture | undefined,
   area: Area,
-  size: number
-): Container {
+  size: number,
+  scrolls: boolean
+): { panel: Container; scrolled?: Scrolled } {
   const panel = createPanel(area);
   const padding = size;
   const width = area.width - padding * 2;
   const bottom = area.height - padding;
-  let y = padding;
 
-  const add = (content: string, fontSize: number, fill: string, maxHeight: number) => {
-    const style = new TextStyle({
+  const style = (fontSize: number, fill: string) =>
+    new TextStyle({
       fontSize,
       fill,
       lineHeight: fontSize * 1.4,
@@ -107,32 +189,90 @@ function createHandout(
       breakWords: true,
       whiteSpace: 'pre-line'
     });
-    // Cut before drawing: a text of many screens would not fit in a texture
-    const fitted = fitLines(content, style, Math.floor(maxHeight / (fontSize * 1.4)));
-    if (fitted === '') return;
 
-    const text = new Text({ text: fitted, style });
-    text.position.set(padding, y);
+  const titleStyle = style(size * 1.5, TEXT);
+  const title = fitLines(handout.title, titleStyle, 2);
+  let top = padding;
+  if (title !== '') {
+    const text = new Text({ text: title, style: titleStyle });
+    text.position.set(padding, top);
     panel.addChild(text);
-    y += text.height + padding / 2;
-  };
+    top += text.height + padding / 2;
+  }
 
-  add(handout.title, size * 1.5, TEXT, size * 1.5 * 1.4 * 2);
+  // Everything under the title, which scrolls as one
+  const content = new Container();
+  content.y = top;
+  panel.addChild(content);
+  let y = 0;
 
   if (image) {
-    // The image gets what the text leaves, and at least half
-    const maxHeight = (bottom - y) * (handout.text ? 0.5 : 1);
+    // The image gets what the title leaves, and half of it when text follows
+    const maxHeight = (bottom - top) * (handout.text ? 0.5 : 1);
     const scale = Math.min(width / image.width, maxHeight / image.height);
     const sprite = new Sprite(image);
     sprite.scale.set(scale);
     sprite.position.set(padding + (width - image.width * scale) / 2, y);
-    panel.addChild(sprite);
+    content.addChild(sprite);
     y += image.height * scale + padding / 2;
   }
 
-  add(handout.text, size, MUTED, bottom - y);
+  const textStyle = style(size, MUTED);
+  if (scrolls) {
+    y += addChunks(content, handout.text, textStyle, { x: padding, y });
+  } else {
+    const lines = Math.floor((bottom - top - y) / (size * 1.4));
+    const fitted = fitLines(handout.text, textStyle, lines);
+    if (fitted !== '') {
+      const text = new Text({ text: fitted, style: textStyle });
+      text.position.set(padding, y);
+      content.addChild(text);
+    }
+  }
 
-  return panel;
+  const height = bottom - top;
+  if (!scrolls || y <= height) return { panel };
+
+  const mask = new Graphics().rect(0, top, area.width, height).fill(0xffffff);
+  panel.addChild(mask);
+  content.mask = mask;
+  const thumb = new Graphics();
+  panel.addChild(thumb);
+
+  return {
+    panel,
+    scrolled: {
+      area: { x: area.x, y: area.y + top, width: area.width, height },
+      content,
+      top,
+      max: y - height,
+      thumb,
+      track: { x: area.width - padding / 2 - 2, height }
+    }
+  };
+}
+
+/** Adds all of the text, in pieces, and returns its height. */
+function addChunks(
+  parent: Container,
+  content: string,
+  style: TextStyle,
+  at: { x: number; y: number }
+): number {
+  if (content === '') return 0;
+
+  const { lines } = CanvasTextMetrics.measureText(content, style);
+  const lineHeight = style.lineHeight;
+  for (let i = 0; i < lines.length; i += CHUNK_LINES) {
+    const chunk = lines.slice(i, i + CHUNK_LINES).join('\n');
+    if (chunk.trim() === '') continue;
+
+    const text = new Text({ text: chunk, style });
+    text.position.set(at.x, at.y + i * lineHeight);
+    parent.addChild(text);
+  }
+
+  return lines.length * lineHeight;
 }
 
 /** The first lines of the wrapped text, ending in an ellipsis when more follow. */

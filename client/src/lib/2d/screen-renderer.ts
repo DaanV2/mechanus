@@ -19,7 +19,8 @@ import { FogEditor, type FogShapeInput, type FogTool } from './fog-editor';
 import { createBackdrop } from './layers/backdrop';
 import { BattleMapView, createBattleMap, type GridPoint } from './layers/battlemap';
 import type { Measure, Ping } from '../../proto/screens/v1/general_pb';
-import { createInfoBoard } from './layers/info-board';
+import { createInfoBoard, InfoBoardView, type HandoutScroll } from './layers/info-board';
+import { attachHandoutControls } from './handout-controls';
 import type { ViewContent } from './layers/layer';
 import { createOverlays } from './layers/overlay-layer';
 import { distanceLabel, squareCenter } from './measure';
@@ -56,6 +57,7 @@ export class ScreenRenderer {
   private current?: ViewContent;
   private controls?: BattleMapActions;
   private followTouch = false;
+  private readonly handoutScroll: HandoutScroll = { key: '', offset: 0 };
   private readonly markers = new Markers();
   private tool?: MapTool;
   private shareRuler = false;
@@ -242,7 +244,7 @@ export class ScreenRenderer {
     const id = ++this.buildID;
     const state = this.state;
 
-    const view = await createView(state, this.textures);
+    const view = await createView(state, this.textures, this.handoutScroll);
     const overlays = createOverlays(state);
     if (id !== this.buildID) {
       view.root.destroy({ children: true });
@@ -270,6 +272,15 @@ export class ScreenRenderer {
     this.detachControls = undefined;
     const touch = this.followTouch ? this.state?.touch : TouchMode.CONTROL;
     const enabled = touch !== TouchMode.NONE;
+    if (this.current instanceof InfoBoardView) {
+      // A paired screen without touch, like a TV, has nobody to scroll it
+      const operable =
+        enabled && !!this.controls && (!this.followTouch || navigator.maxTouchPoints > 0);
+      this.current.setOperable(operable);
+      if (operable) {
+        this.detachControls = attachHandoutControls(this.app.stage, this.app.screen, this.current);
+      }
+    }
     const available = !!(
       enabled &&
       this.controls &&
@@ -387,7 +398,11 @@ export class ScreenRenderer {
 }
 
 // TODO: custom views
-function createView(state: ScreenState | undefined, textures: TextureCache): Promise<ViewContent> {
+function createView(
+  state: ScreenState | undefined,
+  textures: TextureCache,
+  handoutScroll: HandoutScroll
+): Promise<ViewContent> {
   switch (state?.view?.kind) {
     case ViewKind.BATTLEMAP:
       return createBattleMap(state, textures);
@@ -396,7 +411,7 @@ function createView(state: ScreenState | undefined, textures: TextureCache): Pro
     case ViewKind.SPLASH:
       return createBackdrop(state.view.asset, 'contain', textures);
     case ViewKind.INFOBOARD:
-      return createInfoBoard(state.view.infoBoard, textures);
+      return createInfoBoard(state.view.infoBoard, textures, handoutScroll);
     default:
       return Promise.resolve({ root: new Container(), layout: () => {} });
   }
