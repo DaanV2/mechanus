@@ -58,6 +58,22 @@ To run all tests:
 make test
 ```
 
+### Layout
+
+| Folder                               | What it holds                                  | Playwright projects        |
+| ------------------------------------ | ---------------------------------------------- | -------------------------- |
+| [`business-rules`](./business-rules) | Who may do what and who sees what, as Gherkin  | `business-rules`           |
+| [`browser`](./browser)               | What a user does in the web client             | One per browser and device |
+| [`lib`](./lib)                       | Helpers both use                               |                            |
+
+### Business Rules
+
+Permission and visibility rules belong here, not in a browser test: their outcome doesn't depend on the browser or
+device. They are Gherkin scenarios in `business-rules/features`, run with
+[playwright-bdd](https://vitalets.github.io/playwright-bdd/). Name each `Rule:` block after the requirement in
+[`docs/openspec/specs`](../docs/openspec/specs) it checks. The steps in `business-rules/steps` only call the API, so
+the scenarios need a server but no browser or web client. They cover the `campaigns` requirements "Owner and admin manage a campaign" and "Owner cannot be removed". New or changed permission and visibility rules get their scenarios here.
+
 ### Errors in the Browser
 
 A test fails when a page has an uncaught error or logs one with `console.error`. Import `test` and `expect` from
@@ -97,7 +113,7 @@ make local-server
 
 **write and run tests**
 
-Create or modify tests in the `tests` directory
+Create or modify tests in the `browser` or `business-rules` directory
 
 ```bash
 # Run specific tests with:
@@ -105,6 +121,10 @@ npx playwright test <test-file-path>
 
 # Run with UI mode for debugging:
 npx playwright test --ui
+
+# `npm run test` also turns the .feature files into tests. With npx, do that first, or the business rules are
+# skipped (or run as they were last generated). For only the business rules, which need no browser:
+npm run test:rules
 
 # View Test Results
 npx playwright show-report

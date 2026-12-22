@@ -51,7 +51,10 @@ jobs:
 
       - name: 🎭 Run Playwright tests
         working-directory: tests
-        run: npx playwright test --shard=${{ matrix.shard }}/3 --reporter=blob,list,github
+        # bddgen writes the tests of the business-rules feature files, as `npm run test` does
+        run: |
+          npx bddgen
+          npx playwright test --shard=${{ matrix.shard }}/3 --reporter=blob,list,github
 
       - name: ✒️ export server logs
         if: ${{ !cancelled() }}

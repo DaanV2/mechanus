@@ -19,6 +19,7 @@ Parking lot (no milestone). Small problems noted in pull requests and not fixed 
 - The Playwright test creating an account with roles failed once in a full run and passed in the next (found while adding fog of war)
 - The Playwright test of a player managing characters timed out once on Firefox in a parallel run and passed when run alone (found while adding the info board)
 - The Playwright test of a player leaving a campaign timed out once on WebKit in a parallel run and passed five times when run alone (found while adding the info board)
+- The Playwright test of a revoked session failed once on Mobile Safari in a parallel run and passed when repeated alone (found while adding the business rule tests)
 
 - The Playwright test `a device can be bound to a target` reloads the page before the bind request is answered, which cancels it: it failed three times in a row in a local Chromium run. In the same parallel run `a revoked invite can't be used` timed out once and passed with one worker (found while adding content packs)
 
