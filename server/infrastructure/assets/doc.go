@@ -7,6 +7,10 @@
 //   - shared assets in <app config dir>/shared/..., referenced with the shared:/ prefix
 //     (shared:/monsters/goblins/goblin.png).
 //
+// A content pack has both below <app config dir>/packs/<pack id>/. In the configuration of a pack's scene, shared:/
+// means the pack's shared folder, or the GM's when the pack doesn't have the file. The GM's own configuration can use
+// a pack's shared assets with <pack id>:shared:/.
+//
 // Resolved URLs carry a content hash (?v=<hash>), so screens can cache them for as long as the file
 // does not change.
 //

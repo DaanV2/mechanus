@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file assets/v1/assets.proto.
  */
 export const file_assets_v1_assets: GenFile = /*@__PURE__*/
-  fileDesc("ChZhc3NldHMvdjEvYXNzZXRzLnByb3RvEglhc3NldHMudjEimgEKBUFzc2V0EhAKCHNjZW5lX2lkGAEgASgJEgwKBHBhdGgYAiABKAkSEQoJcmVmZXJlbmNlGAMgASgJEgsKA3VybBgEIAEoCRISCgptZWRpYV90eXBlGAUgASgJEgwKBHNpemUYBiABKAMSLwoLbW9kaWZpZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIiUKEUxpc3RBc3NldHNSZXF1ZXN0EhAKCHNjZW5lX2lkGAEgASgJIk8KEkxpc3RBc3NldHNSZXNwb25zZRIgCgZhc3NldHMYASADKAsyEC5hc3NldHMudjEuQXNzZXQSFwoPbWF4X3VwbG9hZF9zaXplGAIgASgDIkYKElJlbmFtZUFzc2V0UmVxdWVzdBIQCghzY2VuZV9pZBgBIAEoCRIMCgRwYXRoGAIgASgJEhAKCG5ld19wYXRoGAMgASgJIjYKE1JlbmFtZUFzc2V0UmVzcG9uc2USHwoFYXNzZXQYASABKAsyEC5hc3NldHMudjEuQXNzZXQiNAoSRGVsZXRlQXNzZXRSZXF1ZXN0EhAKCHNjZW5lX2lkGAEgASgJEgwKBHBhdGgYAiABKAkiFQoTRGVsZXRlQXNzZXRSZXNwb25zZSI2ChNVcGxvYWRBc3NldFJlc3BvbnNlEh8KBWFzc2V0GAEgASgLMhAuYXNzZXRzLnYxLkFzc2V0MusBCgxBc3NldFNlcnZpY2USRQoETGlzdBIcLmFzc2V0cy52MS5MaXN0QXNzZXRzUmVxdWVzdBodLmFzc2V0cy52MS5MaXN0QXNzZXRzUmVzcG9uc2UiABJJCgZSZW5hbWUSHS5hc3NldHMudjEuUmVuYW1lQXNzZXRSZXF1ZXN0Gh4uYXNzZXRzLnYxLlJlbmFtZUFzc2V0UmVzcG9uc2UiABJJCgZEZWxldGUSHS5hc3NldHMudjEuRGVsZXRlQXNzZXRSZXF1ZXN0Gh4uYXNzZXRzLnYxLkRlbGV0ZUFzc2V0UmVzcG9uc2UiAEI8WjpnaXRodWIuY29tL0RhYW5WMi9tZWNoYW51cy9zZXJ2ZXIvcHJvdG8vYXNzZXRzL3YxO2Fzc2V0c3YxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("ChZhc3NldHMvdjEvYXNzZXRzLnByb3RvEglhc3NldHMudjEiqAEKBUFzc2V0EhAKCHNjZW5lX2lkGAEgASgJEgwKBHBhdGgYAiABKAkSEQoJcmVmZXJlbmNlGAMgASgJEgsKA3VybBgEIAEoCRISCgptZWRpYV90eXBlGAUgASgJEgwKBHNpemUYBiABKAMSLwoLbW9kaWZpZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEgwKBHBhY2sYCCABKAkiMwoRTGlzdEFzc2V0c1JlcXVlc3QSEAoIc2NlbmVfaWQYASABKAkSDAoEcGFjaxgCIAEoCSJeChJMaXN0QXNzZXRzUmVzcG9uc2USIAoGYXNzZXRzGAEgAygLMhAuYXNzZXRzLnYxLkFzc2V0EhcKD21heF91cGxvYWRfc2l6ZRgCIAEoAxINCgVwYWNrcxgDIAMoCSJUChJSZW5hbWVBc3NldFJlcXVlc3QSEAoIc2NlbmVfaWQYASABKAkSDAoEcGF0aBgCIAEoCRIQCghuZXdfcGF0aBgDIAEoCRIMCgRwYWNrGAQgASgJIjYKE1JlbmFtZUFzc2V0UmVzcG9uc2USHwoFYXNzZXQYASABKAsyEC5hc3NldHMudjEuQXNzZXQiQgoSRGVsZXRlQXNzZXRSZXF1ZXN0EhAKCHNjZW5lX2lkGAEgASgJEgwKBHBhdGgYAiABKAkSDAoEcGFjaxgDIAEoCSIVChNEZWxldGVBc3NldFJlc3BvbnNlIjYKE1VwbG9hZEFzc2V0UmVzcG9uc2USHwoFYXNzZXQYASABKAsyEC5hc3NldHMudjEuQXNzZXQy6wEKDEFzc2V0U2VydmljZRJFCgRMaXN0EhwuYXNzZXRzLnYxLkxpc3RBc3NldHNSZXF1ZXN0Gh0uYXNzZXRzLnYxLkxpc3RBc3NldHNSZXNwb25zZSIAEkkKBlJlbmFtZRIdLmFzc2V0cy52MS5SZW5hbWVBc3NldFJlcXVlc3QaHi5hc3NldHMudjEuUmVuYW1lQXNzZXRSZXNwb25zZSIAEkkKBkRlbGV0ZRIdLmFzc2V0cy52MS5EZWxldGVBc3NldFJlcXVlc3QaHi5hc3NldHMudjEuRGVsZXRlQXNzZXRSZXNwb25zZSIAQjxaOmdpdGh1Yi5jb20vRGFhblYyL21lY2hhbnVzL3NlcnZlci9wcm90by9hc3NldHMvdjE7YXNzZXRzdjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * An image or video file a scene can use
@@ -66,6 +66,13 @@ export type Asset = Message<"assets.v1.Asset"> & {
    * @generated from field: google.protobuf.Timestamp modified_at = 7;
    */
   modifiedAt?: Timestamp | undefined;
+
+  /**
+   * The content pack the asset is from, empty for the GM's own
+   *
+   * @generated from field: string pack = 8;
+   */
+  pack: string;
 };
 
 /**
@@ -85,6 +92,13 @@ export type ListAssetsRequest = Message<"assets.v1.ListAssetsRequest"> & {
    * @generated from field: string scene_id = 1;
    */
   sceneId: string;
+
+  /**
+   * With an empty scene_id: list the shared assets of this content pack
+   *
+   * @generated from field: string pack = 2;
+   */
+  pack: string;
 };
 
 /**
@@ -111,6 +125,13 @@ export type ListAssetsResponse = Message<"assets.v1.ListAssetsResponse"> & {
    * @generated from field: int64 max_upload_size = 2;
    */
   maxUploadSize: bigint;
+
+  /**
+   * The installed content packs, sorted
+   *
+   * @generated from field: repeated string packs = 3;
+   */
+  packs: string[];
 };
 
 /**
@@ -144,6 +165,13 @@ export type RenameAssetRequest = Message<"assets.v1.RenameAssetRequest"> & {
    * @generated from field: string new_path = 3;
    */
   newPath: string;
+
+  /**
+   * With an empty scene_id: the asset is a shared asset of this content pack
+   *
+   * @generated from field: string pack = 4;
+   */
+  pack: string;
 };
 
 /**
@@ -187,6 +215,13 @@ export type DeleteAssetRequest = Message<"assets.v1.DeleteAssetRequest"> & {
    * @generated from field: string path = 2;
    */
   path: string;
+
+  /**
+   * With an empty scene_id: the asset is a shared asset of this content pack
+   *
+   * @generated from field: string pack = 3;
+   */
+  pack: string;
 };
 
 /**
@@ -231,8 +266,8 @@ export const UploadAssetResponseSchema: GenMessage<UploadAssetResponse> = /*@__P
 /**
  * A service for the GM to manage the image and video assets of scenes and the shared assets.
  * Files are uploaded with a plain HTTP request, as they can be large:
- * POST /api/assets/upload?scene_id=<scene id, empty for shared>&path=<path> with the file as body and the access
- * token in the Authorization header. The response body is an UploadAssetResponse as proto JSON.
+ * POST /api/assets/upload?scene_id=<scene id, empty for shared>&pack=<pack id, only for a pack's shared assets>
+ * &path=<path> with the file as body and the access token in the Authorization header. The response body is an UploadAssetResponse as proto JSON.
  *
  * @generated from service assets.v1.AssetService
  */

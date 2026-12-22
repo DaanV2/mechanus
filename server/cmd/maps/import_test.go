@@ -305,6 +305,7 @@ var _ = Describe("maps import", func() {
 		Expect(written()).To(BeEmpty())
 	},
 		Entry("scene in a parent folder", "--scene", "../cave"),
+		Entry("scene of a content pack", "--scene", "goblins:cave"),
 		Entry("empty scene", "--scene", ""),
 		Entry("name in a parent folder", "--name", "../../cave"),
 		Entry("name with a backslash", "--name", `..\cave`),

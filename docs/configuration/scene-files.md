@@ -10,7 +10,8 @@ Scenes and the room are authored configuration: files you write (or, later, the 
 ├── scenes/
 │   ├── tavern.yaml           A scene config, its ID is the file name
 │   └── tavern/               The scene's assets, see battle-maps.md
-└── shared/                   Assets shared between scenes
+├── shared/                   Assets shared between scenes
+└── packs/                    Content packs, see content-packs.md
 ```
 
 `mechanus config paths` prints the app config dir on your machine, see [config-file.md](./config-file.md).
@@ -51,7 +52,7 @@ The current version of both scene and room files is **1**. When the format chang
 version: 1
 name: Tavern
 description: The Prancing Goat, ground floor
-campaign_id: ""                     # Optional campaign the scene belongs to
+campaign_id: ""                     # Optional campaign the scene belongs to, ignored in a content pack
 default_variant: day                # Optional, variant applied the first time the scene loads
 
 entities:                           # Who / what is present when the scene starts
@@ -118,7 +119,7 @@ Paired screens are registered in the database and can be bound to targets from t
 
 Scene and room files are read from disk when they are needed, nothing is watched:
 
-- The scene list in the GM view scans the `scenes` folder each time it loads, so added, edited and removed scenes show up after reloading the page.
+- The scene list in the GM view scans the `scenes` folder, and those of the [content packs](./content-packs.md), each time it loads, so added, edited and removed scenes show up after reloading the page.
 - Activating or resetting a scene reads its file, so it starts with what is in the file now. The active scene keeps what it was activated with; activate or reset it again to apply an edit.
 - The room file is checked every time the room is used (activating a scene, switching variant, device statuses), so new devices and bindings apply from the next change on the table.
 - A file that is invalid (syntax error, unknown version, wrong ID, ...) is skipped and the GM view lists the file with the error.

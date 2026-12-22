@@ -9,6 +9,7 @@ Milestone M3 (Live play on the battle map). A token's art and size are set per e
 - A token definition: a name and one or more looks, each with art and a size on the grid
 - Tokens are defined in three places: shared (usable in every scene), on a player's character (follows it into any scene), or in a scene
 - A scene's entity refers to a token from any of the three
+- Content packs bring shared tokens of their own
 - The owner of a character and GMs edit the character's token and upload images for it
 - The GM places a character on the map, with its token and controlled by its player
 - **Breaking**: battle map files no longer set an entity's art and size, its token does

@@ -5,6 +5,7 @@
   import ErrorMessage from '$lib/components/error-message.svelte';
   import type { MechanusError } from '$lib/components/errors';
   import NavBar from '$lib/components/nav-bar.svelte';
+  import PackBadge from '$lib/components/scenes/pack-badge.svelte';
   import Page from '$lib/components/page.svelte';
   import { userHandler } from '$lib/handlers/user';
   import { createAssetClient, createSceneClient } from '$lib/stores/clients';
@@ -30,7 +31,14 @@
   const ACCEPT = '.avif,.gif,.jpeg,.jpg,.png,.svg,.webp,.mp4,.webm';
 
   let scenes = $state<Scene[]>([]);
-  let sceneId = $state(''); // Empty for the shared assets
+  let packs = $state<string[]>([]);
+  // A scene's ID, empty for the shared assets, or a pack's ID followed by ':' for its shared assets
+  let location = $state('');
+  let target = $derived(
+    location.endsWith(':')
+      ? { sceneId: '', pack: location.slice(0, -1) }
+      : { sceneId: location, pack: '' }
+  );
   let assets = $state<Asset[] | undefined>(undefined);
   let maxUploadSize = $state(0);
   let busy = $state(false);
@@ -44,7 +52,11 @@
 
   let locations = $derived([
     { value: '', name: 'Shared (all scenes)' },
-    ...scenes.map((scene) => ({ value: scene.id, name: `Scene: ${scene.name || scene.id}` }))
+    ...packs.map((pack) => ({ value: `${pack}:`, name: `Pack ${pack}: shared` })),
+    ...scenes.map((scene) => ({
+      value: scene.id,
+      name: `Scene: ${scene.name || scene.id}${scene.pack ? ` (pack ${scene.pack})` : ''}`
+    }))
   ]);
 
   function toError(err: unknown): MechanusError {
@@ -63,9 +75,10 @@
   async function load() {
     const current = ++loads;
     try {
-      const resp = await createAssetClient().list({ sceneId }, { timeoutMs: TIMEOUT_MS });
+      const resp = await createAssetClient().list(target, { timeoutMs: TIMEOUT_MS });
       if (current !== loads) return;
       assets = resp.assets;
+      packs = resp.packs;
       maxUploadSize = Number(resp.maxUploadSize);
     } catch (err) {
       if (current !== loads) return;
@@ -88,7 +101,7 @@
     errorObj = null;
     uploadErrors = [];
     busy = true;
-    const target = sceneId;
+    const { sceneId, pack } = target;
     const prefix = folder.trim().replace(/^\/+|\/+$/g, '');
     // One at a time, and a file that is refused doesn't stop the others
     for (const file of Array.from(files)) {
@@ -98,7 +111,7 @@
         if (maxUploadSize > 0 && file.size > maxUploadSize) {
           throw new Error(`file is too large, the limit is ${formatSize(maxUploadSize)}`);
         }
-        await uploadAsset(target, path, file);
+        await uploadAsset(sceneId, pack, path, file);
       } catch (err) {
         uploadErrors.push(`${path}: ${err instanceof Error ? err.message : 'upload failed'}`);
       }
@@ -130,7 +143,12 @@
     busy = true;
     try {
       await createAssetClient().rename(
-        { sceneId: renameAsset.sceneId, path: renameAsset.path, newPath: newPath.trim() },
+        {
+          sceneId: renameAsset.sceneId,
+          pack: renameAsset.pack,
+          path: renameAsset.path,
+          newPath: newPath.trim()
+        },
         { timeoutMs: TIMEOUT_MS }
       );
       renameOpen = false;
@@ -149,12 +167,12 @@
 
   async function remove() {
     if (!deleteAsset) return;
-    const { sceneId, path } = deleteAsset;
+    const { sceneId, pack, path } = deleteAsset;
     deleteOpen = false;
     errorObj = null;
     busy = true;
     try {
-      await createAssetClient().delete({ sceneId, path });
+      await createAssetClient().delete({ sceneId, pack, path });
     } catch (err) {
       errorObj = toError(err);
     }
@@ -191,6 +209,7 @@
     <p class="text-muted">
       The images and videos of your scenes. A scene refers to its own assets by their path, and to
       shared assets with <code class="bg-surface text-ink rounded px-1">shared:/</code> in front.
+      Content packs bring scenes and shared assets of their own.
       <a class="underline" href="/views/game-master">Back to the scenes</a>
     </p>
 
@@ -200,7 +219,7 @@
         items={locations}
         placeholder=""
         disabled={busy}
-        bind:value={sceneId}
+        bind:value={location}
         onchange={selectLocation}
       />
     </Label>
@@ -267,6 +286,7 @@
               </TableBodyCell>
               <TableBodyCell class="whitespace-normal">
                 <code class="break-all">{asset.reference}</code>
+                <PackBadge pack={asset.pack} />
               </TableBodyCell>
               <TableBodyCell>{formatSize(Number(asset.size))}</TableBodyCell>
               <TableBodyCell class="space-x-1 text-right">

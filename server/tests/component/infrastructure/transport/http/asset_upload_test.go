@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"os"
+	"path/filepath"
 	"strings"
 
 	. "github.com/onsi/ginkgo/v2"
@@ -69,6 +70,24 @@ var _ = Describe("AssetUploadHandler", func() {
 	upload := func(ctx context.Context, headers http.Header, sceneID, p, body string) *httptest.ResponseRecorder {
 		return call(ctx, http.MethodPost, headers, sceneID, p, body)
 	}
+
+	It("uploads to the shared folder of a content pack", func(ctx SpecContext) {
+		util_test.WriteRawFile(dir, "packs/goblins/scenes/keep", "")
+		post := func(pack string) int {
+			query := url.Values{mhttp.AssetUploadPackQuery: {pack}, mhttp.AssetUploadPathQuery: {"barrel.png"}}
+			req := httptest.NewRequestWithContext(ctx, http.MethodPost, mhttp.AssetUploadRoute+"?"+query.Encode(), strings.NewReader("barrel"))
+			req.Header = asGM(ctx)
+			rec := httptest.NewRecorder()
+			handler.ServeHTTP(rec, req)
+
+			return rec.Code
+		}
+
+		Expect(post("goblins")).To(Equal(http.StatusCreated))
+		Expect(filepath.Join(dir, "packs", "goblins", "shared", "barrel.png")).To(BeAnExistingFile())
+		Expect(filepath.Join(dir, "shared", "barrel.png")).ToNot(BeAnExistingFile())
+		Expect(post("trolls")).To(Equal(http.StatusNotFound))
+	})
 
 	// files returns every file in the config folder
 	files := func() []string {
