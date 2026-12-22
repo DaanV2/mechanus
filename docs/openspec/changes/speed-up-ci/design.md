@@ -1,0 +1,137 @@
+# Design
+
+## Context
+
+Measured on 2026-12-22 from recent `⚙️ CI` runs.
+
+| Part | Time |
+| --- | --- |
+| Full run, ready PR or `main` | 9 to 13 minutes |
+| Critical path: proto, default Docker build, Playwright | 13 s, 112 to 164 s, 322 to 504 s |
+| Playwright tests themselves (232 tests, one job) | 4.7 minutes |
+| Multi-arch Docker build | 192 to 251 s |
+| Server build and test on Windows | 146 to 252 s |
+| `npm ci` in client jobs (downloads every Playwright browser) | 59 to 106 s |
+
+Other findings:
+
+- Every job runs for every change, including documentation-only pull requests.
+- `ci.yaml` has no `concurrency`, so a new push leaves the old run going.
+- The `main` ruleset requires 9 checks by exact name. Docker, release build, proto, OpenSpec and docs site checks are not among them.
+- A job skipped at the caller never reports its child checks (run 50942482744), so conditional jobs would leave a pull request waiting forever on the current ruleset.
+- The Actions cache holds 10.8 GB of a 10 GB limit.
+- Nothing checks that the committed generated code matches the `.proto` files.
+
+## Goals / Non-Goals
+
+**Goals:**
+
+- Faster feedback on pull requests without fewer checks before merge.
+- One required check that reports every result and blocks the pull request.
+- Jobs run only when something they check has changed.
+
+**Non-Goals:**
+
+- Changing the release (`cd.yaml`), release drafter or labeler workflows.
+- A merge queue: GitHub offers it only for organisation-owned repositories.
+
+## Decisions
+
+### Job graph
+
+```text
+changes ─┬─ proto
+         ├─ workflows (actionlint)
+         ├─ server:  lint, build & test × 3 OS, database × 2
+         ├─ client:  lint, build & test × 3 OS
+         ├─ docker (amd64) ── e2e × 3 shards
+         ├─ docker multi-arch
+         ├─ release build
+         ├─ openspec
+         └─ docs site
+                        └──► ✅ PR gate  (needs all of the above)
+```
+
+Jobs no longer wait for `proto`: it gates the merge through the PR gate instead.
+
+### PR gate
+
+One job, last in `ci.yaml`, and the only required check.
+
+- `needs` every job, including `changes`, with `if: always()`. A required job that is skipped counts as passing, so no other condition is safe.
+- **Summary step**: lists this run's jobs through the API (`actions: read`), so each OS and database has its own row. Skipped jobs are left out. Failed and cancelled jobs are listed first, then successful ones, in `$GITHUB_STEP_SUMMARY`.
+- **Block step**: takes the verdict from `needs`, not from the API list. It fails when any result is `failure` or `cancelled`, or when `changes` did not succeed. `skipped` is ignored.
+
+This reads "filtering out failed" in the request as "filtering out skipped".
+
+### Change detection
+
+A `changes` job sets one boolean per area. Everything is true on `push` to `main`, on `workflow_dispatch`, on a nightly schedule and when detection cannot tell. `main` is the safety net for a wrong filter, and stays the only writer of the Docker and release caches.
+
+| Changed path | Runs |
+| --- | --- |
+| `.github/**`, `.justfile` | everything |
+| `shared/proto/**`, `buf*.yaml` | proto, server, client, docker, e2e, release |
+| `server/**`, `go.work*` | server, docker, e2e, release |
+| `client/**` | client, docker, e2e, release |
+| `server/proto/**`, `client/src/proto/**` | proto (drift check) |
+| `server/cmd/**`, `server/infrastructure/**`, `docs/**` without `docs/openspec/**` | docs site |
+| `docs/examples/**` | server (`battlemap_test.go` reads it) |
+| `tests/**` | docker, e2e |
+| `Dockerfile`, `.dockerignore` | docker, multi-arch, e2e |
+| `server/go.mod`, `server/go.sum`, `client/package*.json` | multi-arch |
+| `.goreleaser.yaml`, `LICENSE`, `README.md` | release |
+| `docs/openspec/**` | openspec |
+
+The server's `govulncheck` also runs nightly, as a path filter would otherwise hide new advisories while the server is untouched.
+
+### OpenSpec and docs site
+
+The gate cannot wait on another workflow, so both checks become reusable workflows called from `ci.yaml`. Deploying Pages stays on `main` only, and the `pages` concurrency group moves to the deploy job.
+
+### Speed
+
+In order of expected payoff:
+
+1. Split Playwright into 3 shards, each with its own server, and merge the reports. Remove the `dependencies` of the mobile projects first. `workers` is already `100%`.
+2. Skip jobs by path.
+3. Cancel superseded pull request runs (`concurrency` per pull request, never on `main`).
+4. `npm ci --ignore-scripts` in jobs that need no browser, and a cached install of only the needed browsers elsewhere. The client tests' `webServer` should stop rebuilding what the compile step built.
+5. Start jobs without waiting for `proto`.
+
+Estimates, not measurements:
+
+| Pull request | Now | After |
+| --- | --- | --- |
+| OpenSpec only | 9 to 13 min | about 1 min |
+| Documentation only | 9 to 13 min | about 2 min |
+| Client or server | 9 to 13 min | 5 to 6 min |
+| Workflows or proto (everything) | 9 to 13 min | about 6 min |
+
+Below about 5 minutes, the multi-arch build and the Windows server tests are the next limits.
+
+### Quality
+
+- Required before merge: everything that runs, including Docker, release build, proto, OpenSpec and docs site.
+- New: generated proto code is checked (`buf generate`, then `git diff --exit-code`), with plugin versions pinned as in `server/go.mod` and `buf.gen.yaml`.
+- New: `actionlint` on workflow changes.
+
+### Migration order
+
+1. Add the PR gate next to the current checks.
+2. A maintainer replaces the 9 required checks in the `main` ruleset with `✅ PR gate`.
+3. Only then make jobs conditional.
+
+## Risks / Trade-offs
+
+- [A path filter misses a dependency] → full run on `main` and nightly; unknown cases run everything.
+- [Sharding exposes tests that depend on each other] → each shard has its own server; verify over repeated runs.
+- [Browser caches grow a full Actions cache] → shrink the Go and Docker caches in the same step.
+- [A draft's green gate satisfies the ruleset right after "ready for review", before the new run reports] → see Open Questions.
+
+## Open Questions
+
+1. **Drafts.** Run the same checks on drafts (recommended: free on a public repository, and superseded runs are cancelled), or keep skipping Docker, release and e2e there and make the gate fail on drafts? Either way, a gate must never pass on a draft that skipped checks.
+2. **Windows, macOS, multi-arch and release build.** Keep them on pull requests, filtered by path (recommended: they run in parallel, so moving them saves little time and lowers quality), or run them on `main` only?
+3. **Native arm64 runner** for the multi-arch build (task 4.1).
+4. **Release cache in `cd.yaml`** (task 5.3).
