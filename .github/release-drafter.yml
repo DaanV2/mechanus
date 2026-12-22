@@ -2,37 +2,57 @@
 name-template: "v$RESOLVED_VERSION 🌈"
 tag-template: "v$RESOLVED_VERSION"
 categories:
+  # Sections follow the conventional commit type of the PR title. A change is
+  # listed once, in the first section that matches.
   - title: "🚀 Features"
+    exclusive: true
     when:
-      labels:
-        - "feature"
-        - "enhancement"
+      - conventional:
+          type: "feat"
+      - labels:
+          - "feature"
+          - "enhancement"
   - title: "🐛 Bug Fixes"
+    exclusive: true
     when:
-      labels:
-        - "fix"
-        - "bugfix"
-        - "bug"
-  - title: "🧰 Maintenance"
+      - conventional:
+          type: "fix"
+      - labels:
+          - "fix"
+          - "bugfix"
+          - "bug"
+  # Before Chores, so that chore(deps) lands here
+  - title: "⬆️ Dependencies"
+    exclusive: true
     when:
-      labels:
-        - "chore"
-        - "dependencies"
-  - title: "📱 Client"
+      conventional:
+        scopes:
+          - "deps"
+          - "deps-dev"
+  - title: "⚡ Performance & Refactoring"
+    exclusive: true
     when:
-      label: "client"
-  - title: "🖥️ Server"
-    when:
-      label: "server"
-  - title: "🔬 integration tests"
-    when:
-      label: "integration-tests"
-  - title: "🏗️ CI/CD"
-    when:
-      label: "CI/CD"
+      conventional:
+        types:
+          - "perf"
+          - "refactor"
   - title: "📚 Documentation"
+    exclusive: true
     when:
-      label: "documentation"
+      conventional:
+        type: "docs"
+  - title: "🧰 Chores"
+    exclusive: true
+    when:
+      conventional:
+        types:
+          - "chore"
+          - "build"
+          - "ci"
+          - "test"
+          - "style"
+  # No `when`: everything the sections above did not match
+  - title: "📦 Other Changes"
 
   # The next version: the highest increment of all merged PRs wins
   - type: "version-resolver"
