@@ -17,12 +17,18 @@ var (
 
 // CampaignService provides operations for managing campaigns in the application.
 type CampaignService struct {
-	repo *repositories.CampaignRepository
+	repo     *repositories.CampaignRepository
+	listener JournalListener
+}
+
+// SetJournalListener registers who is told that a campaign's journal is gone, to call before the service is used.
+func (s *CampaignService) SetJournalListener(listener JournalListener) {
+	s.listener = listener
 }
 
 // NewCampaignService creates a new CampaignService with the provided repository.
 func NewCampaignService(repo *repositories.CampaignRepository) *CampaignService {
-	return &CampaignService{repo}
+	return &CampaignService{repo: repo}
 }
 
 // Create creates a new campaign in the database.
@@ -68,7 +74,12 @@ func (s *CampaignService) Update(ctx context.Context, campaign *models.Campaign)
 
 // Delete soft deletes the campaign: it disappears from lookups and lists, but stays in the database.
 func (s *CampaignService) Delete(ctx context.Context, campaignId string) error {
-	return s.repo.Delete(ctx, campaignId)
+	err := s.repo.Delete(ctx, campaignId)
+	if err == nil && s.listener != nil {
+		s.listener.JournalChanged(ctx, campaignId)
+	}
+
+	return err
 }
 
 // AddUsers adds a user to a campaign and updates the relationships in both objects.

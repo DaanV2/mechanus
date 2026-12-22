@@ -104,6 +104,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	// Info boards show the journal of the campaign, and follow its changes
 	sceneService.SetJournal(journalService)
 	journalService.SetListener(sceneService)
+	campaignService.SetJournalListener(sceneService)
 
 	// Servers
 	websocketHandler := websocket.NewWebsocketHandler(screenManager, jwtService, deviceService.Room(sceneConfigs), websocketCfg)

@@ -107,6 +107,7 @@ var _ = Describe("Info board", func() {
 		journal = &flakyJournal{JournalReader: journalService}
 		sceneService.SetJournal(journal)
 		journalService.SetListener(sceneService)
+		campaigns.SetJournalListener(sceneService)
 
 		sceneHandler = grpc.NewSceneServiceHandler(sceneService, application.NewDeviceMonitor(configStore, 0), configStore,
 			application.NewCharacterService(repositories.NewCharacterRepository(db)), application.NewUserService(userRepo))
@@ -255,6 +256,14 @@ var _ = Describe("Info board", func() {
 		applied = driver.applied
 		entry(ctx, "Another", false)
 		Expect(driver.applied).To(Equal(applied))
+	})
+
+	It("empties a board that is showing when its campaign is deleted", func(ctx SpecContext) {
+		entry(ctx, "Quest", false)
+		activate(ctx)
+		Expect(campaigns.Delete(ctx, campaign.ID)).To(Succeed())
+
+		Expect(titles()).To(BeEmpty())
 	})
 
 	It("is empty for a deleted campaign", func(ctx SpecContext) {

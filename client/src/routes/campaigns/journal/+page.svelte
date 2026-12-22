@@ -48,6 +48,7 @@
 
   // A read that was overtaken by a later one is dropped, it may be from before a change
   let latestRead = 0;
+  let latestBoardRead = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let gone = false;
 
@@ -80,13 +81,15 @@
 
   async function loadBoard() {
     if (!isGM) return;
+    const read = ++latestBoardRead;
     try {
       const resp = await createSceneClient().getActive({});
+      if (read !== latestBoardRead) return;
       const shown = resp.active?.infoBoard;
       board = shown?.campaignId === campaignId ? shown : undefined;
     } catch {
       // The journal works without it, only the info board controls are left out
-      board = undefined;
+      if (read === latestBoardRead) board = undefined;
     }
   }
 

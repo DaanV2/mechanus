@@ -13,11 +13,15 @@ import (
 )
 
 var _ = Describe("Journal Service", func() {
-	var service *application.JournalService
+	var (
+		service   *application.JournalService
+		campaigns *application.CampaignService
+	)
 
 	BeforeEach(func(setupCtx SpecContext) {
 		db := util_test.CreateIntegrationDatabase(setupCtx)
 		service = application.NewJournalService(repositories.NewJournalRepository(db))
+		campaigns = application.NewCampaignService(repositories.NewCampaignRepository(db))
 	})
 
 	// The time is given, as two entries made right after each other can get the same one
@@ -28,6 +32,31 @@ var _ = Describe("Journal Service", func() {
 
 		return entry
 	}
+
+	It("reads what an info board may show of a campaign", func(ctx SpecContext) {
+		campaign, other := &models.Campaign{Name: "Fellowship"}, &models.Campaign{Name: "Other"}
+		Expect(campaigns.Create(ctx, campaign)).To(Succeed())
+		Expect(campaigns.Create(ctx, other)).To(Succeed())
+		add := func(campaignID, title string, age time.Duration, hidden bool) *models.JournalEntry {
+			entry := &models.JournalEntry{CampaignID: campaignID, Title: title, Hidden: hidden}
+			entry.CreatedAt = time.Now().Add(-age)
+			Expect(service.CreateEntry(ctx, entry)).To(Succeed())
+
+			return entry
+		}
+		add(campaign.ID, "Second", time.Minute, false)
+		add(campaign.ID, "First", time.Hour, false)
+		add(campaign.ID, "Secret", 0, true)
+		add(other.ID, "Elsewhere", 0, false)
+		Expect(service.DeleteEntry(ctx, add(campaign.ID, "Gone", 0, false))).To(Succeed())
+
+		entries, err := service.VisibleEntries(ctx, campaign.ID)
+		Expect(err).ToNot(HaveOccurred())
+		Expect(entries).To(HaveExactElements(HaveField("Title", "First"), HaveField("Title", "Second")))
+
+		Expect(campaigns.Delete(ctx, campaign.ID)).To(Succeed())
+		Expect(service.VisibleEntries(ctx, campaign.ID)).To(BeEmpty())
+	})
 
 	It("stores emptied fields and unhiding", func(ctx SpecContext) {
 		entry := create(ctx, "Quest", 0)
