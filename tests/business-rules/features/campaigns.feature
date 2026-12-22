@@ -37,6 +37,20 @@ Feature: Campaigns
       Then the request is allowed
       And the member no longer sees the campaign
 
+  Rule: Distance setting
+
+    Scenario Outline: The <actor> tries to change how the campaign measures distance
+      When the <actor> tries to change the distance setting of the campaign
+      Then the request is <outcome>
+
+      Examples:
+        | actor    | outcome           |
+        | owner    | allowed           |
+        | gm       | allowed           |
+        | admin    | allowed           |
+        | member   | permission_denied |
+        | outsider | not_found         |
+
   Rule: Owner cannot be removed
 
     Scenario: An admin removes the owner
