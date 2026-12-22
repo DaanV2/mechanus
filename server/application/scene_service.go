@@ -407,6 +407,34 @@ func (s *SceneService) SpawnEntity(ctx context.Context, entity *scenes.Entity, p
 	})
 }
 
+// PlaceCharacter adds a character to the active scene at position, with the character's token and controlled by
+// its player. [scenes.ErrCharacterPlaced] when it is in the scene already.
+func (s *SceneService) PlaceCharacter(ctx context.Context, characterID, ownerID, name string, position vectors.Vector2D) (*scenes.Transition, error) {
+	ctx, span := startSpan(ctx, "scenes.PlaceCharacter", attrEntityID.String(scenes.CharacterEntityID(characterID)))
+	defer span.End()
+
+	s.lock.Lock()
+	defer s.lock.Unlock()
+
+	// Checked first, so a refused placement leaves no entity behind
+	if err := scenes.ValidatePosition(position); err != nil {
+		return nil, err
+	}
+
+	return s.change(ctx, func(sc *scenes.Scene) error {
+		if sc.HasCharacter(characterID) {
+			return fmt.Errorf("%q: %w", characterID, scenes.ErrCharacterPlaced)
+		}
+		id, err := sc.State.Place(characterID, ownerID, name)
+		if err != nil {
+			return err
+		}
+		s.looks = s.readLooks(ctx, sc)
+
+		return sc.State.Move(id, position)
+	})
+}
+
 // RemoveEntity removes an entity from the active scene (defeated, fled, ...).
 func (s *SceneService) RemoveEntity(ctx context.Context, entityID string) (*scenes.Transition, error) {
 	ctx, span := startSpan(ctx, "scenes.RemoveEntity", attrEntityID.String(entityID))

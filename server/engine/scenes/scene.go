@@ -181,6 +181,15 @@ func (s *Scene) Entities() []Entity {
 	return result
 }
 
+// HasCharacter reports whether a present entity looks like the character or is linked to it.
+func (s *Scene) HasCharacter(characterID string) bool {
+	entities := s.Entities()
+
+	return slices.ContainsFunc(entities, func(e Entity) bool { //nolint:gocritic // the signature of ContainsFunc
+		return e.CharacterID == characterID || e.CharacterToken == characterID
+	})
+}
+
 // VisibleEntities returns the present entities that are not hidden from players.
 func (s *Scene) VisibleEntities() []Entity {
 	var result []Entity

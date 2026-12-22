@@ -14,9 +14,9 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/configfile"
 )
 
-// Shared tokens are config files in <dir>/tokens, one token per file, in folders nested as the GM likes. The file
-// name is the ID of the token, whatever its folder. A content pack adds its own in <dir>/packs/<pack id>/tokens,
-// known as <pack id>:<token id>.
+// Shared tokens are config files in <dir>/tokens, one token per file, in folders nested as the GM likes. The ID of a
+// token is its path below that folder without the extension, such as monsters/goblin. A content pack adds its own in
+// <dir>/packs/<pack id>/tokens, known as <pack id>:<token id>.
 
 const tokensFolder = "tokens"
 
@@ -27,7 +27,7 @@ var TokenMigrations = configfile.Migrations{}
 func (c *ConfigStore) scanTokens(ctx context.Context) map[string]error {
 	errs := map[string]error{}
 	for _, pack := range append([]string{""}, c.listPacks(ctx)...) {
-		for id, files := range byID(c.tokenFiles(ctx, pack)) {
+		for id, files := range byTokenID(c.tokenFiles(ctx, pack)) {
 			if _, file, err := loadToken(files, pack, id); err != nil {
 				errs[file] = err
 			}
@@ -60,7 +60,7 @@ func (c *ConfigStore) addSharedTokens(ctx context.Context, cfg *scenes.Config) {
 		}
 		files, ok := folders[pack]
 		if !ok {
-			files = byID(c.tokenFiles(ctx, pack))
+			files = byTokenID(c.tokenFiles(ctx, pack))
 			folders[pack] = files
 		}
 		token, file, err := loadToken(files[id], pack, id)
@@ -88,7 +88,7 @@ func loadToken(files []configFile, pack, id string) (*scenes.Token, string, erro
 			token.ID = id
 		}
 		if token.ID != id {
-			return fmt.Errorf("declares id %q, expected the file name %q: %w", token.ID, id, ErrInvalidID)
+			return fmt.Errorf("declares id %q, expected the path of the file %q: %w", token.ID, id, ErrInvalidID)
 		}
 		if err := token.Validate(); err != nil {
 			return err
@@ -121,6 +121,17 @@ func checkTokenReferences(cfg *scenes.Config, pack string) error {
 	return nil
 }
 
+// byTokenID groups token file candidates by the ID they are for.
+func byTokenID(files []configFile) map[string][]configFile {
+	result := map[string][]configFile{}
+	for _, f := range files {
+		id := strings.TrimSuffix(f.id, path.Ext(f.id))
+		result[id] = append(result[id], f)
+	}
+
+	return result
+}
+
 // tokenFiles returns the config file candidates of the shared tokens of a pack, or of the GM when pack is empty,
 // from all folders. Links in a pack are not followed.
 func (c *ConfigStore) tokenFiles(ctx context.Context, pack string) []configFile {
@@ -150,7 +161,7 @@ func (c *ConfigStore) tokenFiles(ctx context.Context, pack string) []configFile 
 				return fs.SkipDir
 			}
 		case isCandidate(entry.Name()) && (pack == "" || entry.Type().IsRegular()):
-			result = append(result, configFile{abs: filepath.Join(dir, filepath.FromSlash(p)), rel: path.Join(folder, p)})
+			result = append(result, configFile{abs: filepath.Join(dir, filepath.FromSlash(p)), rel: path.Join(folder, p), id: p})
 		}
 
 		return nil

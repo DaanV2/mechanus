@@ -374,6 +374,7 @@ func loadOne[T any](files []configFile, migrations configfile.Migrations, valida
 type configFile struct {
 	abs string
 	rel string // Relative to the app config dir, with forward slashes for display
+	id  string // Of a shared token: relative to its tokens folder
 }
 
 // byID groups config file candidates by the ID they are for.

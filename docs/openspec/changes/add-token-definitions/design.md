@@ -18,9 +18,9 @@ There is no token definition yet. `MapEntity` in a battle map file places an ent
 - An entity names a scene or shared token with `token` and a character's with `character_token`. With `token`, a token of the scene comes before a shared one with the same ID
 - A character's token is named after the character, so only its looks are stored
 
-## Open Questions
-
-- Are the player and character folders named by ID or by name? A name can change, and a user's name may not be a valid folder name
-- Is there an in-app editor for shared tokens in this change, or are they files only until `add-scene-editor`?
-- Can two shared tokens in different nested folders have the same ID, or is the folder part of the ID? Interim, as built: the ID is the file name, and two files with the same name are reported and neither is used
-- Can a character be placed on the map more than once?
+- A shared token's ID is its path below the `tokens` folder without the extension, so `tokens/monsters/goblin.yaml` is `monsters/goblin` (`<pack id>:monsters/goblin` for a pack's). Same file names in different folders are different tokens
+- The player and character folders are named by ID. They are in the shared folder (`shared/characters/<user id>/<character id>/`), so their images are `shared:/` assets like all token art of a character
+- A player's new looks can only use images of that character's folder, a GM's any shared image
+- Shared tokens can be edited as files and in the app. The app edits the GM's own tokens, not those of packs; saving rewrites the file, so comments in it are lost
+- A character can be on the map once per scene: placing one that is there, or that an entity is linked to, is refused
+- Picking an entity's token in the scene editor is part of `add-scene-editor`, which doesn't exist yet

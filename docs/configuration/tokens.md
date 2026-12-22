@@ -9,7 +9,7 @@ The first look is the one that is drawn. Choosing another look during play is no
 | Token     | Defined in                                   | Used by                | An entity refers to it with     |
 | --------- | -------------------------------------------- | ---------------------- | ------------------------------- |
 | Scene     | `tokens` in the [scene file](./scene-files.md) | That scene only        | `token: <token id>`             |
-| Shared    | A file in the `tokens` folder                | Every scene            | `token: <token id>`             |
+| Shared    | A file in the `tokens` folder                | Every scene            | `token: <folder>/<token id>`    |
 | Character | The character, in the database               | Every scene            | `character_token: <character id>` |
 
 An entity has either `token` or `character_token`, not both. With `token`, the scene's own token of that ID is used before a shared one.
@@ -27,7 +27,7 @@ tokens:
 
 ## Shared tokens
 
-One token per file, `.yaml`, `.yml` or `.json`, in `tokens/` next to your `scenes` folder. Folders can be nested as you like. The file name is the token's ID, whatever folder it is in, so two files with the same name are reported as an error and neither is used.
+One token per file, `.yaml`, `.yml` or `.json`, in `tokens/` next to your `scenes` folder. Folders can be nested as you like. The ID of a token is its path below `tokens/` without the extension, so `tokens/monsters/goblins/goblin.yaml` is `monsters/goblins/goblin`. Folder and file names may only hold letters, digits, `-` and `_`. Moving a file changes its ID.
 
 ```yaml
 # tokens/monsters/goblins/goblin.yaml
@@ -55,4 +55,4 @@ Linking an entity to a character during play only gives its player control, the 
 
 ## Content packs
 
-A [content pack](./content-packs.md) brings shared tokens in `packs/<pack id>/tokens/`. Outside the pack their ID is `<pack id>:<token id>`; in the pack's own files the plain ID means the pack's token, also when you have one with that ID. A pack can't refer to another pack.
+A [content pack](./content-packs.md) brings shared tokens in `packs/<pack id>/tokens/`. Outside the pack their ID is `<pack id>:<token id>`, such as `goblin-caves:monsters/goblin`; in the pack's own files the ID without the pack means the pack's token, also when you have one with that ID. A pack can't refer to another pack.

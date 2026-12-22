@@ -120,7 +120,7 @@ var _ = Describe("tokens", func() {
 		writeScene("scenes/inn.yaml", &scenes.Config{
 			ID: "inn", Name: "Inn",
 			Tokens:   []scenes.Token{{ID: "innkeeper", Name: "Innkeeper", Looks: []scenes.Look{{Name: "normal", Asset: "shared:/innkeeper.png"}}}},
-			Entities: []scenes.Entity{enemy("a", "goblin"), enemy("b", "innkeeper"), enemy("c", "missing")},
+			Entities: []scenes.Entity{enemy("a", "monsters/goblins/goblin"), enemy("b", "innkeeper"), enemy("c", "goblin")},
 		})
 
 		Expect(drawn(ctx, "inn", "a", "b", "c")).To(Equal(map[string]string{
@@ -162,8 +162,11 @@ var _ = Describe("tokens", func() {
 		},
 		Entry("two files with one id", map[string]string{
 			"tokens/a/goblin.yaml": "version: 1\nname: A\nlooks: [{name: n, asset: 'shared:/goblin.png'}]",
-			"tokens/b/goblin.yaml": "version: 1\nname: B\nlooks: [{name: n, asset: 'shared:/goblin.png'}]",
+			"tokens/a/goblin.yml":  "version: 1\nname: B\nlooks: [{name: n, asset: 'shared:/goblin.png'}]",
 		}, "more than one file"),
+		Entry("a folder name that can't be in an id", map[string]string{
+			"tokens/my goblins/goblin.yaml": "version: 1\nname: A\nlooks: [{name: n, asset: 'shared:/goblin.png'}]",
+		}, "use letters"),
 		Entry("no looks", map[string]string{"tokens/goblin.yaml": "version: 1\nname: A"}, "no looks"),
 		Entry("art of a scene", map[string]string{
 			"tokens/goblin.yaml": "version: 1\nname: A\nlooks: [{name: n, asset: tokens/goblin.png}]",
@@ -172,6 +175,22 @@ var _ = Describe("tokens", func() {
 			"packs/caves/tokens/goblin.yaml": "version: 1\nname: A\nlooks: [{name: n, asset: 'mines:shared:/goblin.png'}]",
 		}, "another pack"),
 	)
+
+	It("keeps tokens with the same file name in different folders apart", func(ctx SpecContext) {
+		tokenFile("tokens/monsters/guard.yaml", "Monster guard", "shared:/goblin.png")
+		tokenFile("tokens/people/guard.yaml", "Town guard", "shared:/innkeeper.png")
+		tokenFile("packs/caves/tokens/monsters/guard.yaml", "Cave guard", "shared:/goblin.png")
+		writeScene("scenes/inn.yaml", &scenes.Config{ID: "inn", Name: "Inn", Entities: []scenes.Entity{
+			enemy("a", "monsters/guard"), enemy("b", "people/guard"), enemy("c", "caves:monsters/guard"),
+		}})
+
+		Expect(drawn(ctx, "inn", "a", "b", "c")).To(Equal(map[string]string{
+			"a": "/assets/shared/goblin.png",
+			"b": "/assets/shared/innkeeper.png",
+			"c": "/assets/packs/caves/shared/goblin.png",
+		}))
+		Expect(store.Errors()).To(BeEmpty())
+	})
 
 	It("refuses a scene of a pack that uses another pack's token", func(ctx SpecContext) {
 		writeScene("packs/caves/scenes/lair.yaml", &scenes.Config{ID: "lair", Name: "Lair", Entities: []scenes.Entity{enemy("a", "mines:goblin")}})
@@ -192,6 +211,45 @@ var _ = Describe("tokens", func() {
 
 		Expect(characters.Delete(ctx, druid.ID)).To(Succeed())
 		Expect(images()).To(Equal(map[string]string{"robin": ""}))
+	})
+
+	It("places a character once, with its token and controlled by its player", func(ctx SpecContext) {
+		Expect(characters.SetLooks(ctx, druid.ID, []scenes.Look{{Name: "normal", Asset: "shared:/druid.png"}})).To(Succeed())
+		writeScene("scenes/inn.yaml", &scenes.Config{ID: "inn", Name: "Inn"})
+		drawn(ctx, "inn")
+		id := scenes.CharacterEntityID(druid.ID)
+		place := func() error {
+			_, err := service.PlaceCharacter(ctx, druid.ID, "alice", druid.Name, position)
+
+			return err
+		}
+
+		Expect(place()).To(Succeed())
+		Expect(images()).To(Equal(map[string]string{id: "/assets/shared/druid.png"}))
+		Expect(service.MoveControlledEntity(ctx, "alice", id, vectors.Vector2D{X: 3, Y: 3})).To(Succeed())
+		Expect(place()).To(MatchError(scenes.ErrCharacterPlaced))
+
+		_, err := service.RemoveEntity(ctx, id)
+		Expect(err).ToNot(HaveOccurred())
+		Expect(images()).To(BeEmpty())
+		Expect(place()).To(Succeed())
+		Expect(images()).To(HaveKey(id))
+	})
+
+	It("places a character without a token as a placeholder, and not one an entity is linked to", func(ctx SpecContext) {
+		writeScene("scenes/inn.yaml", &scenes.Config{ID: "inn", Name: "Inn", Entities: []scenes.Entity{enemy("guard", "")}})
+		drawn(ctx, "inn")
+
+		_, err := service.PlaceCharacter(ctx, druid.ID, "alice", druid.Name, position)
+		Expect(err).ToNot(HaveOccurred())
+		Expect(images()).To(HaveKeyWithValue(scenes.CharacterEntityID(druid.ID), ""))
+
+		other := &models.Character{Name: "Sam", CampaignID: "campaign"}
+		Expect(characters.Create(ctx, other)).To(Succeed())
+		_, err = service.SetEntityCharacter(ctx, "guard", other.ID, "bob")
+		Expect(err).ToNot(HaveOccurred())
+		_, err = service.PlaceCharacter(ctx, other.ID, "bob", other.Name, position)
+		Expect(err).To(MatchError(scenes.ErrCharacterPlaced))
 	})
 
 	It("keeps the look of an entity that is linked to a character", func(ctx SpecContext) {

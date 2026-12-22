@@ -11,6 +11,7 @@
 - [ ] 2.1 Build the scene editor (entities, base instructions, variants); verify with a Playwright test
 - [ ] 2.2 Build the room editor (devices, bindings); verify with a Playwright test
 - [ ] 2.3 Add scene / variant preview; verify no device receives instructions during preview
+- [ ] 2.6 After `add-token-definitions`: let the scene editor pick the token of an entity (scene, shared or character); verify with a Playwright test
 - [ ] 2.4 Run `just server lint` and `just server test` and fix every reported issue
 - [ ] 2.5 Run `just client lint` and `npm run check` in client/ and fix every reported issue
 

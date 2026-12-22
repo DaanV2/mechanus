@@ -52,10 +52,22 @@ func Art(looks []Look, location string) *TokenArt {
 	return &TokenArt{Asset: looks[0].Asset, Size: looks[0].Size, Location: location}
 }
 
+// ValidTokenID reports whether id can be the ID of a token, without its pack: one or more IDs (see [ValidID])
+// separated by /, the folders of a shared token and its file name.
+func ValidTokenID(id string) bool {
+	for part := range strings.SplitSeq(id, "/") {
+		if !ValidID(part) {
+			return false
+		}
+	}
+
+	return true
+}
+
 // Validate checks the token has an ID, a name and usable looks.
 func (t *Token) Validate() error {
-	if !ValidID(t.ID) {
-		return fmt.Errorf("%w: id %q: use letters, digits, - and _", ErrInvalidToken, t.ID)
+	if !ValidTokenID(t.ID) {
+		return fmt.Errorf("%w: id %q: use letters, digits, - and _, and / between folders", ErrInvalidToken, t.ID)
 	}
 	if strings.TrimSpace(t.Name) == "" {
 		return fmt.Errorf("%w: %q: no name", ErrInvalidToken, t.ID)
@@ -126,6 +138,9 @@ func (c *Config) ValidateTokens() error {
 		t := &c.Tokens[i]
 		if err := t.Validate(); err != nil {
 			return err
+		}
+		if !ValidID(t.ID) {
+			return fmt.Errorf("%w: %q: a token of a scene has no folders", ErrInvalidToken, t.ID)
 		}
 		if ids[t.ID] {
 			return fmt.Errorf("%w: %q: defined more than once", ErrInvalidToken, t.ID)
