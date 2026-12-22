@@ -29,7 +29,19 @@ type Service struct {
 	listener Listener
 }
 
+// Journal is the content of a campaign's journal.
+type Journal struct {
+	Entries []*models.JournalEntry
+	Notes   map[string][]*models.JournalNote // By entry ID
+	Authors map[string]string                // Names of the note authors by user ID
+}
+
 var _ Reader = &Service{}
+
+// NewService creates a new Service.
+func NewService(repo *repositories.JournalRepository, users *repositories.UserRepository) *Service {
+	return &Service{repo: repo, users: users}
+}
 
 // SetListener registers who is told about changed entries, to call before the service is used.
 // Deprecated
@@ -59,18 +71,6 @@ func (s *Service) changed(ctx context.Context, campaignID string, err error) err
 	}
 
 	return err
-}
-
-// NewService creates a new Service.
-func NewService(repo *repositories.JournalRepository, users *repositories.UserRepository) *Service {
-	return &Service{repo: repo, users: users}
-}
-
-// Journal is the content of a campaign's journal.
-type Journal struct {
-	Entries []*models.JournalEntry
-	Notes   map[string][]*models.JournalNote // By entry ID
-	Authors map[string]string                // Names of the note authors by user ID
 }
 
 // Get returns the whole journal of a campaign, what of it a user may see is up to the caller.

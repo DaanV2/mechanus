@@ -10,6 +10,7 @@ import (
 	"maps"
 
 	"github.com/DaanV2/mechanus/server/application"
+	scenes0 "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/engine/screens"
@@ -20,9 +21,9 @@ import (
 )
 
 var (
-	_ application.OutputDriver    = &Driver{}
-	_ application.BattleMapDriver = &Driver{}
-	_ application.DeviceChecker   = &Driver{}
+	_ scenes0.OutputDriver      = &Driver{}
+	_ scenes0.BattleMapDriver   = &Driver{}
+	_ application.DeviceChecker = &Driver{}
 )
 
 // ErrNotConnected is the reason a screen device is offline: it has no connection to its screen.

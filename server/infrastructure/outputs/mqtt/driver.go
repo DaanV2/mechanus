@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/DaanV2/mechanus/server/application"
+	scenes0 "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
@@ -58,9 +59,9 @@ var (
 )
 
 var (
-	_ application.OutputDriver  = &Driver{}
+	_ scenes0.OutputDriver      = &Driver{}
 	_ application.DeviceChecker = &Driver{}
-	_ application.SceneListener = &Driver{}
+	_ scenes0.SceneListener     = &Driver{}
 )
 
 // Envelope is what a device receives on its topic.

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/DaanV2/mechanus/server/application"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
@@ -228,12 +229,7 @@ var _ = Describe("Driver", func() {
 			Expect(room.Bind("smoke", "fog")).To(Succeed())
 
 			monitor := application.NewDeviceMonitor(staticRoom{room}, time.Second)
-			service := application.NewSceneService(
-				staticScene{&scenes.Config{ID: "tavern", Instructions: scenes.Instructions{
-					Custom: map[string]scenes.CustomInstruction{"smoke": {Payload: json.RawMessage(`{"burst":1}`)}},
-				}}},
-				noState{}, staticRoom{room}, monitor.Track(driver),
-			)
+			service := appscenes.NewSceneService(staticScene{&scenes.Config{ID: "tavern", Instructions: scenes.Instructions{Custom: map[string]scenes.CustomInstruction{"smoke": {Payload: json.RawMessage(`{"burst":1}`)}}}}}, noState{}, staticRoom{room}, monitor.Track(driver))
 			_, err := service.SwitchCampaign(ctx, "campaign")
 			Expect(err).ToNot(HaveOccurred())
 

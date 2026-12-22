@@ -3,6 +3,7 @@ package application
 import (
 	"context"
 
+	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/infrastructure/config"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
@@ -22,7 +23,7 @@ var (
 )
 
 // InitializeServer creates the admin account when there is none, such as on the first start.
-func InitializeServer(ctx context.Context, users *UserService) {
+func InitializeServer(ctx context.Context, users *users.Service) {
 	ctx = xgorm.WithPrefix(ctx, "checks")
 
 	// Is there an admin account?

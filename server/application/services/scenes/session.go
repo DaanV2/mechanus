@@ -1,4 +1,4 @@
-package application
+package scenes
 
 import (
 	"context"
@@ -54,7 +54,7 @@ func (s *SceneService) CampaignDeleted(ctx context.Context, campaignID string) {
 	logger.Info("stopped playing the deleted campaign")
 }
 
-// AfterInitialize implements lifecycle.AfterInitialize: resumes the campaign that was being played, and
+// AfterInitialize implements [lifecycle.AfterInitialize]: resumes the campaign that was being played, and
 // instructs the devices of its scene again. Nothing here stops the server from starting, failures are logged.
 func (s *SceneService) AfterInitialize(ctx context.Context) error {
 	ctx, span := startSpan(ctx, "scenes.Restore")

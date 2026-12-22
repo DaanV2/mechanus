@@ -3,7 +3,8 @@ package application_test
 import (
 	"context"
 
-	"github.com/DaanV2/mechanus/server/application"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
+	scenes0 "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
@@ -39,12 +40,12 @@ var _ = Describe("Restarting the server", func() {
 			Variants: []scenes.Variant{{ID: "dark"}},
 		})
 		// Each call is a server process of its own on the same database
-		start := func() (*application.SceneService, *instructionRecorder) {
+		start := func() (*scenes0.SceneService, *instructionRecorder) {
 			GinkgoHelper()
 			states, err := scenestore.NewDBStateStore(db)
 			Expect(err).ToNot(HaveOccurred())
 			screen := &instructionRecorder{}
-			service := application.NewSceneService(configs, states, configs, screen)
+			service := appscenes.NewSceneService(configs, states, configs, screen)
 			Expect(service.AfterInitialize(ctx)).To(Succeed())
 
 			return service, screen

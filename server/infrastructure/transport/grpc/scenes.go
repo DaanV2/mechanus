@@ -9,6 +9,8 @@ import (
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
+	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/resources"
@@ -45,16 +47,16 @@ type ConfigErrors interface {
 
 // SceneServiceHandler implements the scenes gRPC service, the GM's control over the active scene.
 type SceneServiceHandler struct {
-	scenes       *application.SceneService
+	scenes       *appscenes.SceneService
 	devices      DeviceStatuses
 	configErrors ConfigErrors
 	characters   *application.CharacterService
-	users        *application.UserService
+	users        *users.Service
 	campaigns    *campaigns.Service
 }
 
 // NewSceneServiceHandler creates a new SceneServiceHandler.
-func NewSceneServiceHandler(sceneService *application.SceneService, deviceStatuses DeviceStatuses, configErrors ConfigErrors, characters *application.CharacterService, users *application.UserService, camps *campaigns.Service) *SceneServiceHandler {
+func NewSceneServiceHandler(sceneService *appscenes.SceneService, deviceStatuses DeviceStatuses, configErrors ConfigErrors, characters *application.CharacterService, users *users.Service, camps *campaigns.Service) *SceneServiceHandler {
 	return &SceneServiceHandler{
 		scenes:       sceneService,
 		devices:      deviceStatuses,
@@ -104,7 +106,7 @@ func (s *SceneServiceHandler) SwitchCampaign(ctx context.Context, req *connect.R
 
 	campaignID := strings.TrimSpace(req.Msg.GetCampaignId())
 	if campaignID == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, application.ErrNoCampaign)
+		return nil, connect.NewError(connect.CodeInvalidArgument, appscenes.ErrNoCampaign)
 	}
 	if _, err := s.campaigns.Get(ctx, campaignID); err != nil {
 		if persistence.IsNotExist(err) {
@@ -240,7 +242,7 @@ func splitDeviceErrors(t *scenes.Transition, err error) ([]string, error) {
 
 func sceneError(err error) error {
 	switch {
-	case errors.Is(err, application.ErrHandoutNotFound):
+	case errors.Is(err, appscenes.ErrHandoutNotFound):
 		return connect.NewError(connect.CodeNotFound, err)
 	case errors.Is(err, scenes.ErrSceneNotFound), errors.Is(err, scenes.ErrVariantNotFound):
 		return connect.NewError(connect.CodeNotFound, err)
@@ -250,7 +252,7 @@ func sceneError(err error) error {
 		return connect.NewError(connect.CodeAlreadyExists, err)
 	case errors.Is(err, scenestore.ErrInvalidID), errors.Is(err, scenes.ErrInvalidEntity), errors.Is(err, scenes.ErrInvalidPosition), errors.Is(err, scenes.ErrInvalidLayerGroup), errors.Is(err, scenes.ErrInvalidAdjustment):
 		return connect.NewError(connect.CodeInvalidArgument, err)
-	case errors.Is(err, application.ErrNoActiveScene), errors.Is(err, application.ErrNoCampaign):
+	case errors.Is(err, appscenes.ErrNoActiveScene), errors.Is(err, appscenes.ErrNoCampaign):
 		return connect.NewError(connect.CodeFailedPrecondition, err)
 	default:
 		return connect.NewError(connect.CodeInternal, err)
@@ -516,7 +518,7 @@ func (s *SceneServiceHandler) moveEntity(ctx context.Context, entityID string, p
 
 	var deviceErrs []string
 	err := s.scenes.MoveEntity(ctx, entityID, position)
-	if errors.Is(err, application.ErrDeviceUpdate) {
+	if errors.Is(err, appscenes.ErrDeviceUpdate) {
 		deviceErrs, err = []string{err.Error()}, nil
 	}
 	if err != nil {
@@ -588,7 +590,7 @@ func fromEntityKind(kind scenesv1.EntityKind) scenes.EntityKind {
 	return ""
 }
 
-func toEntities(entities []application.ActiveEntity) []*scenesv1.Entity {
+func toEntities(entities []appscenes.ActiveEntity) []*scenesv1.Entity {
 	result := make([]*scenesv1.Entity, 0, len(entities))
 	for i := range entities {
 		e := &entities[i]
@@ -628,7 +630,7 @@ func (s *SceneServiceHandler) setLayerGroupVisible(ctx context.Context, group st
 	return connect.NewResponse(&scenesv1.SetLayerGroupVisibleResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
 }
 
-func toLayerGroups(groups []application.ActiveLayerGroup) []*scenesv1.LayerGroup {
+func toLayerGroups(groups []appscenes.ActiveLayerGroup) []*scenesv1.LayerGroup {
 	result := make([]*scenesv1.LayerGroup, 0, len(groups))
 	for _, g := range groups {
 		result = append(result, &scenesv1.LayerGroup{Name: g.Name, Visible: g.Visible})

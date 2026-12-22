@@ -7,8 +7,8 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
-	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
@@ -20,7 +20,7 @@ import (
 // authEnv holds the services needed to test the authenticated gRPC handlers against a test database.
 type authEnv struct {
 	db        *persistence.DB
-	users     *application.UserService
+	users     *users.Service
 	jtis      *authentication.JTIService
 	jwts      *authentication.JWTService
 	campaigns *campaigns.Service
@@ -36,7 +36,7 @@ func newAuthEnv(ctx context.Context) *authEnv {
 
 	return &authEnv{
 		db:        db,
-		users:     application.NewUserService(repositories.NewUserRepository(db)),
+		users:     users.NewService(repositories.NewUserRepository(db)),
 		jtis:      jtis,
 		jwts:      authentication.NewJWTService(jtis, keys),
 		campaigns: campaigns.NewService(repositories.NewCampaignRepository(db)),

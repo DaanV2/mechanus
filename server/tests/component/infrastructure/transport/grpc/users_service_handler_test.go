@@ -7,10 +7,10 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
+	passwords "github.com/DaanV2/mechanus/server/engine/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
-	"github.com/DaanV2/mechanus/server/pkg/extensions/xcrypto"
 	usersv1 "github.com/DaanV2/mechanus/server/proto/users/v1"
 )
 
@@ -172,7 +172,7 @@ var _ = Describe("UserServiceHandler", func() {
 
 			stored, err := env.users.Get(ctx, user.ID)
 			Expect(err).ShouldNot(HaveOccurred())
-			ok, err := xcrypto.ComparePassword(stored.PasswordHash, []byte("a new password"))
+			ok, err := passwords.ComparePassword(stored.PasswordHash, []byte("a new password"))
 			Expect(err).ShouldNot(HaveOccurred())
 			Expect(ok).To(BeTrue())
 		})

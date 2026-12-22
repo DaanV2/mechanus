@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
@@ -118,7 +119,7 @@ type (
 
 	// pairedRoom adds the bindings of paired devices to the authored room.
 	pairedRoom struct {
-		authored RoomConfigStore
+		authored scenes.RoomConfigStore
 		devices  *DeviceService
 	}
 )
@@ -581,7 +582,7 @@ func (s *DeviceService) Bind(ctx context.Context, id, target string) (*models.De
 
 // Room wraps the store of the authored room, so the room also binds the paired devices to their targets.
 // The authored room itself stays read only.
-func (s *DeviceService) Room(authored RoomConfigStore) RoomConfigStore {
+func (s *DeviceService) Room(authored scenes.RoomConfigStore) scenes.RoomConfigStore {
 	return &pairedRoom{authored: authored, devices: s}
 }
 

@@ -4,8 +4,8 @@ import (
 	"context"
 
 	"connectrpc.com/connect"
-	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
@@ -34,7 +34,7 @@ var _ = Describe("CampaignServiceHandler", func() {
 		userRepo = repositories.NewUserRepository(db)
 		handler = grpc.NewCampaignServiceHandler(
 			campaigns.NewService(repositories.NewCampaignRepository(db)),
-			application.NewUserService(userRepo),
+			users.NewService(userRepo),
 		)
 
 		alice, bob, admin = util_test.CreateUser(), util_test.CreateUser(), util_test.CreateUser()

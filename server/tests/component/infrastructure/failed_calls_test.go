@@ -10,6 +10,9 @@ import (
 
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
+	"github.com/DaanV2/mechanus/server/application/services/users"
+	users0 "github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
@@ -39,11 +42,11 @@ var _ = Describe("Logging a failed scene call", func() {
 		stateStore, err := scenestore.NewDBStateStore(db)
 		Expect(err).ToNot(HaveOccurred())
 		configStore, _ := util_test.CreateConfigStore(setupCtx, devices.NewRoom(scenestore.RoomID, "Living room"))
-		service := application.NewSceneService(configStore, stateStore, configStore)
+		service := appscenes.NewSceneService(configStore, stateStore, configStore)
 		_, err = service.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 		handler = grpc.NewSceneServiceHandler(service, brokenStatuses{}, configStore,
-			application.NewCharacterService(repositories.NewCharacterRepository(db)), application.NewUserService(repositories.NewUserRepository(db)), campaigns.NewService(repositories.NewCampaignRepository(db)))
+			application.NewCharacterService(repositories.NewCharacterRepository(db)), users.NewService(repositories.NewUserRepository(db)), campaigns.NewService(repositories.NewCampaignRepository(db)))
 		asUser = withUser(util_test.CreateGM())
 	})
 
@@ -115,7 +118,7 @@ var _ = Describe("Logging a failed campaign call", func() {
 		users := repositories.NewUserRepository(db)
 		handler = grpc.NewCampaignServiceHandler(
 			campaigns.NewService(repositories.NewCampaignRepository(db)),
-			application.NewUserService(users),
+			users0.NewService(users),
 		)
 		user := util_test.CreateUser()
 		Expect(users.Create(setupCtx, user)).To(Succeed())

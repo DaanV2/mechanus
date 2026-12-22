@@ -8,6 +8,7 @@ import (
 	"connectrpc.com/grpchealth"
 	"connectrpc.com/grpcreflect"
 	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/health"
 	"github.com/DaanV2/mechanus/server/infrastructure/lifecycle"
@@ -32,7 +33,7 @@ import (
 // ServerComponents holds the main server and its core components.
 type ServerComponents struct {
 	Server     *servers.Server
-	Users      *application.UserService
+	Users      *users.Service
 	Devices    *application.DeviceMonitor
 	DB         *persistence.DB
 	Components *lifecycle.Manager

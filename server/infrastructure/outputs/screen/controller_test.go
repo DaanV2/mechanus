@@ -5,7 +5,8 @@ import (
 	"errors"
 	"testing/fstest"
 
-	"github.com/DaanV2/mechanus/server/application"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
+	scenes0 "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -69,7 +70,7 @@ var _ = Describe("Controller", func() {
 		controller *screen.Controller
 		user       *screens.ConnectionInfo
 		device     *screens.ConnectionInfo
-		svc        *application.SceneService
+		svc        *scenes0.SceneService
 		roomConfig fixedRoom
 	)
 
@@ -83,14 +84,7 @@ var _ = Describe("Controller", func() {
 		roomConfig = fixedRoom{room}
 		manager = screens.NewScreenManager()
 		driver := screen.NewDriver(manager, assets.NewStore(fstest.MapFS{"scenes/tavern/map.png": {Data: []byte("map")}}))
-		svc = application.NewSceneService(oneScene{&scenes.Config{
-			ID:       "tavern",
-			Entities: []scenes.Entity{{ID: "hero", Kind: scenes.EntityPlayer, Name: "Hero"}},
-			Instructions: scenes.Instructions{Screens: map[string]scenes.ScreenInstruction{
-				"table": {View: scenes.ViewBattleMap, Asset: "map.png"},
-				"wall":  {View: scenes.ViewBlank},
-			}},
-		}}, noStates{}, fixedRoom{room}, driver)
+		svc = appscenes.NewSceneService(oneScene{&scenes.Config{ID: "tavern", Entities: []scenes.Entity{{ID: "hero", Kind: scenes.EntityPlayer, Name: "Hero"}}, Instructions: scenes.Instructions{Screens: map[string]scenes.ScreenInstruction{"table": {View: scenes.ViewBattleMap, Asset: "map.png"}, "wall": {View: scenes.ViewBlank}}}}}, noStates{}, fixedRoom{room}, driver)
 		_, err := svc.SwitchCampaign(ctx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 		svc.AddBattleMapDriver(driver)

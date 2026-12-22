@@ -12,6 +12,8 @@ import (
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/application/services/journals"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
+	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/engine/screens"
@@ -103,7 +105,7 @@ var _ = Describe("Info board", func() {
 		assetStore := assets.NewStore(files)
 		screenManager = screens.NewScreenManager()
 		driver = &countingDriver{Driver: screen.NewDriver(screenManager, assetStore)}
-		sceneService := application.NewSceneService(configStore, stateStore, configStore, driver)
+		sceneService := appscenes.NewSceneService(configStore, stateStore, configStore, driver)
 
 		journalService := journals.NewService(repositories.NewJournalRepository(db), repositories.NewUserRepository(db))
 		journal = &flakyJournal{Reader: journalService}
@@ -115,9 +117,9 @@ var _ = Describe("Info board", func() {
 		Expect(err).ToNot(HaveOccurred())
 
 		sceneHandler = grpc.NewSceneServiceHandler(sceneService, application.NewDeviceMonitor(configStore, 0), configStore,
-			application.NewCharacterService(repositories.NewCharacterRepository(db)), application.NewUserService(userRepo), camps)
+			application.NewCharacterService(repositories.NewCharacterRepository(db)), users.NewService(userRepo), camps)
 		journalHandler = grpc.NewJournalServiceHandler(journalService,
-			grpc.NewCampaignServiceHandler(camps, application.NewUserService(userRepo)), assetStore)
+			grpc.NewCampaignServiceHandler(camps, users.NewService(userRepo)), assetStore)
 	})
 
 	entryIn := func(ctx context.Context, campaignID, title string, hidden bool) string {

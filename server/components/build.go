@@ -8,6 +8,7 @@ import (
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/application/services/journals"
+	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
@@ -68,7 +69,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	}
 	jwtService := authentication.NewJWTService(jtiService, keyManager).WithOptions(authCfg.JWT)
 	keyManager.WithRotation(authCfg.KeyRotation, jwtService.MaxTokenLifetime())
-	userService := application.NewUserService(userRepo)
+	userService := users.NewService(userRepo)
 	campaignService := campaigns.NewService(campaignRepo)
 	characterService := application.NewCharacterService(repositories.NewCharacterRepository(db))
 	journalService := journals.NewService(repositories.NewJournalRepository(db), userRepo)

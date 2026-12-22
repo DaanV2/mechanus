@@ -9,6 +9,7 @@ import (
 
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/application"
+	scenes0 "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/resources"
@@ -33,12 +34,12 @@ type ScreenPreviewer interface {
 // AuthoringServiceHandler implements the authoring gRPC service: the GM's editor of the scene and room files.
 type AuthoringServiceHandler struct {
 	authoring *application.AuthoringService
-	scenes    *application.SceneService
+	scenes    *scenes0.SceneService
 	screens   ScreenPreviewer
 }
 
 // NewAuthoringServiceHandler creates a new AuthoringServiceHandler.
-func NewAuthoringServiceHandler(authoring *application.AuthoringService, sceneService *application.SceneService, screenPreviewer ScreenPreviewer) *AuthoringServiceHandler {
+func NewAuthoringServiceHandler(authoring *application.AuthoringService, sceneService *scenes0.SceneService, screenPreviewer ScreenPreviewer) *AuthoringServiceHandler {
 	return &AuthoringServiceHandler{authoring: authoring, scenes: sceneService, screens: screenPreviewer}
 }
 

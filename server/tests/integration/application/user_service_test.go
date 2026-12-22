@@ -3,7 +3,7 @@ package application_test
 import (
 	"time"
 
-	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
@@ -16,14 +16,14 @@ var _ = Describe("User Service", func() {
 
 	var (
 		db      *persistence.DB
-		service *application.UserService
+		service *users.Service
 		repo    *repositories.UserRepository
 	)
 
 	BeforeEach(func(setupCtx SpecContext) {
 		db = util_test.CreateIntegrationDatabase(setupCtx)
 		repo = repositories.NewUserRepository(db)
-		service = application.NewUserService(repo)
+		service = users.NewService(repo)
 	})
 
 	Context("create", func() {
@@ -171,7 +171,7 @@ var _ = Describe("User Service", func() {
 			}
 			Expect(service.Create(ctx, user)).To(Succeed())
 
-			Expect(service.UpdatePassword(ctx, user.ID, []byte{})).To(MatchError(application.ErrEmptyPassword))
+			Expect(service.UpdatePassword(ctx, user.ID, []byte{})).To(MatchError(users.ErrEmptyPassword))
 		})
 	})
 })

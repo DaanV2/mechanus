@@ -7,6 +7,9 @@ import (
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
+	scenes0 "github.com/DaanV2/mechanus/server/application/services/scenes"
+	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/engine/screens"
@@ -25,7 +28,7 @@ import (
 var _ = Describe("SceneServiceHandler entity controls", func() {
 	var (
 		handler       *grpc.SceneServiceHandler
-		sceneService  *application.SceneService
+		sceneService  *scenes0.SceneService
 		screenManager *screens.ScreenManager
 		userContext   func(context.Context) context.Context
 		characters    *application.CharacterService
@@ -55,12 +58,12 @@ var _ = Describe("SceneServiceHandler entity controls", func() {
 		screenManager = screens.NewScreenManager()
 		driver := screen.NewDriver(screenManager, assets.NewStore(fstest.MapFS{"scenes/cave/maps/cave.png": {Data: []byte("png")}}))
 
-		sceneService = application.NewSceneService(configStore, stateStore, configStore, driver)
+		sceneService = appscenes.NewSceneService(configStore, stateStore, configStore, driver)
 		sceneService.AddBattleMapDriver(driver)
 		characters = application.NewCharacterService(repositories.NewCharacterRepository(db))
 		_, err = sceneService.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
-		handler = grpc.NewSceneServiceHandler(sceneService, application.NewDeviceMonitor(configStore, 0), configStore, characters, application.NewUserService(repositories.NewUserRepository(db)), campaigns.NewService(repositories.NewCampaignRepository(db)))
+		handler = grpc.NewSceneServiceHandler(sceneService, application.NewDeviceMonitor(configStore, 0), configStore, characters, users.NewService(repositories.NewUserRepository(db)), campaigns.NewService(repositories.NewCampaignRepository(db)))
 		userContext = withUser(util_test.CreateGM())
 
 		_, err = handler.Activate(userContext(setupCtx), connect.NewRequest(&scenesv1.ActivateSceneRequest{SceneId: "cave"}))

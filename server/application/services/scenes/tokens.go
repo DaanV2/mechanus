@@ -1,4 +1,4 @@
-package application
+package scenes
 
 import (
 	"context"
@@ -16,6 +16,8 @@ type CharacterLookReader interface {
 	// doesn't exist.
 	CharacterLooks(ctx context.Context, characterID string) ([]scenes.Look, error)
 }
+
+// TODO why is this not a TokenService?
 
 // SetCharacters registers where the tokens of characters come from. Without it their entities are placeholders.
 func (s *SceneService) SetCharacters(characters CharacterLookReader) {

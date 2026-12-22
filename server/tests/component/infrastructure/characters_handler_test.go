@@ -12,6 +12,7 @@ import (
 
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
@@ -43,7 +44,7 @@ var _ = Describe("CharacterServiceHandler", func() {
 		images = assets.NewManager(dir, store, nil, 1024)
 		handler = grpc.NewCharacterServiceHandler(
 			application.NewCharacterService(repositories.NewCharacterRepository(db)),
-			grpc.NewCampaignServiceHandler(camps, application.NewUserService(userRepo)),
+			grpc.NewCampaignServiceHandler(camps, users.NewService(userRepo)),
 			store,
 			images,
 		)

@@ -6,6 +6,8 @@ import (
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
+	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
@@ -31,12 +33,12 @@ var _ = Describe("SceneServiceHandler campaigns", func() {
 		stateStore, err := scenestore.NewDBStateStore(db)
 		Expect(err).ToNot(HaveOccurred())
 		configStore, _ := util_test.CreateConfigStore(setupCtx, devices.NewRoom(scenestore.RoomID, "Living room"), &scenes.Config{ID: "cave"})
-		sceneService := application.NewSceneService(configStore, stateStore, configStore)
+		sceneService := appscenes.NewSceneService(configStore, stateStore, configStore)
 		camps = campaigns.NewService(repositories.NewCampaignRepository(db))
 		camps.OnDelete(sceneService.CampaignDeleted)
 		handler = grpc.NewSceneServiceHandler(sceneService, application.NewDeviceMonitor(configStore, 0), configStore,
 			application.NewCharacterService(repositories.NewCharacterRepository(db)),
-			application.NewUserService(repositories.NewUserRepository(db)), camps)
+			users.NewService(repositories.NewUserRepository(db)), camps)
 		userContext = withUser(util_test.CreateGM())
 		campaign = &models.Campaign{Name: "Fellowship"}
 		Expect(camps.Create(setupCtx, campaign)).To(Succeed())

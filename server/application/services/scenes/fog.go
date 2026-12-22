@@ -1,4 +1,4 @@
-package application
+package scenes
 
 import (
 	"context"
@@ -23,6 +23,9 @@ func (s *SceneService) SetFogEnabled(ctx context.Context, enabled bool) error {
 }
 
 // AddFogShape reveals or fogs an area of the active scene.
+//
+// An error wrapping [ErrDeviceUpdate] means the fog was changed but some devices could not be told, as for the other
+// fog changes.
 func (s *SceneService) AddFogShape(ctx context.Context, shape scenes.FogShape) error {
 	ctx, span := startSpan(ctx, "scenes.AddFogShape")
 	defer span.End()

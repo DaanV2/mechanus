@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
@@ -25,13 +26,13 @@ const MaxInviteDuration = 30 * 24 * time.Hour
 // InviteService manages single use invites that let someone create their own account.
 type InviteService struct {
 	repo            *repositories.InviteRepository
-	users           *UserService
+	users           *users.Service
 	campaigns       *campaigns.Service
 	defaultDuration time.Duration
 }
 
 // NewInviteService creates a new InviteService, invites created without a duration stay valid for defaultDuration.
-func NewInviteService(repo *repositories.InviteRepository, users *UserService, camps *campaigns.Service, defaultDuration time.Duration) *InviteService {
+func NewInviteService(repo *repositories.InviteRepository, users *users.Service, camps *campaigns.Service, defaultDuration time.Duration) *InviteService {
 	return &InviteService{repo, users, camps, min(defaultDuration, MaxInviteDuration)}
 }
 

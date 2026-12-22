@@ -1,4 +1,4 @@
-package application
+package scenes
 
 import (
 	"context"
@@ -15,6 +15,8 @@ import (
 type RulerReader interface {
 	Ruler(ctx context.Context, campaignID string) (scenes.Ruler, error)
 }
+
+// TODO: should this be a Ruler service?
 
 // SetRuler registers where the distance settings of campaigns come from. Without it they are the defaults.
 func (s *SceneService) SetRuler(reader RulerReader) {

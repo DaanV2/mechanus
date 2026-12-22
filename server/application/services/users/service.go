@@ -1,46 +1,46 @@
-package application
+package users
 
 import (
 	"context"
 	"errors"
 	"fmt"
 
+	"github.com/DaanV2/mechanus/server/engine/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
-	"github.com/DaanV2/mechanus/server/pkg/extensions/xcrypto"
 )
 
 var (
 	// ErrUserAlreadyExists is returned when attempting to create a user that already exists.
 	ErrUserAlreadyExists = errors.New("user already exists")
 	// ErrEmptyPassword is returned when attempting to set an empty password.
-	ErrEmptyPassword = errors.New("password cannot be empty")
+	ErrEmptyPassword = authentication.ErrEmptyPassword
 )
 
-// UserService provides operations for managing users in the application.
-type UserService struct {
+// Service provides operations for managing users in the application.
+type Service struct {
 	repo *repositories.UserRepository
 }
 
-// NewUserService creates a new UserService with the provided repository.
-func NewUserService(repo *repositories.UserRepository) *UserService {
-	return &UserService{repo}
+// NewService creates a new UserService with the provided repository.
+func NewService(repo *repositories.UserRepository) *Service {
+	return &Service{repo}
 }
 
 // Get retrieves a user by their ID.
-func (s *UserService) Get(ctx context.Context, userId string) (*models.User, error) {
+func (s *Service) Get(ctx context.Context, userId string) (*models.User, error) {
 	return s.repo.Get(ctx, userId)
 }
 
 // FindByUsername retrieves a user by their username.
-func (s *UserService) FindByUsername(ctx context.Context, username string) (*models.User, error) {
+func (s *Service) FindByUsername(ctx context.Context, username string) (*models.User, error) {
 	return s.repo.FindByUsername(ctx, username)
 }
 
 // Create makes a new entry in the database, assumes the password is set in the PasswordHash field as plain bytes, will hash that field first
 // It updates the user with the new password hash and sets the ID to a new UUID
-func (s *UserService) Create(ctx context.Context, user *models.User) error {
+func (s *Service) Create(ctx context.Context, user *models.User) error {
 	err := updatePassword(user)
 	if err != nil {
 		return err
@@ -58,15 +58,12 @@ func (s *UserService) Create(ctx context.Context, user *models.User) error {
 }
 
 // Update will take the new information in the user and update the database entry. Note, this does not update the password or the ID
-func (s *UserService) Update(ctx context.Context, user *models.User) error {
+func (s *Service) Update(ctx context.Context, user *models.User) error {
 	return s.repo.Update(ctx, user)
 }
 
 // UpdatePassword will update the password field with the new password in the database
-func (s *UserService) UpdatePassword(ctx context.Context, id string, newPassword []byte) error {
-	if len(newPassword) == 0 {
-		return ErrEmptyPassword
-	}
+func (s *Service) UpdatePassword(ctx context.Context, id string, newPassword []byte) error {
 	if _, err := s.repo.Get(ctx, id); err != nil {
 		return fmt.Errorf("error retrieving user to update password: %w", err)
 	}
@@ -85,12 +82,12 @@ func (s *UserService) UpdatePassword(ctx context.Context, id string, newPassword
 }
 
 // Find retrieves users matching the provided query criteria.
-func (s *UserService) Find(ctx context.Context, queries *models.User) ([]*models.User, error) {
+func (s *Service) Find(ctx context.Context, queries *models.User) ([]*models.User, error) {
 	return s.repo.Find(ctx, queries)
 }
 
 func updatePassword(user *models.User) error {
-	pwhash, err := xcrypto.HashPassword(user.PasswordHash)
+	pwhash, err := authentication.HashPassword(user.PasswordHash)
 	if err != nil {
 		return fmt.Errorf("error hashing the password: %w", err)
 	}

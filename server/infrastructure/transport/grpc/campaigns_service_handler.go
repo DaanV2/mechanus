@@ -7,8 +7,8 @@ import (
 	"strings"
 
 	"connectrpc.com/connect"
-	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/engine/screens/state"
@@ -36,11 +36,11 @@ const (
 // CampaignServiceHandler implements the campaigns gRPC service.
 type CampaignServiceHandler struct {
 	campaigns *campaigns.Service
-	users     *application.UserService
+	users     *users.Service
 }
 
 // NewCampaignServiceHandler creates a new CampaignServiceHandler.
-func NewCampaignServiceHandler(camps *campaigns.Service, users *application.UserService) *CampaignServiceHandler {
+func NewCampaignServiceHandler(camps *campaigns.Service, users *users.Service) *CampaignServiceHandler {
 	return &CampaignServiceHandler{
 		campaigns: camps,
 		users:     users,

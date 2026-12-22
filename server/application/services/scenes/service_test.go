@@ -1,13 +1,12 @@
-package application_test
+package scenes_test
 
 import (
 	"cmp"
 	"context"
 	"maps"
 	"slices"
-	"sync"
 
-	"github.com/DaanV2/mechanus/server/application"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	. "github.com/onsi/ginkgo/v2"
@@ -34,7 +33,7 @@ func (configStore) ResolveSharedTokens(context.Context, *scenes.Config) {}
 const campaign = "campaign"
 
 // play selects the campaign, scenes can only be activated in one.
-func play(ctx context.Context, svc *application.SceneService, campaignID string) {
+func play(ctx context.Context, svc *appscenes.SceneService, campaignID string) {
 	GinkgoHelper()
 	_, err := svc.SwitchCampaign(ctx, campaignID)
 	Expect(err).ToNot(HaveOccurred())
@@ -96,36 +95,13 @@ type staticRoom struct{ room *devices.Room }
 
 func (r staticRoom) CurrentRoom(context.Context) (*devices.Room, error) { return r.room, nil }
 
-type applied struct {
-	device      string
-	target      string
-	instruction scenes.Instruction
-}
-
-type recordingDriver struct {
-	integration string
-	lock        sync.Mutex
-	applied     []applied
-}
-
-func (d *recordingDriver) Integration() string { return d.integration }
-
-func (d *recordingDriver) Apply(_ context.Context, _ scenes.Ref, target string, device *devices.Device, ins scenes.Instruction) error {
-	d.lock.Lock()
-	defer d.lock.Unlock()
-
-	d.applied = append(d.applied, applied{device.ID, target, ins})
-
-	return nil
-}
-
 var _ = Describe("SceneService", func() {
 	var (
 		room   *devices.Room
 		states *stateStore
 		screen *recordingDriver
 		hue    *recordingDriver
-		svc    *application.SceneService
+		svc    *appscenes.SceneService
 	)
 
 	BeforeEach(func(ctx SpecContext) {
@@ -161,7 +137,7 @@ var _ = Describe("SceneService", func() {
 		states = &stateStore{saved: map[string]scenes.State{}}
 		screen = &recordingDriver{integration: devices.IntegrationScreen}
 		hue = &recordingDriver{integration: devices.IntegrationHue}
-		svc = application.NewSceneService(configs, states, staticRoom{room}, screen, hue)
+		svc = appscenes.NewSceneService(configs, states, staticRoom{room}, screen, hue)
 		play(ctx, svc, campaign)
 	})
 
@@ -241,7 +217,7 @@ var _ = Describe("SceneService", func() {
 
 	It("requires an active scene for variant switches", func(ctx SpecContext) {
 		_, err := svc.SetVariant(ctx, "collapse")
-		Expect(err).To(MatchError(application.ErrNoActiveScene))
+		Expect(err).To(MatchError(appscenes.ErrNoActiveScene))
 	})
 
 	It("reports devices without a driver", func(ctx SpecContext) {
@@ -249,7 +225,7 @@ var _ = Describe("SceneService", func() {
 		Expect(room.Bind("ambient", "strip")).To(Succeed())
 
 		_, err := svc.Activate(ctx, "cave", "")
-		Expect(err).To(MatchError(application.ErrNoDriver))
+		Expect(err).To(MatchError(appscenes.ErrNoDriver))
 		Expect(hue.applied).To(HaveLen(1), "other devices are still instructed")
 	})
 })

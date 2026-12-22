@@ -3,6 +3,7 @@ package application
 import (
 	"context"
 
+	scenes0 "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
@@ -15,7 +16,7 @@ type CharacterService struct {
 	listener CharacterListener
 }
 
-var _ CharacterLookReader = &CharacterService{}
+var _ scenes0.CharacterLookReader = &CharacterService{}
 
 // CharacterListener is told when the token of a character changed.
 type CharacterListener interface {

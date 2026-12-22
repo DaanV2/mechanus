@@ -1,4 +1,4 @@
-package xcrypto
+package authentication
 
 import (
 	"errors"
@@ -8,6 +8,10 @@ import (
 
 // HashPassword returns a bcrypt hash of the given password
 func HashPassword(password []byte) ([]byte, error) {
+	if len(password) == 0 {
+		return nil, ErrEmptyPassword
+	}
+
 	return bcrypt.GenerateFromPassword(password, bcrypt.DefaultCost)
 }
 

@@ -1,4 +1,4 @@
-package application_test
+package scenes_test
 
 import (
 	"context"
@@ -6,7 +6,8 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/DaanV2/mechanus/server/application"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
+	scenes0 "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
@@ -75,7 +76,7 @@ var _ = Describe("SceneService during play", func() {
 		states *stateStore
 		screen *recordingDriver
 		live   *recordingBattleMaps
-		svc    *application.SceneService
+		svc    *scenes0.SceneService
 	)
 
 	BeforeEach(func(ctx SpecContext) {
@@ -107,7 +108,7 @@ var _ = Describe("SceneService during play", func() {
 		states = &stateStore{saved: map[string]scenes.State{}}
 		screen = &recordingDriver{integration: devices.IntegrationScreen}
 		live = &recordingBattleMaps{}
-		svc = application.NewSceneService(configs, states, staticRoom{room}, screen)
+		svc = appscenes.NewSceneService(configs, states, staticRoom{room}, screen)
 		play(ctx, svc, campaign)
 		svc.AddBattleMapDriver(live)
 
@@ -164,7 +165,7 @@ var _ = Describe("SceneService during play", func() {
 			Expect(battleMapEntities()).To(ConsistOf("hero", "wolf"))
 
 			Expect(lastInstruction("tv").Positions).To(HaveKeyWithValue("wolf", vectors.Vector2D{X: 2, Y: 3}))
-			Expect(svc.ActiveEntities()).To(ContainElement(application.ActiveEntity{
+			Expect(svc.ActiveEntities()).To(ContainElement(scenes0.ActiveEntity{
 				ID: "wolf", Kind: scenes.EntityEnemy, Name: "Wolf",
 				Position: &vectors.Vector2D{X: 2, Y: 3},
 			}))
@@ -186,7 +187,7 @@ var _ = Describe("SceneService during play", func() {
 			_, err := svc.RemoveEntity(ctx, "hero")
 			Expect(err).ToNot(HaveOccurred())
 			Expect(battleMapEntities()).To(BeEmpty())
-			Expect(svc.ActiveEntities()).To(ConsistOf(application.ActiveEntity{
+			Expect(svc.ActiveEntities()).To(ConsistOf(scenes0.ActiveEntity{
 				ID: "troll", Kind: scenes.EntityEnemy, Hidden: true,
 			}), "the GM still sees hidden entities")
 		})
@@ -199,8 +200,8 @@ var _ = Describe("SceneService during play", func() {
 
 			Expect(svc.Exit(ctx)).To(Succeed())
 			_, err = svc.SetEntityHidden(ctx, "troll", false)
-			Expect(err).To(MatchError(application.ErrNoActiveScene))
-			Expect(svc.MoveEntity(ctx, "hero", vectors.Vector2D{})).To(MatchError(application.ErrNoActiveScene))
+			Expect(err).To(MatchError(appscenes.ErrNoActiveScene))
+			Expect(svc.MoveEntity(ctx, "hero", vectors.Vector2D{})).To(MatchError(appscenes.ErrNoActiveScene))
 			Expect(svc.ActiveEntities()).To(BeNil())
 		})
 	})
@@ -234,7 +235,7 @@ var _ = Describe("SceneService during play", func() {
 			Expect(live.updates).To(BeEmpty())
 
 			Expect(svc.Exit(ctx)).To(Succeed())
-			Expect(svc.ResetFog(ctx)).To(MatchError(application.ErrNoActiveScene))
+			Expect(svc.ResetFog(ctx)).To(MatchError(appscenes.ErrNoActiveScene))
 		})
 	})
 
@@ -284,7 +285,7 @@ var _ = Describe("SceneService during play", func() {
 			Expect(svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 1, Y: 1})).To(Succeed())
 			live.err = errors.New("unreachable")
 
-			Expect(svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 2, Y: 2})).To(MatchError(application.ErrDeviceUpdate))
+			Expect(svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 2, Y: 2})).To(MatchError(appscenes.ErrDeviceUpdate))
 			Expect(svc.ActiveEntities()).To(ContainElement(HaveField("Position", Equal(&vectors.Vector2D{X: 2, Y: 2}))))
 		})
 	})
@@ -310,8 +311,8 @@ var _ = Describe("SceneService during play", func() {
 		})
 
 		It("refuses screens without a battle map, and invalid cameras", func(ctx SpecContext) {
-			Expect(svc.SetCamera(ctx, "wall-tv", camera)).To(MatchError(application.ErrNoBattleMap))
-			Expect(svc.SetCamera(ctx, "unknown", camera)).To(MatchError(application.ErrNoBattleMap))
+			Expect(svc.SetCamera(ctx, "wall-tv", camera)).To(MatchError(appscenes.ErrNoBattleMap))
+			Expect(svc.SetCamera(ctx, "unknown", camera)).To(MatchError(appscenes.ErrNoBattleMap))
 			Expect(svc.SetCamera(ctx, "tv", scenes.Camera{Zoom: 100})).To(MatchError(scenes.ErrInvalidCamera))
 			Expect(live.updates).To(BeEmpty())
 		})
@@ -345,8 +346,8 @@ var _ = Describe("SceneService during play", func() {
 			Expect(err).ToNot(HaveOccurred())
 			Expect(t).ToNot(BeNil())
 			Expect(svc.ActiveEntities()).To(ConsistOf(
-				application.ActiveEntity{ID: "troll", Kind: scenes.EntityEnemy, Hidden: true},
-				application.ActiveEntity{ID: "hero", Kind: scenes.EntityPlayer},
+				scenes0.ActiveEntity{ID: "troll", Kind: scenes.EntityEnemy, Hidden: true},
+				scenes0.ActiveEntity{ID: "hero", Kind: scenes.EntityPlayer},
 			))
 
 			Expect(screen.applied).To(HaveLen(3), "tv, tablet and wall-tv, even the unchanged scenery")
@@ -411,7 +412,7 @@ func (d *recordingBattleMaps) LayerGroups(_, ref string) ([]scenes.LayerGroup, e
 var _ = Describe("SceneService layer groups", func() {
 	var (
 		screen *recordingDriver
-		svc    *application.SceneService
+		svc    *scenes0.SceneService
 	)
 
 	BeforeEach(func(ctx SpecContext) {
@@ -426,7 +427,7 @@ var _ = Describe("SceneService layer groups", func() {
 			}},
 		}}
 		screen = &recordingDriver{integration: devices.IntegrationScreen}
-		svc = application.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, staticRoom{room}, screen)
+		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, staticRoom{room}, screen)
 		play(ctx, svc, campaign)
 		svc.AddBattleMapDriver(&recordingBattleMaps{})
 
@@ -435,7 +436,7 @@ var _ = Describe("SceneService layer groups", func() {
 	})
 
 	It("lists the groups the way the map starts them", func(ctx SpecContext) {
-		Expect(svc.ActiveLayerGroups(ctx)).To(Equal([]application.ActiveLayerGroup{
+		Expect(svc.ActiveLayerGroups(ctx)).To(Equal([]scenes0.ActiveLayerGroup{
 			{Name: "roofs", Visible: false}, {Name: "secret", Visible: true},
 		}))
 	})
@@ -445,13 +446,13 @@ var _ = Describe("SceneService layer groups", func() {
 		_, err := svc.SetLayerGroup(ctx, "roofs", true)
 		Expect(err).ToNot(HaveOccurred())
 
-		Expect(svc.ActiveLayerGroups(ctx)).To(ContainElement(application.ActiveLayerGroup{Name: "roofs", Visible: true}))
+		Expect(svc.ActiveLayerGroups(ctx)).To(ContainElement(scenes0.ActiveLayerGroup{Name: "roofs", Visible: true}))
 		Expect(screen.applied).To(HaveLen(1))
 		Expect(screen.applied[0].instruction.(scenes.ScreenInstruction).LayerGroups).To(Equal(map[string]bool{"roofs": true}))
 
 		_, err = svc.SetLayerGroup(ctx, "secret", false)
 		Expect(err).ToNot(HaveOccurred())
-		Expect(svc.ActiveLayerGroups(ctx)).To(ContainElement(application.ActiveLayerGroup{Name: "secret", Visible: false}))
+		Expect(svc.ActiveLayerGroups(ctx)).To(ContainElement(scenes0.ActiveLayerGroup{Name: "secret", Visible: false}))
 	})
 
 	It("refuses an invalid name and with no scene active", func(ctx SpecContext) {
@@ -460,6 +461,6 @@ var _ = Describe("SceneService layer groups", func() {
 
 		Expect(svc.Exit(ctx)).To(Succeed())
 		_, err = svc.SetLayerGroup(ctx, "roofs", true)
-		Expect(err).To(MatchError(application.ErrNoActiveScene))
+		Expect(err).To(MatchError(appscenes.ErrNoActiveScene))
 	})
 })
