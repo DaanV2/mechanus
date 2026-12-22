@@ -32,6 +32,7 @@ type Asset struct {
 	MediaType     string                 `protobuf:"bytes,5,opt,name=media_type,json=mediaType,proto3" json:"media_type,omitempty"` // MIME type, e.g. image/webp
 	Size          int64                  `protobuf:"varint,6,opt,name=size,proto3" json:"size,omitempty"`                           // Size in bytes
 	ModifiedAt    *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=modified_at,json=modifiedAt,proto3" json:"modified_at,omitempty"`
+	Pack          string                 `protobuf:"bytes,8,opt,name=pack,proto3" json:"pack,omitempty"` // The content pack the asset is from, empty for the GM's own
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -115,9 +116,17 @@ func (x *Asset) GetModifiedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *Asset) GetPack() string {
+	if x != nil {
+		return x.Pack
+	}
+	return ""
+}
+
 type ListAssetsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SceneId       string                 `protobuf:"bytes,1,opt,name=scene_id,json=sceneId,proto3" json:"scene_id,omitempty"` // The scene to list the assets of, empty for the shared assets
+	Pack          string                 `protobuf:"bytes,2,opt,name=pack,proto3" json:"pack,omitempty"`                      // With an empty scene_id: list the shared assets of this content pack
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -159,10 +168,18 @@ func (x *ListAssetsRequest) GetSceneId() string {
 	return ""
 }
 
+func (x *ListAssetsRequest) GetPack() string {
+	if x != nil {
+		return x.Pack
+	}
+	return ""
+}
+
 type ListAssetsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Assets        []*Asset               `protobuf:"bytes,1,rep,name=assets,proto3" json:"assets,omitempty"`                                       // Sorted by path
 	MaxUploadSize int64                  `protobuf:"varint,2,opt,name=max_upload_size,json=maxUploadSize,proto3" json:"max_upload_size,omitempty"` // The largest file that can be uploaded, in bytes
+	Packs         []string               `protobuf:"bytes,3,rep,name=packs,proto3" json:"packs,omitempty"`                                         // The installed content packs, sorted
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -211,11 +228,19 @@ func (x *ListAssetsResponse) GetMaxUploadSize() int64 {
 	return 0
 }
 
+func (x *ListAssetsResponse) GetPacks() []string {
+	if x != nil {
+		return x.Packs
+	}
+	return nil
+}
+
 type RenameAssetRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SceneId       string                 `protobuf:"bytes,1,opt,name=scene_id,json=sceneId,proto3" json:"scene_id,omitempty"` // The scene the asset belongs to, empty for a shared asset
 	Path          string                 `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`                      // The asset to rename
 	NewPath       string                 `protobuf:"bytes,3,opt,name=new_path,json=newPath,proto3" json:"new_path,omitempty"` // Its new path, which must not be in use
+	Pack          string                 `protobuf:"bytes,4,opt,name=pack,proto3" json:"pack,omitempty"`                      // With an empty scene_id: the asset is a shared asset of this content pack
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -271,6 +296,13 @@ func (x *RenameAssetRequest) GetNewPath() string {
 	return ""
 }
 
+func (x *RenameAssetRequest) GetPack() string {
+	if x != nil {
+		return x.Pack
+	}
+	return ""
+}
+
 type RenameAssetResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Asset         *Asset                 `protobuf:"bytes,1,opt,name=asset,proto3" json:"asset,omitempty"`
@@ -319,6 +351,7 @@ type DeleteAssetRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SceneId       string                 `protobuf:"bytes,1,opt,name=scene_id,json=sceneId,proto3" json:"scene_id,omitempty"` // The scene the asset belongs to, empty for a shared asset
 	Path          string                 `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`                      // The asset to delete
+	Pack          string                 `protobuf:"bytes,3,opt,name=pack,proto3" json:"pack,omitempty"`                      // With an empty scene_id: the asset is a shared asset of this content pack
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -363,6 +396,13 @@ func (x *DeleteAssetRequest) GetSceneId() string {
 func (x *DeleteAssetRequest) GetPath() string {
 	if x != nil {
 		return x.Path
+	}
+	return ""
+}
+
+func (x *DeleteAssetRequest) GetPack() string {
+	if x != nil {
+		return x.Pack
 	}
 	return ""
 }
@@ -452,7 +492,7 @@ var File_assets_v1_assets_proto protoreflect.FileDescriptor
 
 const file_assets_v1_assets_proto_rawDesc = "" +
 	"\n" +
-	"\x16assets/v1/assets.proto\x12\tassets.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd6\x01\n" +
+	"\x16assets/v1/assets.proto\x12\tassets.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xea\x01\n" +
 	"\x05Asset\x12\x19\n" +
 	"\bscene_id\x18\x01 \x01(\tR\asceneId\x12\x12\n" +
 	"\x04path\x18\x02 \x01(\tR\x04path\x12\x1c\n" +
@@ -462,21 +502,26 @@ const file_assets_v1_assets_proto_rawDesc = "" +
 	"media_type\x18\x05 \x01(\tR\tmediaType\x12\x12\n" +
 	"\x04size\x18\x06 \x01(\x03R\x04size\x12;\n" +
 	"\vmodified_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"modifiedAt\".\n" +
+	"modifiedAt\x12\x12\n" +
+	"\x04pack\x18\b \x01(\tR\x04pack\"B\n" +
 	"\x11ListAssetsRequest\x12\x19\n" +
-	"\bscene_id\x18\x01 \x01(\tR\asceneId\"f\n" +
+	"\bscene_id\x18\x01 \x01(\tR\asceneId\x12\x12\n" +
+	"\x04pack\x18\x02 \x01(\tR\x04pack\"|\n" +
 	"\x12ListAssetsResponse\x12(\n" +
 	"\x06assets\x18\x01 \x03(\v2\x10.assets.v1.AssetR\x06assets\x12&\n" +
-	"\x0fmax_upload_size\x18\x02 \x01(\x03R\rmaxUploadSize\"^\n" +
+	"\x0fmax_upload_size\x18\x02 \x01(\x03R\rmaxUploadSize\x12\x14\n" +
+	"\x05packs\x18\x03 \x03(\tR\x05packs\"r\n" +
 	"\x12RenameAssetRequest\x12\x19\n" +
 	"\bscene_id\x18\x01 \x01(\tR\asceneId\x12\x12\n" +
 	"\x04path\x18\x02 \x01(\tR\x04path\x12\x19\n" +
-	"\bnew_path\x18\x03 \x01(\tR\anewPath\"=\n" +
+	"\bnew_path\x18\x03 \x01(\tR\anewPath\x12\x12\n" +
+	"\x04pack\x18\x04 \x01(\tR\x04pack\"=\n" +
 	"\x13RenameAssetResponse\x12&\n" +
-	"\x05asset\x18\x01 \x01(\v2\x10.assets.v1.AssetR\x05asset\"C\n" +
+	"\x05asset\x18\x01 \x01(\v2\x10.assets.v1.AssetR\x05asset\"W\n" +
 	"\x12DeleteAssetRequest\x12\x19\n" +
 	"\bscene_id\x18\x01 \x01(\tR\asceneId\x12\x12\n" +
-	"\x04path\x18\x02 \x01(\tR\x04path\"\x15\n" +
+	"\x04path\x18\x02 \x01(\tR\x04path\x12\x12\n" +
+	"\x04pack\x18\x03 \x01(\tR\x04pack\"\x15\n" +
 	"\x13DeleteAssetResponse\"=\n" +
 	"\x13UploadAssetResponse\x12&\n" +
 	"\x05asset\x18\x01 \x01(\v2\x10.assets.v1.AssetR\x05asset2\xeb\x01\n" +

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -49,6 +50,9 @@ type FileError struct {
 // ConfigStore reads authored scene and room configuration from config files (YAML or JSON, see
 // [configfile]): <dir>/scenes/<scene id>.yaml and <dir>/rooms/<room id>.yaml. The server never writes them.
 //
+// A content pack adds scenes of its own in <dir>/packs/<pack id>/scenes, known as <pack id>:<scene id> (see
+// [scenes.JoinID]). A pack comes from someone else: links inside it are not followed.
+//
 // Scene files are read on demand: [ConfigStore.ListSceneConfigs] scans the scenes folder on every call
 // and [ConfigStore.GetSceneConfig] reads the file of the scene asked for, so added, edited or removed
 // scenes are picked up without a restart. [ConfigStore.CurrentRoom] reads the room file the same way,
@@ -85,7 +89,7 @@ func NewFileConfigStore(ctx context.Context, roomID string) (*ConfigStore, error
 	if err != nil {
 		return nil, fmt.Errorf("app config dir: %w", err)
 	}
-	for _, folder := range []string{scenesFolder, roomsFolder} {
+	for _, folder := range []string{scenesFolder, roomsFolder, scenes.PacksFolder} {
 		if err := os.MkdirAll(filepath.Join(dir, folder), 0o750); err != nil {
 			return nil, fmt.Errorf("creating %s folder: %w", folder, err)
 		}
@@ -131,11 +135,19 @@ func (c *ConfigStore) Errors() []FileError {
 // configuration is as the file is now. A file that cannot be loaded is reported as
 // [scenes.ErrSceneNotFound], wrapping the reason.
 func (c *ConfigStore) GetSceneConfig(ctx context.Context, sceneID string) (*scenes.Config, error) {
-	if err := validateID(sceneID); err != nil {
+	pack, id, err := splitSceneID(sceneID)
+	if err != nil {
 		return nil, err
 	}
 
-	cfg, file, err := loadScene(c.filesFor(ctx, scenesFolder, sceneID), sceneID)
+	var files []configFile
+	if pack == "" {
+		files = c.filesFor(ctx, scenesFolder, id)
+	} else {
+		files = withID(c.packSceneFiles(ctx, pack), id)
+	}
+
+	cfg, file, err := loadScene(files, pack, id)
 	if err != nil {
 		return nil, fmt.Errorf("%q: %w: %s: %w", sceneID, scenes.ErrSceneNotFound, file, err)
 	}
@@ -159,17 +171,28 @@ func (c *ConfigStore) ListSceneConfigs(ctx context.Context) ([]*scenes.Config, e
 // scanScenes reads every scene file, records the files that cannot be loaded for [ConfigStore.Errors]
 // and returns the loaded scenes sorted by ID, and the errors by file.
 func (c *ConfigStore) scanScenes(ctx context.Context) (configs []*scenes.Config, errs map[string]error) {
-	files := c.sceneFiles(ctx)
-	configs = make([]*scenes.Config, 0, len(files))
+	configs = []*scenes.Config{}
 	errs = map[string]error{}
-	for id, candidates := range files {
-		cfg, file, err := loadScene(candidates, id)
-		switch {
-		case err != nil:
-			errs[file] = err
-		case cfg != nil:
-			configs = append(configs, cfg)
+	read := func(pack string, files []configFile) {
+		for id, candidates := range byID(files) {
+			cfg, file, err := loadScene(candidates, pack, id)
+			switch {
+			case err != nil:
+				errs[file] = err
+			case cfg != nil:
+				configs = append(configs, cfg)
+			}
 		}
+	}
+
+	read("", c.listFolder(ctx, scenesFolder))
+	for _, pack := range c.listPacks(ctx) {
+		if !scenes.ValidID(pack) {
+			errs[scenes.PacksFolder+"/"+pack] = fmt.Errorf("%w: rename the pack's folder, only letters, digits, - and _ can be used", ErrInvalidID)
+
+			continue
+		}
+		read(pack, c.packSceneFiles(ctx, pack))
 	}
 	slices.SortFunc(configs, func(a, b *scenes.Config) int { return cmp.Compare(a.ID, b.ID) })
 
@@ -241,9 +264,9 @@ func stampFiles(files []configFile) []fileStamp {
 	return result
 }
 
-// loadScene decodes the file of a scene.
-func loadScene(files []configFile, id string) (*scenes.Config, string, error) {
-	return loadOne(files, SceneMigrations, func(cfg *scenes.Config) error {
+// loadScene decodes the file of a scene, of the GM's own when pack is empty.
+func loadScene(files []configFile, pack, id string) (*scenes.Config, string, error) {
+	cfg, file, err := loadOne(files, SceneMigrations, func(cfg *scenes.Config) error {
 		if err := validateID(id); err != nil {
 			return err
 		}
@@ -260,6 +283,12 @@ func loadScene(files []configFile, id string) (*scenes.Config, string, error) {
 
 		return nil
 	})
+	if cfg != nil && err == nil && pack != "" {
+		// A pack can't know the campaigns of the table it is used at
+		cfg.ID, cfg.CampaignID = scenes.JoinID(pack, id), ""
+	}
+
+	return cfg, file, err
 }
 
 // loadRoom decodes the room file.
@@ -328,10 +357,10 @@ type configFile struct {
 	rel string // Relative to the app config dir, with forward slashes for display
 }
 
-// sceneFiles returns the config file candidates in the scenes folder, by scene ID.
-func (c *ConfigStore) sceneFiles(ctx context.Context) map[string][]configFile {
+// byID groups config file candidates by the ID they are for.
+func byID(files []configFile) map[string][]configFile {
 	result := map[string][]configFile{}
-	for _, f := range c.listFolder(ctx, scenesFolder) {
+	for _, f := range files {
 		id := configfile.ID(f.rel)
 		result[id] = append(result[id], f)
 	}
@@ -339,16 +368,55 @@ func (c *ConfigStore) sceneFiles(ctx context.Context) map[string][]configFile {
 	return result
 }
 
-// filesFor returns the config file candidates of one ID in a folder.
-func (c *ConfigStore) filesFor(ctx context.Context, folder, id string) []configFile {
-	var result []configFile
-	for _, f := range c.listFolder(ctx, folder) {
-		if configfile.ID(f.rel) == id {
-			result = append(result, f)
+// withID returns the config file candidates of one ID.
+func withID(files []configFile, id string) []configFile {
+	return byID(files)[id]
+}
+
+// listPacks returns the names of the folders in the packs folder, sorted. A pack's folder may itself be a link.
+func (c *ConfigStore) listPacks(ctx context.Context) []string {
+	dir := filepath.Join(c.dir, scenes.PacksFolder)
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		if !errors.Is(err, fs.ErrNotExist) {
+			ConfigLogger.From(ctx).Warn("could not list the packs folder", "folder", dir, "error", err)
+		}
+
+		return nil
+	}
+
+	var result []string
+	for _, entry := range entries {
+		if strings.HasPrefix(entry.Name(), ".") {
+			continue
+		}
+		if info, err := os.Stat(filepath.Join(dir, entry.Name())); err == nil && info.IsDir() {
+			result = append(result, entry.Name())
 		}
 	}
 
 	return result
+}
+
+// packSceneFiles returns the config file candidates of a pack's scenes. Links are not followed: neither a linked
+// scenes folder nor a linked file is read.
+func (c *ConfigStore) packSceneFiles(ctx context.Context, pack string) []configFile {
+	folder := path.Join(scenes.PacksFolder, pack, scenesFolder)
+	info, err := os.Lstat(filepath.Join(c.dir, filepath.FromSlash(folder)))
+	if err != nil || !info.IsDir() {
+		return nil
+	}
+
+	return slices.DeleteFunc(c.listFolder(ctx, folder), func(f configFile) bool {
+		info, err := os.Lstat(f.abs)
+
+		return err != nil || !info.Mode().IsRegular()
+	})
+}
+
+// filesFor returns the config file candidates of one ID in a folder.
+func (c *ConfigStore) filesFor(ctx context.Context, folder, id string) []configFile {
+	return withID(c.listFolder(ctx, folder), id)
 }
 
 // listFolder lists the files of a config folder that are, or look like they were meant to be, config
@@ -391,16 +459,19 @@ func isCandidate(name string) bool {
 
 // validateID only allows IDs that are safe as file names, as file storage uses them as such.
 func validateID(id string) error {
-	if id == "" {
-		return fmt.Errorf("empty: %w", ErrInvalidID)
-	}
-	for _, r := range id {
-		switch {
-		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z', r >= '0' && r <= '9', r == '-', r == '_':
-		default:
-			return fmt.Errorf("%q: %w", id, ErrInvalidID)
-		}
+	if !scenes.ValidID(id) {
+		return fmt.Errorf("%q: %w", id, ErrInvalidID)
 	}
 
 	return nil
+}
+
+// splitSceneID splits the ID of a scene into its pack, empty for the GM's own, and the ID within it.
+func splitSceneID(sceneID string) (pack, id string, err error) {
+	pack, id = scenes.SplitID(sceneID)
+	if strings.Contains(sceneID, scenes.PackSeparator) && !scenes.ValidID(pack) {
+		return "", "", fmt.Errorf("%q: %w", sceneID, ErrInvalidID)
+	}
+
+	return pack, id, validateID(id)
 }
