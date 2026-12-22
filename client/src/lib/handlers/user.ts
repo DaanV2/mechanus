@@ -1,4 +1,5 @@
 import { type JWTClaims } from '../authentication/jwt/parse';
+import { hasRole } from '../authentication/roles';
 import { Session, type TokenResponse } from '../authentication/session';
 import { createLoginClient, createUserClient } from '../stores/clients';
 
@@ -23,11 +24,6 @@ function updateCurrentUser(data: TokenResponse): UserState {
   if (!claims) return UserState.LOGGED_OUT;
 
   return { loggedin: true, data: claims };
-}
-
-/** Whether the roles include the gm role: operators and admins can do everything a GM can */
-export function hasGMRole(roles: string[] | undefined): boolean {
-  return roles?.some((role) => ['gm', 'operator', 'admin'].includes(role)) ?? false;
 }
 
 export class UserHandler {
@@ -86,12 +82,12 @@ export class UserHandler {
 
   /** Whether the logged in user has the admin role */
   get isAdmin(): boolean {
-    return this.current.data?.user.roles?.includes('admin') ?? false;
+    return hasRole(this.current.data?.user.roles, 'admin');
   }
 
-  /** Whether the logged in user has the gm role, or one that includes it, like the server's role ranking */
+  /** Whether the logged in user has the gm role, or one that includes it */
   get isGM(): boolean {
-    return hasGMRole(this.current.data?.user.roles);
+    return hasRole(this.current.data?.user.roles, 'gm');
   }
 
   /** Lists all users, requires the admin role */

@@ -6,6 +6,7 @@
   import type { MechanusError } from '$lib/components/errors';
   import Footer from '$lib/components/footer.svelte';
   import NavBar from '$lib/components/nav-bar.svelte';
+  import { ROLES } from '$lib/authentication/roles';
   import { userHandler } from '$lib/handlers/user';
   import {
     Button,
@@ -22,9 +23,6 @@
   } from 'flowbite-svelte';
   import { onMount } from 'svelte';
   import type { User } from '../../proto/users/v1/users_pb';
-
-  /** The roles an admin can hand out, from most to least permissions */
-  const ROLES = ['admin', 'operator', 'gm', 'user', 'viewer'];
 
   let users = $state<User[]>([]);
   let errorObj = $state<MechanusError>(null);
@@ -116,7 +114,8 @@
 
   function openRoles(user: User) {
     rolesUser = user;
-    editRoles = [...user.roles];
+    // Only the roles that have a checkbox: the server refuses the device role
+    editRoles = ROLES.filter((role) => user.roles.includes(role));
     rolesError = null;
     rolesOpen = true;
   }

@@ -214,6 +214,8 @@ var _ = Describe("UserServiceHandler", func() {
 				Expect(err).To(HaveConnectCode(code))
 			},
 			Entry("unknown roles", []string{"wizard"}, false, connect.CodeInvalidArgument),
+			Entry("the device role", []string{"device"}, false, connect.CodeInvalidArgument),
+			Entry("the device role among others", []string{"user", "Device"}, false, connect.CodeInvalidArgument),
 			Entry("no roles", []string{}, false, connect.CodeInvalidArgument),
 			Entry("removing your own admin role", []string{"user"}, true, connect.CodeFailedPrecondition),
 		)

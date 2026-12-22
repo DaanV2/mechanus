@@ -18,15 +18,14 @@ import (
 
 // Who may do what with a campaign:
 //   - GMs, admins and members can see a campaign and its players, everyone else gets "not found"
-//   - GMs, admins and the owner (the user who created it) can edit it and add / remove players
-//   - admins and the owner can delete it
+//   - GMs, admins and the owner (the user who created it) can edit it, add / remove players and delete it
 //   - players can remove themselves (leave the campaign), except the owner, who can't be removed at all
 
 var (
 	// ErrNotCampaignOwner is returned when a member tries to manage a campaign they don't own.
 	ErrNotCampaignOwner = errors.New("only the owner of the campaign, a GM or an admin can do this")
 	// ErrNotCampaignDeleter is returned when someone who may not delete a campaign tries to.
-	ErrNotCampaignDeleter = errors.New("only the owner of the campaign or an admin can delete it")
+	ErrNotCampaignDeleter = errors.New("only the owner of the campaign, a GM or an admin can delete it")
 	// ErrInvalidPlayerUsername is returned when a player is added without a username.
 	ErrInvalidPlayerUsername = errors.New("username cannot be empty")
 	// ErrPlayerNotFound is returned when the user to add or remove doesn't exist or isn't a player.
@@ -259,9 +258,9 @@ func canManage(jwt authentication.JWTContext, campaign *models.Campaign) bool {
 	return jwt.IsAuthenicatedWithRole(roles.GM) || isOwner(jwt, campaign)
 }
 
-// canDelete tells whenever the caller may delete the campaign: admins and the owner.
+// canDelete tells whenever the caller may delete the campaign: everyone who can manage it.
 func canDelete(jwt authentication.JWTContext, campaign *models.Campaign) bool {
-	return jwt.IsAuthenicatedWithRole(roles.Admin) || isOwner(jwt, campaign)
+	return canManage(jwt, campaign)
 }
 
 func isOwner(jwt authentication.JWTContext, campaign *models.Campaign) bool {

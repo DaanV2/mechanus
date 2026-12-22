@@ -102,7 +102,6 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 Changes that don't belong to a milestone yet.
 
-- [`widen-gm-access`](./changes/widen-gm-access/): GMs delete any campaign, client role checks follow the hierarchy, `device` not assignable
 - [`add-map-walls-and-lights`](./changes/add-map-walls-and-lights/): wall, door and light layers, kept when importing maps; waits on a feature that uses them
 - [`add-terrain-blending`](./changes/add-terrain-blending/): blend the edges between terrain textures of imported Dungeondraft maps
 - [`improve-dungeondraft-render`](./changes/improve-dungeondraft-render/): cave, tiles, paths, water, texts and shadows when importing Dungeondraft maps

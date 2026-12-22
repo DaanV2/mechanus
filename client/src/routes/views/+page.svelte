@@ -4,7 +4,8 @@
   import Fluid from '$lib/components/collections/fluid.svelte';
   import Footer from '$lib/components/footer.svelte';
   import NavBar from '$lib/components/nav-bar.svelte';
-  import { hasGMRole, userHandler, UserState } from '$lib/handlers/user';
+  import { hasRole } from '$lib/authentication/roles';
+  import { userHandler, UserState } from '$lib/handlers/user';
   import { onMount } from 'svelte';
 
   let userData: UserState = $state(UserState.LOGGED_OUT);
@@ -23,7 +24,7 @@
 <Page width="wide" title="Views">
   <Fluid>
     {#if userData}
-      {#if hasGMRole(userData.data?.user.roles)}
+      {#if hasRole(userData.data?.user.roles, 'gm')}
         <SimpleCard href="/views/game-master" title="Game Master" />
       {/if}
       <SimpleCard href="/views/players" title="Player" />
