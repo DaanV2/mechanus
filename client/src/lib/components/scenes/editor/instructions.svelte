@@ -11,14 +11,15 @@
     type InstructionsConfig,
     type ScreenConfig
   } from '../../../../proto/scenes/v1/authoring_pb';
+  import { isJSON } from '../../../utils/json';
 
   type Kind = 'screens' | 'lights' | 'music' | 'custom';
 
-  type Props = {
+  interface Props {
     instructions: InstructionsConfig;
     /** The base instructions, when editing a variant: its targets can be overridden */
     base?: InstructionsConfig;
-  };
+  }
   let { instructions = $bindable(), base = undefined }: Props = $props();
 
   const KINDS: { kind: Kind; title: string }[] = [
@@ -65,15 +66,6 @@
   function setOverlay(screen: ScreenConfig, kind: string, on: boolean) {
     if (on) screen.overlays.push(create(OverlayConfigSchema, { kind }));
     else screen.overlays = screen.overlays.filter((overlay) => overlay.kind !== kind);
-  }
-
-  function isJSON(text: string) {
-    try {
-      JSON.parse(text);
-      return true;
-    } catch {
-      return false;
-    }
   }
 </script>
 
