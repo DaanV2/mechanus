@@ -85,7 +85,7 @@ jobs:
               client/package.json | client/package-lock.json) mark npmdeps multiarch ;;
               Dockerfile | .dockerignore) mark image ;;
               server/proto/* | client/src/proto/*) mark proto ;;
-              server/cmd/* | server/infrastructure/*) mark docs ;;
+              server/*.go | server/go.mod) mark docs ;; # sections of docs/ and the schema come from it
               docs/examples/*) mark server docker e2e ;; # read by a server test, mounted by the e2e tests
             esac
 

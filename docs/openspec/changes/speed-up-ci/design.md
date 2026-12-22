@@ -70,8 +70,9 @@ Two thin entry workflows decide what runs; the jobs themselves live once, in reu
 | `proto-checks.yaml` | |
 | `server-checks.yaml` | OS list, lint, databases |
 | `client-checks.yaml` | OS list, lint |
-| `docker-checks.yaml` | default build, multi-arch |
-| `integration-tests.yaml` | |
+| `docker-checks.yaml` | |
+| `docker-multiarch.yaml` | |
+| `e2e-tests.yaml` | |
 | `release-checks.yaml` | |
 | `openspec-checks.yaml` | |
 | `docs-site.yaml` (from `pages.yaml`) | upload the site; also called by `pages.yaml` |
@@ -118,7 +119,7 @@ This reads "filtering out failed" in the request as "filtering out skipped".
 | `server/**`, `go.work*` | server, docker, e2e, release |
 | `client/**` | client, docker, e2e, release |
 | `server/proto/**`, `client/src/proto/**` | proto (drift check) |
-| `server/cmd/**`, `server/infrastructure/**`, `docs/**` without `docs/openspec/**` | docs site |
+| `server/**/*.go`, `server/go.mod`, `docs/**` without `docs/openspec/**` | docs site (which alone checks the sections generated from Go comments) |
 | `docs/examples/**` | server (`battlemap_test.go` reads it), docker, e2e (the test compose files mount it) |
 | `tests/**` | docker, e2e |
 | `Dockerfile`, `.dockerignore` | docker, multi-arch, e2e |

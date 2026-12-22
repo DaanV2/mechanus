@@ -1,4 +1,4 @@
-name: 🎭 Integration tests
+name: 🎭 E2E tests
 on:
   workflow_call:
   workflow_dispatch:
@@ -12,7 +12,7 @@ permissions:
 jobs:
   # Needs the `docker-image` artifact of docker-checks.yaml from the same run.
   test:
-    name: 🎭 Integration tests (shard ${{ matrix.shard }}/3)
+    name: 🎭 Shard ${{ matrix.shard }}/3
     timeout-minutes: 10
     runs-on: ubuntu-latest
     strategy:

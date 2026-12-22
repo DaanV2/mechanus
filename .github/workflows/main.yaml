@@ -28,14 +28,6 @@ jobs:
       contents: read
       pull-requests: write
 
-  client:
-    name: 🖼️ Client
-    needs: changes
-    uses: ./.github/workflows/client-checks.yaml
-    with:
-      lint: false
-      os: ${{ needs.changes.outputs.npmdeps == 'true' && '["ubuntu-latest", "windows-latest", "macOS-latest"]' || '["ubuntu-latest"]' }}
-
   server:
     name: 🗄️ Server
     needs: changes
@@ -45,12 +37,23 @@ jobs:
       databases: "[]"
       os: ${{ needs.changes.outputs.godeps == 'true' && '["ubuntu-latest", "windows-latest", "macos-latest"]' || '["ubuntu-latest"]' }}
 
+  client:
+    name: 🖼️ Client
+    needs: changes
+    uses: ./.github/workflows/client-checks.yaml
+    with:
+      lint: false
+      os: ${{ needs.changes.outputs.npmdeps == 'true' && '["ubuntu-latest", "windows-latest", "macOS-latest"]' || '["ubuntu-latest"]' }}
+
   docker:
     name: 🐳 Docker
-    needs: changes
     uses: ./.github/workflows/docker-checks.yaml
-    with:
-      multi-arch: ${{ needs.changes.outputs.godeps == 'true' || needs.changes.outputs.npmdeps == 'true' || needs.changes.outputs.image == 'true' }}
+
+  multiarch:
+    name: 🐳 Docker multi-arch
+    needs: changes
+    if: needs.changes.outputs.godeps == 'true' || needs.changes.outputs.npmdeps == 'true' || needs.changes.outputs.image == 'true'
+    uses: ./.github/workflows/docker-multiarch.yaml
 
   release:
     name: 📦 Release build
@@ -60,7 +63,7 @@ jobs:
 
   summary:
     name: 📝 Summary
-    needs: [changes, proto, client, server, docker, release]
+    needs: [changes, proto, server, client, docker, multiarch, release]
     if: always()
     uses: ./.github/workflows/gate.yaml
     permissions: {}

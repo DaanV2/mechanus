@@ -46,12 +46,6 @@ jobs:
         working-directory: server
         run: go tool govulncheck ./...
 
-      # Markdown sections generated from Go comments, same as `just server documentation-check`.
-      - name: 📚 Check generated docs
-        if: ${{ !cancelled() }}
-        working-directory: server
-        run: go tool go-document-it --check .
-
   # Build, vet and test on every platform the binary is released for.
   build-test:
     name: 📋 Build & test ${{ matrix.os }}
@@ -84,7 +78,7 @@ jobs:
   # The integration tests (server/tests/integration) assert what gets stored in the database,
   # so they run against every supported backend. Linux only: service containers need Linux runners.
   integration:
-    name: 🗃️ Integration tests (${{ matrix.database }})
+    name: 🗃️ Database tests (${{ matrix.database }})
     if: inputs.databases != '[]'
     runs-on: ubuntu-latest
     strategy:
