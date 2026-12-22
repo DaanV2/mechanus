@@ -66,7 +66,7 @@ func (c *ConfigStore) WriteSceneConfig(ctx context.Context, cfg *scenes.Config, 
 		return "", fmt.Errorf("scene %q of a content pack: %w", cfg.ID, scenes.ErrConfigReadOnly)
 	}
 
-	return c.write(ctx, scenesFolder, cfg.ID, len(SceneMigrations)+1, cfg, revision)
+	return c.write(ctx, scenesFolder, cfg.ID, SceneMigrations, cfg, revision)
 }
 
 // ReadRoomConfig implements application.ConfigAuthor: it reads the room file for editing, together with its
@@ -92,7 +92,7 @@ func (c *ConfigStore) ReadRoomConfig(ctx context.Context) (*devices.Room, string
 // WriteRoomConfig implements application.ConfigAuthor, see [ConfigStore.WriteSceneConfig].
 func (c *ConfigStore) WriteRoomConfig(ctx context.Context, room *devices.Room, revision string) (string, error) {
 	room.ID = c.roomID
-	result, err := c.write(ctx, roomsFolder, c.roomID, len(RoomMigrations)+1, room, revision)
+	result, err := c.write(ctx, roomsFolder, c.roomID, RoomMigrations, room, revision)
 
 	// The size and time of the new file can match what was read before
 	c.lock.Lock()
@@ -103,7 +103,7 @@ func (c *ConfigStore) WriteRoomConfig(ctx context.Context, room *devices.Room, r
 }
 
 // write encodes v into the config file of an ID, through a temporary file so a reader never sees half of it.
-func (c *ConfigStore) write(ctx context.Context, folder, id string, version int, v any, revision string) (string, error) {
+func (c *ConfigStore) write(ctx context.Context, folder, id string, migrations configfile.Migrations, v any, revision string) (string, error) {
 	if err := validateID(id); err != nil {
 		return "", err
 	}
@@ -154,9 +154,13 @@ func (c *ConfigStore) write(ctx context.Context, folder, id string, version int,
 		mode = info.Mode().Perm()
 	}
 
-	data, err := configfile.Encode(target, version, v)
+	data, err := configfile.Encode(target, migrations.Current(), v)
 	if err != nil {
 		return "", fmt.Errorf("encoding %q: %w", id, err)
+	}
+	// Nothing is written that could not be loaded again
+	if err := configfile.Decode(target, data, migrations, new(map[string]any)); err != nil {
+		return "", fmt.Errorf("%w: %q would not load again: %w", scenes.ErrInvalidConfig, id, err)
 	}
 	if err := replaceFile(target, data, mode); err != nil {
 		return "", fmt.Errorf("writing %q: %w", id, err)

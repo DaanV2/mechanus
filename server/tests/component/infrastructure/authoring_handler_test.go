@@ -197,6 +197,24 @@ var _ = Describe("AuthoringServiceHandler", func() {
 		}}, connect.CodeInvalidArgument),
 	)
 
+	DescribeTable("saves a payload so the file can be loaded again",
+		func(ctx SpecContext, payload, loaded string) {
+			_, err := save(ctx, &scenesv1.SceneConfig{Id: "new", Instructions: &scenesv1.InstructionsConfig{
+				Custom: map[string]*scenesv1.CustomConfig{"fog": {PayloadJson: payload}},
+			}}, "")
+			Expect(err).ToNot(HaveOccurred())
+
+			saved, err := configStore.GetSceneConfig(ctx, "new")
+			Expect(err).ToNot(HaveOccurred())
+			Expect(string(saved.Instructions.Custom["fog"].Payload)).To(MatchJSON(loaded))
+		},
+		Entry("a key used twice", `{"a":1,"a":2}`, `{"a":2}`),
+		Entry("an escaped surrogate pair", `{"t":"\ud83d\ude00"}`, `{"t":"😀"}`),
+		Entry("control and line separator characters", `{"t":"a\u2028b\u007f\u0085c\n"}`, `{"t":"a\u2028b\u007f\u0085c\n"}`),
+		Entry("strings that look like other YAML values", `{"a":"yes","b":"001","c":"null","d":"2026-01-01","<<":"x"}`, `{"a":"yes","b":"001","c":"null","d":"2026-01-01","<<":"x"}`),
+		Entry("numbers in exponent notation", `[1E3,-0.5e-2,12]`, `[1E3,-0.5e-2,12]`),
+	)
+
 	It("saves the room, which is used from then on", func(ctx SpecContext) {
 		got, err := handler.GetRoomConfig(gm(ctx), connect.NewRequest(&scenesv1.GetRoomConfigRequest{}))
 		Expect(err).ToNot(HaveOccurred())

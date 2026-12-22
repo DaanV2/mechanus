@@ -44,7 +44,7 @@ Every file starts with the version of its format:
 version: 1
 ```
 
-The current version of both scene and room files is **1**. When the format changes, the version goes up and the server migrates older files in memory when it loads them; it never rewrites your files. A file with a version newer than the server knows, or without a version, is reported as invalid.
+The current version of both scene and room files is **1**. When the format changes, the version goes up and the server migrates older files in memory when it loads them; loading never rewrites your files; saving one in the [editor](#the-editor) writes it at the current version. A file with a version newer than the server knows, or without a version, is reported as invalid.
 
 ## Scene file
 

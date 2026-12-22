@@ -56,6 +56,26 @@ test.describe("scene editor", { tag: ["@scenes", "@editor"] }, () => {
     });
   });
 
+  test("shows a scene of a content pack without letting it change", async ({ page }) => {
+    await login(page, User.createAdmin());
+    await page.goto("/views/game-master/scene/?id=goblin-caves:goblin-lair");
+
+    await expect(page.getByRole("textbox", { name: "Name", exact: true })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Save" })).toHaveCount(0);
+
+    await test.step("by still showing its variants", async () => {
+      await page.getByRole("button", { name: "Dark", exact: true }).click();
+      await expect(page.getByRole("textbox", { name: "Variant name" })).toHaveValue("Dark");
+      await expect(page.getByRole("textbox", { name: "Variant name" })).toBeDisabled();
+      await expect(page.getByRole("button", { name: "Add variant" })).toBeDisabled();
+    });
+
+    await test.step("by previewing it", async () => {
+      await page.getByRole("button", { name: "Preview" }).click();
+      await expect(page.getByTestId("preview-screen-table").locator("canvas")).toBeVisible();
+    });
+  });
+
   test("adds a light to the room", async ({ page }) => {
     const id = `editor-light-${Date.now()}`;
     await login(page, User.createAdmin());

@@ -50,6 +50,13 @@ func (c *Config) Validate() error {
 	if err := c.ValidatePresets(); err != nil {
 		errs = append(errs, fmt.Errorf("%w: %w", ErrInvalidConfig, err))
 	}
+	eachTarget(c.Presets, func(target string, presets []Preset) {
+		for _, p := range presets {
+			if len(p.Payload) > 0 && !loadable(p.Payload) {
+				fail("preset %q: payload is not valid JSON", p.ID)
+			}
+		}
+	})
 
 	return errors.Join(errs...)
 }
@@ -106,7 +113,7 @@ func (i Instructions) validate(where string, fail func(string, ...any)) {
 		if strings.TrimSpace(target) == "" {
 			fail("%s: custom target without a name", where)
 		}
-		if !json.Valid(c.Payload) {
+		if !loadable(c.Payload) {
 			fail("%s: custom %q: payload is not valid JSON", where, target)
 		}
 	})
@@ -117,4 +124,11 @@ func eachTarget[T any](m map[string]T, fn func(string, T)) {
 	for _, target := range slices.Sorted(maps.Keys(m)) {
 		fn(target, m[target])
 	}
+}
+
+// loadable reports whether a payload is JSON that can be read back: valid, with numbers that fit.
+func loadable(payload json.RawMessage) bool {
+	var v any
+
+	return json.Unmarshal(payload, &v) == nil
 }
