@@ -118,6 +118,7 @@ func (s *ScreenState) toProto(shown func(*Entity) bool) *screensv1.ScreenState {
 	return &screensv1.ScreenState{
 		Touch:        touchModes[s.Touch],
 		Ruler:        rulerProto(s.Ruler),
+		MapId:        s.MapID,
 		Environment:  s.Environment.ToProto(),
 		Grid:         s.Grid.ToProto(),
 		Layer:        layers,

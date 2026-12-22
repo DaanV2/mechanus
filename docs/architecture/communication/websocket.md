@@ -93,6 +93,7 @@ Play actions (`MoveEntity`, `SetCamera`) are handed to the `screens.SceneControl
 | `layer`         | Ordered layers (bottom first), by `LayerKind`. Image: asset, position, size, opacity. Entities: `Entity` (id, name, `EntityKind`, asset, position / size in grid units, rotation, hidden) and `InstanceGroup` (one asset at many positions) |
 | `grid`          | Offset, cell size (in pixels of the view's asset), whether lines are shown and their colour                                                               |
 | `camera`        | Center (grid units) and zoom                                                                                                                              |
+| `map_id`        | Which battle map is shown, the same while it is only drawn again                                                                                          |
 | `environment`   | In-game time, background colour, light intensity                                                                                                          |
 | `splash_screen` | Optional title card                                                                                                                                       |
 

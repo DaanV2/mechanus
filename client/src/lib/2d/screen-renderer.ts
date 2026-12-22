@@ -26,7 +26,6 @@ import { attachHandoutControls } from './handout-controls';
 import type { ViewContent } from './layers/layer';
 import { createOverlays } from './layers/overlay-layer';
 import { distanceLabel, squareCenter } from './measure';
-import { mapKey } from './map-key';
 import { Markers } from './markers';
 import { randomId } from '../devices/identity';
 import { TextureCache } from './layers/textures';
@@ -248,7 +247,7 @@ export class ScreenRenderer {
           ...actions,
           setCamera: (center, zoom) => {
             if (this.movesScreen) actions.setCamera(center, zoom);
-            else if (this.state) this.setOwnCamera({ map: mapKey(this.state), center, zoom });
+            else if (this.state) this.setOwnCamera({ map: this.state.mapId, center, zoom });
           }
         };
     this.followTouch = followTouch;
@@ -301,7 +300,7 @@ export class ScreenRenderer {
     this.overlays.addChild(overlays.root);
     if (view instanceof BattleMapView && state && this.ownCamera) {
       // Another map is shown as the screen shows it
-      if (this.ownCamera.map !== mapKey(state)) this.setOwnCamera(undefined);
+      if (this.ownCamera.map !== state.mapId) this.setOwnCamera(undefined);
       else view.setCamera(create(CameraSchema, this.ownCamera));
     }
     this.contents = [view, overlays];

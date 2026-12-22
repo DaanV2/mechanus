@@ -367,6 +367,7 @@ type ScreenState struct {
 	Fog           *Fog                   `protobuf:"bytes,6,opt,name=fog,proto3" json:"fog,omitempty"`                                // Fog of war over a battle map, unset without
 	Touch         TouchMode              `protobuf:"varint,7,opt,name=touch,proto3,enum=screens.v1.TouchMode" json:"touch,omitempty"` // What the screen's own touch input may do, ignored by the screens of logged in users
 	Ruler         *Ruler                 `protobuf:"bytes,8,opt,name=ruler,proto3" json:"ruler,omitempty"`                            // How distances on a battle map are counted, unset without one
+	MapId         string                 `protobuf:"bytes,9,opt,name=map_id,json=mapId,proto3" json:"map_id,omitempty"`               // Which battle map is shown, the same while it is only drawn again
 	SplashScreen  *SplashScreen          `protobuf:"bytes,20,opt,name=splash_screen,json=splashScreen,proto3,oneof" json:"splash_screen,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -456,6 +457,13 @@ func (x *ScreenState) GetRuler() *Ruler {
 		return x.Ruler
 	}
 	return nil
+}
+
+func (x *ScreenState) GetMapId() string {
+	if x != nil {
+		return x.MapId
+	}
+	return ""
 }
 
 func (x *ScreenState) GetSplashScreen() *SplashScreen {
@@ -1828,7 +1836,7 @@ var File_screens_v1_state_proto protoreflect.FileDescriptor
 const file_screens_v1_state_proto_rawDesc = "" +
 	"\n" +
 	"\x16screens/v1/state.proto\x12\n" +
-	"screens.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1escreens/v1/splash_screen.proto\"\xc0\x03\n" +
+	"screens.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1escreens/v1/splash_screen.proto\"\xd7\x03\n" +
 	"\vScreenState\x129\n" +
 	"\venvironment\x18\x01 \x01(\v2\x17.screens.v1.EnvironmentR\venvironment\x12,\n" +
 	"\x04grid\x18\x02 \x01(\v2\x18.screens.v1.GridSettingsR\x04grid\x12'\n" +
@@ -1837,7 +1845,8 @@ const file_screens_v1_state_proto_rawDesc = "" +
 	"\x06camera\x18\x05 \x01(\v2\x12.screens.v1.CameraR\x06camera\x12!\n" +
 	"\x03fog\x18\x06 \x01(\v2\x0f.screens.v1.FogR\x03fog\x12+\n" +
 	"\x05touch\x18\a \x01(\x0e2\x15.screens.v1.TouchModeR\x05touch\x12'\n" +
-	"\x05ruler\x18\b \x01(\v2\x11.screens.v1.RulerR\x05ruler\x12B\n" +
+	"\x05ruler\x18\b \x01(\v2\x11.screens.v1.RulerR\x05ruler\x12\x15\n" +
+	"\x06map_id\x18\t \x01(\tR\x05mapId\x12B\n" +
 	"\rsplash_screen\x18\x14 \x01(\v2\x18.screens.v1.SplashScreenH\x00R\fsplashScreen\x88\x01\x01B\x10\n" +
 	"\x0e_splash_screen\"\xa0\x01\n" +
 	"\vEnvironment\x12=\n" +

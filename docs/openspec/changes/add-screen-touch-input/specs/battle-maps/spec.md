@@ -50,19 +50,6 @@ The system SHALL offer a ruler that measures between grid squares in squares and
 - **WHEN** a player measures with "show others"
 - **THEN** the other screens showing that map show the line, the name and the distance until the player lets go
 
-## MODIFIED Requirements
-
-### Requirement: Token moves, pan and zoom from screens
-The system SHALL accept token moves, pans and zooms from screens over the screen WebSocket, validate them server-side, and send the result to the screens of the scene without reloading the map. Of the logged-in users only GMs SHALL move the camera of a target. Paired devices SHALL be limited by their touch mode and the touch lock.
-
-#### Scenario: User drags a token
-- **WHEN** a logged-in user moves a token they may control on a screen
-- **THEN** the move is validated, stored in scene state and shown on every screen of the scene
-
-#### Scenario: Device tries to move a token
-- **WHEN** a paired device that is not in `control` mode sends a token move
-- **THEN** the move is rejected
-
 ### Requirement: Own view on a user's device
 The system SHALL let a logged-in user pan and zoom on their own device without changing the camera of the target, following that camera until they do, and SHALL let them go back to following. A GM SHALL be able to switch to moving the camera of the target from their own device, off by default. Another map SHALL put a device back to following.
 
@@ -77,3 +64,16 @@ The system SHALL let a logged-in user pan and zoom on their own device without c
 #### Scenario: Player moves the camera anyway
 - **WHEN** a user who is not a GM sends a camera change
 - **THEN** it is rejected
+
+## MODIFIED Requirements
+
+### Requirement: Token moves, pan and zoom from screens
+The system SHALL accept token moves, pans and zooms from screens over the screen WebSocket, validate them server-side, and send the result to the screens of the scene without reloading the map. Of the logged-in users only GMs SHALL move the camera of a target. Paired devices SHALL be limited by their touch mode and the touch lock.
+
+#### Scenario: User drags a token
+- **WHEN** a logged-in user moves a token they may control on a screen
+- **THEN** the move is validated, stored in scene state and shown on every screen of the scene
+
+#### Scenario: Device tries to move a token
+- **WHEN** a paired device that is not in `control` mode sends a token move
+- **THEN** the move is rejected

@@ -143,6 +143,22 @@ var _ = Describe("Driver", func() {
 		Expect(tokens.Entities).ToNot(HaveKey("spy"))
 	})
 
+	It("gives a battle map the same ID however it is drawn, and another map another one", func() {
+		id := func(asset string, groups map[string]bool) string {
+			GinkgoHelper()
+			st, err := driver.State(ref, &scenes.ScreenInstruction{View: scenes.ViewBattleMap, Asset: asset, LayerGroups: groups})
+			Expect(err).ToNot(HaveOccurred())
+
+			return st.MapID
+		}
+
+		first := id("maps/roofs.map.json", nil)
+		Expect(first).ToNot(BeEmpty())
+		Expect(first).ToNot(ContainSubstring("roofs"))
+		Expect(id("maps/roofs.map.json", map[string]bool{"roofs": true})).To(Equal(first))
+		Expect(id("maps/shapes.map.json", nil)).ToNot(Equal(first))
+	})
+
 	It("sends instance groups", func() {
 		groups := battleMap().Layers[2].InstanceGroups
 

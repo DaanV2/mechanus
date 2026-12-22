@@ -2,6 +2,8 @@ package screen
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -107,6 +109,7 @@ func (d *Driver) State(scene scenes.Ref, ins *scenes.ScreenInstruction) (*state.
 	}
 	if ins.View == scenes.ViewBattleMap {
 		st.Ruler = ins.Ruler
+		st.MapID = mapID(scene.SceneID, ins.Asset)
 		if err := d.applyBattleMap(st, scene.SceneID, ins); err != nil {
 			return nil, err
 		}
@@ -127,6 +130,14 @@ func (d *Driver) State(scene scenes.Ref, ins *scenes.ScreenInstruction) (*state.
 	}
 
 	return st, nil
+}
+
+// mapID tells battle maps apart, so a screen knows whether it was only drawn again. It is hashed, as the names of
+// scenes and files may give away what is to come.
+func mapID(sceneID, asset string) string {
+	sum := sha256.Sum256([]byte(sceneID + "\x00" + asset))
+
+	return hex.EncodeToString(sum[:8])
 }
 
 // infoBoard builds the content of an info board. A handout whose image is gone is shown without it: failing

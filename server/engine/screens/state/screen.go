@@ -18,6 +18,7 @@ type ScreenState struct {
 	Fog          *Fog              `json:"fog,omitempty"`           // Fog of war, nil for a view without one
 	Touch        devices.TouchMode `json:"touch,omitempty"`         // What the device's touch screen may do
 	Ruler        *scenes.Ruler     `json:"ruler,omitempty"`         // How distances on a battle map are counted
+	MapID        string            `json:"mapId,omitempty"`         // Which battle map is shown
 	SplashScreen *SplashScreen     `json:"splash_screen,omitempty"` // Optional splash screen, if nil assumed to be not shown
 }
 
