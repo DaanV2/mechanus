@@ -17,6 +17,7 @@
     createJournalClient
   } from '$lib/stores/clients';
   import { Badge, Button, Heading, Modal } from 'flowbite-svelte';
+  import { Code, ConnectError } from '@connectrpc/connect';
   import { onDestroy, onMount } from 'svelte';
   import type { JournalEntry } from '../../../proto/campaigns/v1/journal_pb';
 
@@ -55,11 +56,21 @@
       loadError = null;
     } catch (err) {
       if (read !== latestRead) return;
-      // What can't be read anymore, for example after being removed from the campaign, is taken away
-      entries = [];
-      loaded = false;
+      // What may not be read anymore, for example after being removed from the campaign, is taken away.
+      // Anything else, such as a dropped connection, keeps the page and what is being typed on it
+      if (lostAccess(err)) {
+        entries = [];
+        loaded = false;
+      }
       loadError = journalError(err);
     }
+  }
+
+  function lostAccess(err: unknown): boolean {
+    return (
+      err instanceof ConnectError &&
+      [Code.NotFound, Code.PermissionDenied, Code.Unauthenticated].includes(err.code)
+    );
   }
 
   async function refresh() {

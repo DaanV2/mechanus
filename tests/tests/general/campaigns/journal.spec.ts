@@ -1,6 +1,6 @@
 import { expect, test } from "../../lib/fixtures";
 import { Campaign } from "../../lib/api/campaigns";
-import { createUserAndLogin, login as apiLogin } from "../../lib/api/client";
+import { callRPC, createUserAndLogin, login as apiLogin } from "../../lib/api/client";
 import { User } from "../../lib/users/create";
 import { login } from "../../lib/users/login";
 
@@ -16,6 +16,8 @@ test.describe("campaign journal", { tag: ["@campaigns"] }, () => {
     page,
     request,
   }) => {
+    // Two users, and twice the wait for the page to read the journal again
+    test.slow();
     const gm = User.createAdmin();
     const player = User.createRandom();
     const gmToken = await apiLogin(request, gm);
@@ -89,6 +91,32 @@ test.describe("campaign journal", { tag: ["@campaigns"] }, () => {
       });
     });
 
+    await test.step("by the GM editing an entry", async () => {
+      const entry = page.getByRole("article", { name: "The old map" });
+      await entry.getByRole("button", { name: "Edit entry" }).click();
+      const form = page.getByRole("form", { name: "Edit entry" });
+      await form.getByRole("textbox", { name: "Text" }).fill("It shows a well");
+      await form.getByLabel("Image (from the shared assets)").selectOption("");
+      await form.getByRole("button", { name: "Save" }).click();
+      await expect(entry).toContainText("It shows a well");
+      await expect(entry.getByRole("img")).toHaveCount(0);
+    });
+
+    await test.step("by the player deleting their note", async () => {
+      await map.getByRole("button", { name: "Delete note" }).click();
+      await expect(map.getByRole("list", { name: "Notes on The old map" })).not.toContainText(
+        "Check the well",
+      );
+    });
+
+    await test.step("by a hidden entry leaving the player's page", async () => {
+      await page
+        .getByRole("article", { name: "The old map" })
+        .getByRole("button", { name: "Hide", exact: true })
+        .click();
+      await expect(map).toHaveCount(0, { timeout: 25_000 });
+    });
+
     await test.step("by the GM deleting an entry", async () => {
       await page
         .getByRole("article", { name: "The traitor" })
@@ -99,5 +127,38 @@ test.describe("campaign journal", { tag: ["@campaigns"] }, () => {
     });
 
     await context.close();
+  });
+});
+
+test.describe("campaign journal without a connection", { tag: ["@campaigns"] }, () => {
+  // The requests are aborted on purpose, which the browser reports
+  test.use({ allowedErrors: /Failed to load resource|ERR_FAILED|NetworkError|access control/i });
+
+  test("keeps what is being typed", async ({ page, request }) => {
+    const gm = User.createAdmin();
+    const gmToken = await apiLogin(request, gm);
+    const campaign = await Campaign.create(request, gmToken);
+    await callRPC(
+      request,
+      "campaigns.v1.JournalService/CreateEntry",
+      { campaignId: campaign.id, title: "The old map" },
+      gmToken,
+    );
+
+    await login(page, gm);
+    await page.goto(`/campaigns/journal/?id=${campaign.id}`);
+    const note = page.getByRole("textbox", { name: "New note on The old map" });
+    await note.fill("Check the well");
+
+    await page.route("**/campaigns.v1.JournalService/**", (route) => route.abort());
+    await page.getByRole("button", { name: "Add note" }).click();
+    await expect(page.locator(".error-message").first()).toBeVisible();
+    await expect(note).toHaveValue("Check the well");
+
+    await page.unroute("**/campaigns.v1.JournalService/**");
+    await page.getByRole("button", { name: "Add note" }).click();
+    await expect(page.getByRole("list", { name: "Notes on The old map" })).toContainText(
+      "Check the well",
+    );
   });
 });

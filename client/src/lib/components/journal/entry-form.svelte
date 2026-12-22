@@ -55,7 +55,7 @@
   </Label>
   <Label class="text-ink dark:text-ink space-y-2">
     <span>Image (from the shared assets)</span>
-    <Select items={imageItems} bind:value={draft.image} />
+    <Select items={imageItems} placeholder="" bind:value={draft.image} />
   </Label>
   {#if askHidden}
     <Checkbox bind:checked={draft.hidden}>Hidden, only GMs see it</Checkbox>
