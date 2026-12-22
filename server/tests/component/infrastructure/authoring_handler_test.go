@@ -22,6 +22,7 @@ import (
 	util_test "github.com/DaanV2/mechanus/server/tests/util"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
+	"google.golang.org/protobuf/encoding/protojson"
 )
 
 var _ = Describe("AuthoringServiceHandler", func() {
@@ -238,6 +239,8 @@ var _ = Describe("AuthoringServiceHandler", func() {
 		Expect(resp.Msg.GetInstructions().GetLights()["ambient"].GetColor()).To(Equal("#000001"))
 		Expect(resp.Msg.GetScreens()).To(HaveLen(1))
 		Expect(resp.Msg.GetScreens()[0].GetState().GetView().GetKind()).To(Equal(screensv1.ViewKind_VIEW_KIND_BATTLEMAP))
+		// The browser asks for JSON, which refuses values the binary form lets through
+		Expect(protojson.Marshal(resp.Msg)).ToNot(BeEmpty())
 		_, exists := screenManager.Get("tv")
 		Expect(exists).To(BeFalse(), "the tv is not instructed")
 		active, _ := sceneService.ActiveConfig()

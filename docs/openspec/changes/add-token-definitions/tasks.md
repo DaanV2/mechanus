@@ -15,7 +15,7 @@
 - [ ] 2.2 Add editing a character's token to the campaign page; verify with a Playwright test
 - [ ] 2.3 Give GMs the way to edit shared tokens that 1.1 settled on; verify with tests
 - [ ] 2.4 Update docs/architecture/scenes.md
-- [ ] 2.5 Let the scene editor (`add-scene-editor`) pick the token of an entity; verify with a Playwright test
+- [ ] 2.5 Let the scene editor pick the token of an entity, carrying the new fields through `AuthoringService` so saving keeps them; verify with a Playwright test
 - [ ] 2.6 Run the server, client and proto lint and tests and fix every reported issue
 
 ## Workflow follow-up
