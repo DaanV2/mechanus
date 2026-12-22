@@ -1,13 +1,13 @@
 <script lang="ts">
-  import Page from '$lib/components/page.svelte';
-  import ActionButton from '$lib/components/buttons/action-button.svelte';
+  import Page from '#lib/components/page.svelte';
+  import ActionButton from '#lib/components/buttons/action-button.svelte';
   import { goto } from '$app/navigation';
-  import ErrorMessage from '$lib/components/error-message.svelte';
-  import type { MechanusError } from '$lib/components/errors';
-  import Footer from '$lib/components/footer.svelte';
-  import NavBar from '$lib/components/nav-bar.svelte';
-  import { userHandler } from '$lib/handlers/user';
-  import { createCampaignClient } from '$lib/stores/clients';
+  import ErrorMessage from '#lib/components/error-message.svelte';
+  import type { MechanusError } from '#lib/components/errors.ts';
+  import Footer from '#lib/components/footer.svelte';
+  import NavBar from '#lib/components/nav-bar.svelte';
+  import { userHandler } from '#lib/handlers/user.ts';
+  import { createCampaignClient } from '#lib/stores/clients.ts';
   import { Input, Label } from 'flowbite-svelte';
   import { onMount } from 'svelte';
   import type { Campaign } from '../../proto/campaigns/v1/campaign_pb';

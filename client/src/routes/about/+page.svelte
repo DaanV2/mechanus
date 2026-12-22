@@ -1,9 +1,9 @@
 <script lang="ts">
-  import Page from '$lib/components/page.svelte';
+  import Page from '#lib/components/page.svelte';
   import { onMount } from 'svelte';
   import { Badge, Heading, P } from 'flowbite-svelte';
-  import Footer from '$lib/components/footer.svelte';
-  import NavBar from '$lib/components/nav-bar.svelte';
+  import Footer from '#lib/components/footer.svelte';
+  import NavBar from '#lib/components/nav-bar.svelte';
 
   /** One third-party dependency, as written at build time to `/licenses/{go,npm}.json`. */
   interface LicenseEntry {

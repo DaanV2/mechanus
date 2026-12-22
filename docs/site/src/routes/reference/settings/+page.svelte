@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { site } from '$lib/site.js';
-  import { flatten, groups, showDefault } from '$lib/schema';
+  import { site } from '#lib/site.js';
+  import { flatten, groups, showDefault } from '#lib/schema.ts';
 
   const all = groups(flatten());
   const total = all.reduce((n, g) => n + g.settings.length, 0);

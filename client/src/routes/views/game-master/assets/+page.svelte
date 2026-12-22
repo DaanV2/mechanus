@@ -1,14 +1,14 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
-  import { assetSource, uploadAsset } from '$lib/api/assets_v1';
-  import ActionButton from '$lib/components/buttons/action-button.svelte';
-  import ErrorMessage from '$lib/components/error-message.svelte';
-  import type { MechanusError } from '$lib/components/errors';
-  import NavBar from '$lib/components/nav-bar.svelte';
-  import PackBadge from '$lib/components/scenes/pack-badge.svelte';
-  import Page from '$lib/components/page.svelte';
-  import { userHandler } from '$lib/handlers/user';
-  import { createAssetClient, createSceneClient } from '$lib/stores/clients';
+  import { assetSource, uploadAsset } from '#lib/api/assets_v1.ts';
+  import ActionButton from '#lib/components/buttons/action-button.svelte';
+  import ErrorMessage from '#lib/components/error-message.svelte';
+  import type { MechanusError } from '#lib/components/errors.ts';
+  import NavBar from '#lib/components/nav-bar.svelte';
+  import PackBadge from '#lib/components/scenes/pack-badge.svelte';
+  import Page from '#lib/components/page.svelte';
+  import { userHandler } from '#lib/handlers/user.ts';
+  import { createAssetClient, createSceneClient } from '#lib/stores/clients.ts';
   import {
     Fileupload,
     Input,

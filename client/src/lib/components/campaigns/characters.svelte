@@ -1,9 +1,9 @@
 <script lang="ts">
-  import CharacterToken from '$lib/components/campaigns/character-token.svelte';
-  import ActionButton from '$lib/components/buttons/action-button.svelte';
-  import ErrorMessage from '$lib/components/error-message.svelte';
-  import type { MechanusError } from '$lib/components/errors';
-  import { createCharacterClient } from '$lib/stores/clients';
+  import CharacterToken from '#lib/components/campaigns/character-token.svelte';
+  import ActionButton from '#lib/components/buttons/action-button.svelte';
+  import ErrorMessage from '#lib/components/error-message.svelte';
+  import type { MechanusError } from '#lib/components/errors.ts';
+  import { createCharacterClient } from '#lib/stores/clients.ts';
   import { ConnectError } from '@connectrpc/connect';
   import { Button, Heading, Input, Label, Listgroup, ListgroupItem, Select } from 'flowbite-svelte';
   import { onMount } from 'svelte';

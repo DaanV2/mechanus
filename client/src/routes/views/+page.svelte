@@ -1,11 +1,11 @@
 <script lang="ts">
-  import Page from '$lib/components/page.svelte';
-  import SimpleCard from '$lib/components/cards/simple.svelte';
-  import Fluid from '$lib/components/collections/fluid.svelte';
-  import Footer from '$lib/components/footer.svelte';
-  import NavBar from '$lib/components/nav-bar.svelte';
-  import { hasRole } from '$lib/authentication/roles';
-  import { userHandler, UserState } from '$lib/handlers/user';
+  import Page from '#lib/components/page.svelte';
+  import SimpleCard from '#lib/components/cards/simple.svelte';
+  import Fluid from '#lib/components/collections/fluid.svelte';
+  import Footer from '#lib/components/footer.svelte';
+  import NavBar from '#lib/components/nav-bar.svelte';
+  import { hasRole } from '#lib/authentication/roles.ts';
+  import { userHandler, UserState } from '#lib/handlers/user.ts';
   import { onMount } from 'svelte';
 
   let userData: UserState = $state(UserState.LOGGED_OUT);

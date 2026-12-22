@@ -1,19 +1,19 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
-  import SimpleCard from '$lib/components/cards/simple.svelte';
-  import Fluid from '$lib/components/collections/fluid.svelte';
-  import ErrorMessage from '$lib/components/error-message.svelte';
-  import type { MechanusError } from '$lib/components/errors';
-  import NavBar from '$lib/components/nav-bar.svelte';
-  import Adjustments from '$lib/components/scenes/adjustments.svelte';
-  import PackBadge from '$lib/components/scenes/pack-badge.svelte';
-  import { userHandler } from '$lib/handlers/user';
+  import SimpleCard from '#lib/components/cards/simple.svelte';
+  import Fluid from '#lib/components/collections/fluid.svelte';
+  import ErrorMessage from '#lib/components/error-message.svelte';
+  import type { MechanusError } from '#lib/components/errors.ts';
+  import NavBar from '#lib/components/nav-bar.svelte';
+  import Adjustments from '#lib/components/scenes/adjustments.svelte';
+  import PackBadge from '#lib/components/scenes/pack-badge.svelte';
+  import { userHandler } from '#lib/handlers/user.ts';
   import {
     createCampaignClient,
     createCharacterClient,
     createSceneClient,
     createUserClient
-  } from '$lib/stores/clients';
+  } from '#lib/stores/clients.ts';
   import {
     Badge,
     Button,

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { MIN_CORNERS, type FogTool } from '$lib/2d/fog-editor';
+  import { MIN_CORNERS, type FogTool } from '#lib/2d/fog-editor.ts';
   import type { Fog } from '../../../proto/screens/v1/state_pb';
 
   /** The GM's fog controls, drawn over the battle map. */

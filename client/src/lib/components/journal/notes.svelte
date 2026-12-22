@@ -1,6 +1,6 @@
 <script lang="ts">
-  import ActionButton from '$lib/components/buttons/action-button.svelte';
-  import { createJournalClient } from '$lib/stores/clients';
+  import ActionButton from '#lib/components/buttons/action-button.svelte';
+  import { createJournalClient } from '#lib/stores/clients.ts';
   import { Badge, Button, Checkbox, Textarea } from 'flowbite-svelte';
   import type { JournalEntry, JournalNote } from '../../../proto/campaigns/v1/journal_pb';
 

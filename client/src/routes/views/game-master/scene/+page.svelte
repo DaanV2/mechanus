@@ -1,15 +1,15 @@
 <!-- The scene editor: /views/game-master/scene edits `?id=<scene id>`, or creates a scene without it. -->
 <script lang="ts">
-  import { goto, replaceState } from '$app/navigation';
+  import { goto } from '$app/navigation';
   import { page } from '$app/state';
-  import ErrorMessage from '$lib/components/error-message.svelte';
-  import type { MechanusError } from '$lib/components/errors';
-  import NavBar from '$lib/components/nav-bar.svelte';
-  import Page from '$lib/components/page.svelte';
-  import Instructions from '$lib/components/scenes/editor/instructions.svelte';
-  import ScreenPreview from '$lib/components/scenes/editor/screen-preview.svelte';
-  import { userHandler } from '$lib/handlers/user';
-  import { createAuthoringClient } from '$lib/stores/clients';
+  import ErrorMessage from '#lib/components/error-message.svelte';
+  import type { MechanusError } from '#lib/components/errors.ts';
+  import NavBar from '#lib/components/nav-bar.svelte';
+  import Page from '#lib/components/page.svelte';
+  import Instructions from '#lib/components/scenes/editor/instructions.svelte';
+  import ScreenPreview from '#lib/components/scenes/editor/screen-preview.svelte';
+  import { userHandler } from '#lib/handlers/user.ts';
+  import { createAuthoringClient } from '#lib/stores/clients.ts';
   import { create } from '@bufbuild/protobuf';
   import { ConnectError } from '@connectrpc/connect';
   import { Button, Checkbox, Heading, Input, Label, Select } from 'flowbite-svelte';
@@ -93,7 +93,7 @@
       revision = resp.revision;
       saved = true;
       // Reloading the page edits the file that now exists
-      replaceState(`?id=${encodeURIComponent(config?.id ?? '')}`, {});
+      await goto(`?id=${encodeURIComponent(config?.id ?? '')}`, { shallow: true, replace: true });
     });
   }
 

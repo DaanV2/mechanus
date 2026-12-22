@@ -1,4 +1,4 @@
-import { server_grpc_url } from '$lib/config';
+import { server_grpc_url } from '#lib/config/index.ts';
 import { Code, ConnectError } from '@connectrpc/connect';
 import { createConnectTransport } from '@connectrpc/connect-web';
 import { createLoginClient } from '../api/users_v1';

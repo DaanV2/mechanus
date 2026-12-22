@@ -1,7 +1,7 @@
 // Settings shared by the build config and the pages.
 //
 // They come from the environment of the build (`BASE_PATH`, `REPO_URL`, ...). Plain JS:
-// svelte.config.js and the remark plugin import it in Node, where it reads the environment.
+// vite.config.ts and the remark plugin import it in Node, where it reads the environment.
 // vite.config.ts inlines the same object as `__SITE__`, which is what the pages use, as a
 // browser has no `process.env`.
 

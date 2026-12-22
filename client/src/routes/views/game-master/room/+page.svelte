@@ -1,12 +1,12 @@
 <!-- The room editor: the devices of the room file and which targets they serve. -->
 <script lang="ts">
   import { goto } from '$app/navigation';
-  import ErrorMessage from '$lib/components/error-message.svelte';
-  import type { MechanusError } from '$lib/components/errors';
-  import NavBar from '$lib/components/nav-bar.svelte';
-  import Page from '$lib/components/page.svelte';
-  import { userHandler } from '$lib/handlers/user';
-  import { createAuthoringClient } from '$lib/stores/clients';
+  import ErrorMessage from '#lib/components/error-message.svelte';
+  import type { MechanusError } from '#lib/components/errors.ts';
+  import NavBar from '#lib/components/nav-bar.svelte';
+  import Page from '#lib/components/page.svelte';
+  import { userHandler } from '#lib/handlers/user.ts';
+  import { createAuthoringClient } from '#lib/stores/clients.ts';
   import { create } from '@bufbuild/protobuf';
   import { ConnectError } from '@connectrpc/connect';
   import { Button, Checkbox, Heading, Input, Label, Select, Textarea } from 'flowbite-svelte';

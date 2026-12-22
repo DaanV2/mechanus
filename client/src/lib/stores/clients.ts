@@ -1,10 +1,10 @@
-import * as assets from '$lib/api/assets_v1';
-import * as campaigns from '$lib/api/campaigns_v1';
-import * as devices from '$lib/api/devices_v1';
-import * as scenes from '$lib/api/scenes_v1';
-import * as tokens from '$lib/api/tokens_v1';
-import { createClient } from '$lib/api/client';
-import * as users from '$lib/api/users_v1';
+import * as assets from '#lib/api/assets_v1.ts';
+import * as campaigns from '#lib/api/campaigns_v1.ts';
+import * as devices from '#lib/api/devices_v1.ts';
+import * as scenes from '#lib/api/scenes_v1.ts';
+import * as tokens from '#lib/api/tokens_v1.ts';
+import { createClient } from '#lib/api/client.ts';
+import * as users from '#lib/api/users_v1.ts';
 import type { Transport } from '@connectrpc/connect';
 
 let trans: Transport | undefined = undefined;

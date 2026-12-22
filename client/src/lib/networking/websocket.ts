@@ -1,6 +1,6 @@
-import { server_websocket_url } from '$lib/config';
-import { Session } from '$lib/authentication/session';
-import { DeviceCredentials } from '$lib/devices/credentials';
+import { server_websocket_url } from '#lib/config/index.ts';
+import { Session } from '#lib/authentication/session.ts';
+import { DeviceCredentials } from '#lib/devices/credentials.ts';
 import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
 import {
   ClientMessageSchema,

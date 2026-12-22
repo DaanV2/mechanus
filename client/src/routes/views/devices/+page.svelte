@@ -1,15 +1,15 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
-  import type { FogTool } from '$lib/2d/fog-editor';
-  import { ScreenRenderer, type MapTool } from '$lib/2d/screen-renderer';
-  import MapTools from '$lib/components/scenes/map-tools.svelte';
-  import FogTools from '$lib/components/scenes/fog-tools.svelte';
-  import { Session } from '$lib/authentication/session';
-  import { DeviceCredentials } from '$lib/devices/credentials';
-  import { deviceId, randomId, type HardwareType } from '$lib/devices/identity';
-  import { userHandler } from '$lib/handlers/user';
-  import { WebsocketHandler } from '$lib/networking/websocket';
+  import type { FogTool } from '#lib/2d/fog-editor.ts';
+  import { ScreenRenderer, type MapTool } from '#lib/2d/screen-renderer.ts';
+  import MapTools from '#lib/components/scenes/map-tools.svelte';
+  import FogTools from '#lib/components/scenes/fog-tools.svelte';
+  import { Session } from '#lib/authentication/session.ts';
+  import { DeviceCredentials } from '#lib/devices/credentials.ts';
+  import { deviceId, randomId, type HardwareType } from '#lib/devices/identity.ts';
+  import { userHandler } from '#lib/handlers/user.ts';
+  import { WebsocketHandler } from '#lib/networking/websocket.ts';
   import { create } from '@bufbuild/protobuf';
   import { onMount } from 'svelte';
   import {

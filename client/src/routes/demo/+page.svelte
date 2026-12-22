@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Page from '$lib/components/page.svelte';
-  import Footer from '$lib/components/footer.svelte';
-  import NavBar from '$lib/components/nav-bar.svelte';
+  import Page from '#lib/components/page.svelte';
+  import Footer from '#lib/components/footer.svelte';
+  import NavBar from '#lib/components/nav-bar.svelte';
   import { Heading } from 'flowbite-svelte';
   import Simple from '../../lib/components/cards/simple.svelte';
   import Fluid from '../../lib/components/collections/fluid.svelte';

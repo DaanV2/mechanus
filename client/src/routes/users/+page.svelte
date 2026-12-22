@@ -1,13 +1,13 @@
 <script lang="ts">
-  import Page from '$lib/components/page.svelte';
-  import ActionButton from '$lib/components/buttons/action-button.svelte';
+  import Page from '#lib/components/page.svelte';
+  import ActionButton from '#lib/components/buttons/action-button.svelte';
   import { goto } from '$app/navigation';
-  import ErrorMessage from '$lib/components/error-message.svelte';
-  import type { MechanusError } from '$lib/components/errors';
-  import Footer from '$lib/components/footer.svelte';
-  import NavBar from '$lib/components/nav-bar.svelte';
-  import { ROLES } from '$lib/authentication/roles';
-  import { userHandler } from '$lib/handlers/user';
+  import ErrorMessage from '#lib/components/error-message.svelte';
+  import type { MechanusError } from '#lib/components/errors.ts';
+  import Footer from '#lib/components/footer.svelte';
+  import NavBar from '#lib/components/nav-bar.svelte';
+  import { ROLES } from '#lib/authentication/roles.ts';
+  import { userHandler } from '#lib/handlers/user.ts';
   import {
     Button,
     Checkbox,

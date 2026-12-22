@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { MapTool } from '$lib/2d/screen-renderer';
+  import type { MapTool } from '#lib/2d/screen-renderer.ts';
 
   /** The tools to point things out on a battle map, drawn over it. */
   let {
