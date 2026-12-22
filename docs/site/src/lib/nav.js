@@ -67,6 +67,7 @@ export const sections = [
         slug: 'scene-files',
         source: 'configuration/scene-files.md'
       },
+      { title: 'Content packs', slug: 'content-packs', source: 'configuration/content-packs.md' },
       { title: 'Integrations', slug: 'integrations', source: 'configuration/integrations.md' },
       { title: 'Database', slug: 'database', source: 'configuration/database.md' }
     ]
