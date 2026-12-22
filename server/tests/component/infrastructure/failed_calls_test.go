@@ -9,6 +9,7 @@ import (
 	. "github.com/onsi/gomega"
 
 	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
@@ -42,7 +43,7 @@ var _ = Describe("Logging a failed scene call", func() {
 		_, err = service.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 		handler = grpc.NewSceneServiceHandler(service, brokenStatuses{}, configStore,
-			application.NewCharacterService(repositories.NewCharacterRepository(db)), application.NewUserService(repositories.NewUserRepository(db)), application.NewCampaignService(repositories.NewCampaignRepository(db)))
+			application.NewCharacterService(repositories.NewCharacterRepository(db)), application.NewUserService(repositories.NewUserRepository(db)), campaigns.NewService(repositories.NewCampaignRepository(db)))
 		asUser = withUser(util_test.CreateGM())
 	})
 
@@ -113,7 +114,7 @@ var _ = Describe("Logging a failed campaign call", func() {
 		db := util_test.CreateDatabase(setupCtx)
 		users := repositories.NewUserRepository(db)
 		handler = grpc.NewCampaignServiceHandler(
-			application.NewCampaignService(repositories.NewCampaignRepository(db)),
+			campaigns.NewService(repositories.NewCampaignRepository(db)),
 			application.NewUserService(users),
 		)
 		user := util_test.CreateUser()

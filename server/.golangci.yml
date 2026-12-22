@@ -105,6 +105,11 @@ linters:
         - weakCond
         - whyNoLint
         - yodaStyleExpr
+    funcorder:
+      constructor: true
+      struct-method: true
+      alphabetical: true
+      function: true
   exclusions:
     rules:
       - path: "_test\\.go"

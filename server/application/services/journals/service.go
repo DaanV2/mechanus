@@ -1,4 +1,4 @@
-package application
+package journals
 
 import (
 	"context"
@@ -10,27 +10,35 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
 )
 
-// JournalListener is told when the entries of a campaign's journal changed.
-type JournalListener interface {
+// Listener is told when the entries of a campaign's journal changed.
+type Listener interface {
 	JournalChanged(ctx context.Context, campaignID string)
 }
 
-// JournalService manages the journals of the campaigns.
-type JournalService struct {
-	repo     *repositories.JournalRepository
-	users    *repositories.UserRepository
-	listener JournalListener
+// Reader reads what info boards may show of a campaign's journal.
+type Reader interface {
+	// VisibleEntries returns the entries of a campaign that are not hidden, oldest first. None for a campaign
+	// that doesn't exist.
+	VisibleEntries(ctx context.Context, campaignID string) ([]scenes.JournalEntry, error)
 }
 
-var _ JournalReader = &JournalService{}
+// Service manages the journals of the campaigns.
+type Service struct {
+	repo     *repositories.JournalRepository
+	users    *repositories.UserRepository
+	listener Listener
+}
+
+var _ Reader = &Service{}
 
 // SetListener registers who is told about changed entries, to call before the service is used.
-func (s *JournalService) SetListener(listener JournalListener) {
+// Deprecated
+func (s *Service) SetListener(listener Listener) {
 	s.listener = listener
 }
 
-// VisibleEntries implements [JournalReader].
-func (s *JournalService) VisibleEntries(ctx context.Context, campaignID string) ([]scenes.JournalEntry, error) {
+// VisibleEntries implements [Reader].
+func (s *Service) VisibleEntries(ctx context.Context, campaignID string) ([]scenes.JournalEntry, error) {
 	entries, err := s.repo.ListVisibleEntries(ctx, campaignID)
 	if err != nil {
 		return nil, err
@@ -45,7 +53,7 @@ func (s *JournalService) VisibleEntries(ctx context.Context, campaignID string) 
 }
 
 // changed tells the listener when a change of an entry succeeded, and returns its error.
-func (s *JournalService) changed(ctx context.Context, campaignID string, err error) error {
+func (s *Service) changed(ctx context.Context, campaignID string, err error) error {
 	if err == nil && s.listener != nil {
 		s.listener.JournalChanged(ctx, campaignID)
 	}
@@ -53,9 +61,9 @@ func (s *JournalService) changed(ctx context.Context, campaignID string, err err
 	return err
 }
 
-// NewJournalService creates a new JournalService.
-func NewJournalService(repo *repositories.JournalRepository, users *repositories.UserRepository) *JournalService {
-	return &JournalService{repo: repo, users: users}
+// NewService creates a new Service.
+func NewService(repo *repositories.JournalRepository, users *repositories.UserRepository) *Service {
+	return &Service{repo: repo, users: users}
 }
 
 // Journal is the content of a campaign's journal.
@@ -66,7 +74,7 @@ type Journal struct {
 }
 
 // Get returns the whole journal of a campaign, what of it a user may see is up to the caller.
-func (s *JournalService) Get(ctx context.Context, campaignID string) (*Journal, error) {
+func (s *Service) Get(ctx context.Context, campaignID string) (*Journal, error) {
 	entries, err := s.repo.ListEntries(ctx, campaignID)
 	if err != nil {
 		return nil, fmt.Errorf("listing entries: %w", err)
@@ -98,56 +106,56 @@ func (s *JournalService) Get(ctx context.Context, campaignID string) (*Journal, 
 }
 
 // Entry returns the entry, the error of an unknown one is the not found of the database.
-func (s *JournalService) Entry(ctx context.Context, id string) (*models.JournalEntry, error) {
+func (s *Service) Entry(ctx context.Context, id string) (*models.JournalEntry, error) {
 	return s.repo.GetEntry(ctx, id)
 }
 
 // Notes returns the notes of an entry, oldest first.
-func (s *JournalService) Notes(ctx context.Context, entryID string) ([]*models.JournalNote, error) {
+func (s *Service) Notes(ctx context.Context, entryID string) ([]*models.JournalNote, error) {
 	return s.repo.ListNotes(ctx, []string{entryID})
 }
 
 // AuthorNames returns the names of the users by their ID.
-func (s *JournalService) AuthorNames(ctx context.Context, ids []string) (map[string]string, error) {
+func (s *Service) AuthorNames(ctx context.Context, ids []string) (map[string]string, error) {
 	return s.users.Names(ctx, ids)
 }
 
 // CreateEntry stores a new entry.
-func (s *JournalService) CreateEntry(ctx context.Context, entry *models.JournalEntry) error {
+func (s *Service) CreateEntry(ctx context.Context, entry *models.JournalEntry) error {
 	return s.changed(ctx, entry.CampaignID, s.repo.CreateEntry(ctx, entry))
 }
 
 // UpdateEntry saves the title, text and image of an entry.
-func (s *JournalService) UpdateEntry(ctx context.Context, entry *models.JournalEntry) error {
+func (s *Service) UpdateEntry(ctx context.Context, entry *models.JournalEntry) error {
 	return s.changed(ctx, entry.CampaignID, s.repo.UpdateEntry(ctx, entry))
 }
 
 // SetEntryHidden hides or unhides an entry.
-func (s *JournalService) SetEntryHidden(ctx context.Context, entry *models.JournalEntry, hidden bool) error {
+func (s *Service) SetEntryHidden(ctx context.Context, entry *models.JournalEntry, hidden bool) error {
 	return s.changed(ctx, entry.CampaignID, s.repo.SetEntryHidden(ctx, entry.ID, hidden))
 }
 
 // DeleteEntry removes an entry and its notes.
-func (s *JournalService) DeleteEntry(ctx context.Context, entry *models.JournalEntry) error {
+func (s *Service) DeleteEntry(ctx context.Context, entry *models.JournalEntry) error {
 	return s.changed(ctx, entry.CampaignID, s.repo.DeleteEntry(ctx, entry.ID))
 }
 
 // Note returns the note, the error of an unknown one is the not found of the database.
-func (s *JournalService) Note(ctx context.Context, id string) (*models.JournalNote, error) {
+func (s *Service) Note(ctx context.Context, id string) (*models.JournalNote, error) {
 	return s.repo.GetNote(ctx, id)
 }
 
 // CreateNote stores a new note.
-func (s *JournalService) CreateNote(ctx context.Context, note *models.JournalNote) error {
+func (s *Service) CreateNote(ctx context.Context, note *models.JournalNote) error {
 	return s.repo.CreateNote(ctx, note)
 }
 
 // UpdateNote saves the text of a note and whether it is shared.
-func (s *JournalService) UpdateNote(ctx context.Context, note *models.JournalNote) error {
+func (s *Service) UpdateNote(ctx context.Context, note *models.JournalNote) error {
 	return s.repo.UpdateNote(ctx, note)
 }
 
 // DeleteNote removes a note.
-func (s *JournalService) DeleteNote(ctx context.Context, id string) error {
+func (s *Service) DeleteNote(ctx context.Context, id string) error {
 	return s.repo.DeleteNote(ctx, id)
 }

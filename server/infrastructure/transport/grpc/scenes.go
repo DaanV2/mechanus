@@ -8,6 +8,7 @@ import (
 
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/resources"
@@ -49,18 +50,18 @@ type SceneServiceHandler struct {
 	configErrors ConfigErrors
 	characters   *application.CharacterService
 	users        *application.UserService
-	campaigns    *application.CampaignService
+	campaigns    *campaigns.Service
 }
 
 // NewSceneServiceHandler creates a new SceneServiceHandler.
-func NewSceneServiceHandler(sceneService *application.SceneService, deviceStatuses DeviceStatuses, configErrors ConfigErrors, characters *application.CharacterService, users *application.UserService, campaigns *application.CampaignService) *SceneServiceHandler {
+func NewSceneServiceHandler(sceneService *application.SceneService, deviceStatuses DeviceStatuses, configErrors ConfigErrors, characters *application.CharacterService, users *application.UserService, camps *campaigns.Service) *SceneServiceHandler {
 	return &SceneServiceHandler{
 		scenes:       sceneService,
 		devices:      deviceStatuses,
 		configErrors: configErrors,
 		characters:   characters,
 		users:        users,
-		campaigns:    campaigns,
+		campaigns:    camps,
 	}
 }
 

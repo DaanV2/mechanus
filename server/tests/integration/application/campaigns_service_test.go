@@ -1,7 +1,7 @@
 package application_test
 
 import (
-	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
@@ -14,7 +14,7 @@ var _ = Describe("Campaign Service", func() {
 
 	var (
 		db       *persistence.DB
-		service  *application.CampaignService
+		service  *campaigns.Service
 		repo     *repositories.CampaignRepository
 		userRepo *repositories.UserRepository
 	)
@@ -23,7 +23,7 @@ var _ = Describe("Campaign Service", func() {
 		db = util_test.CreateIntegrationDatabase(setupCtx)
 		repo = repositories.NewCampaignRepository(db)
 		userRepo = repositories.NewUserRepository(db)
-		service = application.NewCampaignService(repo)
+		service = campaigns.NewService(repo)
 	})
 
 	Context("Get", func() {
@@ -226,7 +226,7 @@ var _ = Describe("Campaign Service", func() {
 			campaign := &models.Campaign{Name: "Fellowship"}
 			Expect(service.CreateWithUser(ctx, campaign, owner)).To(Succeed())
 
-			Expect(service.RemoveUser(ctx, campaign, owner)).To(MatchError(application.ErrCannotRemoveOwner))
+			Expect(service.RemoveUser(ctx, campaign, owner)).To(MatchError(campaigns.ErrCannotRemoveOwner))
 
 			c, err := service.Get(ctx, campaign.ID)
 			Expect(err).ToNot(HaveOccurred())
@@ -242,9 +242,9 @@ func createUser(ctx SpecContext, repo *repositories.UserRepository) *models.User
 	return user
 }
 
-func campaignIDs(campaigns []*models.Campaign) []string {
-	ids := make([]string, 0, len(campaigns))
-	for _, c := range campaigns {
+func campaignIDs(camps []*models.Campaign) []string {
+	ids := make([]string, 0, len(camps))
+	for _, c := range camps {
 		ids = append(ids, c.ID)
 	}
 

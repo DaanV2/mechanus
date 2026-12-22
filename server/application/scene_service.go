@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/DaanV2/mechanus/server/application/services/journals"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
@@ -118,7 +119,7 @@ type SceneService struct {
 	active     *scenes.Scene
 	listeners  []SceneListener
 	battleMaps map[string]BattleMapDriver
-	journal    JournalReader
+	journal    journals.Reader
 	board      []scenes.JournalEntry // What the info boards of the active scene show of the journal
 	rulers     RulerReader
 	ruler      scenes.Ruler // How the campaign being played measures distance

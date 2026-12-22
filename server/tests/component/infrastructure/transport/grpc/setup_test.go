@@ -8,6 +8,7 @@ import (
 	. "github.com/onsi/gomega"
 
 	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
@@ -22,7 +23,7 @@ type authEnv struct {
 	users     *application.UserService
 	jtis      *authentication.JTIService
 	jwts      *authentication.JWTService
-	campaigns *application.CampaignService
+	campaigns *campaigns.Service
 }
 
 func newAuthEnv(ctx context.Context) *authEnv {
@@ -38,7 +39,7 @@ func newAuthEnv(ctx context.Context) *authEnv {
 		users:     application.NewUserService(repositories.NewUserRepository(db)),
 		jtis:      jtis,
 		jwts:      authentication.NewJWTService(jtis, keys),
-		campaigns: application.NewCampaignService(repositories.NewCampaignRepository(db)),
+		campaigns: campaigns.NewService(repositories.NewCampaignRepository(db)),
 	}
 }
 

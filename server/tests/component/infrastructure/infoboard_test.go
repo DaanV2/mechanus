@@ -10,6 +10,8 @@ import (
 	. "github.com/onsi/gomega"
 
 	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	"github.com/DaanV2/mechanus/server/application/services/journals"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/engine/screens"
@@ -27,7 +29,7 @@ import (
 
 // flakyJournal fails to read the journal while broken.
 type flakyJournal struct {
-	application.JournalReader
+	journals.Reader
 	broken bool
 }
 
@@ -36,7 +38,7 @@ func (j *flakyJournal) VisibleEntries(ctx context.Context, campaignID string) ([
 		return nil, errors.New("database is gone")
 	}
 
-	return j.JournalReader.VisibleEntries(ctx, campaignID)
+	return j.Reader.VisibleEntries(ctx, campaignID)
 }
 
 // countingDriver counts the instructions a screen driver is given.
@@ -61,7 +63,7 @@ var _ = Describe("Info board", func() {
 		journal         *flakyJournal
 		driver          *countingDriver
 		files           fstest.MapFS
-		campaigns       *application.CampaignService
+		camps           *campaigns.Service
 		campaign, other *models.Campaign
 		asGM, asPlayer  func(context.Context) context.Context
 	)
@@ -69,14 +71,14 @@ var _ = Describe("Info board", func() {
 	BeforeEach(func(ctx SpecContext) {
 		db := util_test.CreateDatabase(ctx)
 		userRepo := repositories.NewUserRepository(db)
-		campaigns = application.NewCampaignService(repositories.NewCampaignRepository(db))
+		camps = campaigns.NewService(repositories.NewCampaignRepository(db))
 		gm, player := util_test.CreateGM(), util_test.CreateUser()
 		for _, u := range []*models.User{gm, player} {
 			Expect(userRepo.Create(ctx, u)).To(Succeed())
 		}
 		campaign, other = &models.Campaign{Name: "Fellowship"}, &models.Campaign{Name: "Other"}
-		Expect(campaigns.CreateWithUser(ctx, campaign, player)).To(Succeed())
-		Expect(campaigns.CreateWithUser(ctx, other, player)).To(Succeed())
+		Expect(camps.CreateWithUser(ctx, campaign, player)).To(Succeed())
+		Expect(camps.CreateWithUser(ctx, other, player)).To(Succeed())
 		asGM, asPlayer = withUser(gm), withUser(player)
 
 		board := func(view scenes.ViewKind) scenes.Instructions {
@@ -103,19 +105,19 @@ var _ = Describe("Info board", func() {
 		driver = &countingDriver{Driver: screen.NewDriver(screenManager, assetStore)}
 		sceneService := application.NewSceneService(configStore, stateStore, configStore, driver)
 
-		journalService := application.NewJournalService(repositories.NewJournalRepository(db), repositories.NewUserRepository(db))
-		journal = &flakyJournal{JournalReader: journalService}
+		journalService := journals.NewService(repositories.NewJournalRepository(db), repositories.NewUserRepository(db))
+		journal = &flakyJournal{Reader: journalService}
 		sceneService.SetJournal(journal)
 		journalService.SetListener(sceneService)
-		campaigns.SetJournalListener(sceneService)
-		campaigns.OnDelete(sceneService.CampaignDeleted)
+		camps.SetJournalListener(sceneService)
+		camps.OnDelete(sceneService.CampaignDeleted)
 		_, err = sceneService.SwitchCampaign(ctx, campaign.ID)
 		Expect(err).ToNot(HaveOccurred())
 
 		sceneHandler = grpc.NewSceneServiceHandler(sceneService, application.NewDeviceMonitor(configStore, 0), configStore,
-			application.NewCharacterService(repositories.NewCharacterRepository(db)), application.NewUserService(userRepo), campaigns)
+			application.NewCharacterService(repositories.NewCharacterRepository(db)), application.NewUserService(userRepo), camps)
 		journalHandler = grpc.NewJournalServiceHandler(journalService,
-			grpc.NewCampaignServiceHandler(campaigns, application.NewUserService(userRepo)), assetStore)
+			grpc.NewCampaignServiceHandler(camps, application.NewUserService(userRepo)), assetStore)
 	})
 
 	entryIn := func(ctx context.Context, campaignID, title string, hidden bool) string {
@@ -280,7 +282,7 @@ var _ = Describe("Info board", func() {
 	It("empties a board that is showing when its campaign is deleted", func(ctx SpecContext) {
 		entry(ctx, "Quest", false)
 		activate(ctx)
-		Expect(campaigns.Delete(ctx, campaign.ID)).To(Succeed())
+		Expect(camps.Delete(ctx, campaign.ID)).To(Succeed())
 
 		Expect(titles()).To(BeEmpty())
 	})

@@ -11,6 +11,7 @@ import (
 	. "github.com/onsi/gomega"
 
 	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
@@ -24,7 +25,7 @@ var _ = Describe("CharacterServiceHandler", func() {
 	var (
 		images                                 *assets.Manager
 		handler                                *grpc.CharacterServiceHandler
-		campaigns                              *application.CampaignService
+		camps                                  *campaigns.Service
 		alice, bob, gm, outsider               *models.User
 		campaign                               *models.Campaign
 		asAlice, asBob, asGM, asSomeoneOutside func(context.Context) context.Context
@@ -33,7 +34,7 @@ var _ = Describe("CharacterServiceHandler", func() {
 	BeforeEach(func(ctx SpecContext) {
 		db := util_test.CreateDatabase(ctx)
 		userRepo := repositories.NewUserRepository(db)
-		campaigns = application.NewCampaignService(repositories.NewCampaignRepository(db))
+		camps = campaigns.NewService(repositories.NewCampaignRepository(db))
 		dir := GinkgoT().TempDir()
 		for _, file := range []string{"shared/druid.png", "shared/bear.png", "packs/caves/shared/bat.png", "shared/note.txt", "scenes/cave/secret.png"} {
 			util_test.WriteRawFile(dir, file, "content")
@@ -42,7 +43,7 @@ var _ = Describe("CharacterServiceHandler", func() {
 		images = assets.NewManager(dir, store, nil, 1024)
 		handler = grpc.NewCharacterServiceHandler(
 			application.NewCharacterService(repositories.NewCharacterRepository(db)),
-			grpc.NewCampaignServiceHandler(campaigns, application.NewUserService(userRepo)),
+			grpc.NewCampaignServiceHandler(camps, application.NewUserService(userRepo)),
 			store,
 			images,
 		)
@@ -52,8 +53,8 @@ var _ = Describe("CharacterServiceHandler", func() {
 			Expect(userRepo.Create(ctx, u)).To(Succeed())
 		}
 		campaign = &models.Campaign{Name: "Fellowship"}
-		Expect(campaigns.CreateWithUser(ctx, campaign, alice)).To(Succeed())
-		Expect(campaigns.AddUsers(ctx, campaign, bob)).To(Succeed())
+		Expect(camps.CreateWithUser(ctx, campaign, alice)).To(Succeed())
+		Expect(camps.AddUsers(ctx, campaign, bob)).To(Succeed())
 
 		asAlice, asBob, asGM, asSomeoneOutside = withUser(alice), withUser(bob), withUser(gm), withUser(outsider)
 	})
@@ -133,7 +134,7 @@ var _ = Describe("CharacterServiceHandler", func() {
 		_, err = list(asAlice(ctx), "")
 		Expect(connect.CodeOf(err)).To(Equal(connect.CodePermissionDenied))
 
-		Expect(campaigns.Delete(ctx, campaign.ID)).To(Succeed())
+		Expect(camps.Delete(ctx, campaign.ID)).To(Succeed())
 		Expect(list(asGM(ctx), "")).To(BeEmpty(), "characters of deleted campaigns are left out")
 	})
 

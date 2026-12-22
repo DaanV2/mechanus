@@ -6,6 +6,7 @@ import (
 
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/engine/screens"
@@ -67,7 +68,7 @@ var _ = Describe("SceneServiceHandler", func() {
 		characters := application.NewCharacterService(repositories.NewCharacterRepository(db))
 		_, err = sceneService.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
-		handler = grpc.NewSceneServiceHandler(sceneService, monitor, configStore, characters, application.NewUserService(repositories.NewUserRepository(db)), application.NewCampaignService(repositories.NewCampaignRepository(db)))
+		handler = grpc.NewSceneServiceHandler(sceneService, monitor, configStore, characters, application.NewUserService(repositories.NewUserRepository(db)), campaigns.NewService(repositories.NewCampaignRepository(db)))
 		userContext = withUser(util_test.CreateGM())
 	})
 
@@ -330,7 +331,7 @@ presets:
 		_, err = sceneService.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 		handler = grpc.NewSceneServiceHandler(sceneService, monitor, configStore,
-			application.NewCharacterService(repositories.NewCharacterRepository(db)), application.NewUserService(repositories.NewUserRepository(db)), application.NewCampaignService(repositories.NewCampaignRepository(db)))
+			application.NewCharacterService(repositories.NewCharacterRepository(db)), application.NewUserService(repositories.NewUserRepository(db)), campaigns.NewService(repositories.NewCampaignRepository(db)))
 		userContext = withUser(util_test.CreateGM())
 	})
 

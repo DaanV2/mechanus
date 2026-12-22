@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"connectrpc.com/connect"
-	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/engine/screens/state"
@@ -225,7 +225,7 @@ func (c *CampaignServiceHandler) removePlayer(ctx context.Context, campaign *mod
 	logger := CampaignLogger.From(ctx, "campaignId", campaign.ID, "playerId", user.ID)
 
 	if err := c.campaigns.RemoveUser(ctx, campaign, user); err != nil {
-		if errors.Is(err, application.ErrCannotRemoveOwner) {
+		if errors.Is(err, campaigns.ErrCannotRemoveOwner) {
 			return nil, connect.NewError(connect.CodeFailedPrecondition, err)
 		}
 		logger.Error("error during removal of player", "error", err)

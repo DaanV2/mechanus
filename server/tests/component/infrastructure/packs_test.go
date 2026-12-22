@@ -7,6 +7,7 @@ import (
 
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
@@ -38,7 +39,7 @@ var _ = Describe("content packs", func() {
 		handler = grpc.NewSceneServiceHandler(sceneService, monitor, store,
 			application.NewCharacterService(repositories.NewCharacterRepository(db)),
 			application.NewUserService(repositories.NewUserRepository(db)),
-			application.NewCampaignService(repositories.NewCampaignRepository(db)))
+			campaigns.NewService(repositories.NewCampaignRepository(db)))
 		userContext = withUser(util_test.CreateGM())
 	})
 

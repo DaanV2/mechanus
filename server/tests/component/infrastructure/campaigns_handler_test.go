@@ -5,6 +5,7 @@ import (
 
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
@@ -32,7 +33,7 @@ var _ = Describe("CampaignServiceHandler", func() {
 		db := util_test.CreateDatabase(setupCtx)
 		userRepo = repositories.NewUserRepository(db)
 		handler = grpc.NewCampaignServiceHandler(
-			application.NewCampaignService(repositories.NewCampaignRepository(db)),
+			campaigns.NewService(repositories.NewCampaignRepository(db)),
 			application.NewUserService(userRepo),
 		)
 

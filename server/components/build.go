@@ -6,6 +6,8 @@ import (
 
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	"github.com/DaanV2/mechanus/server/application/services/journals"
 	"github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
@@ -67,9 +69,9 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	jwtService := authentication.NewJWTService(jtiService, keyManager).WithOptions(authCfg.JWT)
 	keyManager.WithRotation(authCfg.KeyRotation, jwtService.MaxTokenLifetime())
 	userService := application.NewUserService(userRepo)
-	campaignService := application.NewCampaignService(campaignRepo)
+	campaignService := campaigns.NewService(campaignRepo)
 	characterService := application.NewCharacterService(repositories.NewCharacterRepository(db))
-	journalService := application.NewJournalService(repositories.NewJournalRepository(db), userRepo)
+	journalService := journals.NewService(repositories.NewJournalRepository(db), userRepo)
 	inviteService := application.NewInviteService(repositories.NewInviteRepository(db), userService, campaignService, authCfg.InviteDuration)
 	screenManager := screens.NewScreenManager()
 	deviceService := application.NewDeviceService(repositories.NewDeviceRepository(db), jwtService, jtiService, screenManager)

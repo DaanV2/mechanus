@@ -3,7 +3,8 @@ package application_test
 import (
 	"time"
 
-	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	"github.com/DaanV2/mechanus/server/application/services/journals"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
@@ -14,14 +15,14 @@ import (
 
 var _ = Describe("Journal Service", func() {
 	var (
-		service   *application.JournalService
-		campaigns *application.CampaignService
+		service *journals.Service
+		camps   *campaigns.Service
 	)
 
 	BeforeEach(func(setupCtx SpecContext) {
 		db := util_test.CreateIntegrationDatabase(setupCtx)
-		service = application.NewJournalService(repositories.NewJournalRepository(db), repositories.NewUserRepository(db))
-		campaigns = application.NewCampaignService(repositories.NewCampaignRepository(db))
+		service = journals.NewService(repositories.NewJournalRepository(db), repositories.NewUserRepository(db))
+		camps = campaigns.NewService(repositories.NewCampaignRepository(db))
 	})
 
 	// The time is given, as two entries made right after each other can get the same one
@@ -35,8 +36,8 @@ var _ = Describe("Journal Service", func() {
 
 	It("reads what an info board may show of a campaign", func(ctx SpecContext) {
 		campaign, other := &models.Campaign{Name: "Fellowship"}, &models.Campaign{Name: "Other"}
-		Expect(campaigns.Create(ctx, campaign)).To(Succeed())
-		Expect(campaigns.Create(ctx, other)).To(Succeed())
+		Expect(camps.Create(ctx, campaign)).To(Succeed())
+		Expect(camps.Create(ctx, other)).To(Succeed())
 		add := func(campaignID, title string, age time.Duration, hidden bool) *models.JournalEntry {
 			entry := &models.JournalEntry{CampaignID: campaignID, Title: title, Hidden: hidden}
 			entry.CreatedAt = time.Now().Add(-age)
@@ -54,7 +55,7 @@ var _ = Describe("Journal Service", func() {
 		Expect(err).ToNot(HaveOccurred())
 		Expect(entries).To(HaveExactElements(HaveField("Title", "First"), HaveField("Title", "Second")))
 
-		Expect(campaigns.Delete(ctx, campaign.ID)).To(Succeed())
+		Expect(camps.Delete(ctx, campaign.ID)).To(Succeed())
 		Expect(service.VisibleEntries(ctx, campaign.ID)).To(BeEmpty())
 	})
 

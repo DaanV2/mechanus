@@ -7,6 +7,7 @@ import (
 	"maps"
 	"slices"
 
+	"github.com/DaanV2/mechanus/server/application/services/journals"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 	"go.opentelemetry.io/otel/trace"
@@ -16,13 +17,6 @@ import (
 // campaign being played. It doesn't tell a hidden entry from one that doesn't exist.
 var ErrHandoutNotFound = errors.New("no visible journal entry of the campaign being played with that id")
 
-// JournalReader reads what info boards may show of a campaign's journal.
-type JournalReader interface {
-	// VisibleEntries returns the entries of a campaign that are not hidden, oldest first. None for a campaign
-	// that doesn't exist.
-	VisibleEntries(ctx context.Context, campaignID string) ([]scenes.JournalEntry, error)
-}
-
 // ActiveInfoBoard is what the info boards of the active scene show.
 type ActiveInfoBoard struct {
 	CampaignID string
@@ -30,7 +24,7 @@ type ActiveInfoBoard struct {
 }
 
 // SetJournal registers where the content of info boards comes from. Without it they are empty.
-func (s *SceneService) SetJournal(journal JournalReader) {
+func (s *SceneService) SetJournal(journal journals.Reader) {
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
