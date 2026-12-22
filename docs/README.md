@@ -1,6 +1,7 @@
 # Documentation
 
 - [architecture](./architecture/README.md) — system design, layer overview, protocols
+- [journal](./journal.md) — the campaign journal: entries, notes and who sees them
 - [api/webserver](./api/webserver.md) — HTTP/ConnectRPC entry point
 - [api/websocket](./api/websocket.md) — screen WebSocket protocol reference
 - [configuration/battle-maps](./configuration/battle-maps.md)

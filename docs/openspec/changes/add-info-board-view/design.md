@@ -2,7 +2,7 @@
 
 ## Context
 
-`ViewInfoBoard` already exists in the engine and proto and the screen driver passes it on, but screens draw nothing. Its content is the campaign journal (`add-campaign-journal`).
+`ViewInfoBoard` already exists in the engine and proto and the screen driver passes it on, but screens draw nothing. Its content is the campaign journal (`campaign-journal` spec).
 
 ## Decisions
 

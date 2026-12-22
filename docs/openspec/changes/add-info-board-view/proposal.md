@@ -10,7 +10,7 @@ Milestone M3 (Live play on the battle map). A room screen should be able to show
 - A scene file can name the handout to show, and the GM can pick another one during play
 - The initiative order moves to `add-game-primitives`, which builds initiative tracking
 
-Depends on `add-campaign-journal`.
+Builds on the `campaign-journal` capability.
 
 ## Capabilities
 

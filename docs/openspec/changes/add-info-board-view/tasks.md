@@ -1,7 +1,5 @@
 # Tasks
 
-`add-campaign-journal` is done first.
-
 ## 1. Info board server
 
 - [ ] 1.1 Add the handout to the screen instruction, scene state and `screens/v1` screen state, filled from the journal without hidden entries; verify with tests
@@ -12,7 +10,7 @@
 ## 2. Info board client
 
 - [ ] 2.1 Draw the info board on screens; verify with a Playwright test
-- [ ] 2.2 Add "show on info board" and clear to the journal page; verify with a Playwright test
+- [ ] 2.2 Add "show on info board", clear and each entry's ID to the journal page; verify with a Playwright test
 - [ ] 2.3 Update docs/architecture/scenes.md and docs/configuration/scene-files.md
 - [ ] 2.4 Run `just client lint` and `npm run check` in client/ and fix every reported issue
 

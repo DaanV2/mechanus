@@ -1,0 +1,123 @@
+syntax = "proto3";
+package campaigns.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/DaanV2/mechanus/server/proto/campaigns/v1;campaignsv1";
+
+// The journal of a campaign: entries (quests, clues, handouts) with the notes of the players.
+// Hidden entries, and the private notes of others, are only ever sent to GMs.
+service JournalService {
+  // List the journal of a campaign as the caller may see it, only available to GMs and members of the campaign
+  rpc List(ListJournalRequest) returns (ListJournalResponse) {}
+  // Create an entry, requires the gm role
+  rpc CreateEntry(CreateJournalEntryRequest) returns (CreateJournalEntryResponse) {}
+  // Change the title, text and image of an entry, requires the gm role
+  rpc UpdateEntry(UpdateJournalEntryRequest) returns (UpdateJournalEntryResponse) {}
+  // Hide or unhide an entry, requires the gm role
+  rpc SetEntryHidden(SetJournalEntryHiddenRequest) returns (SetJournalEntryHiddenResponse) {}
+  // Delete an entry and its notes, requires the gm role
+  rpc DeleteEntry(DeleteJournalEntryRequest) returns (DeleteJournalEntryResponse) {}
+  // Add a note to an entry the caller can see
+  rpc CreateNote(CreateJournalNoteRequest) returns (CreateJournalNoteResponse) {}
+  // Change a note, only available to its author
+  rpc UpdateNote(UpdateJournalNoteRequest) returns (UpdateJournalNoteResponse) {}
+  // Delete a note, only available to its author and GMs
+  rpc DeleteNote(DeleteJournalNoteRequest) returns (DeleteJournalNoteResponse) {}
+}
+
+message ListJournalRequest {
+  string campaign_id = 1; // The campaign UUID
+}
+
+message ListJournalResponse {
+  repeated JournalEntry entries = 1; // Oldest first
+}
+
+message CreateJournalEntryRequest {
+  string campaign_id = 1; // The campaign UUID
+  string title = 2; // Cannot be empty
+  string text = 3; // Plain text
+  string image = 4; // Reference to a shared image asset, e.g. shared:/handouts/map.png, empty for none
+  bool hidden = 5; // Only GMs see a hidden entry
+}
+
+message CreateJournalEntryResponse {
+  JournalEntry entry = 1;
+}
+
+message UpdateJournalEntryRequest {
+  string id = 1; // The entry UUID
+  string title = 2; // Cannot be empty
+  string text = 3;
+  string image = 4; // Reference to a shared image asset, empty for none
+}
+
+message UpdateJournalEntryResponse {
+  JournalEntry entry = 1;
+}
+
+message SetJournalEntryHiddenRequest {
+  string id = 1; // The entry UUID
+  bool hidden = 2;
+}
+
+message SetJournalEntryHiddenResponse {
+  JournalEntry entry = 1;
+}
+
+message DeleteJournalEntryRequest {
+  string id = 1; // The entry UUID
+}
+
+message DeleteJournalEntryResponse {}
+
+message CreateJournalNoteRequest {
+  string entry_id = 1; // The entry UUID
+  string text = 2; // Cannot be empty
+  bool shared = 3; // A private note, the default, is only seen by its author and GMs
+}
+
+message CreateJournalNoteResponse {
+  JournalNote note = 1;
+}
+
+message UpdateJournalNoteRequest {
+  string id = 1; // The note UUID
+  string text = 2; // Cannot be empty
+  bool shared = 3;
+}
+
+message UpdateJournalNoteResponse {
+  JournalNote note = 1;
+}
+
+message DeleteJournalNoteRequest {
+  string id = 1; // The note UUID
+}
+
+message DeleteJournalNoteResponse {}
+
+message JournalEntry {
+  string id = 1; // The entry UUID
+  string campaign_id = 2;
+  string title = 3;
+  string text = 4;
+  string image = 5; // Reference to a shared image asset, empty for none
+  string image_url = 6; // Where to load the image from, relative to the server, empty when there is none to load
+  bool hidden = 7;
+  repeated JournalNote notes = 8; // The notes the caller may see, oldest first
+  google.protobuf.Timestamp created_at = 9;
+}
+
+message JournalNote {
+  string id = 1; // The note UUID
+  string entry_id = 2;
+  string author_id = 3;
+  string author_name = 4;
+  string text = 5;
+  bool shared = 6;
+  bool can_edit = 7; // Whenever the calling user may change the note
+  bool can_delete = 8; // Whenever the calling user may delete the note
+  google.protobuf.Timestamp created_at = 9;
+}

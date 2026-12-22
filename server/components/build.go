@@ -69,6 +69,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	userService := application.NewUserService(userRepo)
 	campaignService := application.NewCampaignService(campaignRepo)
 	characterService := application.NewCharacterService(repositories.NewCharacterRepository(db))
+	journalService := application.NewJournalService(repositories.NewJournalRepository(db))
 	inviteService := application.NewInviteService(repositories.NewInviteRepository(db), userService, campaignService, authCfg.InviteDuration)
 	screenManager := screens.NewScreenManager()
 	deviceService := application.NewDeviceService(repositories.NewDeviceRepository(db), jwtService, jtiService, screenManager)
@@ -128,6 +129,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		Asset:     grpc.NewAssetServiceHandler(assetManager),
 		Campaign:  campaignHandler,
 		Character: grpc.NewCharacterServiceHandler(characterService, campaignHandler),
+		Journal:   grpc.NewJournalServiceHandler(journalService, campaignHandler, assetStore),
 		Login:     grpc.NewLoginServiceHandler(userService, jwtService, jtiService),
 		Scene:     grpc.NewSceneServiceHandler(sceneService, deviceMonitor, sceneConfigs, characterService, userService),
 		User:      grpc.NewUserServiceHandler(userService, jtiService, grpc.UserServiceOptions{SignupEnabled: authCfg.SignupEnabled}),

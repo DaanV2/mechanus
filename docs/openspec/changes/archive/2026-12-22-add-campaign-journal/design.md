@@ -12,7 +12,7 @@ Campaigns, their members and characters are stored in the database and served by
 - A note is private (its author and GMs) or shared (every member who sees the entry). The author chooses, can change it later, and a new note starts private.
 - Only the author edits a note. The author and GMs can delete it.
 - Hidden entries are never sent to other members, including their notes and images. Unhiding brings the notes back.
-- Text is plain text, line breaks kept. No markdown or rich text.
+- Text is plain text, line breaks kept. No markdown or rich text. A title is at most 200 characters, an entry 20000, a note 5000.
 - An image is a reference to a shared asset, uploaded in the asset browser. Scene assets belong to one scene, the journal does not.
 - An entry is visible unless it is marked hidden. The create form has the flag, so a GM can prepare an entry out of sight.
 - The journal page reads the journal again every 10 seconds, like the device statuses; no push channel.

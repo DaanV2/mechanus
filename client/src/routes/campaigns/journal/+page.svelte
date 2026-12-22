@@ -1,0 +1,252 @@
+<script lang="ts">
+  import { goto } from '$app/navigation';
+  import { assetSource } from '$lib/api/assets_v1';
+  import ActionButton from '$lib/components/buttons/action-button.svelte';
+  import ErrorMessage from '$lib/components/error-message.svelte';
+  import type { MechanusError } from '$lib/components/errors';
+  import Footer from '$lib/components/footer.svelte';
+  import EntryForm, { type EntryDraft } from '$lib/components/journal/entry-form.svelte';
+  import { journalError } from '$lib/components/journal/errors';
+  import Notes from '$lib/components/journal/notes.svelte';
+  import NavBar from '$lib/components/nav-bar.svelte';
+  import Page from '$lib/components/page.svelte';
+  import { userHandler } from '$lib/handlers/user';
+  import {
+    createAssetClient,
+    createCampaignClient,
+    createJournalClient
+  } from '$lib/stores/clients';
+  import { Badge, Button, Heading, Modal } from 'flowbite-svelte';
+  import { onDestroy, onMount } from 'svelte';
+  import type { JournalEntry } from '../../../proto/campaigns/v1/journal_pb';
+
+  /** How often the journal is read again, so what the GM reveals shows up */
+  const REFRESH_MS = 10_000;
+
+  let campaignId = $state('');
+  let campaignName = $state('');
+  let entries = $state<JournalEntry[]>([]);
+  let loaded = $state(false);
+  let loadError = $state<MechanusError>(null);
+  let actionError = $state<MechanusError>(null);
+  let isGM = $state(false);
+  let canWrite = $state(false);
+
+  let images = $state<string[]>([]);
+  let adding = $state(false);
+  let editing = $state('');
+  let deleting = $state<JournalEntry | undefined>(undefined);
+  let deleteOpen = $state(false);
+
+  const empty: EntryDraft = { title: '', text: '', image: '', hidden: false };
+
+  // A read that was overtaken by a later one is dropped, it may be from before a change
+  let latestRead = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let gone = false;
+
+  async function load() {
+    const read = ++latestRead;
+    try {
+      const resp = await createJournalClient().list({ campaignId });
+      if (read !== latestRead) return;
+      entries = resp.entries;
+      loaded = true;
+      loadError = null;
+    } catch (err) {
+      if (read !== latestRead) return;
+      // What can't be read anymore, for example after being removed from the campaign, is taken away
+      entries = [];
+      loaded = false;
+      loadError = journalError(err);
+    }
+  }
+
+  async function refresh() {
+    await load();
+    if (!gone) timer = setTimeout(refresh, REFRESH_MS);
+  }
+
+  async function run(action: () => Promise<unknown>): Promise<boolean> {
+    actionError = null;
+    try {
+      await action();
+    } catch (err) {
+      actionError = journalError(err);
+      await load();
+
+      return false;
+    }
+    await load();
+
+    return true;
+  }
+
+  async function loadImages() {
+    try {
+      const resp = await createAssetClient().list({ sceneId: '' });
+      images = resp.assets.filter((a) => a.mediaType.startsWith('image/')).map((a) => a.reference);
+    } catch (err) {
+      actionError = journalError(err);
+    }
+  }
+
+  async function create(draft: EntryDraft) {
+    const saved = await run(() => createJournalClient().createEntry({ campaignId, ...draft }));
+    if (saved) adding = false;
+
+    return saved;
+  }
+
+  async function update(id: string, draft: EntryDraft) {
+    const { title, text, image } = draft;
+    const saved = await run(() => createJournalClient().updateEntry({ id, title, text, image }));
+    if (saved) editing = '';
+
+    return saved;
+  }
+
+  async function remove() {
+    const id = deleting?.id ?? '';
+    deleteOpen = false;
+    await run(() => createJournalClient().deleteEntry({ id }));
+  }
+
+  onMount(async () => {
+    const current = await userHandler.restore();
+    if (!current.loggedin) return goto('/users/login');
+    isGM = userHandler.isGM;
+    canWrite = isGM || current.data.user.roles.includes('user');
+
+    // The page is prerendered, so the id is read client side from the query string
+    campaignId = new URLSearchParams(window.location.search).get('id') ?? '';
+    if (campaignId === '') {
+      loadError = 'No campaign selected';
+      return;
+    }
+
+    try {
+      campaignName =
+        (await createCampaignClient().get({ id: campaignId })).campaign?.name ?? campaignName;
+    } catch (err) {
+      loadError = journalError(err);
+      return;
+    }
+    await refresh();
+  });
+
+  onDestroy(() => {
+    gone = true;
+    clearTimeout(timer);
+  });
+</script>
+
+<svelte:head>
+  <title>{campaignName ? `Journal - ${campaignName}` : 'Journal'}</title>
+</svelte:head>
+
+<NavBar />
+
+<Page>
+  <a href="/campaigns/view/?id={campaignId}" class="link mb-4 inline-block text-sm"
+    >&larr; Back to the campaign</a
+  >
+  <Heading tag="h2" class="text-ink dark:text-ink pb-3">Journal</Heading>
+  {#if campaignName}
+    <p class="text-muted pb-3">{campaignName}</p>
+  {/if}
+
+  <div class="space-y-6">
+    <ErrorMessage title="Journal" error={loadError} />
+    <ErrorMessage title="Journal" error={actionError} />
+
+    {#if isGM && loaded}
+      <section class="panel space-y-3">
+        {#if adding}
+          <EntryForm
+            label="New entry"
+            initial={empty}
+            {images}
+            askHidden
+            onsave={create}
+            oncancel={() => (adding = false)}
+          />
+        {:else}
+          <ActionButton intent="create" onclick={() => ((adding = true), loadImages())}
+            >New entry</ActionButton
+          >
+        {/if}
+      </section>
+    {/if}
+
+    {#each entries as entry (entry.id)}
+      <article class="panel space-y-3" aria-label={entry.title}>
+        {#if editing === entry.id}
+          <EntryForm
+            label="Edit entry"
+            initial={{ ...entry }}
+            {images}
+            onsave={(draft) => update(entry.id, draft)}
+            oncancel={() => (editing = '')}
+          />
+        {:else}
+          <div class="flex flex-wrap items-center gap-2">
+            <Heading tag="h3" class="text-ink dark:text-ink w-auto text-lg break-words"
+              >{entry.title}</Heading
+            >
+            {#if entry.hidden}
+              <Badge color="yellow">Hidden</Badge>
+            {/if}
+          </div>
+          {#if entry.imageUrl}
+            <img
+              class="max-h-96 max-w-full rounded-lg"
+              src={assetSource({ url: entry.imageUrl })}
+              alt={entry.title}
+            />
+          {/if}
+          {#if entry.text}
+            <p class="text-ink break-words whitespace-pre-line">{entry.text}</p>
+          {/if}
+          {#if isGM}
+            <div class="flex flex-wrap gap-2">
+              <Button
+                size="xs"
+                color="alternative"
+                onclick={() => ((editing = entry.id), loadImages())}>Edit entry</Button
+              >
+              <Button
+                size="xs"
+                color="alternative"
+                onclick={() =>
+                  run(() =>
+                    createJournalClient().setEntryHidden({ id: entry.id, hidden: !entry.hidden })
+                  )}>{entry.hidden ? 'Unhide' : 'Hide'}</Button
+              >
+              <ActionButton
+                intent="delete"
+                size="xs"
+                onclick={() => ((deleting = entry), (deleteOpen = true))}>Delete entry</ActionButton
+              >
+            </div>
+          {/if}
+        {/if}
+        <Notes {entry} {canWrite} {run} />
+      </article>
+    {:else}
+      {#if loaded}
+        <p class="text-muted">The journal is empty.</p>
+      {/if}
+    {/each}
+  </div>
+
+  <Modal title="Delete entry" bind:open={deleteOpen} size="sm">
+    <p>Delete <strong>{deleting?.title}</strong> and the notes on it?</p>
+    <div class="flex gap-2">
+      <ActionButton intent="delete" onclick={remove}>Delete</ActionButton>
+      <Button color="alternative" onclick={() => (deleteOpen = false)}>Cancel</Button>
+    </div>
+  </Modal>
+</Page>
+
+<Footer />
