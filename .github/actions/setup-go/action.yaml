@@ -1,0 +1,17 @@
+name: Setup Go
+description: Go at the version in server/go.mod, with the module and build cache. Check out the repository first.
+
+inputs:
+  cache:
+    description: Whether setup-go restores and saves its cache
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: ⚒️ Setup Golang
+      uses: actions/setup-go@v7
+      with:
+        go-version-file: ./server/go.mod
+        cache: ${{ inputs.cache }}
+        cache-dependency-path: ./server/go.sum

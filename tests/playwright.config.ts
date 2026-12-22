@@ -71,13 +71,11 @@ const config = defineConfig({
     {
       testMatch: ["devices/pixel/**", "general/**"],
       name: "Mobile Chrome",
-      dependencies: ["Desktop Chromium"],
       use: { ...devices["Pixel 5"] },
     },
     {
       testMatch: ["devices/iphone/**", "general/**"],
       name: "Mobile Safari",
-      dependencies: ["Desktop Webkit"],
       use: { ...devices["iPhone 12"] },
     },
   ],

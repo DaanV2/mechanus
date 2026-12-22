@@ -1,0 +1,25 @@
+name: 🔧 Workflows
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    name: 🔍 Actionlint
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📦 Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: ⚒️ Setup Golang
+        uses: ./.github/actions/setup-go
+        with:
+          cache: "false" # a short job must not save the cache the server jobs share
+
+      # Also runs shellcheck, which the runner has, on every `run:` script
+      - name: 🔍 Actionlint
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12

@@ -1,7 +1,13 @@
 name: 🗃️ Proto
+env:
+  FORCE_COLOR: true
+
 on:
   workflow_call:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   proto:
@@ -22,3 +28,18 @@ jobs:
           lint: true
           breaking: false
           push: false
+
+      - name: ⚒️ Setup Go
+        uses: ./.github/actions/setup-go
+        with:
+          cache: "false" # a short job must not save the cache the server jobs share
+
+      # buf.gen.yaml runs the Go plugins with `go tool`, at the versions in server/go.mod
+      - name: 🔎 Generated code is up to date
+        run: |
+          buf generate
+          git add --intent-to-add server/proto client/src/proto
+          git diff --exit-code -- server/proto client/src/proto || {
+            echo "::error::Generated code is out of date: run 'just proto' and commit the result"
+            exit 1
+          }

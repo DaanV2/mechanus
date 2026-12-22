@@ -7,7 +7,8 @@ const config = defineConfig({
   forbidOnly: CI,
   reporter: [['html', {}], ['list']],
   webServer: {
-    command: 'npm run build && npm run preview',
+    // CI builds in its own step
+    command: CI ? 'npm run preview' : 'npm run build && npm run preview',
     port: 4173
   },
   testDir: 'tests',
