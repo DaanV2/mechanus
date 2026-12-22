@@ -114,5 +114,4 @@ Changes that don't belong to a milestone yet.
 - [`update-vulnerable-dependencies`](./changes/update-vulnerable-dependencies/): open Dependabot alerts and pending `go fix` rewrites
 - [`unpin-otelhttp`](./changes/unpin-otelhttp/): `otelhttp` is held at 0.72.0, as newer versions record query strings in traces
 - [`move-screens-out-of-engine`](./changes/move-screens-out-of-engine/): the screen connections are transport code in the domain layer
-- [`decouple-application-from-persistence`](./changes/decouple-application-from-persistence/): services use ports instead of repositories, no GORM errors in handlers
 - [`move-rules-out-of-handlers`](./changes/move-rules-out-of-handlers/): business rules in gRPC handlers, shared tokens skip `application`
