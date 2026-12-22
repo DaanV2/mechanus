@@ -25,6 +25,7 @@ import (
 	"github.com/DaanV2/mechanus/server/proto/campaigns/v1/campaignsv1connect"
 	"github.com/DaanV2/mechanus/server/proto/devices/v1/devicesv1connect"
 	"github.com/DaanV2/mechanus/server/proto/scenes/v1/scenesv1connect"
+	"github.com/DaanV2/mechanus/server/proto/tokens/v1/tokensv1connect"
 	"github.com/DaanV2/mechanus/server/proto/users/v1/usersv1connect"
 )
 
@@ -56,6 +57,7 @@ type RouterSetup struct {
 // RouterRPCS contains the gRPC service handlers for the router.
 type RouterRPCS struct {
 	Asset     assetsv1connect.AssetServiceHandler
+	Token     tokensv1connect.TokenServiceHandler
 	Campaign  campaignsv1connect.CampaignServiceHandler
 	Character campaignsv1connect.CharacterServiceHandler
 	Journal   campaignsv1connect.JournalServiceHandler
@@ -84,6 +86,7 @@ func CreateRouter(setup *RouterSetup, rpcs *RouterRPCS, cfgs RouterConfig) (goht
 
 	reflecter := grpcreflect.NewStaticReflector(
 		assetsv1connect.AssetServiceName,
+		tokensv1connect.TokenServiceName,
 		campaignsv1connect.CampaignServiceName,
 		campaignsv1connect.CharacterServiceName,
 		campaignsv1connect.JournalServiceName,
@@ -104,6 +107,7 @@ func CreateRouter(setup *RouterSetup, rpcs *RouterRPCS, cfgs RouterConfig) (goht
 	router := routers.CreateRouter(
 		// gRPC
 		routers.WithGrpcRoute(assetsv1connect.NewAssetServiceHandler, rpcs.Asset, grpcOpts),
+		routers.WithGrpcRoute(tokensv1connect.NewTokenServiceHandler, rpcs.Token, grpcOpts),
 		routers.WithGrpcRoute(campaignsv1connect.NewCampaignServiceHandler, rpcs.Campaign, grpcOpts),
 		routers.WithGrpcRoute(campaignsv1connect.NewCharacterServiceHandler, rpcs.Character, grpcOpts),
 		routers.WithGrpcRoute(campaignsv1connect.NewJournalServiceHandler, rpcs.Journal, grpcOpts),

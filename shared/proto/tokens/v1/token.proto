@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package tokens.v1;
+
+option go_package = "github.com/DaanV2/mechanus/server/proto/tokens/v1;tokensv1";
+
+import "campaigns/v1/character.proto";
+
+// TokenService edits the shared tokens: the files in the tokens folders, see docs/configuration/tokens.md.
+// Every call needs the GM role. A change is used from the next time a scene is activated.
+service TokenService {
+  // List the GM's own shared tokens and those of content packs
+  rpc List(ListTokensRequest) returns (ListTokensResponse) {}
+  // Create or change one of the GM's own shared tokens, tokens of content packs can't be changed
+  rpc Save(SaveTokenRequest) returns (SaveTokenResponse) {}
+  // Delete one of the GM's own shared tokens
+  rpc Delete(DeleteTokenRequest) returns (DeleteTokenResponse) {}
+}
+
+message SharedToken {
+  string id = 1; // As entities refer to it, e.g. monsters/goblin or <pack id>:monsters/goblin
+  string name = 2;
+  repeated campaigns.v1.TokenLook looks = 3;
+  bool editable = 4; // Not one of a content pack
+}
+
+message ListTokensRequest {}
+
+message ListTokensResponse {
+  repeated SharedToken tokens = 1;
+}
+
+message SaveTokenRequest {
+  string id = 1; // The path below the tokens folder without extension, e.g. monsters/goblin
+  string name = 2;
+  repeated campaigns.v1.TokenLook looks = 3; // At least one, with shared images
+  bool create = 4; // Make a new token, refused when one with the ID exists. Unset to change an existing one
+}
+
+message SaveTokenResponse {
+  SharedToken token = 1;
+}
+
+message DeleteTokenRequest {
+  string id = 1;
+}
+
+message DeleteTokenResponse {}

@@ -90,21 +90,27 @@ func loadToken(files []configFile, pack, id string) (*scenes.Token, string, erro
 		if token.ID != id {
 			return fmt.Errorf("declares id %q, expected the path of the file %q: %w", token.ID, id, ErrInvalidID)
 		}
-		if err := token.Validate(); err != nil {
-			return err
-		}
-		for _, look := range token.Looks {
-			if !scenes.IsSharedAsset(look.Asset) {
-				return fmt.Errorf("%w: look %q: a shared token can only use %s assets", scenes.ErrInvalidToken, look.Name, scenes.SharedAssetPrefix)
-			}
-			other, _, namesPack := strings.Cut(look.Asset, scenes.PackSeparator+scenes.SharedAssetPrefix)
-			if namesPack && pack != "" && other != pack {
-				return fmt.Errorf("%w: look %q: a pack can't refer to another pack", scenes.ErrInvalidToken, look.Name)
-			}
-		}
 
-		return nil
+		return validateSharedToken(token, pack)
 	})
+}
+
+// validateSharedToken checks a shared token of a pack, or of the GM when pack is empty.
+func validateSharedToken(token *scenes.Token, pack string) error {
+	if err := token.Validate(); err != nil {
+		return err
+	}
+	for _, look := range token.Looks {
+		if !scenes.IsSharedAsset(look.Asset) {
+			return fmt.Errorf("%w: look %q: a shared token can only use %s assets", scenes.ErrInvalidToken, look.Name, scenes.SharedAssetPrefix)
+		}
+		other, _, namesPack := strings.Cut(look.Asset, scenes.PackSeparator+scenes.SharedAssetPrefix)
+		if namesPack && pack != "" && other != pack {
+			return fmt.Errorf("%w: look %q: a pack can't refer to another pack", scenes.ErrInvalidToken, look.Name)
+		}
+	}
+
+	return nil
 }
 
 // checkTokenReferences refuses a scene of a pack that refers to the token of another pack.

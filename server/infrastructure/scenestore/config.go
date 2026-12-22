@@ -48,7 +48,8 @@ type FileError struct {
 }
 
 // ConfigStore reads authored scene and room configuration from config files (YAML or JSON, see
-// [configfile]): <dir>/scenes/<scene id>.yaml and <dir>/rooms/<room id>.yaml. The server never writes them.
+// [configfile]): <dir>/scenes/<scene id>.yaml and <dir>/rooms/<room id>.yaml. The server only writes the
+// GM's own shared tokens, when they are edited in the app (see [ConfigStore.SaveToken]).
 //
 // A content pack adds scenes of its own in <dir>/packs/<pack id>/scenes, known as <pack id>:<scene id> (see
 // [scenes.JoinID]). A pack comes from someone else: links inside it are not followed.
@@ -63,6 +64,7 @@ type ConfigStore struct {
 	dir    string // The app config dir; scene and room folders are below it
 	roomID string
 
+	writeLock   sync.Mutex // Held while token files are changed
 	lock        sync.RWMutex
 	room        roomRead
 	sceneErrors map[string]error // Relative file path -> error, from the last scan of the scenes folder

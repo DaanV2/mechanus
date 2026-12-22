@@ -137,6 +137,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		Asset:     grpc.NewAssetServiceHandler(assetManager),
 		Campaign:  campaignHandler,
 		Character: characterHandler,
+		Token:     grpc.NewTokenServiceHandler(sceneConfigs, assetStore),
 		Journal:   grpc.NewJournalServiceHandler(journalService, campaignHandler, assetStore),
 		Login:     grpc.NewLoginServiceHandler(userService, jwtService, jtiService),
 		Scene:     grpc.NewSceneServiceHandler(sceneService, deviceMonitor, sceneConfigs, characterService, userService, campaignService),

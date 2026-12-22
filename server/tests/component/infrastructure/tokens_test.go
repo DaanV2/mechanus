@@ -1,6 +1,7 @@
 package infrastructure_test
 
 import (
+	"connectrpc.com/connect"
 	"context"
 	"os"
 	"path/filepath"
@@ -9,6 +10,7 @@ import (
 	. "github.com/onsi/gomega"
 
 	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/engine/screens"
@@ -17,8 +19,11 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
 	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
+	campaignsv1 "github.com/DaanV2/mechanus/server/proto/campaigns/v1"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
+	tokensv1 "github.com/DaanV2/mechanus/server/proto/tokens/v1"
 	util_test "github.com/DaanV2/mechanus/server/tests/util"
 )
 
@@ -277,3 +282,108 @@ func imagePath(e *screensv1.Entity) string {
 
 	return u
 }
+
+var _ = Describe("shared tokens edited in the app", func() {
+	var (
+		dir   string
+		store *scenestore.ConfigStore
+		token func(id string) *scenes.Token
+	)
+
+	BeforeEach(func(ctx SpecContext) {
+		dir = GinkgoT().TempDir()
+		store = scenestore.NewConfigStore(dir, scenestore.RoomID)
+		token = func(id string) *scenes.Token {
+			return &scenes.Token{ID: id, Name: "Goblin", Looks: []scenes.Look{
+				{Name: "normal", Asset: "shared:/goblin.png", Size: &vectors.Vector2D{X: 2, Y: 2}},
+			}}
+		}
+	})
+
+	list := func(ctx context.Context) []string {
+		GinkgoHelper()
+		tokens, err := store.ListTokens(ctx)
+		Expect(err).ToNot(HaveOccurred())
+		refs := make([]string, 0, len(tokens))
+		for i := range tokens {
+			refs = append(refs, tokens[i].Ref)
+		}
+
+		return refs
+	}
+
+	It("creates, changes and deletes the file of a token", func(ctx SpecContext) {
+		Expect(store.SaveToken(ctx, token("monsters/goblin"), true)).To(Succeed())
+		Expect(filepath.Join(dir, "tokens", "monsters", "goblin.yaml")).To(BeAnExistingFile())
+		Expect(list(ctx)).To(Equal([]string{"monsters/goblin"}))
+
+		changed := token("monsters/goblin")
+		changed.Name = "Big goblin"
+		Expect(store.SaveToken(ctx, changed, false)).To(Succeed())
+		tokens, err := store.ListTokens(ctx)
+		Expect(err).ToNot(HaveOccurred())
+		Expect(tokens[0].Token).To(Equal(*changed))
+
+		Expect(store.DeleteToken(ctx, "monsters/goblin")).To(Succeed())
+		Expect(list(ctx)).To(BeEmpty())
+		Expect(store.DeleteToken(ctx, "monsters/goblin")).To(MatchError(scenestore.ErrTokenNotFound))
+	})
+
+	It("refuses to create over an existing token, or to change a missing one", func(ctx SpecContext) {
+		Expect(store.SaveToken(ctx, token("goblin"), false)).To(MatchError(scenestore.ErrTokenNotFound))
+		Expect(store.SaveToken(ctx, token("goblin"), true)).To(Succeed())
+		other := token("goblin")
+		other.Name = "Other"
+		Expect(store.SaveToken(ctx, other, true)).To(MatchError(scenestore.ErrTokenExists))
+		tokens, err := store.ListTokens(ctx)
+		Expect(err).ToNot(HaveOccurred())
+		Expect(tokens[0].Token.Name).To(Equal("Goblin"))
+	})
+
+	It("is only for a GM, with images that exist", func(ctx SpecContext) {
+		util_test.WriteRawFile(dir, "shared/goblin.png", "png")
+		handler := grpc.NewTokenServiceHandler(store, assets.NewStore(os.DirFS(dir)))
+		gm := util_test.CreateGM()
+		gm.ID = "gm"
+		player := util_test.CreateGM()
+		player.ID, player.Roles = "player", []string{roles.User.String()}
+		save := func(who *models.User, asset string) error {
+			_, err := handler.Save(withUser(who)(ctx), connect.NewRequest(&tokensv1.SaveTokenRequest{
+				Id: "goblin", Name: "Goblin", Create: true,
+				Looks: []*campaignsv1.TokenLook{{Name: "normal", Asset: asset}},
+			}))
+
+			return err
+		}
+
+		Expect(connect.CodeOf(save(player, "shared:/goblin.png"))).To(Equal(connect.CodePermissionDenied))
+		Expect(connect.CodeOf(save(gm, "shared:/missing.png"))).To(Equal(connect.CodeInvalidArgument))
+		Expect(list(ctx)).To(BeEmpty())
+		Expect(save(gm, "shared:/goblin.png")).To(Succeed())
+		Expect(connect.CodeOf(save(gm, "shared:/goblin.png"))).To(Equal(connect.CodeAlreadyExists))
+
+		_, err := handler.List(withUser(player)(ctx), connect.NewRequest(&tokensv1.ListTokensRequest{}))
+		Expect(connect.CodeOf(err)).To(Equal(connect.CodePermissionDenied))
+		_, err = handler.Delete(withUser(player)(ctx), connect.NewRequest(&tokensv1.DeleteTokenRequest{Id: "goblin"}))
+		Expect(connect.CodeOf(err)).To(Equal(connect.CodePermissionDenied))
+		Expect(list(ctx)).To(Equal([]string{"goblin"}))
+	})
+
+	It("leaves the tokens of packs alone", func(ctx SpecContext) {
+		util_test.WriteRawFile(dir, "packs/caves/tokens/boss.yaml",
+			"version: 1\nname: Boss\nlooks:\n  - { name: normal, asset: \"shared:/boss.png\" }\n")
+		Expect(list(ctx)).To(Equal([]string{"caves:boss"}))
+		Expect(store.DeleteToken(ctx, "caves:boss")).To(MatchError(scenestore.ErrTokenNotFound))
+		Expect(store.SaveToken(ctx, token("caves:boss"), false)).To(MatchError(scenes.ErrInvalidToken))
+	})
+
+	DescribeTable("refuses a token that would end up outside the tokens folder",
+		func(ctx SpecContext, id string) {
+			Expect(store.SaveToken(ctx, token(id), true)).To(MatchError(scenes.ErrInvalidToken))
+		},
+		Entry("parent folder", "../goblin"),
+		Entry("absolute", "/goblin"),
+		Entry("backslashes", `..\goblin`),
+		Entry("empty folder", "monsters//goblin"),
+	)
+})

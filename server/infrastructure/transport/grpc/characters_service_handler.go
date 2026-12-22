@@ -212,7 +212,7 @@ func (h *CharacterServiceHandler) SetToken(ctx context.Context, req *connect.Req
 	if !jwt.IsAuthenicatedWithRole(roles.GM) {
 		within += scenes.CharacterImageFolder(character.OwnerID, character.ID) + "/"
 	}
-	if err := h.checkLooks(looks, character.Looks, within); err != nil {
+	if err := checkLooks(h.assets, looks, character.Looks, within); err != nil {
 		return nil, connect.NewError(connect.CodeInvalidArgument, err)
 	}
 
@@ -234,7 +234,7 @@ func (h *CharacterServiceHandler) setToken(ctx context.Context, jwt authenticati
 // checkLooks accepts usable looks of which the art is a shared image whose reference starts with within. Art the
 // character already has stays usable, also when it was removed from the assets since or was chosen by a GM, so it
 // doesn't block editing the other looks.
-func (h *CharacterServiceHandler) checkLooks(looks, current []scenes.Look, within string) error {
+func checkLooks(references AssetReferences, looks, current []scenes.Look, within string) error {
 	if err := scenes.ValidateLooks(looks); err != nil {
 		return err
 	}
@@ -245,7 +245,7 @@ func (h *CharacterServiceHandler) checkLooks(looks, current []scenes.Look, withi
 		if !scenes.IsSharedAsset(look.Asset) || !strings.HasPrefix(look.Asset, within) {
 			return fmt.Errorf("look %q: %w", look.Name, ErrInvalidTokenImage)
 		}
-		resolved, err := h.assets.Resolve("", look.Asset)
+		resolved, err := references.Resolve("", look.Asset)
 		if err != nil || !strings.HasPrefix(resolved.MediaType, "image/") {
 			return fmt.Errorf("look %q: %w", look.Name, ErrInvalidTokenImage)
 		}
