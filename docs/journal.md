@@ -20,3 +20,15 @@ Members of the campaign write notes under the entries they can see. A note is **
 author ticks **Share with the party**. Only the author can change a note; the author and GMs can delete it.
 
 The page reads the journal again every 10 seconds, so what a GM reveals shows up without reloading.
+
+## Info board
+
+A screen with the `infoboard` view shows the titles of the entries that are not hidden, of the campaign the active scene
+belongs to (`campaign_id` in the [scene file](./configuration/scene-files.md)), and one **handout**: an entry with its
+text and image. Notes are never on it. It follows the journal right away.
+
+While such a scene is active, a GM picks the handout with **Show on info board** and removes it with **Clear info board**.
+The pick lasts until the variant is switched. A scene file can name the handout to start with.
+
+The board can't be scrolled: it cuts off a text that doesn't fit, and leaves out the oldest titles when there are more
+than fit.

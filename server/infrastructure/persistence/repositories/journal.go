@@ -33,6 +33,18 @@ func (repo *JournalRepository) ListEntries(ctx context.Context, campaignID strin
 	return entries, err
 }
 
+// ListVisibleEntries returns the entries of a campaign that are not hidden, oldest first. A deleted campaign
+// has none.
+func (repo *JournalRepository) ListVisibleEntries(ctx context.Context, campaignID string) ([]*models.JournalEntry, error) {
+	var entries []*models.JournalEntry
+	err := repo.db.WithContext(ctx).
+		Joins("JOIN campaigns ON campaigns.id = journal_entries.campaign_id AND campaigns.deleted_at IS NULL").
+		Order("journal_entries.created_at, journal_entries.id").
+		Find(&entries, "journal_entries.campaign_id = ? AND journal_entries.hidden = ?", campaignID, false).Error
+
+	return entries, err
+}
+
 // ListNotes returns the notes of the given entries, oldest first.
 func (repo *JournalRepository) ListNotes(ctx context.Context, entryIDs []string) ([]*models.JournalNote, error) {
 	if len(entryIDs) == 0 {

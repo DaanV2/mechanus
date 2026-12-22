@@ -69,6 +69,10 @@ func (s *Scene) Instructions() (Instructions, error) {
 	ins = ins.Merge(s.State.Overrides)
 	for target := range ins.Screens {
 		screen := ins.Screens[target]
+		if screen.View == ViewInfoBoard && s.State.Handout != nil {
+			screen.Handout = *s.State.Handout
+			ins.Screens[target] = screen
+		}
 		if screen.View != ViewBattleMap {
 			continue
 		}
@@ -135,6 +139,7 @@ func (s *Scene) SetVariant(variantID string) error {
 	}
 	s.State.VariantID = id
 	s.State.Overrides = Instructions{}
+	s.State.Handout = nil
 
 	return nil
 }

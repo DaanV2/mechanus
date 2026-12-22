@@ -101,6 +101,9 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	// Token and camera moves reach the screens without re-sending the whole battle map
 	sceneService.AddBattleMapDriver(screenDriver)
 	screenManager.SetController(screen.NewController(sceneService))
+	// Info boards show the journal of the campaign, and follow its changes
+	sceneService.SetJournal(journalService)
+	journalService.SetListener(sceneService)
 
 	// Servers
 	websocketHandler := websocket.NewWebsocketHandler(screenManager, jwtService, deviceService.Room(sceneConfigs), websocketCfg)

@@ -190,7 +190,7 @@ func (h *JournalServiceHandler) SetEntryHidden(ctx context.Context, req *connect
 
 // setEntryHidden hides or unhides the entry, the caller has done the checks.
 func (h *JournalServiceHandler) setEntryHidden(ctx context.Context, jwt authentication.JWTContext, entry *models.JournalEntry, hidden bool) (*connect.Response[campaignsv1.SetJournalEntryHiddenResponse], error) {
-	if err := h.journal.SetEntryHidden(ctx, entry.ID, hidden); err != nil {
+	if err := h.journal.SetEntryHidden(ctx, entry, hidden); err != nil {
 		return nil, journalError("hiding entry", entry.ID, err)
 	}
 	entry.Hidden = hidden
@@ -224,7 +224,7 @@ func (h *JournalServiceHandler) DeleteEntry(ctx context.Context, req *connect.Re
 
 // deleteEntry removes the entry, the caller has done the checks.
 func (h *JournalServiceHandler) deleteEntry(ctx context.Context, jwt authentication.JWTContext, entry *models.JournalEntry) (*connect.Response[campaignsv1.DeleteJournalEntryResponse], error) {
-	if err := h.journal.DeleteEntry(ctx, entry.ID); err != nil {
+	if err := h.journal.DeleteEntry(ctx, entry); err != nil {
 		return nil, journalError("deleting entry", entry.ID, err)
 	}
 	JournalLogger.From(ctx).Info("journal entry deleted",

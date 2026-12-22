@@ -15,4 +15,4 @@ Scene state is currently saved per scene only.
 
 ## Open Questions
 
-- The info board and its journal use the scene file's `campaign_id` (`add-info-board-view`), while scenes stay campaign-independent here. Should the board use the active session's campaign instead?
+- The info board and its journal use the scene file's `campaign_id` (`screen-views` spec), while scenes stay campaign-independent here. Should the board use the active session's campaign instead?

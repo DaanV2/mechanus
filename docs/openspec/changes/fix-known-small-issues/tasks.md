@@ -32,6 +32,10 @@
 - [ ] 6.1 Find why the Playwright test `a wrong code is refused` (tests/general/admin/devices.spec.ts) failed once in a full local Chromium run and passed alone, and fix it; verify with repeated full runs
 - [ ] 6.2 Find why `admin creates an account with roles` (tests/general/admin/accounts.spec.ts) failed once filling the create dialog in a full local run on a reused server and passed on a fresh one; verify with repeated full runs
 
+## 7. Found while adding the info board
+
+- [ ] 7.1 Find why `a player manages their characters` (tests/general/campaigns/characters.spec.ts) timed out once on Desktop Firefox in a parallel local run and passed alone, and fix it; verify with repeated full runs
+
 ## Workflow follow-up
 
 - Record anything deferred in an open change, then archive this one and update the milestone list in docs/openspec/README.md.

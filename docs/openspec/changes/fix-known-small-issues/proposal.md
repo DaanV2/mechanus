@@ -17,6 +17,7 @@ Parking lot (no milestone). Small problems noted in pull requests and not fixed 
 
 - The Playwright test for a wrong pairing code failed once in a full run and passed when run alone (found while adding fog of war)
 - The Playwright test creating an account with roles failed once in a full run and passed in the next (found while adding fog of war)
+- The Playwright test of a player managing characters timed out once on Firefox in a parallel run and passed when run alone (found while adding the info board)
 
 ## Capabilities
 

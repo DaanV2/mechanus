@@ -242,7 +242,25 @@ func (v *View) ToProto() *screensv1.View {
 		Component: optionalString(v.Component),
 		Params:    v.Params,
 		Overlay:   overlays,
+		InfoBoard: v.InfoBoard.ToProto(),
 	}
+}
+
+// ToProto converts the info board into its proto message.
+func (b *InfoBoard) ToProto() *screensv1.InfoBoard {
+	if b == nil {
+		return nil
+	}
+
+	msg := &screensv1.InfoBoard{}
+	for _, e := range b.Entries {
+		msg.Entry = append(msg.Entry, &screensv1.InfoBoardEntry{Id: e.ID, Title: e.Title})
+	}
+	if h := b.Handout; h != nil {
+		msg.Handout = &screensv1.InfoBoardHandout{Id: h.ID, Title: h.Title, Text: h.Text, Image: h.Image.ToProto()}
+	}
+
+	return msg
 }
 
 // ToProto converts the camera into its proto message.

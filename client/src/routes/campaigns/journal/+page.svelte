@@ -14,12 +14,14 @@
   import {
     createAssetClient,
     createCampaignClient,
-    createJournalClient
+    createJournalClient,
+    createSceneClient
   } from '$lib/stores/clients';
   import { Badge, Button, Heading, Modal } from 'flowbite-svelte';
   import { Code, ConnectError } from '@connectrpc/connect';
   import { onDestroy, onMount } from 'svelte';
   import type { JournalEntry } from '../../../proto/campaigns/v1/journal_pb';
+  import type { ActiveInfoBoard } from '../../../proto/scenes/v1/scenes_pb';
 
   /** How often the journal is read again, so what the GM reveals shows up */
   const REFRESH_MS = 10_000;
@@ -32,6 +34,9 @@
   let actionError = $state<MechanusError>(null);
   let isGM = $state(false);
   let canWrite = $state(false);
+
+  // What the info boards of the active scene show, when they show this campaign's journal. GMs only
+  let board = $state.raw<ActiveInfoBoard | undefined>(undefined);
 
   let images = $state<string[]>([]);
   let adding = $state(false);
@@ -73,8 +78,30 @@
     );
   }
 
+  async function loadBoard() {
+    if (!isGM) return;
+    try {
+      const resp = await createSceneClient().getActive({});
+      const shown = resp.active?.infoBoard;
+      board = shown?.campaignId === campaignId ? shown : undefined;
+    } catch {
+      // The journal works without it, only the info board controls are left out
+      board = undefined;
+    }
+  }
+
+  /** Shows the entry on the info boards, or none with an empty id. */
+  async function show(entryId: string) {
+    let failed: string[] = [];
+    const done = await run(async () => {
+      failed = (await createSceneClient().setHandout({ entryId })).deviceErrors;
+    });
+    if (done && failed.length > 0)
+      actionError = `Not every screen was updated: ${failed.join(', ')}`;
+  }
+
   async function refresh() {
-    await load();
+    await Promise.all([load(), loadBoard()]);
     if (!gone) timer = setTimeout(refresh, REFRESH_MS);
   }
 
@@ -84,11 +111,11 @@
       await action();
     } catch (err) {
       actionError = journalError(err);
-      await load();
+      await Promise.all([load(), loadBoard()]);
 
       return false;
     }
-    await load();
+    await Promise.all([load(), loadBoard()]);
 
     return true;
   }
@@ -190,6 +217,13 @@
       </section>
     {/if}
 
+    {#if board && board.handoutId.length > 0}
+      <section class="panel flex flex-wrap items-center gap-2">
+        <p class="text-ink">The info board shows a handout.</p>
+        <Button size="xs" color="alternative" onclick={() => show('')}>Clear info board</Button>
+      </section>
+    {/if}
+
     {#each entries as entry (entry.id)}
       <article class="panel space-y-3" aria-label={entry.title}>
         {#if editing === entry.id}
@@ -208,6 +242,9 @@
             {#if entry.hidden}
               <Badge color="yellow">Hidden</Badge>
             {/if}
+            {#if board?.handoutId.includes(entry.id)}
+              <Badge color="green">On the info board</Badge>
+            {/if}
           </div>
           {#if entry.imageUrl}
             <img
@@ -220,7 +257,13 @@
             <p class="text-ink break-words whitespace-pre-line">{entry.text}</p>
           {/if}
           {#if isGM}
+            <p class="text-muted text-xs break-all">Entry ID: <code>{entry.id}</code></p>
             <div class="flex flex-wrap gap-2">
+              {#if board && !entry.hidden}
+                <Button size="xs" color="alternative" onclick={() => show(entry.id)}
+                  >Show on info board</Button
+                >
+              {/if}
               <Button
                 size="xs"
                 color="alternative"

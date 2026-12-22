@@ -33,7 +33,7 @@ var _ = Describe("Journal Service", func() {
 		entry := create(ctx, "Quest", 0)
 		entry.Text, entry.Image = "", ""
 		Expect(service.UpdateEntry(ctx, entry)).To(Succeed())
-		Expect(service.SetEntryHidden(ctx, entry.ID, false)).To(Succeed())
+		Expect(service.SetEntryHidden(ctx, entry, false)).To(Succeed())
 
 		stored, err := service.Entry(ctx, entry.ID)
 		Expect(err).ToNot(HaveOccurred())
@@ -61,13 +61,13 @@ var _ = Describe("Journal Service", func() {
 		Expect(journal.Entries[0].ID).To(Equal(first.ID))
 		Expect(journal.Notes[first.ID]).To(HaveLen(1))
 
-		Expect(service.DeleteEntry(ctx, first.ID)).To(Succeed())
+		Expect(service.DeleteEntry(ctx, first)).To(Succeed())
 		journal, err = service.Get(ctx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 		Expect(journal.Entries).To(HaveLen(1))
 		Expect(journal.Entries[0].ID).To(Equal(second.ID))
 		_, err = service.Note(ctx, note.ID)
 		Expect(persistence.IsNotExist(err)).To(BeTrue())
-		Expect(persistence.IsNotExist(service.DeleteEntry(ctx, first.ID))).To(BeTrue())
+		Expect(persistence.IsNotExist(service.DeleteEntry(ctx, first))).To(BeTrue())
 	})
 })
