@@ -18,6 +18,6 @@ There is no token definition yet. `MapEntity` in a battle map file places an ent
 ## Open Questions
 
 - Are the player and character folders named by ID or by name? A name can change, and a user's name may not be a valid folder name
-- Is there an in-app editor for shared tokens in this change, or are they files only until `add-scene-editor`?
+- Is there an in-app editor for shared tokens in this change, or or are they files only? The scene editor exists (`scene-authoring` spec).
 - Can two shared tokens in different nested folders have the same ID, or is the folder part of the ID?
 - Can a character be placed on the map more than once?

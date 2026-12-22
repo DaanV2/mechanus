@@ -102,13 +102,15 @@ server/
 ├── application/
 │   ├── scene_service.go    SceneService + ports: SceneConfigStore, RoomConfigStore, SceneStateStore, OutputDriver, SceneListener, JournalReader
 │   ├── scene_session.go    Campaign switching and restoring the active scene on startup + port: SessionStore
+│   ├── scene_preview.go    What the targets of a scene would be instructed with, without instructing them
+│   ├── authoring_service.go  Editing the scene and room files + port: ConfigAuthor
 │   └── device_monitor.go   DeviceMonitor (status per device, instruction timeout) + port: DeviceChecker
 └── infrastructure/
     ├── assets/             Resolves scene / shared asset references to hashed URLs, serves /assets/, manages the files
     ├── outputs/            Settings shared by all integrations
     ├── outputs/screen/     Screen driver: ScreenInstruction → ScreenState on the device's screen, live token / camera moves; Controller for screen play actions
     ├── outputs/mqtt/       MQTT driver: CustomInstruction → retained envelope on the device's topic
-    ├── scenestore/         ConfigStore (file storage), StateStore (database)
+    ├── scenestore/         ConfigStore (file storage, written only by the editor), StateStore (database)
     └── storage/            Generic file / database storage providers
 ```
 

@@ -48,7 +48,8 @@ type FileError struct {
 }
 
 // ConfigStore reads authored scene and room configuration from config files (YAML or JSON, see
-// [configfile]): <dir>/scenes/<scene id>.yaml and <dir>/rooms/<room id>.yaml. The server never writes them.
+// [configfile]): <dir>/scenes/<scene id>.yaml and <dir>/rooms/<room id>.yaml. They are only written by the editor, see
+// [ConfigStore.WriteSceneConfig].
 //
 // A content pack adds scenes of its own in <dir>/packs/<pack id>/scenes, known as <pack id>:<scene id> (see
 // [scenes.JoinID]). A pack comes from someone else: links inside it are not followed.
@@ -66,6 +67,8 @@ type ConfigStore struct {
 	lock        sync.RWMutex
 	room        roomRead
 	sceneErrors map[string]error // Relative file path -> error, from the last scan of the scenes folder
+
+	writeLock sync.Mutex // Held from checking the file to be replaced until it is replaced
 }
 
 const (

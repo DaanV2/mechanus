@@ -61,6 +61,7 @@ type RouterRPCS struct {
 	Journal   campaignsv1connect.JournalServiceHandler
 	Login     usersv1connect.LoginServiceHandler
 	Scene     scenesv1connect.SceneServiceHandler
+	Authoring scenesv1connect.AuthoringServiceHandler
 	User      usersv1connect.UserServiceHandler
 	Invite    usersv1connect.InviteServiceHandler
 	Device    devicesv1connect.DeviceServiceHandler
@@ -89,6 +90,7 @@ func CreateRouter(setup *RouterSetup, rpcs *RouterRPCS, cfgs RouterConfig) (goht
 		campaignsv1connect.JournalServiceName,
 		usersv1connect.LoginServiceName,
 		scenesv1connect.SceneServiceName,
+		scenesv1connect.AuthoringServiceName,
 		usersv1connect.UserServiceName,
 		usersv1connect.InviteServiceName,
 		devicesv1connect.DeviceServiceName,
@@ -109,6 +111,7 @@ func CreateRouter(setup *RouterSetup, rpcs *RouterRPCS, cfgs RouterConfig) (goht
 		routers.WithGrpcRoute(campaignsv1connect.NewJournalServiceHandler, rpcs.Journal, grpcOpts),
 		routers.WithGrpcRoute(usersv1connect.NewLoginServiceHandler, rpcs.Login, grpcOpts),
 		routers.WithGrpcRoute(scenesv1connect.NewSceneServiceHandler, rpcs.Scene, grpcOpts),
+		routers.WithGrpcRoute(scenesv1connect.NewAuthoringServiceHandler, rpcs.Authoring, grpcOpts),
 		routers.WithGrpcRoute(usersv1connect.NewUserServiceHandler, rpcs.User, grpcOpts),
 		routers.WithGrpcRoute(usersv1connect.NewInviteServiceHandler, rpcs.Invite, grpcOpts),
 		routers.WithGrpcRoute(devicesv1connect.NewDeviceServiceHandler, rpcs.Device, grpcOpts),

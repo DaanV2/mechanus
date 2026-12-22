@@ -61,7 +61,7 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 **Goal**: a GM can create and edit scenes, variants and the room setup from the app, and import existing maps, without touching JSON files.
 
-- [`add-scene-editor`](./changes/add-scene-editor/): scene and room editors, preview
+- [`extend-scene-editor`](./changes/extend-scene-editor/): the rest of the scene file in the editor, delete, asset picker
 - [`add-map-import`](./changes/add-map-import/): Universal VTT and Dungeondraft (texture port, layers over shared textures)
 
 ### M3 — Live play on the battle map

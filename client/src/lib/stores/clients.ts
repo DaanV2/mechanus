@@ -22,3 +22,4 @@ export const createCharacterClient = () => campaigns.createCharacterClient(grpcT
 export const createJournalClient = () => campaigns.createJournalClient(grpcTransport());
 export const createSceneClient = () => scenes.createSceneClient(grpcTransport());
 export const createDeviceClient = () => devices.createDeviceClient(grpcTransport());
+export const createAuthoringClient = () => scenes.createAuthoringClient(grpcTransport());

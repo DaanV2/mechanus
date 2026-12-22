@@ -1,6 +1,6 @@
 # Scene and room files
 
-Scenes and the room are authored configuration: files you write (or, later, the in-app editor writes) that the server only reads. Everything that changes during play is scene state and lives in the database. See [scenes.md](../architecture/scenes.md) for the model behind these files.
+Scenes and the room are authored configuration: files you write by hand, or with the [editor](#the-editor) in the app. Everything that changes during play is scene state and lives in the database. See [scenes.md](../architecture/scenes.md) for the model behind these files.
 
 ## Where they live
 
@@ -44,7 +44,7 @@ Every file starts with the version of its format:
 version: 1
 ```
 
-The current version of both scene and room files is **1**. When the format changes, the version goes up and the server migrates older files in memory when it loads them; it never rewrites your files. A file with a version newer than the server knows, or without a version, is reported as invalid.
+The current version of both scene and room files is **1**. When the format changes, the version goes up and the server migrates older files in memory when it loads them; loading never rewrites your files; saving one in the [editor](#the-editor) writes it at the current version. A file with a version newer than the server knows, or without a version, is reported as invalid.
 
 ## Scene file
 
@@ -127,6 +127,18 @@ Scene and room files are read from disk when they are needed, nothing is watched
 - A file that is invalid (syntax error, unknown version, wrong ID, ...) is skipped and the GM view lists the file with the error.
 
 Battle map files (`*.map.json`) are read every time a screen is instructed.
+
+## The editor
+
+On the game master page, **New scene**, **Edit** on a scene and **Edit room** change these files from the browser. It covers entities, variants, the instructions per target, and the room's devices and targets. **Preview** shows what every target would get, without instructing a device.
+
+- Saving rewrites the file: comments are lost and fields are written in a fixed order. Fields the editor has no control for, such as presets, are kept.
+- A file that changed since the editor read it is not overwritten: reload the page and redo the change.
+- A new scene is written as `<id>.yaml`, an existing file keeps its name and format.
+- Scenes of [content packs](./content-packs.md) can be viewed and previewed, not changed.
+- A file that can't be loaded has to be fixed by hand.
+- The room editor changes the room file only, paired screens are managed on the devices page.
+- The server needs write access to the app config dir.
 
 ## Example
 
