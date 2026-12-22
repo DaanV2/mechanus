@@ -29,10 +29,11 @@ Read `docs/architecture/README.md` for a full overview. Short version:
 
 Key architecture docs:
 - `docs/architecture/scenes.md` — scene / variant / target / room / driver model (the core domain)
+- `docs/architecture/scene-service.md` — `SceneService`, the driver framework, scene storage, adding an integration driver or view kind
 - `docs/architecture/server.md` — layers, lifecycle, HTTP handler stack
 - `docs/architecture/communication/` — ConnectRPC services, WebSocket screen protocol, scene assets, MQTT
 - `docs/architecture/authentication.md` — JWT / JTI / RSA key flow
-- `docs/architecture/database.md` — schema, backends, config
+- `docs/architecture/database.md` — database schema (setting up a backend: `docs/configuration/database.md`)
 - `docs/architecture/mdns.md` — LAN discovery
 - `docs/architecture/observability.md` — logs, traces and metrics: read before writing server code
 

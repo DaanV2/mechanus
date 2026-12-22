@@ -42,6 +42,17 @@ Besides config, Mechanus keeps state (the SQLite database) in a state folder:
 
 A `.local` folder in the current working directory replaces it.
 
+## What is stored where
+
+The database holds users, campaigns, characters, invites, paired devices, issued token IDs and a key-value table. That key-value table stores the keys that sign the tokens and the runtime state of scenes (`scenes.State`, under keys prefixed `state/scene/`).
+
+Not everything is in the database, and this isn't configurable:
+
+- **Scene and room configuration** (`scenes/`, `rooms/`, `shared/`) are files in the config folder, see the folders above and [battle maps](./battle-maps.md).
+- **What a screen shows** is only kept in memory: the server builds it from the active scene.
+
+The state folder holds nothing but the default SQLite file, so with PostgreSQL or MySQL there is nothing in it to back up.
+
 ## Editor completion and validation
 
 Mechanus publishes a [JSON Schema](https://json-schema.org/) of `config.yaml`, with the type, default and description of every setting. Reference it on the first line of your file and an editor with YAML language support offers completion, shows the description on hover and flags a value of the wrong type:

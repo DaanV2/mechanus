@@ -45,7 +45,7 @@ All technical adapters. See dedicated sub-docs for detail:
 | `lifecycle`           | Ordered AfterInitialize / BeforeShutdown / AfterShutDown hooks | —                                                                         |
 | `logging`             | Charm.sh structured logger + HTTP middleware                   | —                                                                         |
 | `persistence`         | GORM + SQLite/Postgres/MySQL; auto-migrations; repositories    | [database.md](./database.md)                                              |
-| `scenestore`          | Scene config (file storage) and scene state (database) stores  | [scenes.md](./scenes.md#storage-layout)                                   |
+| `scenestore`          | Scene config (file storage) and scene state (database) stores  | [scene-service.md](./scene-service.md#storage-layout)                                   |
 | `servers`             | `net/http` server wrapper with graceful shutdown               | —                                                                         |
 | `storage`             | Generic file / database key-value storage providers            | —                                                                         |
 | `telemetry`           | OpenTelemetry setup (traces, logs, metrics); HTTP middleware   | [../../configuration/opentelemetry.md](../configuration/opentelemetry.md) |

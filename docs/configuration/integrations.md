@@ -6,7 +6,7 @@
     - [Example](#example)
     - [What a device receives](#what-a-device-receives)
 
-Integrations connect a scene to devices other than screens. They are configured via CLI flags, environment variables, or the [config file](./config-file.md), under `integrations`. How they work is described in [architecture/scenes.md](../architecture/scenes.md#driver-framework).
+Integrations connect a scene to devices other than screens. They are configured via CLI flags, environment variables, or the [config file](./config-file.md), under `integrations`. How they work is described in [architecture/scene-service.md](../architecture/scene-service.md#driver-framework).
 
 An integration without its settings is disabled. A room that uses a device of a disabled integration still works, the device is reported as failed each time a scene instructs it.
 

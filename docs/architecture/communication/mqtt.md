@@ -2,7 +2,7 @@
 
 MQTT is how Mechanus reaches custom devices — fog machines, rumble packs, Arduino props — and how other software on the network can follow what the scene is doing. The server is an MQTT **client**: it connects to a broker you run yourself (Mosquitto, EMQX, ...) and only publishes. It does not subscribe to anything, so a device cannot send anything back over MQTT yet.
 
-Setup (broker address, credentials, room and scene files) is in [configuration/integrations.md](../../configuration/integrations.md#mqtt). This page describes the protocol and how the driver behaves. The driver is `infrastructure/outputs/mqtt`; how drivers fit into scenes is in [scenes.md](../scenes.md#driver-framework).
+Setup (broker address, credentials, room and scene files) is in [configuration/integrations.md](../../configuration/integrations.md#mqtt). This page describes the protocol and how the driver behaves. The driver is `infrastructure/outputs/mqtt`; how drivers fit into scenes is in [scenes.md](../scene-service.md#driver-framework).
 
 ## Topics
 
@@ -60,7 +60,7 @@ Published to `mechanus/events/scene` each time the active scene or variant chang
 - **Reconnect**: after a lost connection or a failed attempt the driver retries by itself, every 5 seconds at first and backing off to 30 seconds.
 - **While the broker is down**: instructions fail right away and the device shows an error in the GM view's device table (`not connected`, with the reason of the last attempt). The driver keeps the **latest undelivered instruction per topic** and publishes it when the connection is back; older ones for the same topic are dropped, a device only needs the state it should be in now.
 - **Timeouts**: a publish waits at most 5 seconds for the broker's acknowledgement; a connection attempt waits at most 5 seconds for the broker to answer.
-- **Device status**: the status of an MQTT device is *online* when the connection is open and nothing waits to be delivered for its topic, see [scenes.md](../scenes.md#driver-framework).
+- **Device status**: the status of an MQTT device is *online* when the connection is open and nothing waits to be delivered for its topic, see [scenes.md](../scene-service.md#driver-framework).
 
 The retained message of a target that a later scene no longer instructs stays on the broker, as handling released targets is not built (see [scenes.md](../scenes.md)).
 

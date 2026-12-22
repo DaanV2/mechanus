@@ -11,10 +11,10 @@
 
 ## 2. Reorganise the docs
 
-- [ ] 2.1 Move pages into Get started, Guides, Tools, Reference, Concepts and Developer, splitting mixed pages (`configuration/database.md`, `architecture/scenes.md`) by kind
-- [ ] 2.2 Add redirect stubs for every moved page and fix links to moved pages in all `README.md` files, `CLAUDE.md`, `server/docs` and `client/docs` (links only; their content stays)
-- [ ] 2.3 Tests: CI link check passes; a test that every old path has a redirect
-- [ ] 2.4 Docs: new `docs/README.md` index matching the sections, linking `server/docs` and `client/docs` on GitHub
+- [x] 2.1 Move pages into Get started, Guides, Tools, Reference, Concepts and Developer, splitting mixed pages (`configuration/database.md`, `architecture/scenes.md`) by kind
+- [x] 2.2 Add redirect stubs for every moved page and fix links to moved pages in all `README.md` files, `CLAUDE.md`, `server/docs` and `client/docs` (links only; their content stays)
+- [x] 2.3 Tests: CI link check passes; a test that every old path has a redirect
+- [x] 2.4 Docs: new `docs/README.md` index matching the sections, linking `server/docs` and `client/docs` on GitHub
 
 ## 3. Config schema and builder
 

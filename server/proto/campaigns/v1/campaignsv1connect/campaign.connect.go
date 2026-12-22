@@ -64,7 +64,7 @@ type CampaignServiceClient interface {
 	List(context.Context, *connect.Request[v1.ListCampaignsRequest]) (*connect.Response[v1.ListCampaignsResponse], error)
 	// Update the name and description of a campaign, only available to GMs, admins and the owner of the campaign
 	Update(context.Context, *connect.Request[v1.UpdateCampaignRequest]) (*connect.Response[v1.UpdateCampaignResponse], error)
-	// Delete a campaign, only available to admins and the owner of the campaign. The campaign is soft deleted
+	// Delete a campaign, only available to GMs, admins and the owner of the campaign. The campaign is soft deleted
 	Delete(context.Context, *connect.Request[v1.DeleteCampaignRequest]) (*connect.Response[v1.DeleteCampaignResponse], error)
 	// List the players of a campaign, only available to GMs, admins and members of the campaign
 	ListPlayers(context.Context, *connect.Request[v1.ListPlayersRequest]) (*connect.Response[v1.ListPlayersResponse], error)
@@ -199,7 +199,7 @@ type CampaignServiceHandler interface {
 	List(context.Context, *connect.Request[v1.ListCampaignsRequest]) (*connect.Response[v1.ListCampaignsResponse], error)
 	// Update the name and description of a campaign, only available to GMs, admins and the owner of the campaign
 	Update(context.Context, *connect.Request[v1.UpdateCampaignRequest]) (*connect.Response[v1.UpdateCampaignResponse], error)
-	// Delete a campaign, only available to admins and the owner of the campaign. The campaign is soft deleted
+	// Delete a campaign, only available to GMs, admins and the owner of the campaign. The campaign is soft deleted
 	Delete(context.Context, *connect.Request[v1.DeleteCampaignRequest]) (*connect.Response[v1.DeleteCampaignResponse], error)
 	// List the players of a campaign, only available to GMs, admins and members of the campaign
 	ListPlayers(context.Context, *connect.Request[v1.ListPlayersRequest]) (*connect.Response[v1.ListPlayersResponse], error)
