@@ -58,6 +58,27 @@ The following ports are exposed:
 - `8080` - Main web server (HTTP). Configurable via `--server.port` / `SERVER_PORT`.
 - `8443` - Reserved in `docker-compose.yaml` for a future HTTPS listener; the server does not yet bind to it.
 
+## Docs generated from Go comments
+
+Some Markdown sections are written as Go comments, next to the code they describe, and copied into the docs by
+[go-document-it](https://github.com/DaanV2/go-document-it) (pinned in `server/go.mod`). Such a section starts with an HTML
+comment naming its source. Edit the Go comment, not the section, then run:
+
+```bash
+just server documentation         # also rewrites server/docs/settings.md
+just server documentation-check   # fails when a section is stale, as CI does
+```
+
+To generate a section, end a Go doc comment with a directive naming the file (from the repository root) and the heading,
+which must already be in the file:
+
+```go
+//documentit:markdown docs/architecture/scenes.md "### Effective instructions"
+```
+
+The whole section is replaced, sub headings included, so point a directive at a section without any. The comment is
+copied as is: put placeholders such as `<scene id>` in backticks, and Go doc links such as `[Config]` stay literal.
+
 ## Docs site
 
 The documentation is published to GitHub Pages by [`.github/workflows/pages.yaml`](../.github/workflows/pages.yaml) on every push to `main`. The site is a SvelteKit project in [`docs/site/`](./site/) that renders the Markdown in `docs/` (not `docs/openspec/`); pull requests build it without deploying.
