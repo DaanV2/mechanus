@@ -4,6 +4,7 @@
   "main": "index.js",
   "scripts": {
     "test": "bddgen && playwright test",
+    "test:rules": "bddgen && playwright test --project=business-rules",
     "postinstall": "npx playwright install --with-deps"
   },
   "keywords": [],

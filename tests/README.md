@@ -58,12 +58,21 @@ To run all tests:
 make test
 ```
 
+### Layout
+
+| Folder                               | What it holds                                  | Playwright projects        |
+| ------------------------------------ | ---------------------------------------------- | -------------------------- |
+| [`business-rules`](./business-rules) | Who may do what and who sees what, as Gherkin  | `business-rules`           |
+| [`browser`](./browser)               | What a user does in the web client             | One per browser and device |
+| [`lib`](./lib)                       | Helpers both use                               |                            |
+
 ### Business Rules
 
-Some rules about who may do what, so far part of the `campaigns` spec, are written as Gherkin scenarios in `rules/features`, run with
-[playwright-bdd](https://vitalets.github.io/playwright-bdd/). Their `Rule:` blocks carry the names of the
-requirements in [`docs/openspec/specs`](../docs/openspec/specs). The steps in `rules/steps` only call the API, so
-the scenarios need a server but no browser or web client, and run once instead of per browser.
+Permission and visibility rules belong here, not in a browser test: their outcome doesn't depend on the browser or
+device. They are Gherkin scenarios in `business-rules/features`, run with
+[playwright-bdd](https://vitalets.github.io/playwright-bdd/). Name each `Rule:` block after the requirement in
+[`docs/openspec/specs`](../docs/openspec/specs) it checks. The steps in `business-rules/steps` only call the API, so
+the scenarios need a server but no browser or web client. So far they cover part of the `campaigns` spec.
 
 ### Errors in the Browser
 
@@ -104,7 +113,7 @@ make local-server
 
 **write and run tests**
 
-Create or modify tests in the `tests` directory
+Create or modify tests in the `browser` or `business-rules` directory
 
 ```bash
 # Run specific tests with:
@@ -114,8 +123,8 @@ npx playwright test <test-file-path>
 npx playwright test --ui
 
 # `npm run test` also turns the .feature files into tests. With npx, do that first, or the business rules are
-# skipped (or run as they were last generated):
-npx bddgen && npx playwright test --project=business-rules
+# skipped (or run as they were last generated). For only the business rules, which need no browser:
+npm run test:rules
 
 # View Test Results
 npx playwright show-report

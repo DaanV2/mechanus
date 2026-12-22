@@ -10,7 +10,7 @@ The product is built around **scenes**: a scene holds the entities present (play
 mechanus/
 ├── server/       Go server (main codebase)
 ├── client/       SvelteKit + Pixi.js browser client
-├── tests/        Integration tests (Playwright)
+├── tests/        Integration tests (Playwright): browser/ and business-rules/
 ├── docs/         Documentation
 │   ├── architecture/   Architecture docs — read these first
 │   └── openspec/       OpenSpec specs (current behaviour) and changes (to build)
@@ -125,7 +125,7 @@ npm run check       # svelte-check + tsc
 - **Config**: use Viper config sets (`infrastructure/config`). Add flags to the relevant `*ConfigSet` and register them in the appropriate `cmd/*.go` file.
 - **Error handling**: wrap errors with `fmt.Errorf("context: %w", err)`. Use `errors.Join` to combine multiple errors.
 - **Logging and tracing**: use `infrastructure/logging` (Charm.sh) and pass `ctx` through. Every server change ships its logs and traces, see [Observability](#observability).
-- **Tests**: Ginkgo + Gomega for Go tests, in three kinds (see `server/tests/README.md`): unit tests next to the code, component tests in `server/tests/component` (behaviour of handlers / services; the database is only setup) and integration tests in `server/tests/integration` (what gets stored and read back from the database). Playwright for end-to-end browser tests in `tests/`.
+- **Tests**: Ginkgo + Gomega for Go tests, in three kinds (see `server/tests/README.md`): unit tests next to the code, component tests in `server/tests/component` (behaviour of handlers / services; the database is only setup) and integration tests in `server/tests/integration` (what gets stored and read back from the database). Playwright in `tests/`: end-to-end browser tests in `tests/browser`, and permission and visibility rules as Gherkin scenarios in `tests/business-rules` (API only, `Rule:` named after the OpenSpec requirement, see `tests/README.md`).
 - **Generated docs**: a markdown section starting with `<!-- go-document-it: generated from ... -->` comes from a Go comment with a `//documentit:markdown` directive. Edit that comment, not the section, then run `just server documentation`. See `docs/development.md`.
 - **Proto style**: follow Buf lint rules. Run `just proto-lint` before committing proto changes.
 
@@ -199,7 +199,8 @@ See `.env.example`. Key ones:
 cd server && just test
 
 # Integration tests (requires a running server)
-cd tests && npm run test   # also generates the Gherkin scenarios in tests/rules, see tests/README.md
+cd tests && npm run test   # browser tests and business rules, see tests/README.md
+cd tests && npm run test:rules   # only the business rules, no browser needed
 ```
 
 Alternative Docker Compose setups for testing different DB backends:
