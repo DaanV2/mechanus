@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { site } from '$lib/site.js';
+  import { site } from '#lib/site.js';
 
   let { data } = $props();
 </script>

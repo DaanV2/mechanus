@@ -1,8 +1,8 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
-  import { DeviceCredentials } from '$lib/devices/credentials';
-  import { deviceId, type HardwareType } from '$lib/devices/identity';
+  import { DeviceCredentials } from '#lib/devices/credentials.ts';
+  import { deviceId, type HardwareType } from '#lib/devices/identity.ts';
   import { Code, ConnectError } from '@connectrpc/connect';
   import { onMount } from 'svelte';
 

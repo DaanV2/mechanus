@@ -2,10 +2,10 @@
   import '../app.css';
   import { onMount } from 'svelte';
   import { page } from '$app/state';
-  import { site } from '$lib/site.js';
-  import { sections, routeOf, type NavItem, type NavSection } from '$lib/nav.js';
-  import Search from '$lib/components/Search.svelte';
-  import ThemeToggle from '$lib/components/ThemeToggle.svelte';
+  import { site } from '#lib/site.js';
+  import { sections, routeOf, type NavItem, type NavSection } from '#lib/nav.js';
+  import Search from '#lib/components/Search.svelte';
+  import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 
   let { children } = $props();
   let open = $state(false);

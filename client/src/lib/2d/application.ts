@@ -1,4 +1,4 @@
-import type { WebsocketHandler } from '$lib/networking/websocket';
+import type { WebsocketHandler } from '#lib/networking/websocket.ts';
 import { create } from '@bufbuild/protobuf';
 import * as pixi from 'pixi.js';
 import { InitialSetupRequestSchema } from '../../proto/screens/v1/setup_pb';

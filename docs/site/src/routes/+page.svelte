@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { site } from '$lib/site.js';
-  import { sections, routeOf } from '$lib/nav.js';
+  import { site } from '#lib/site.js';
+  import { sections, routeOf } from '#lib/nav.js';
 </script>
 
 <svelte:head>

@@ -1,14 +1,14 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
-  import ActionButton from '$lib/components/buttons/action-button.svelte';
-  import ErrorMessage from '$lib/components/error-message.svelte';
-  import type { MechanusError } from '$lib/components/errors';
-  import NavBar from '$lib/components/nav-bar.svelte';
-  import Page from '$lib/components/page.svelte';
-  import TokenEditor from '$lib/components/tokens/token-editor.svelte';
-  import { draftLooks, savedLooks, type TokenImage } from '$lib/components/tokens/token';
-  import { userHandler } from '$lib/handlers/user';
-  import { createAssetClient, createTokenClient } from '$lib/stores/clients';
+  import ActionButton from '#lib/components/buttons/action-button.svelte';
+  import ErrorMessage from '#lib/components/error-message.svelte';
+  import type { MechanusError } from '#lib/components/errors.ts';
+  import NavBar from '#lib/components/nav-bar.svelte';
+  import Page from '#lib/components/page.svelte';
+  import TokenEditor from '#lib/components/tokens/token-editor.svelte';
+  import { draftLooks, savedLooks, type TokenImage } from '#lib/components/tokens/token.ts';
+  import { userHandler } from '#lib/handlers/user.ts';
+  import { createAssetClient, createTokenClient } from '#lib/stores/clients.ts';
   import { ConnectError } from '@connectrpc/connect';
   import { Button, Input, Label, Listgroup, ListgroupItem, Modal } from 'flowbite-svelte';
   import { onMount } from 'svelte';
@@ -135,15 +135,19 @@
                   color="alternative"
                   disabled={busy}
                   aria-label={`Edit ${token.id}`}
-                  onclick={() => edit(token)}>Edit</Button
+                  onclick={() => edit(token)}
                 >
+                  Edit
+                </Button>
                 <ActionButton
                   intent="delete"
                   size="xs"
                   disabled={busy}
                   aria-label={`Delete ${token.id}`}
-                  onclick={() => askDelete(token)}>Delete</ActionButton
+                  onclick={() => askDelete(token)}
                 >
+                  Delete
+                </ActionButton>
               </span>
             {:else}
               <span class="text-muted text-sm">From a content pack</span>
@@ -151,15 +155,15 @@
           </div>
         </ListgroupItem>
       {:else}
-        <ListgroupItem class="text-muted"
-          >{tokens ? 'No shared tokens yet' : 'Loading...'}</ListgroupItem
-        >
+        <ListgroupItem class="text-muted">
+          {tokens ? 'No shared tokens yet' : 'Loading...'}
+        </ListgroupItem>
       {/each}
     </Listgroup>
 
-    <ActionButton intent="create" disabled={busy || !tokens} onclick={() => edit()}
-      >New token</ActionButton
-    >
+    <ActionButton intent="create" disabled={busy || !tokens} onclick={() => edit()}>
+      New token
+    </ActionButton>
 
     {#if editing}
       <section class="panel space-y-3" aria-label={editing.create ? 'New token' : 'Edit token'}>

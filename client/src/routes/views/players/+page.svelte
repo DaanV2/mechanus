@@ -1,9 +1,9 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
-  import { Application } from '$lib/2d/application';
-  import { randomId } from '$lib/devices/identity';
-  import { userHandler } from '$lib/handlers/user';
-  import { WebsocketHandler } from '$lib/networking/websocket';
+  import { Application } from '#lib/2d/application.ts';
+  import { randomId } from '#lib/devices/identity.ts';
+  import { userHandler } from '#lib/handlers/user.ts';
+  import { WebsocketHandler } from '#lib/networking/websocket.ts';
   import { create } from '@bufbuild/protobuf';
   import { onMount } from 'svelte';
   import { InitialSetupRequestSchema } from '../../../proto/screens/v1/setup_pb';

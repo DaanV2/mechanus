@@ -1,6 +1,6 @@
 <!-- Draws what the screens of a target would show, with the renderer the screens use. -->
 <script lang="ts">
-  import { ScreenRenderer } from '$lib/2d/screen-renderer';
+  import { ScreenRenderer } from '#lib/2d/screen-renderer.ts';
   import { onMount } from 'svelte';
   import type { ScreenState } from '../../../../proto/screens/v1/state_pb';
 

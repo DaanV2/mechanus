@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { site } from '$lib/site.js';
-  import { groups, showDefault, flatten, type Setting } from '$lib/schema';
-  import { changed, toYaml, type Values } from '$lib/config-yaml';
+  import { site } from '#lib/site.js';
+  import { groups, showDefault, flatten, type Setting } from '#lib/schema.ts';
+  import { changed, toYaml, type Values } from '#lib/config-yaml.ts';
 
   const settings = flatten();
   const all = groups(settings);

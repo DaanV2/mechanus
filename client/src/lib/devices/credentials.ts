@@ -1,5 +1,5 @@
-import { server_grpc_url } from '$lib/config';
-import { LocalStorage } from '$lib/storage';
+import { server_grpc_url } from '#lib/config/index.ts';
+import { LocalStorage } from '#lib/storage/index.ts';
 import { Code, ConnectError } from '@connectrpc/connect';
 import { createConnectTransport } from '@connectrpc/connect-web';
 import type { DeviceTokens } from '../../proto/devices/v1/devices_pb';
