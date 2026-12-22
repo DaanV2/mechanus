@@ -21,6 +21,407 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type ListCharacterImagesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"` // The character UUID
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCharacterImagesRequest) Reset() {
+	*x = ListCharacterImagesRequest{}
+	mi := &file_campaigns_v1_character_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCharacterImagesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCharacterImagesRequest) ProtoMessage() {}
+
+func (x *ListCharacterImagesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_campaigns_v1_character_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCharacterImagesRequest.ProtoReflect.Descriptor instead.
+func (*ListCharacterImagesRequest) Descriptor() ([]byte, []int) {
+	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *ListCharacterImagesRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type ListCharacterImagesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Images        []*CharacterImage      `protobuf:"bytes,1,rep,name=images,proto3" json:"images,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCharacterImagesResponse) Reset() {
+	*x = ListCharacterImagesResponse{}
+	mi := &file_campaigns_v1_character_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCharacterImagesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCharacterImagesResponse) ProtoMessage() {}
+
+func (x *ListCharacterImagesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_campaigns_v1_character_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCharacterImagesResponse.ProtoReflect.Descriptor instead.
+func (*ListCharacterImagesResponse) Descriptor() ([]byte, []int) {
+	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *ListCharacterImagesResponse) GetImages() []*CharacterImage {
+	if x != nil {
+		return x.Images
+	}
+	return nil
+}
+
+type CharacterImage struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`   // The file name
+	Asset         string                 `protobuf:"bytes,2,opt,name=asset,proto3" json:"asset,omitempty"` // What a look of the token refers to it with
+	Url           string                 `protobuf:"bytes,3,opt,name=url,proto3" json:"url,omitempty"`     // Where to load it from, relative to the server
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CharacterImage) Reset() {
+	*x = CharacterImage{}
+	mi := &file_campaigns_v1_character_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CharacterImage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CharacterImage) ProtoMessage() {}
+
+func (x *CharacterImage) ProtoReflect() protoreflect.Message {
+	mi := &file_campaigns_v1_character_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CharacterImage.ProtoReflect.Descriptor instead.
+func (*CharacterImage) Descriptor() ([]byte, []int) {
+	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *CharacterImage) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CharacterImage) GetAsset() string {
+	if x != nil {
+		return x.Asset
+	}
+	return ""
+}
+
+func (x *CharacterImage) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+type DeleteCharacterImageRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`     // The character UUID
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"` // The file name
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteCharacterImageRequest) Reset() {
+	*x = DeleteCharacterImageRequest{}
+	mi := &file_campaigns_v1_character_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteCharacterImageRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteCharacterImageRequest) ProtoMessage() {}
+
+func (x *DeleteCharacterImageRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_campaigns_v1_character_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteCharacterImageRequest.ProtoReflect.Descriptor instead.
+func (*DeleteCharacterImageRequest) Descriptor() ([]byte, []int) {
+	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *DeleteCharacterImageRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *DeleteCharacterImageRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type DeleteCharacterImageResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteCharacterImageResponse) Reset() {
+	*x = DeleteCharacterImageResponse{}
+	mi := &file_campaigns_v1_character_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteCharacterImageResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteCharacterImageResponse) ProtoMessage() {}
+
+func (x *DeleteCharacterImageResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_campaigns_v1_character_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteCharacterImageResponse.ProtoReflect.Descriptor instead.
+func (*DeleteCharacterImageResponse) Descriptor() ([]byte, []int) {
+	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{4}
+}
+
+type SetCharacterTokenRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`       // The character UUID
+	Looks         []*TokenLook           `protobuf:"bytes,2,rep,name=looks,proto3" json:"looks,omitempty"` // The first one is drawn unless another is chosen, none removes the token
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetCharacterTokenRequest) Reset() {
+	*x = SetCharacterTokenRequest{}
+	mi := &file_campaigns_v1_character_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetCharacterTokenRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetCharacterTokenRequest) ProtoMessage() {}
+
+func (x *SetCharacterTokenRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_campaigns_v1_character_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetCharacterTokenRequest.ProtoReflect.Descriptor instead.
+func (*SetCharacterTokenRequest) Descriptor() ([]byte, []int) {
+	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *SetCharacterTokenRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *SetCharacterTokenRequest) GetLooks() []*TokenLook {
+	if x != nil {
+		return x.Looks
+	}
+	return nil
+}
+
+type SetCharacterTokenResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Character     *Character             `protobuf:"bytes,1,opt,name=character,proto3" json:"character,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetCharacterTokenResponse) Reset() {
+	*x = SetCharacterTokenResponse{}
+	mi := &file_campaigns_v1_character_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetCharacterTokenResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetCharacterTokenResponse) ProtoMessage() {}
+
+func (x *SetCharacterTokenResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_campaigns_v1_character_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetCharacterTokenResponse.ProtoReflect.Descriptor instead.
+func (*SetCharacterTokenResponse) Descriptor() ([]byte, []int) {
+	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *SetCharacterTokenResponse) GetCharacter() *Character {
+	if x != nil {
+		return x.Character
+	}
+	return nil
+}
+
+// One appearance of a token
+type TokenLook struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`     // Unique within the token
+	Asset         string                 `protobuf:"bytes,2,opt,name=asset,proto3" json:"asset,omitempty"`   // A shared image asset. A player only uses the images of the character, see ListImages
+	Width         float64                `protobuf:"fixed64,3,opt,name=width,proto3" json:"width,omitempty"` // Size in grid units, leave width and height at 0 for one cell
+	Height        float64                `protobuf:"fixed64,4,opt,name=height,proto3" json:"height,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TokenLook) Reset() {
+	*x = TokenLook{}
+	mi := &file_campaigns_v1_character_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TokenLook) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TokenLook) ProtoMessage() {}
+
+func (x *TokenLook) ProtoReflect() protoreflect.Message {
+	mi := &file_campaigns_v1_character_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TokenLook.ProtoReflect.Descriptor instead.
+func (*TokenLook) Descriptor() ([]byte, []int) {
+	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *TokenLook) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *TokenLook) GetAsset() string {
+	if x != nil {
+		return x.Asset
+	}
+	return ""
+}
+
+func (x *TokenLook) GetWidth() float64 {
+	if x != nil {
+		return x.Width
+	}
+	return 0
+}
+
+func (x *TokenLook) GetHeight() float64 {
+	if x != nil {
+		return x.Height
+	}
+	return 0
+}
+
 type CreateCharacterRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	CampaignId    string                 `protobuf:"bytes,1,opt,name=campaign_id,json=campaignId,proto3" json:"campaign_id,omitempty"` // The campaign UUID
@@ -32,7 +433,7 @@ type CreateCharacterRequest struct {
 
 func (x *CreateCharacterRequest) Reset() {
 	*x = CreateCharacterRequest{}
-	mi := &file_campaigns_v1_character_proto_msgTypes[0]
+	mi := &file_campaigns_v1_character_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -44,7 +445,7 @@ func (x *CreateCharacterRequest) String() string {
 func (*CreateCharacterRequest) ProtoMessage() {}
 
 func (x *CreateCharacterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_campaigns_v1_character_proto_msgTypes[0]
+	mi := &file_campaigns_v1_character_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -57,7 +458,7 @@ func (x *CreateCharacterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateCharacterRequest.ProtoReflect.Descriptor instead.
 func (*CreateCharacterRequest) Descriptor() ([]byte, []int) {
-	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{0}
+	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *CreateCharacterRequest) GetCampaignId() string {
@@ -90,7 +491,7 @@ type CreateCharacterResponse struct {
 
 func (x *CreateCharacterResponse) Reset() {
 	*x = CreateCharacterResponse{}
-	mi := &file_campaigns_v1_character_proto_msgTypes[1]
+	mi := &file_campaigns_v1_character_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -102,7 +503,7 @@ func (x *CreateCharacterResponse) String() string {
 func (*CreateCharacterResponse) ProtoMessage() {}
 
 func (x *CreateCharacterResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_campaigns_v1_character_proto_msgTypes[1]
+	mi := &file_campaigns_v1_character_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -115,7 +516,7 @@ func (x *CreateCharacterResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateCharacterResponse.ProtoReflect.Descriptor instead.
 func (*CreateCharacterResponse) Descriptor() ([]byte, []int) {
-	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{1}
+	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *CreateCharacterResponse) GetCharacter() *Character {
@@ -134,7 +535,7 @@ type ListCharactersRequest struct {
 
 func (x *ListCharactersRequest) Reset() {
 	*x = ListCharactersRequest{}
-	mi := &file_campaigns_v1_character_proto_msgTypes[2]
+	mi := &file_campaigns_v1_character_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -146,7 +547,7 @@ func (x *ListCharactersRequest) String() string {
 func (*ListCharactersRequest) ProtoMessage() {}
 
 func (x *ListCharactersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_campaigns_v1_character_proto_msgTypes[2]
+	mi := &file_campaigns_v1_character_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -159,7 +560,7 @@ func (x *ListCharactersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCharactersRequest.ProtoReflect.Descriptor instead.
 func (*ListCharactersRequest) Descriptor() ([]byte, []int) {
-	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{2}
+	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ListCharactersRequest) GetCampaignId() string {
@@ -178,7 +579,7 @@ type ListCharactersResponse struct {
 
 func (x *ListCharactersResponse) Reset() {
 	*x = ListCharactersResponse{}
-	mi := &file_campaigns_v1_character_proto_msgTypes[3]
+	mi := &file_campaigns_v1_character_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -190,7 +591,7 @@ func (x *ListCharactersResponse) String() string {
 func (*ListCharactersResponse) ProtoMessage() {}
 
 func (x *ListCharactersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_campaigns_v1_character_proto_msgTypes[3]
+	mi := &file_campaigns_v1_character_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -203,7 +604,7 @@ func (x *ListCharactersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCharactersResponse.ProtoReflect.Descriptor instead.
 func (*ListCharactersResponse) Descriptor() ([]byte, []int) {
-	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{3}
+	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ListCharactersResponse) GetCharacters() []*Character {
@@ -223,7 +624,7 @@ type RenameCharacterRequest struct {
 
 func (x *RenameCharacterRequest) Reset() {
 	*x = RenameCharacterRequest{}
-	mi := &file_campaigns_v1_character_proto_msgTypes[4]
+	mi := &file_campaigns_v1_character_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -235,7 +636,7 @@ func (x *RenameCharacterRequest) String() string {
 func (*RenameCharacterRequest) ProtoMessage() {}
 
 func (x *RenameCharacterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_campaigns_v1_character_proto_msgTypes[4]
+	mi := &file_campaigns_v1_character_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -248,7 +649,7 @@ func (x *RenameCharacterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RenameCharacterRequest.ProtoReflect.Descriptor instead.
 func (*RenameCharacterRequest) Descriptor() ([]byte, []int) {
-	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{4}
+	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *RenameCharacterRequest) GetId() string {
@@ -274,7 +675,7 @@ type RenameCharacterResponse struct {
 
 func (x *RenameCharacterResponse) Reset() {
 	*x = RenameCharacterResponse{}
-	mi := &file_campaigns_v1_character_proto_msgTypes[5]
+	mi := &file_campaigns_v1_character_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -286,7 +687,7 @@ func (x *RenameCharacterResponse) String() string {
 func (*RenameCharacterResponse) ProtoMessage() {}
 
 func (x *RenameCharacterResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_campaigns_v1_character_proto_msgTypes[5]
+	mi := &file_campaigns_v1_character_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -299,7 +700,7 @@ func (x *RenameCharacterResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RenameCharacterResponse.ProtoReflect.Descriptor instead.
 func (*RenameCharacterResponse) Descriptor() ([]byte, []int) {
-	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{5}
+	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *RenameCharacterResponse) GetCharacter() *Character {
@@ -318,7 +719,7 @@ type DeleteCharacterRequest struct {
 
 func (x *DeleteCharacterRequest) Reset() {
 	*x = DeleteCharacterRequest{}
-	mi := &file_campaigns_v1_character_proto_msgTypes[6]
+	mi := &file_campaigns_v1_character_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -330,7 +731,7 @@ func (x *DeleteCharacterRequest) String() string {
 func (*DeleteCharacterRequest) ProtoMessage() {}
 
 func (x *DeleteCharacterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_campaigns_v1_character_proto_msgTypes[6]
+	mi := &file_campaigns_v1_character_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -343,7 +744,7 @@ func (x *DeleteCharacterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteCharacterRequest.ProtoReflect.Descriptor instead.
 func (*DeleteCharacterRequest) Descriptor() ([]byte, []int) {
-	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{6}
+	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *DeleteCharacterRequest) GetId() string {
@@ -361,7 +762,7 @@ type DeleteCharacterResponse struct {
 
 func (x *DeleteCharacterResponse) Reset() {
 	*x = DeleteCharacterResponse{}
-	mi := &file_campaigns_v1_character_proto_msgTypes[7]
+	mi := &file_campaigns_v1_character_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -373,7 +774,7 @@ func (x *DeleteCharacterResponse) String() string {
 func (*DeleteCharacterResponse) ProtoMessage() {}
 
 func (x *DeleteCharacterResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_campaigns_v1_character_proto_msgTypes[7]
+	mi := &file_campaigns_v1_character_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -386,7 +787,7 @@ func (x *DeleteCharacterResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteCharacterResponse.ProtoReflect.Descriptor instead.
 func (*DeleteCharacterResponse) Descriptor() ([]byte, []int) {
-	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{7}
+	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{15}
 }
 
 type Character struct {
@@ -395,14 +796,15 @@ type Character struct {
 	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`                               // The character name
 	CampaignId    string                 `protobuf:"bytes,3,opt,name=campaign_id,json=campaignId,proto3" json:"campaign_id,omitempty"` // The campaign the character is part of
 	OwnerId       string                 `protobuf:"bytes,4,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`          // The player the character belongs to
-	CanManage     bool                   `protobuf:"varint,5,opt,name=can_manage,json=canManage,proto3" json:"can_manage,omitempty"`   // Whenever the calling user may rename and delete the character
+	CanManage     bool                   `protobuf:"varint,5,opt,name=can_manage,json=canManage,proto3" json:"can_manage,omitempty"`   // Whenever the calling user may rename, delete and set the token of the character
+	Looks         []*TokenLook           `protobuf:"bytes,6,rep,name=looks,proto3" json:"looks,omitempty"`                             // The looks of the character's token, none without a token
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Character) Reset() {
 	*x = Character{}
-	mi := &file_campaigns_v1_character_proto_msgTypes[8]
+	mi := &file_campaigns_v1_character_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -414,7 +816,7 @@ func (x *Character) String() string {
 func (*Character) ProtoMessage() {}
 
 func (x *Character) ProtoReflect() protoreflect.Message {
-	mi := &file_campaigns_v1_character_proto_msgTypes[8]
+	mi := &file_campaigns_v1_character_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -427,7 +829,7 @@ func (x *Character) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Character.ProtoReflect.Descriptor instead.
 func (*Character) Descriptor() ([]byte, []int) {
-	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{8}
+	return file_campaigns_v1_character_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *Character) GetId() string {
@@ -465,11 +867,40 @@ func (x *Character) GetCanManage() bool {
 	return false
 }
 
+func (x *Character) GetLooks() []*TokenLook {
+	if x != nil {
+		return x.Looks
+	}
+	return nil
+}
+
 var File_campaigns_v1_character_proto protoreflect.FileDescriptor
 
 const file_campaigns_v1_character_proto_rawDesc = "" +
 	"\n" +
-	"\x1ccampaigns/v1/character.proto\x12\fcampaigns.v1\"h\n" +
+	"\x1ccampaigns/v1/character.proto\x12\fcampaigns.v1\",\n" +
+	"\x1aListCharacterImagesRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"S\n" +
+	"\x1bListCharacterImagesResponse\x124\n" +
+	"\x06images\x18\x01 \x03(\v2\x1c.campaigns.v1.CharacterImageR\x06images\"L\n" +
+	"\x0eCharacterImage\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05asset\x18\x02 \x01(\tR\x05asset\x12\x10\n" +
+	"\x03url\x18\x03 \x01(\tR\x03url\"A\n" +
+	"\x1bDeleteCharacterImageRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"\x1e\n" +
+	"\x1cDeleteCharacterImageResponse\"Y\n" +
+	"\x18SetCharacterTokenRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12-\n" +
+	"\x05looks\x18\x02 \x03(\v2\x17.campaigns.v1.TokenLookR\x05looks\"R\n" +
+	"\x19SetCharacterTokenResponse\x125\n" +
+	"\tcharacter\x18\x01 \x01(\v2\x17.campaigns.v1.CharacterR\tcharacter\"c\n" +
+	"\tTokenLook\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05asset\x18\x02 \x01(\tR\x05asset\x12\x14\n" +
+	"\x05width\x18\x03 \x01(\x01R\x05width\x12\x16\n" +
+	"\x06height\x18\x04 \x01(\x01R\x06height\"h\n" +
 	"\x16CreateCharacterRequest\x12\x1f\n" +
 	"\vcampaign_id\x18\x01 \x01(\tR\n" +
 	"campaignId\x12\x12\n" +
@@ -491,7 +922,7 @@ const file_campaigns_v1_character_proto_rawDesc = "" +
 	"\tcharacter\x18\x01 \x01(\v2\x17.campaigns.v1.CharacterR\tcharacter\"(\n" +
 	"\x16DeleteCharacterRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"\x19\n" +
-	"\x17DeleteCharacterResponse\"\x8a\x01\n" +
+	"\x17DeleteCharacterResponse\"\xb9\x01\n" +
 	"\tCharacter\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1f\n" +
@@ -499,12 +930,17 @@ const file_campaigns_v1_character_proto_rawDesc = "" +
 	"campaignId\x12\x19\n" +
 	"\bowner_id\x18\x04 \x01(\tR\aownerId\x12\x1d\n" +
 	"\n" +
-	"can_manage\x18\x05 \x01(\bR\tcanManage2\xf2\x02\n" +
+	"can_manage\x18\x05 \x01(\bR\tcanManage\x12-\n" +
+	"\x05looks\x18\x06 \x03(\v2\x17.campaigns.v1.TokenLookR\x05looks2\x9e\x05\n" +
 	"\x10CharacterService\x12W\n" +
 	"\x06Create\x12$.campaigns.v1.CreateCharacterRequest\x1a%.campaigns.v1.CreateCharacterResponse\"\x00\x12S\n" +
 	"\x04List\x12#.campaigns.v1.ListCharactersRequest\x1a$.campaigns.v1.ListCharactersResponse\"\x00\x12W\n" +
 	"\x06Rename\x12$.campaigns.v1.RenameCharacterRequest\x1a%.campaigns.v1.RenameCharacterResponse\"\x00\x12W\n" +
-	"\x06Delete\x12$.campaigns.v1.DeleteCharacterRequest\x1a%.campaigns.v1.DeleteCharacterResponse\"\x00BBZ@github.com/DaanV2/mechanus/server/proto/campaigns/v1;campaignsv1b\x06proto3"
+	"\x06Delete\x12$.campaigns.v1.DeleteCharacterRequest\x1a%.campaigns.v1.DeleteCharacterResponse\"\x00\x12]\n" +
+	"\bSetToken\x12&.campaigns.v1.SetCharacterTokenRequest\x1a'.campaigns.v1.SetCharacterTokenResponse\"\x00\x12c\n" +
+	"\n" +
+	"ListImages\x12(.campaigns.v1.ListCharacterImagesRequest\x1a).campaigns.v1.ListCharacterImagesResponse\"\x00\x12f\n" +
+	"\vDeleteImage\x12).campaigns.v1.DeleteCharacterImageRequest\x1a*.campaigns.v1.DeleteCharacterImageResponse\"\x00BBZ@github.com/DaanV2/mechanus/server/proto/campaigns/v1;campaignsv1b\x06proto3"
 
 var (
 	file_campaigns_v1_character_proto_rawDescOnce sync.Once
@@ -518,35 +954,53 @@ func file_campaigns_v1_character_proto_rawDescGZIP() []byte {
 	return file_campaigns_v1_character_proto_rawDescData
 }
 
-var file_campaigns_v1_character_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_campaigns_v1_character_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_campaigns_v1_character_proto_goTypes = []any{
-	(*CreateCharacterRequest)(nil),  // 0: campaigns.v1.CreateCharacterRequest
-	(*CreateCharacterResponse)(nil), // 1: campaigns.v1.CreateCharacterResponse
-	(*ListCharactersRequest)(nil),   // 2: campaigns.v1.ListCharactersRequest
-	(*ListCharactersResponse)(nil),  // 3: campaigns.v1.ListCharactersResponse
-	(*RenameCharacterRequest)(nil),  // 4: campaigns.v1.RenameCharacterRequest
-	(*RenameCharacterResponse)(nil), // 5: campaigns.v1.RenameCharacterResponse
-	(*DeleteCharacterRequest)(nil),  // 6: campaigns.v1.DeleteCharacterRequest
-	(*DeleteCharacterResponse)(nil), // 7: campaigns.v1.DeleteCharacterResponse
-	(*Character)(nil),               // 8: campaigns.v1.Character
+	(*ListCharacterImagesRequest)(nil),   // 0: campaigns.v1.ListCharacterImagesRequest
+	(*ListCharacterImagesResponse)(nil),  // 1: campaigns.v1.ListCharacterImagesResponse
+	(*CharacterImage)(nil),               // 2: campaigns.v1.CharacterImage
+	(*DeleteCharacterImageRequest)(nil),  // 3: campaigns.v1.DeleteCharacterImageRequest
+	(*DeleteCharacterImageResponse)(nil), // 4: campaigns.v1.DeleteCharacterImageResponse
+	(*SetCharacterTokenRequest)(nil),     // 5: campaigns.v1.SetCharacterTokenRequest
+	(*SetCharacterTokenResponse)(nil),    // 6: campaigns.v1.SetCharacterTokenResponse
+	(*TokenLook)(nil),                    // 7: campaigns.v1.TokenLook
+	(*CreateCharacterRequest)(nil),       // 8: campaigns.v1.CreateCharacterRequest
+	(*CreateCharacterResponse)(nil),      // 9: campaigns.v1.CreateCharacterResponse
+	(*ListCharactersRequest)(nil),        // 10: campaigns.v1.ListCharactersRequest
+	(*ListCharactersResponse)(nil),       // 11: campaigns.v1.ListCharactersResponse
+	(*RenameCharacterRequest)(nil),       // 12: campaigns.v1.RenameCharacterRequest
+	(*RenameCharacterResponse)(nil),      // 13: campaigns.v1.RenameCharacterResponse
+	(*DeleteCharacterRequest)(nil),       // 14: campaigns.v1.DeleteCharacterRequest
+	(*DeleteCharacterResponse)(nil),      // 15: campaigns.v1.DeleteCharacterResponse
+	(*Character)(nil),                    // 16: campaigns.v1.Character
 }
 var file_campaigns_v1_character_proto_depIdxs = []int32{
-	8, // 0: campaigns.v1.CreateCharacterResponse.character:type_name -> campaigns.v1.Character
-	8, // 1: campaigns.v1.ListCharactersResponse.characters:type_name -> campaigns.v1.Character
-	8, // 2: campaigns.v1.RenameCharacterResponse.character:type_name -> campaigns.v1.Character
-	0, // 3: campaigns.v1.CharacterService.Create:input_type -> campaigns.v1.CreateCharacterRequest
-	2, // 4: campaigns.v1.CharacterService.List:input_type -> campaigns.v1.ListCharactersRequest
-	4, // 5: campaigns.v1.CharacterService.Rename:input_type -> campaigns.v1.RenameCharacterRequest
-	6, // 6: campaigns.v1.CharacterService.Delete:input_type -> campaigns.v1.DeleteCharacterRequest
-	1, // 7: campaigns.v1.CharacterService.Create:output_type -> campaigns.v1.CreateCharacterResponse
-	3, // 8: campaigns.v1.CharacterService.List:output_type -> campaigns.v1.ListCharactersResponse
-	5, // 9: campaigns.v1.CharacterService.Rename:output_type -> campaigns.v1.RenameCharacterResponse
-	7, // 10: campaigns.v1.CharacterService.Delete:output_type -> campaigns.v1.DeleteCharacterResponse
-	7, // [7:11] is the sub-list for method output_type
-	3, // [3:7] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	2,  // 0: campaigns.v1.ListCharacterImagesResponse.images:type_name -> campaigns.v1.CharacterImage
+	7,  // 1: campaigns.v1.SetCharacterTokenRequest.looks:type_name -> campaigns.v1.TokenLook
+	16, // 2: campaigns.v1.SetCharacterTokenResponse.character:type_name -> campaigns.v1.Character
+	16, // 3: campaigns.v1.CreateCharacterResponse.character:type_name -> campaigns.v1.Character
+	16, // 4: campaigns.v1.ListCharactersResponse.characters:type_name -> campaigns.v1.Character
+	16, // 5: campaigns.v1.RenameCharacterResponse.character:type_name -> campaigns.v1.Character
+	7,  // 6: campaigns.v1.Character.looks:type_name -> campaigns.v1.TokenLook
+	8,  // 7: campaigns.v1.CharacterService.Create:input_type -> campaigns.v1.CreateCharacterRequest
+	10, // 8: campaigns.v1.CharacterService.List:input_type -> campaigns.v1.ListCharactersRequest
+	12, // 9: campaigns.v1.CharacterService.Rename:input_type -> campaigns.v1.RenameCharacterRequest
+	14, // 10: campaigns.v1.CharacterService.Delete:input_type -> campaigns.v1.DeleteCharacterRequest
+	5,  // 11: campaigns.v1.CharacterService.SetToken:input_type -> campaigns.v1.SetCharacterTokenRequest
+	0,  // 12: campaigns.v1.CharacterService.ListImages:input_type -> campaigns.v1.ListCharacterImagesRequest
+	3,  // 13: campaigns.v1.CharacterService.DeleteImage:input_type -> campaigns.v1.DeleteCharacterImageRequest
+	9,  // 14: campaigns.v1.CharacterService.Create:output_type -> campaigns.v1.CreateCharacterResponse
+	11, // 15: campaigns.v1.CharacterService.List:output_type -> campaigns.v1.ListCharactersResponse
+	13, // 16: campaigns.v1.CharacterService.Rename:output_type -> campaigns.v1.RenameCharacterResponse
+	15, // 17: campaigns.v1.CharacterService.Delete:output_type -> campaigns.v1.DeleteCharacterResponse
+	6,  // 18: campaigns.v1.CharacterService.SetToken:output_type -> campaigns.v1.SetCharacterTokenResponse
+	1,  // 19: campaigns.v1.CharacterService.ListImages:output_type -> campaigns.v1.ListCharacterImagesResponse
+	4,  // 20: campaigns.v1.CharacterService.DeleteImage:output_type -> campaigns.v1.DeleteCharacterImageResponse
+	14, // [14:21] is the sub-list for method output_type
+	7,  // [7:14] is the sub-list for method input_type
+	7,  // [7:7] is the sub-list for extension type_name
+	7,  // [7:7] is the sub-list for extension extendee
+	0,  // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_campaigns_v1_character_proto_init() }
@@ -560,7 +1014,7 @@ func file_campaigns_v1_character_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_campaigns_v1_character_proto_rawDesc), len(file_campaigns_v1_character_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

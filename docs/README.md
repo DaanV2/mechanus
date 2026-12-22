@@ -13,6 +13,7 @@ Published at <https://daanv2.github.io/mechanus/>, built by [`site/`](./site) fr
 - [Battle maps](./configuration/battle-maps.md)
 - [Scene and room files](./configuration/scene-files.md)
 - [Content packs](./configuration/content-packs.md): drop-in folders with scenes and assets
+- [Tokens](./configuration/tokens.md): how entities look on battle maps
 - [Campaign journal](./journal.md): entries, notes and who sees them
 - [Integrations](./configuration/integrations.md)
 - [Database](./configuration/database.md)

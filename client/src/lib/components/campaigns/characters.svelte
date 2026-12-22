@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CharacterToken from '$lib/components/campaigns/character-token.svelte';
   import ActionButton from '$lib/components/buttons/action-button.svelte';
   import ErrorMessage from '$lib/components/error-message.svelte';
   import type { MechanusError } from '$lib/components/errors';
@@ -24,6 +25,8 @@
   let ownerId = $state('');
   let renaming = $state('');
   let newName = $state('');
+  // The character of which the token is being edited
+  let tokenOf = $state('');
 
   let isMember = $derived(campaign.members.some((member) => member.id === currentUserId));
   let owners = $derived(
@@ -81,7 +84,7 @@
     class="bg-surface border-line dark:bg-surface dark:border-line"
   >
     {#each characters as character (character.id)}
-      <ListgroupItem class="text-ink">
+      <ListgroupItem class="text-ink block min-w-0">
         {#if renaming === character.id}
           <form class="flex w-full items-center gap-2" onsubmit={rename}>
             <Input class="grow" aria-label="New name" bind:value={newName} required />
@@ -89,13 +92,21 @@
             <Button size="xs" color="alternative" onclick={() => (renaming = '')}>Cancel</Button>
           </form>
         {:else}
-          <div class="flex w-full items-center justify-between gap-2">
-            <span>
+          <div class="flex w-full flex-wrap items-center justify-between gap-2">
+            <span class="min-w-0 break-words">
               <span>{character.name}</span>
               <span class="text-muted text-sm">({playerName(character.ownerId)})</span>
             </span>
             {#if character.canManage}
               <span class="flex gap-1">
+                <Button
+                  size="xs"
+                  color="alternative"
+                  aria-label={`Edit the token of ${character.name}`}
+                  aria-expanded={tokenOf === character.id}
+                  onclick={() => (tokenOf = tokenOf === character.id ? '' : character.id)}
+                  >Token</Button
+                >
                 <Button
                   size="xs"
                   color="alternative"
@@ -113,6 +124,9 @@
               </span>
             {/if}
           </div>
+          {#if tokenOf === character.id}
+            <CharacterToken {character} {isGM} onsaved={() => run(async () => {})} />
+          {/if}
         {/if}
       </ListgroupItem>
     {:else}

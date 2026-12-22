@@ -17,8 +17,12 @@ The system SHALL let tokens be defined as shared tokens, on a character, and in 
 - **THEN** both draw it with the same art and size
 
 #### Scenario: Shared token in a nested folder
-- **WHEN** the GM puts a token file in `tokens/monsters/goblins/`
-- **THEN** it can be used like any other shared token
+- **WHEN** the GM puts `goblin.yaml` in `tokens/monsters/`
+- **THEN** it can be used as the token `monsters/goblin`
+
+#### Scenario: Same file name in two folders
+- **WHEN** there are token files `tokens/monsters/guard.yaml` and `tokens/people/guard.yaml`
+- **THEN** they are two tokens, `monsters/guard` and `people/guard`
 
 #### Scenario: Scene token
 - **WHEN** a scene defines its own `innkeeper` token
@@ -49,3 +53,18 @@ The system SHALL let the owner of a character and GMs edit the character's token
 #### Scenario: Another player's character
 - **WHEN** a member who is not a GM edits the token of another member's character
 - **THEN** the request is refused
+
+### Requirement: Edit shared tokens in the app
+The system SHALL let GMs create, change and delete their own shared tokens in the app, stored as the same files that can be edited by hand. Tokens of content packs SHALL NOT be editable.
+
+#### Scenario: Create a token
+- **WHEN** the GM saves a new token `monsters/goblin`
+- **THEN** it is stored as a file in `tokens/monsters/` and can be used by scenes
+
+#### Scenario: Not a GM
+- **WHEN** a player tries to change a shared token
+- **THEN** it is refused
+
+#### Scenario: ID in use
+- **WHEN** the GM creates a token with the ID of an existing one
+- **THEN** it is refused and the existing token is unchanged

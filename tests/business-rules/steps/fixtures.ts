@@ -14,6 +14,7 @@ export interface Actor {
 export interface World {
   actor(name: ActorName): Promise<Actor>;
   campaignId: string;
+  characterId: string;
   /** The answer to the last `When` step */
   response?: APIResponse;
 }
@@ -52,6 +53,7 @@ export const test = base.extend<{ world: World }>({
 
     await use({
       campaignId: "",
+      characterId: "",
       async actor(name) {
         const actor = actors.get(name) ?? (await createActor(request, name));
         actors.set(name, actor);

@@ -24,14 +24,27 @@ export function assetSource(asset: Pick<Asset, 'url'>): string {
  * @param pack With an empty sceneId: the content pack to upload to the shared assets of
  * @param path The path of the new asset in that folder, e.g. maps/cave.webp
  */
-export async function uploadAsset(
+export function uploadAsset(
   sceneId: string,
   pack: string,
   path: string,
   file: Blob
 ): Promise<Asset | undefined> {
+  return postAsset({ scene_id: sceneId, pack, path }, file);
+}
+
+/** Uploads an image for the token of a character, allowed for its player and GMs. */
+export function uploadCharacterImage(
+  characterId: string,
+  name: string,
+  file: Blob
+): Promise<Asset | undefined> {
+  return postAsset({ character_id: characterId, path: name }, file);
+}
+
+async function postAsset(query: Record<string, string>, file: Blob): Promise<Asset | undefined> {
   const url = new URL('/api/assets/upload', server_grpc_url());
-  url.search = new URLSearchParams({ scene_id: sceneId, pack, path }).toString();
+  url.search = new URLSearchParams(query).toString();
 
   const send = () => {
     const token = Session.accessToken();

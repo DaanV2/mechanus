@@ -31,6 +31,10 @@ func (c *Config) Validate() error {
 		entities[e.ID] = true
 	}
 
+	if err := c.ValidateTokens(); err != nil {
+		errs = append(errs, fmt.Errorf("%w: %w", ErrInvalidConfig, err))
+	}
+
 	c.Instructions.validate("base", fail)
 	variants := map[string]bool{}
 	for i := range c.Variants {

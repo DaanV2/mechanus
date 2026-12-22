@@ -26,6 +26,7 @@ How the server implements [scenes and outputs](./scenes.md): the service that ow
 | `Active()`                     | Active scene + variant.                                                 |
 | `SetEntityHidden` / `SpawnEntity` / `RemoveEntity` | GM entity controls on the active scene; a transition, so only battle map screens are re-instructed and hidden entities are never sent. |
 | `SetEntityCharacter(entityID, characterID, ownerID)` | Link an entity to a character, or unlink it, kept in the state. The character's player gets control of the entity. |
+| `PlaceCharacter(characterID, ownerID, name, position)` | Put a character on the map, see [tokens](scenes.md#tokens). |
 | `SetEntityControllers` / `SetMovementLock` | Who besides the GM may move an entity, and freezing all player movement. `MoveControlledEntity` enforces both for players. |
 | `SetLayerGroup(group, visible)` / `ActiveLayerGroups()` | Show or hide a group of battle map layers (`State.LayerGroups`, handed to the screen as `ScreenInstruction.LayerGroups`); the groups and whether each is drawn come from the map file, read through the optional `LayerGrouper` of the battle map driver. |
 | `MoveEntity(entityID, position)` | Store the position; screens showing a battle map get just the token through the `BattleMapDriver`. The first move of an entity re-instructs them instead, as the map may not draw it yet. Hidden entities are moved silently. |
@@ -71,6 +72,7 @@ Not covered by the framework: the Spotify OAuth flow on a LAN-only server is sti
 | Data          | Provider                                     | Location                                  |
 | ------------- | -------------------------------------------- | ----------------------------------------- |
 | Scene configs | `scenestore.ConfigStore` (YAML / JSON)       | `<app config dir>/scenes/<scene id>.yaml`, or `packs/<pack id>/scenes/<scene id>.yaml` |
+| Shared tokens | `scenestore.ConfigStore` (YAML / JSON)       | `<app config dir>/tokens/**/<token id>.yaml`, or `packs/<pack id>/tokens/**` |
 | Rooms         | `scenestore.ConfigStore` (YAML / JSON)       | `<app config dir>/rooms/<room id>.yaml`   |
 | Battle maps   | `assets.Store.Open`, read by the screen driver | `<app config dir>/scenes/<scene id>/.../*.map.json` |
 | Scene states  | `NamedDBStorage(db, "scene")`                | `key_values` row `state/scene/<campaign id>/<scene id>` |
@@ -81,7 +83,7 @@ Config files are YAML or JSON (by extension) with a `version` field; older versi
 
 ### Content packs
 
-A [content pack](../configuration/content-packs.md) is a folder `packs/<pack id>/` with its own `scenes/` and `shared/`. Its scenes have the ID `<pack id>:<scene id>` (`scenes.JoinID` / `SplitID`), which their saved state is keyed by (within a campaign, like any scene) and what the API and drivers see. It is never used as a file name: `ConfigStore` and `infrastructure/assets` split it and map it to the pack's folder. A pack is third party content, so links inside it are not followed, its scenes have no campaign, and its references can't leave the folder they start in. `shared:/` in a pack's files means the pack's shared folder, falling back to the GM's.
+A [content pack](../configuration/content-packs.md) is a folder `packs/<pack id>/` with its own `scenes/`, `shared/` and `tokens/`. Its scenes have the ID `<pack id>:<scene id>` (`scenes.JoinID` / `SplitID`), which their saved state is keyed by (within a campaign, like any scene) and what the API and drivers see. It is never used as a file name: `ConfigStore` and `infrastructure/assets` split it and map it to the pack's folder. A pack is third party content, so links inside it are not followed, its scenes have no campaign, and its references can't leave the folder they start in. `shared:/` in a pack's files means the pack's shared folder, falling back to the GM's.
 
 ## Code map
 

@@ -4,6 +4,8 @@
 
 import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { TokenLook } from "../../campaigns/v1/character_pb";
+import { file_campaigns_v1_character } from "../../campaigns/v1/character_pb";
 import type { Duration } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_duration } from "@bufbuild/protobuf/wkt";
 import type { EntityKind } from "./scenes_pb";
@@ -16,7 +18,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file scenes/v1/authoring.proto.
  */
 export const file_scenes_v1_authoring: GenFile = /*@__PURE__*/
-  fileDesc("ChlzY2VuZXMvdjEvYXV0aG9yaW5nLnByb3RvEglzY2VuZXMudjEiKQoVR2V0U2NlbmVDb25maWdSZXF1ZXN0EhAKCHNjZW5lX2lkGAEgASgJImUKFkdldFNjZW5lQ29uZmlnUmVzcG9uc2USJgoGY29uZmlnGAEgASgLMhYuc2NlbmVzLnYxLlNjZW5lQ29uZmlnEhAKCHJldmlzaW9uGAIgASgJEhEKCXJlYWRfb25seRgDIAEoCCJSChZTYXZlU2NlbmVDb25maWdSZXF1ZXN0EiYKBmNvbmZpZxgBIAEoCzIWLnNjZW5lcy52MS5TY2VuZUNvbmZpZxIQCghyZXZpc2lvbhgCIAEoCSJTChdTYXZlU2NlbmVDb25maWdSZXNwb25zZRImCgZjb25maWcYASABKAsyFi5zY2VuZXMudjEuU2NlbmVDb25maWcSEAoIcmV2aXNpb24YAiABKAkiFgoUR2V0Um9vbUNvbmZpZ1JlcXVlc3QiTgoVR2V0Um9vbUNvbmZpZ1Jlc3BvbnNlEiMKBHJvb20YASABKAsyFS5zY2VuZXMudjEuUm9vbUNvbmZpZxIQCghyZXZpc2lvbhgCIAEoCSJOChVTYXZlUm9vbUNvbmZpZ1JlcXVlc3QSIwoEcm9vbRgBIAEoCzIVLnNjZW5lcy52MS5Sb29tQ29uZmlnEhAKCHJldmlzaW9uGAIgASgJIk8KFlNhdmVSb29tQ29uZmlnUmVzcG9uc2USIwoEcm9vbRgBIAEoCzIVLnNjZW5lcy52MS5Sb29tQ29uZmlnEhAKCHJldmlzaW9uGAIgASgJIlEKE1ByZXZpZXdTY2VuZVJlcXVlc3QSJgoGY29uZmlnGAEgASgLMhYuc2NlbmVzLnYxLlNjZW5lQ29uZmlnEhIKCnZhcmlhbnRfaWQYAiABKAkiigEKFFByZXZpZXdTY2VuZVJlc3BvbnNlEhIKCnZhcmlhbnRfaWQYASABKAkSKQoHc2NyZWVucxgCIAMoCzIYLnNjZW5lcy52MS5TY3JlZW5QcmV2aWV3EjMKDGluc3RydWN0aW9ucxgDIAEoCzIdLnNjZW5lcy52MS5JbnN0cnVjdGlvbnNDb25maWciVgoNU2NyZWVuUHJldmlldxIOCgZ0YXJnZXQYASABKAkSJgoFc3RhdGUYAiABKAsyFy5zY3JlZW5zLnYxLlNjcmVlblN0YXRlEg0KBWVycm9yGAMgASgJIvMCCgtTY2VuZUNvbmZpZxIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEhMKC2NhbXBhaWduX2lkGAQgASgJEikKCGVudGl0aWVzGAUgAygLMhcuc2NlbmVzLnYxLkVudGl0eUNvbmZpZxIzCgxpbnN0cnVjdGlvbnMYBiABKAsyHS5zY2VuZXMudjEuSW5zdHJ1Y3Rpb25zQ29uZmlnEioKCHZhcmlhbnRzGAcgAygLMhguc2NlbmVzLnYxLlZhcmlhbnRDb25maWcSFwoPZGVmYXVsdF92YXJpYW50GAggASgJEjQKB3ByZXNldHMYCSADKAsyIy5zY2VuZXMudjEuU2NlbmVDb25maWcuUHJlc2V0c0VudHJ5GkUKDFByZXNldHNFbnRyeRILCgNrZXkYASABKAkSJAoFdmFsdWUYAiABKAsyFS5zY2VuZXMudjEuUHJlc2V0TGlzdDoCOAEiXQoMRW50aXR5Q29uZmlnEgoKAmlkGAEgASgJEiMKBGtpbmQYAiABKA4yFS5zY2VuZXMudjEuRW50aXR5S2luZBIMCgRuYW1lGAMgASgJEg4KBmhpZGRlbhgEIAEoCCK9AQoNVmFyaWFudENvbmZpZxIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEjAKBHRhZ3MYAyADKAsyIi5zY2VuZXMudjEuVmFyaWFudENvbmZpZy5UYWdzRW50cnkSMwoMaW5zdHJ1Y3Rpb25zGAQgASgLMh0uc2NlbmVzLnYxLkluc3RydWN0aW9uc0NvbmZpZxorCglUYWdzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKeBAoSSW5zdHJ1Y3Rpb25zQ29uZmlnEjsKB3NjcmVlbnMYASADKAsyKi5zY2VuZXMudjEuSW5zdHJ1Y3Rpb25zQ29uZmlnLlNjcmVlbnNFbnRyeRI5CgZsaWdodHMYAiADKAsyKS5zY2VuZXMudjEuSW5zdHJ1Y3Rpb25zQ29uZmlnLkxpZ2h0c0VudHJ5EjcKBW11c2ljGAMgAygLMiguc2NlbmVzLnYxLkluc3RydWN0aW9uc0NvbmZpZy5NdXNpY0VudHJ5EjkKBmN1c3RvbRgEIAMoCzIpLnNjZW5lcy52MS5JbnN0cnVjdGlvbnNDb25maWcuQ3VzdG9tRW50cnkaRwoMU2NyZWVuc0VudHJ5EgsKA2tleRgBIAEoCRImCgV2YWx1ZRgCIAEoCzIXLnNjZW5lcy52MS5TY3JlZW5Db25maWc6AjgBGkUKC0xpZ2h0c0VudHJ5EgsKA2tleRgBIAEoCRIlCgV2YWx1ZRgCIAEoCzIWLnNjZW5lcy52MS5MaWdodENvbmZpZzoCOAEaRAoKTXVzaWNFbnRyeRILCgNrZXkYASABKAkSJQoFdmFsdWUYAiABKAsyFi5zY2VuZXMudjEuTXVzaWNDb25maWc6AjgBGkYKC0N1c3RvbUVudHJ5EgsKA2tleRgBIAEoCRImCgV2YWx1ZRgCIAEoCzIXLnNjZW5lcy52MS5DdXN0b21Db25maWc6AjgBIt8BCgxTY3JlZW5Db25maWcSDAoEdmlldxgBIAEoCRINCgVhc3NldBgCIAEoCRIRCgljb21wb25lbnQYAyABKAkSMwoGcGFyYW1zGAQgAygLMiMuc2NlbmVzLnYxLlNjcmVlbkNvbmZpZy5QYXJhbXNFbnRyeRIqCghvdmVybGF5cxgFIAMoCzIYLnNjZW5lcy52MS5PdmVybGF5Q29uZmlnEg8KB2hhbmRvdXQYBiABKAkaLQoLUGFyYW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKVAQoNT3ZlcmxheUNvbmZpZxIMCgRraW5kGAEgASgJEhEKCWNvbXBvbmVudBgCIAEoCRI0CgZwYXJhbXMYAyADKAsyJC5zY2VuZXMudjEuT3ZlcmxheUNvbmZpZy5QYXJhbXNFbnRyeRotCgtQYXJhbXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBInUKC0xpZ2h0Q29uZmlnEgoKAm9uGAEgASgIEg0KBWNvbG9yGAIgASgJEhIKCmJyaWdodG5lc3MYAyABKAESDgoGZWZmZWN0GAQgASgJEicKBGZhZGUYBSABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24iiwEKC011c2ljQ29uZmlnEg4KBmFjdGlvbhgBIAEoCRIOCgZzb3VyY2UYAiABKAkSDgoGdm9sdW1lGAMgASgBEg8KB3NodWZmbGUYBCABKAgSDAoEbG9vcBgFIAEoCBItCgpjcm9zc19mYWRlGAYgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uIiQKDEN1c3RvbUNvbmZpZxIUCgxwYXlsb2FkX2pzb24YASABKAkiNgoKUHJlc2V0TGlzdBIoCgdwcmVzZXRzGAEgAygLMhcuc2NlbmVzLnYxLlByZXNldENvbmZpZyI+CgxQcmVzZXRDb25maWcSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIUCgxwYXlsb2FkX2pzb24YAyABKAkiowIKClJvb21Db25maWcSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIzCgdkZXZpY2VzGAMgAygLMiIuc2NlbmVzLnYxLlJvb21Db25maWcuRGV2aWNlc0VudHJ5EjUKCGJpbmRpbmdzGAQgAygLMiMuc2NlbmVzLnYxLlJvb21Db25maWcuQmluZGluZ3NFbnRyeRpHCgxEZXZpY2VzRW50cnkSCwoDa2V5GAEgASgJEiYKBXZhbHVlGAIgASgLMhcuc2NlbmVzLnYxLkRldmljZUNvbmZpZzoCOAEaRgoNQmluZGluZ3NFbnRyeRILCgNrZXkYASABKAkSJAoFdmFsdWUYAiABKAsyFS5zY2VuZXMudjEuRGV2aWNlTGlzdDoCOAEixgEKDERldmljZUNvbmZpZxIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEgwKBGtpbmQYAyABKAkSEwoLaW50ZWdyYXRpb24YBCABKAkSMwoGY29uZmlnGAUgAygLMiMuc2NlbmVzLnYxLkRldmljZUNvbmZpZy5Db25maWdFbnRyeRIVCg1wbGF5ZXJfYWNjZXNzGAYgASgIGi0KC0NvbmZpZ0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiIAoKRGV2aWNlTGlzdBISCgpkZXZpY2VfaWRzGAEgAygJMskDChBBdXRob3JpbmdTZXJ2aWNlElcKDkdldFNjZW5lQ29uZmlnEiAuc2NlbmVzLnYxLkdldFNjZW5lQ29uZmlnUmVxdWVzdBohLnNjZW5lcy52MS5HZXRTY2VuZUNvbmZpZ1Jlc3BvbnNlIgASWgoPU2F2ZVNjZW5lQ29uZmlnEiEuc2NlbmVzLnYxLlNhdmVTY2VuZUNvbmZpZ1JlcXVlc3QaIi5zY2VuZXMudjEuU2F2ZVNjZW5lQ29uZmlnUmVzcG9uc2UiABJUCg1HZXRSb29tQ29uZmlnEh8uc2NlbmVzLnYxLkdldFJvb21Db25maWdSZXF1ZXN0GiAuc2NlbmVzLnYxLkdldFJvb21Db25maWdSZXNwb25zZSIAElcKDlNhdmVSb29tQ29uZmlnEiAuc2NlbmVzLnYxLlNhdmVSb29tQ29uZmlnUmVxdWVzdBohLnNjZW5lcy52MS5TYXZlUm9vbUNvbmZpZ1Jlc3BvbnNlIgASUQoMUHJldmlld1NjZW5lEh4uc2NlbmVzLnYxLlByZXZpZXdTY2VuZVJlcXVlc3QaHy5zY2VuZXMudjEuUHJldmlld1NjZW5lUmVzcG9uc2UiAEI8WjpnaXRodWIuY29tL0RhYW5WMi9tZWNoYW51cy9zZXJ2ZXIvcHJvdG8vc2NlbmVzL3YxO3NjZW5lc3YxYgZwcm90bzM", [file_google_protobuf_duration, file_scenes_v1_scenes, file_screens_v1_state]);
+  fileDesc("ChlzY2VuZXMvdjEvYXV0aG9yaW5nLnByb3RvEglzY2VuZXMudjEiKQoVR2V0U2NlbmVDb25maWdSZXF1ZXN0EhAKCHNjZW5lX2lkGAEgASgJImUKFkdldFNjZW5lQ29uZmlnUmVzcG9uc2USJgoGY29uZmlnGAEgASgLMhYuc2NlbmVzLnYxLlNjZW5lQ29uZmlnEhAKCHJldmlzaW9uGAIgASgJEhEKCXJlYWRfb25seRgDIAEoCCJSChZTYXZlU2NlbmVDb25maWdSZXF1ZXN0EiYKBmNvbmZpZxgBIAEoCzIWLnNjZW5lcy52MS5TY2VuZUNvbmZpZxIQCghyZXZpc2lvbhgCIAEoCSJTChdTYXZlU2NlbmVDb25maWdSZXNwb25zZRImCgZjb25maWcYASABKAsyFi5zY2VuZXMudjEuU2NlbmVDb25maWcSEAoIcmV2aXNpb24YAiABKAkiFgoUR2V0Um9vbUNvbmZpZ1JlcXVlc3QiTgoVR2V0Um9vbUNvbmZpZ1Jlc3BvbnNlEiMKBHJvb20YASABKAsyFS5zY2VuZXMudjEuUm9vbUNvbmZpZxIQCghyZXZpc2lvbhgCIAEoCSJOChVTYXZlUm9vbUNvbmZpZ1JlcXVlc3QSIwoEcm9vbRgBIAEoCzIVLnNjZW5lcy52MS5Sb29tQ29uZmlnEhAKCHJldmlzaW9uGAIgASgJIk8KFlNhdmVSb29tQ29uZmlnUmVzcG9uc2USIwoEcm9vbRgBIAEoCzIVLnNjZW5lcy52MS5Sb29tQ29uZmlnEhAKCHJldmlzaW9uGAIgASgJIlEKE1ByZXZpZXdTY2VuZVJlcXVlc3QSJgoGY29uZmlnGAEgASgLMhYuc2NlbmVzLnYxLlNjZW5lQ29uZmlnEhIKCnZhcmlhbnRfaWQYAiABKAkiigEKFFByZXZpZXdTY2VuZVJlc3BvbnNlEhIKCnZhcmlhbnRfaWQYASABKAkSKQoHc2NyZWVucxgCIAMoCzIYLnNjZW5lcy52MS5TY3JlZW5QcmV2aWV3EjMKDGluc3RydWN0aW9ucxgDIAEoCzIdLnNjZW5lcy52MS5JbnN0cnVjdGlvbnNDb25maWciVgoNU2NyZWVuUHJldmlldxIOCgZ0YXJnZXQYASABKAkSJgoFc3RhdGUYAiABKAsyFy5zY3JlZW5zLnYxLlNjcmVlblN0YXRlEg0KBWVycm9yGAMgASgJIpsDCgtTY2VuZUNvbmZpZxIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEhMKC2NhbXBhaWduX2lkGAQgASgJEikKCGVudGl0aWVzGAUgAygLMhcuc2NlbmVzLnYxLkVudGl0eUNvbmZpZxIzCgxpbnN0cnVjdGlvbnMYBiABKAsyHS5zY2VuZXMudjEuSW5zdHJ1Y3Rpb25zQ29uZmlnEioKCHZhcmlhbnRzGAcgAygLMhguc2NlbmVzLnYxLlZhcmlhbnRDb25maWcSFwoPZGVmYXVsdF92YXJpYW50GAggASgJEjQKB3ByZXNldHMYCSADKAsyIy5zY2VuZXMudjEuU2NlbmVDb25maWcuUHJlc2V0c0VudHJ5EiYKBnRva2VucxgKIAMoCzIWLnNjZW5lcy52MS5Ub2tlbkNvbmZpZxpFCgxQcmVzZXRzRW50cnkSCwoDa2V5GAEgASgJEiQKBXZhbHVlGAIgASgLMhUuc2NlbmVzLnYxLlByZXNldExpc3Q6AjgBIoUBCgxFbnRpdHlDb25maWcSCgoCaWQYASABKAkSIwoEa2luZBgCIAEoDjIVLnNjZW5lcy52MS5FbnRpdHlLaW5kEgwKBG5hbWUYAyABKAkSDgoGaGlkZGVuGAQgASgIEg0KBXRva2VuGAUgASgJEhcKD2NoYXJhY3Rlcl90b2tlbhgGIAEoCSJPCgtUb2tlbkNvbmZpZxIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEiYKBWxvb2tzGAMgAygLMhcuY2FtcGFpZ25zLnYxLlRva2VuTG9vayK9AQoNVmFyaWFudENvbmZpZxIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEjAKBHRhZ3MYAyADKAsyIi5zY2VuZXMudjEuVmFyaWFudENvbmZpZy5UYWdzRW50cnkSMwoMaW5zdHJ1Y3Rpb25zGAQgASgLMh0uc2NlbmVzLnYxLkluc3RydWN0aW9uc0NvbmZpZxorCglUYWdzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKeBAoSSW5zdHJ1Y3Rpb25zQ29uZmlnEjsKB3NjcmVlbnMYASADKAsyKi5zY2VuZXMudjEuSW5zdHJ1Y3Rpb25zQ29uZmlnLlNjcmVlbnNFbnRyeRI5CgZsaWdodHMYAiADKAsyKS5zY2VuZXMudjEuSW5zdHJ1Y3Rpb25zQ29uZmlnLkxpZ2h0c0VudHJ5EjcKBW11c2ljGAMgAygLMiguc2NlbmVzLnYxLkluc3RydWN0aW9uc0NvbmZpZy5NdXNpY0VudHJ5EjkKBmN1c3RvbRgEIAMoCzIpLnNjZW5lcy52MS5JbnN0cnVjdGlvbnNDb25maWcuQ3VzdG9tRW50cnkaRwoMU2NyZWVuc0VudHJ5EgsKA2tleRgBIAEoCRImCgV2YWx1ZRgCIAEoCzIXLnNjZW5lcy52MS5TY3JlZW5Db25maWc6AjgBGkUKC0xpZ2h0c0VudHJ5EgsKA2tleRgBIAEoCRIlCgV2YWx1ZRgCIAEoCzIWLnNjZW5lcy52MS5MaWdodENvbmZpZzoCOAEaRAoKTXVzaWNFbnRyeRILCgNrZXkYASABKAkSJQoFdmFsdWUYAiABKAsyFi5zY2VuZXMudjEuTXVzaWNDb25maWc6AjgBGkYKC0N1c3RvbUVudHJ5EgsKA2tleRgBIAEoCRImCgV2YWx1ZRgCIAEoCzIXLnNjZW5lcy52MS5DdXN0b21Db25maWc6AjgBIt8BCgxTY3JlZW5Db25maWcSDAoEdmlldxgBIAEoCRINCgVhc3NldBgCIAEoCRIRCgljb21wb25lbnQYAyABKAkSMwoGcGFyYW1zGAQgAygLMiMuc2NlbmVzLnYxLlNjcmVlbkNvbmZpZy5QYXJhbXNFbnRyeRIqCghvdmVybGF5cxgFIAMoCzIYLnNjZW5lcy52MS5PdmVybGF5Q29uZmlnEg8KB2hhbmRvdXQYBiABKAkaLQoLUGFyYW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKVAQoNT3ZlcmxheUNvbmZpZxIMCgRraW5kGAEgASgJEhEKCWNvbXBvbmVudBgCIAEoCRI0CgZwYXJhbXMYAyADKAsyJC5zY2VuZXMudjEuT3ZlcmxheUNvbmZpZy5QYXJhbXNFbnRyeRotCgtQYXJhbXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBInUKC0xpZ2h0Q29uZmlnEgoKAm9uGAEgASgIEg0KBWNvbG9yGAIgASgJEhIKCmJyaWdodG5lc3MYAyABKAESDgoGZWZmZWN0GAQgASgJEicKBGZhZGUYBSABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24iiwEKC011c2ljQ29uZmlnEg4KBmFjdGlvbhgBIAEoCRIOCgZzb3VyY2UYAiABKAkSDgoGdm9sdW1lGAMgASgBEg8KB3NodWZmbGUYBCABKAgSDAoEbG9vcBgFIAEoCBItCgpjcm9zc19mYWRlGAYgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uIiQKDEN1c3RvbUNvbmZpZxIUCgxwYXlsb2FkX2pzb24YASABKAkiNgoKUHJlc2V0TGlzdBIoCgdwcmVzZXRzGAEgAygLMhcuc2NlbmVzLnYxLlByZXNldENvbmZpZyI+CgxQcmVzZXRDb25maWcSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIUCgxwYXlsb2FkX2pzb24YAyABKAkiowIKClJvb21Db25maWcSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIzCgdkZXZpY2VzGAMgAygLMiIuc2NlbmVzLnYxLlJvb21Db25maWcuRGV2aWNlc0VudHJ5EjUKCGJpbmRpbmdzGAQgAygLMiMuc2NlbmVzLnYxLlJvb21Db25maWcuQmluZGluZ3NFbnRyeRpHCgxEZXZpY2VzRW50cnkSCwoDa2V5GAEgASgJEiYKBXZhbHVlGAIgASgLMhcuc2NlbmVzLnYxLkRldmljZUNvbmZpZzoCOAEaRgoNQmluZGluZ3NFbnRyeRILCgNrZXkYASABKAkSJAoFdmFsdWUYAiABKAsyFS5zY2VuZXMudjEuRGV2aWNlTGlzdDoCOAEixgEKDERldmljZUNvbmZpZxIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEgwKBGtpbmQYAyABKAkSEwoLaW50ZWdyYXRpb24YBCABKAkSMwoGY29uZmlnGAUgAygLMiMuc2NlbmVzLnYxLkRldmljZUNvbmZpZy5Db25maWdFbnRyeRIVCg1wbGF5ZXJfYWNjZXNzGAYgASgIGi0KC0NvbmZpZ0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiIAoKRGV2aWNlTGlzdBISCgpkZXZpY2VfaWRzGAEgAygJMskDChBBdXRob3JpbmdTZXJ2aWNlElcKDkdldFNjZW5lQ29uZmlnEiAuc2NlbmVzLnYxLkdldFNjZW5lQ29uZmlnUmVxdWVzdBohLnNjZW5lcy52MS5HZXRTY2VuZUNvbmZpZ1Jlc3BvbnNlIgASWgoPU2F2ZVNjZW5lQ29uZmlnEiEuc2NlbmVzLnYxLlNhdmVTY2VuZUNvbmZpZ1JlcXVlc3QaIi5zY2VuZXMudjEuU2F2ZVNjZW5lQ29uZmlnUmVzcG9uc2UiABJUCg1HZXRSb29tQ29uZmlnEh8uc2NlbmVzLnYxLkdldFJvb21Db25maWdSZXF1ZXN0GiAuc2NlbmVzLnYxLkdldFJvb21Db25maWdSZXNwb25zZSIAElcKDlNhdmVSb29tQ29uZmlnEiAuc2NlbmVzLnYxLlNhdmVSb29tQ29uZmlnUmVxdWVzdBohLnNjZW5lcy52MS5TYXZlUm9vbUNvbmZpZ1Jlc3BvbnNlIgASUQoMUHJldmlld1NjZW5lEh4uc2NlbmVzLnYxLlByZXZpZXdTY2VuZVJlcXVlc3QaHy5zY2VuZXMudjEuUHJldmlld1NjZW5lUmVzcG9uc2UiAEI8WjpnaXRodWIuY29tL0RhYW5WMi9tZWNoYW51cy9zZXJ2ZXIvcHJvdG8vc2NlbmVzL3YxO3NjZW5lc3YxYgZwcm90bzM", [file_campaigns_v1_character, file_google_protobuf_duration, file_scenes_v1_scenes, file_screens_v1_state]);
 
 /**
  * @generated from message scenes.v1.GetSceneConfigRequest
@@ -351,6 +353,13 @@ export type SceneConfig = Message<"scenes.v1.SceneConfig"> & {
    * @generated from field: map<string, scenes.v1.PresetList> presets = 9;
    */
   presets: { [key: string]: PresetList };
+
+  /**
+   * Tokens of this scene only
+   *
+   * @generated from field: repeated scenes.v1.TokenConfig tokens = 10;
+   */
+  tokens: TokenConfig[];
 };
 
 /**
@@ -385,6 +394,20 @@ export type EntityConfig = Message<"scenes.v1.EntityConfig"> & {
    * @generated from field: bool hidden = 4;
    */
   hidden: boolean;
+
+  /**
+   * A token of the scene or a shared one, not together with character_token
+   *
+   * @generated from field: string token = 5;
+   */
+  token: string;
+
+  /**
+   * The ID of a character whose token it looks like
+   *
+   * @generated from field: string character_token = 6;
+   */
+  characterToken: string;
 };
 
 /**
@@ -393,6 +416,33 @@ export type EntityConfig = Message<"scenes.v1.EntityConfig"> & {
  */
 export const EntityConfigSchema: GenMessage<EntityConfig> = /*@__PURE__*/
   messageDesc(file_scenes_v1_authoring, 12);
+
+/**
+ * @generated from message scenes.v1.TokenConfig
+ */
+export type TokenConfig = Message<"scenes.v1.TokenConfig"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: repeated campaigns.v1.TokenLook looks = 3;
+   */
+  looks: TokenLook[];
+};
+
+/**
+ * Describes the message scenes.v1.TokenConfig.
+ * Use `create(TokenConfigSchema)` to create a new message.
+ */
+export const TokenConfigSchema: GenMessage<TokenConfig> = /*@__PURE__*/
+  messageDesc(file_scenes_v1_authoring, 13);
 
 /**
  * @generated from message scenes.v1.VariantConfig
@@ -426,7 +476,7 @@ export type VariantConfig = Message<"scenes.v1.VariantConfig"> & {
  * Use `create(VariantConfigSchema)` to create a new message.
  */
 export const VariantConfigSchema: GenMessage<VariantConfig> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 13);
+  messageDesc(file_scenes_v1_authoring, 14);
 
 /**
  * What every target should do, keyed by target name per device kind
@@ -460,7 +510,7 @@ export type InstructionsConfig = Message<"scenes.v1.InstructionsConfig"> & {
  * Use `create(InstructionsConfigSchema)` to create a new message.
  */
 export const InstructionsConfigSchema: GenMessage<InstructionsConfig> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 14);
+  messageDesc(file_scenes_v1_authoring, 15);
 
 /**
  * @generated from message scenes.v1.ScreenConfig
@@ -504,7 +554,7 @@ export type ScreenConfig = Message<"scenes.v1.ScreenConfig"> & {
  * Use `create(ScreenConfigSchema)` to create a new message.
  */
 export const ScreenConfigSchema: GenMessage<ScreenConfig> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 15);
+  messageDesc(file_scenes_v1_authoring, 16);
 
 /**
  * @generated from message scenes.v1.OverlayConfig
@@ -533,7 +583,7 @@ export type OverlayConfig = Message<"scenes.v1.OverlayConfig"> & {
  * Use `create(OverlayConfigSchema)` to create a new message.
  */
 export const OverlayConfigSchema: GenMessage<OverlayConfig> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 16);
+  messageDesc(file_scenes_v1_authoring, 17);
 
 /**
  * @generated from message scenes.v1.LightConfig
@@ -574,7 +624,7 @@ export type LightConfig = Message<"scenes.v1.LightConfig"> & {
  * Use `create(LightConfigSchema)` to create a new message.
  */
 export const LightConfigSchema: GenMessage<LightConfig> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 17);
+  messageDesc(file_scenes_v1_authoring, 18);
 
 /**
  * @generated from message scenes.v1.MusicConfig
@@ -620,7 +670,7 @@ export type MusicConfig = Message<"scenes.v1.MusicConfig"> & {
  * Use `create(MusicConfigSchema)` to create a new message.
  */
 export const MusicConfigSchema: GenMessage<MusicConfig> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 18);
+  messageDesc(file_scenes_v1_authoring, 19);
 
 /**
  * @generated from message scenes.v1.CustomConfig
@@ -637,7 +687,7 @@ export type CustomConfig = Message<"scenes.v1.CustomConfig"> & {
  * Use `create(CustomConfigSchema)` to create a new message.
  */
 export const CustomConfigSchema: GenMessage<CustomConfig> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 19);
+  messageDesc(file_scenes_v1_authoring, 20);
 
 /**
  * @generated from message scenes.v1.PresetList
@@ -654,7 +704,7 @@ export type PresetList = Message<"scenes.v1.PresetList"> & {
  * Use `create(PresetListSchema)` to create a new message.
  */
 export const PresetListSchema: GenMessage<PresetList> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 20);
+  messageDesc(file_scenes_v1_authoring, 21);
 
 /**
  * @generated from message scenes.v1.PresetConfig
@@ -681,7 +731,7 @@ export type PresetConfig = Message<"scenes.v1.PresetConfig"> & {
  * Use `create(PresetConfigSchema)` to create a new message.
  */
 export const PresetConfigSchema: GenMessage<PresetConfig> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 21);
+  messageDesc(file_scenes_v1_authoring, 22);
 
 /**
  * RoomConfig is the content of the room file
@@ -719,7 +769,7 @@ export type RoomConfig = Message<"scenes.v1.RoomConfig"> & {
  * Use `create(RoomConfigSchema)` to create a new message.
  */
 export const RoomConfigSchema: GenMessage<RoomConfig> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 22);
+  messageDesc(file_scenes_v1_authoring, 23);
 
 /**
  * @generated from message scenes.v1.DeviceConfig
@@ -765,7 +815,7 @@ export type DeviceConfig = Message<"scenes.v1.DeviceConfig"> & {
  * Use `create(DeviceConfigSchema)` to create a new message.
  */
 export const DeviceConfigSchema: GenMessage<DeviceConfig> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 23);
+  messageDesc(file_scenes_v1_authoring, 24);
 
 /**
  * @generated from message scenes.v1.DeviceList
@@ -782,7 +832,7 @@ export type DeviceList = Message<"scenes.v1.DeviceList"> & {
  * Use `create(DeviceListSchema)` to create a new message.
  */
 export const DeviceListSchema: GenMessage<DeviceList> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 24);
+  messageDesc(file_scenes_v1_authoring, 25);
 
 /**
  * A service for the GM to write the authored scene and room files, and to preview a scene. Every call requires the gm role

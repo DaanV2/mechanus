@@ -10,6 +10,7 @@
 - [ ] 2.2 Delete a scene from the editor, after a confirmation
 - [ ] 2.3 Pick assets with the asset list
 - [ ] 2.4 Warn before leaving with unsaved changes
+- [ ] 2.5 Pick the token of an entity (scene, shared or character) and edit the scene's own tokens; verify with a Playwright test
 
 ## Workflow follow-up
 

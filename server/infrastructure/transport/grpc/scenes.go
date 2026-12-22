@@ -13,6 +13,7 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	scenesv1 "github.com/DaanV2/mechanus/server/proto/scenes/v1"
@@ -243,7 +244,7 @@ func sceneError(err error) error {
 		return connect.NewError(connect.CodeNotFound, err)
 	case errors.Is(err, scenes.ErrEntityNotFound), errors.Is(err, scenes.ErrTargetNotFound), errors.Is(err, scenes.ErrPresetNotFound):
 		return connect.NewError(connect.CodeNotFound, err)
-	case errors.Is(err, scenes.ErrEntityExists):
+	case errors.Is(err, scenes.ErrEntityExists), errors.Is(err, scenes.ErrCharacterPlaced):
 		return connect.NewError(connect.CodeAlreadyExists, err)
 	case errors.Is(err, scenestore.ErrInvalidID), errors.Is(err, scenes.ErrInvalidEntity), errors.Is(err, scenes.ErrInvalidPosition), errors.Is(err, scenes.ErrInvalidLayerGroup), errors.Is(err, scenes.ErrInvalidAdjustment):
 		return connect.NewError(connect.CodeInvalidArgument, err)
@@ -561,7 +562,8 @@ func fromEntityKind(kind scenesv1.EntityKind) scenes.EntityKind {
 
 func toEntities(entities []application.ActiveEntity) []*scenesv1.Entity {
 	result := make([]*scenesv1.Entity, 0, len(entities))
-	for _, e := range entities {
+	for i := range entities {
+		e := &entities[i]
 		pe := &scenesv1.Entity{Id: e.ID, Kind: toEntityKind(e.Kind), Name: e.Name, Hidden: e.Hidden, CharacterId: e.CharacterID, ControlledBy: e.ControlledBy}
 		if e.Position != nil {
 			pe.Position = &scenesv1.Position{X: e.Position.X, Y: e.Position.Y}
@@ -605,4 +607,40 @@ func toLayerGroups(groups []application.ActiveLayerGroup) []*scenesv1.LayerGroup
 	}
 
 	return result
+}
+
+// PlaceCharacter implements scenesv1connect.SceneServiceHandler.
+func (s *SceneServiceHandler) PlaceCharacter(ctx context.Context, req *connect.Request[scenesv1.PlaceCharacterRequest]) (*connect.Response[scenesv1.PlaceCharacterResponse], error) {
+	if _, err := requireRole(ctx, roles.GM); err != nil {
+		return nil, err
+	}
+
+	character, err := s.characters.Get(ctx, req.Msg.GetCharacterId())
+	if err != nil {
+		if persistence.IsNotExist(err) {
+			return nil, connect.NewError(connect.CodeNotFound, ErrCharacterNotFound)
+		}
+
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("retrieving character %q: %w", req.Msg.GetCharacterId(), err))
+	}
+	p := req.Msg.GetPosition()
+
+	return s.placeCharacter(ctx, character, vectors.Vector2D{X: p.GetX(), Y: p.GetY()})
+}
+
+// placeCharacter puts the character on the map, the caller has done the checks.
+func (s *SceneServiceHandler) placeCharacter(ctx context.Context, character *models.Character, position vectors.Vector2D) (*connect.Response[scenesv1.PlaceCharacterResponse], error) {
+	logger := SceneLogger.From(ctx, "characterId", character.ID, "ownerId", character.OwnerID)
+
+	t, err := s.scenes.PlaceCharacter(ctx, character.ID, character.OwnerID, character.Name, position)
+	deviceErrs, err := splitDeviceErrors(t, err)
+	if err != nil {
+		failed := sceneError(err)
+		logger.Log(failureLevel(failed), "could not place character", "error", err)
+
+		return nil, failed
+	}
+	logger.Info("placed character", "deviceErrors", len(deviceErrs))
+
+	return connect.NewResponse(&scenesv1.PlaceCharacterResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
 }

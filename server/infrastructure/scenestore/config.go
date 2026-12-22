@@ -49,7 +49,7 @@ type FileError struct {
 
 // ConfigStore reads authored scene and room configuration from config files (YAML or JSON, see
 // [configfile]): <dir>/scenes/<scene id>.yaml and <dir>/rooms/<room id>.yaml. They are only written by the editor, see
-// [ConfigStore.WriteSceneConfig].
+// [ConfigStore.WriteSceneConfig], as are the GM's own shared tokens, see [ConfigStore.SaveToken].
 //
 // A content pack adds scenes of its own in <dir>/packs/<pack id>/scenes, known as <pack id>:<scene id> (see
 // [scenes.JoinID]). A pack comes from someone else: links inside it are not followed.
@@ -64,11 +64,11 @@ type ConfigStore struct {
 	dir    string // The app config dir; scene and room folders are below it
 	roomID string
 
+	writeLock   sync.Mutex // Held from checking the file to be replaced or removed until that is done
 	lock        sync.RWMutex
 	room        roomRead
 	sceneErrors map[string]error // Relative file path -> error, from the last scan of the scenes folder
-
-	writeLock sync.Mutex // Held from checking the file to be replaced until it is replaced
+	tokenErrors map[string]error // The same for the shared tokens
 }
 
 const (
@@ -83,6 +83,7 @@ func NewConfigStore(dir, roomID string) *ConfigStore {
 		dir:         dir,
 		roomID:      roomID,
 		sceneErrors: map[string]error{},
+		tokenErrors: map[string]error{},
 	}
 }
 
@@ -92,7 +93,7 @@ func NewFileConfigStore(ctx context.Context, roomID string) (*ConfigStore, error
 	if err != nil {
 		return nil, fmt.Errorf("app config dir: %w", err)
 	}
-	for _, folder := range []string{scenesFolder, roomsFolder, scenes.PacksFolder} {
+	for _, folder := range []string{scenesFolder, roomsFolder, tokensFolder, scenes.PacksFolder} {
 		if err := os.MkdirAll(filepath.Join(dir, folder), 0o750); err != nil {
 			return nil, fmt.Errorf("creating %s folder: %w", folder, err)
 		}
@@ -115,6 +116,11 @@ func (c *ConfigStore) Load(ctx context.Context) {
 	for file, err := range sceneErrs {
 		ConfigLogger.From(ctx).Warn("scene config could not be loaded, skipping it", "file", file, "error", err)
 	}
+	for _, e := range c.Errors() {
+		if strings.Contains(e.File, tokensFolder+"/") {
+			ConfigLogger.From(ctx).Warn("shared token could not be loaded, skipping it", "file", e.File, "error", e.Message)
+		}
+	}
 }
 
 // Errors returns the config files that could not be loaded, sorted by file, as found by the last read
@@ -124,7 +130,7 @@ func (c *ConfigStore) Errors() []FileError {
 	defer c.lock.RUnlock()
 
 	result := make([]FileError, 0, len(c.room.err)+len(c.sceneErrors))
-	for _, errs := range []map[string]error{c.room.err, c.sceneErrors} {
+	for _, errs := range []map[string]error{c.room.err, c.sceneErrors, c.tokenErrors} {
 		for file, err := range errs {
 			result = append(result, FileError{File: file, Message: err.Error()})
 		}
@@ -157,6 +163,7 @@ func (c *ConfigStore) GetSceneConfig(ctx context.Context, sceneID string) (*scen
 	if cfg == nil {
 		return nil, fmt.Errorf("%q: %w", sceneID, scenes.ErrSceneNotFound)
 	}
+	c.ResolveSharedTokens(ctx, cfg)
 
 	return cfg, nil
 }
@@ -199,8 +206,13 @@ func (c *ConfigStore) scanScenes(ctx context.Context) (configs []*scenes.Config,
 	}
 	slices.SortFunc(configs, func(a, b *scenes.Config) int { return cmp.Compare(a.ID, b.ID) })
 
+	tokenErrs := c.scanTokens(ctx)
+	for file, err := range tokenErrs {
+		ConfigLogger.From(ctx).Debug("shared token could not be loaded, skipping it", "file", file, "error", err)
+	}
+
 	c.lock.Lock()
-	c.sceneErrors = errs
+	c.sceneErrors, c.tokenErrors = errs, tokenErrs
 	c.lock.Unlock()
 
 	return configs, errs
@@ -280,6 +292,12 @@ func loadScene(files []configFile, pack, id string) (*scenes.Config, string, err
 			return fmt.Errorf("declares id %q, expected the file name %q: %w", cfg.ID, id, ErrInvalidID)
 		}
 
+		if err := cfg.ValidateTokens(); err != nil {
+			return err
+		}
+		if err := checkTokenReferences(cfg, pack); err != nil {
+			return err
+		}
 		if err := cfg.ValidatePresets(); err != nil {
 			return err
 		}
@@ -358,6 +376,7 @@ func loadOne[T any](files []configFile, migrations configfile.Migrations, valida
 type configFile struct {
 	abs string
 	rel string // Relative to the app config dir, with forward slashes for display
+	id  string // Of a shared token: relative to its tokens folder
 }
 
 // byID groups config file candidates by the ID they are for.

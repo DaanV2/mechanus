@@ -1,6 +1,7 @@
 syntax = "proto3";
 package scenes.v1;
 
+import "campaigns/v1/character.proto";
 import "google/protobuf/duration.proto";
 import "scenes/v1/scenes.proto";
 import "screens/v1/state.proto";
@@ -88,6 +89,7 @@ message SceneConfig {
   repeated VariantConfig variants = 7;
   string default_variant = 8; // Empty for the base instructions
   map<string, PresetList> presets = 9; // Custom target -> presets
+  repeated TokenConfig tokens = 10; // Tokens of this scene only
 }
 
 message EntityConfig {
@@ -95,6 +97,14 @@ message EntityConfig {
   EntityKind kind = 2;
   string name = 3;
   bool hidden = 4; // Hidden from the screens when the scene starts
+  string token = 5; // A token of the scene or a shared one, not together with character_token
+  string character_token = 6; // The ID of a character whose token it looks like
+}
+
+message TokenConfig {
+  string id = 1;
+  string name = 2;
+  repeated campaigns.v1.TokenLook looks = 3;
 }
 
 message VariantConfig {

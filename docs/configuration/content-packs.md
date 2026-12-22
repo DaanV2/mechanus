@@ -24,6 +24,10 @@ A scene `lair` of the pack `goblin-caves` is known as `goblin-caves:lair`, so a 
 
 Scenes of a pack don't belong to a campaign; a `campaign_id` in their file is ignored.
 
+## Tokens
+
+A pack can bring shared [tokens](./tokens.md) in `tokens/`, next to `scenes/` and `shared/`. Your own files use them as `goblin-caves:goblin-boss`; the pack's files use the plain ID.
+
 ## Referring to assets
 
 In the files of a pack:

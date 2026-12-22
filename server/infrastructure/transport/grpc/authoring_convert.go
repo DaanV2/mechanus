@@ -23,8 +23,14 @@ func toSceneConfig(cfg *scenes.Config) *scenesv1.SceneConfig {
 		DefaultVariant: cfg.DefaultVariant,
 		Presets:        convertMap(cfg.Presets, toPresetList),
 	}
-	for _, e := range cfg.Entities {
-		result.Entities = append(result.Entities, &scenesv1.EntityConfig{Id: e.ID, Kind: toEntityKind(e.Kind), Name: e.Name, Hidden: e.Hidden})
+	for i := range cfg.Entities {
+		e := &cfg.Entities[i]
+		result.Entities = append(result.Entities, &scenesv1.EntityConfig{
+			Id: e.ID, Kind: toEntityKind(e.Kind), Name: e.Name, Hidden: e.Hidden, Token: e.Token, CharacterToken: e.CharacterToken,
+		})
+	}
+	for _, t := range cfg.Tokens {
+		result.Tokens = append(result.Tokens, &scenesv1.TokenConfig{Id: t.ID, Name: t.Name, Looks: fromLooks(t.Looks)})
 	}
 	for _, v := range cfg.Variants {
 		result.Variants = append(result.Variants, &scenesv1.VariantConfig{
@@ -47,7 +53,13 @@ func fromSceneConfig(msg *scenesv1.SceneConfig) *scenes.Config {
 		Presets:        convertMap(msg.GetPresets(), fromPresetList),
 	}
 	for _, e := range msg.GetEntities() {
-		result.Entities = append(result.Entities, scenes.Entity{ID: e.GetId(), Kind: fromEntityKind(e.GetKind()), Name: e.GetName(), Hidden: e.GetHidden()})
+		result.Entities = append(result.Entities, scenes.Entity{
+			ID: e.GetId(), Kind: fromEntityKind(e.GetKind()), Name: e.GetName(), Hidden: e.GetHidden(),
+			Token: e.GetToken(), CharacterToken: e.GetCharacterToken(),
+		})
+	}
+	for _, t := range msg.GetTokens() {
+		result.Tokens = append(result.Tokens, scenes.Token{ID: t.GetId(), Name: t.GetName(), Looks: toLooks(t.GetLooks())})
 	}
 	for _, v := range msg.GetVariants() {
 		result.Variants = append(result.Variants, scenes.Variant{

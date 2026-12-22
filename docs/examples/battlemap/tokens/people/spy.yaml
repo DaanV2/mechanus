@@ -1,0 +1,5 @@
+# A shared token, usable in every scene, see docs/configuration/tokens.md
+version: 1
+name: Spy
+looks:
+  - { name: normal, asset: "shared:/tokens/spy.svg" }

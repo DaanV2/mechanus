@@ -17,6 +17,8 @@ func (s *SceneService) Preview(ctx context.Context, cfg *scenes.Config, variantI
 	if err := cfg.Validate(); err != nil {
 		return scenes.Ref{}, none, err
 	}
+	// The configuration may come from the editor, which has no shared tokens with it
+	s.configs.ResolveSharedTokens(ctx, cfg)
 	scene, err := scenes.Load(cfg, nil)
 	if err != nil {
 		return scenes.Ref{}, none, err
@@ -33,11 +35,13 @@ func (s *SceneService) Preview(ctx context.Context, cfg *scenes.Config, variantI
 
 	s.lock.Lock()
 	campaignID := s.campaignID
+	looks := s.readLooks(ctx, scene)
 	s.lock.Unlock()
 
 	board := s.readBoard(ctx, campaignID)
 	for target := range ins.Screens {
 		screen := ins.Screens[target]
+		dressCharacters(screen.Entities, looks)
 		if screen.View == scenes.ViewInfoBoard {
 			screen.InfoBoard = scenes.NewInfoBoard(board, screen.Handout)
 			ins.Screens[target] = screen

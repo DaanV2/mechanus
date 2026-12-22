@@ -11,7 +11,8 @@ Milestone M3 (Live play on the battle map). A token's art and size are set per e
 - A scene's entity refers to a token from any of the three
 - Content packs bring shared tokens of their own
 - The owner of a character and GMs edit the character's token and upload images for it
-- The GM places a character on the map, with its token and controlled by its player
+- The GM places a character on the map, once per scene, with its token and controlled by its player
+- GMs edit shared tokens as files or in the app
 - **Breaking**: battle map files no longer set an entity's art and size, its token does
 
 ## Capabilities

@@ -7,6 +7,7 @@ Milestone M2 (Scene authoring). The scene editor (`add-scene-editor`) keeps ever
 ## What Changes
 
 - Controls for presets, variant tags, light effect and fade, music shuffle, loop and cross fade, screen params, component, handout and custom overlays
+- Pick an entity's token (scene, shared or character) and edit the scene's own tokens, which the editor keeps but has no controls for
 - Delete a scene from the app
 - Pick assets from the scene's and shared folders instead of typing the reference
 - Warn before leaving the editor with unsaved changes

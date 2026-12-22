@@ -17,6 +17,7 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/screen"
 	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
+	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	scenesv1 "github.com/DaanV2/mechanus/server/proto/scenes/v1"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 	util_test "github.com/DaanV2/mechanus/server/tests/util"
@@ -41,7 +42,11 @@ var _ = Describe("AuthoringServiceHandler", func() {
 		// Every field an authored file can have, so a save can't lose one
 		cave = &scenes.Config{
 			ID: "cave", Name: "Cave", Description: "Dark", CampaignID: "c1", DefaultVariant: "dark",
-			Entities: []scenes.Entity{{ID: "bat", Kind: scenes.EntityEnemy, Name: "Bat", Hidden: true}},
+			Entities: []scenes.Entity{
+				{ID: "bat", Kind: scenes.EntityEnemy, Name: "Bat", Hidden: true, Token: "bat"},
+				{ID: "hero", Kind: scenes.EntityPlayer, CharacterToken: "char-1"},
+			},
+			Tokens: []scenes.Token{{ID: "bat", Name: "Bat", Looks: []scenes.Look{{Name: "normal", Asset: "maps/cave.png", Size: &vectors.Vector2D{X: 2, Y: 2}}}}},
 			Instructions: scenes.Instructions{
 				Screens: map[string]scenes.ScreenInstruction{"table": {
 					View: scenes.ViewBattleMap, Asset: "maps/cave.png", Component: "x", Handout: "h",

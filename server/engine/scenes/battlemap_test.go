@@ -23,7 +23,7 @@ var _ = Describe("BattleMap", func() {
 				"id": "tokens",
 				"kind": "entities",
 				"instance_groups": [{"id": "trees", "asset": "tree.png", "instances": [{"x": 1, "y": 2}, {"x": 3, "y": 4, "rotation": 90}]}],
-				"entities": [{"entity": "goblin", "asset": "goblin.png", "position": {"x": 5, "y": 6}, "size": {"x": 2, "y": 2}, "rotation": 45}]
+				"entities": [{"entity": "goblin", "position": {"x": 5, "y": 6}, "rotation": 45}]
 			}
 		]
 	}`

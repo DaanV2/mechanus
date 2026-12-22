@@ -1,10 +1,49 @@
 import { expect, test } from "../../../lib/fixtures";
 import { Campaign } from "../../../lib/api/campaigns";
-import { createUserAndLogin } from "../../../lib/api/client";
+import { callRPC, createUserAndLogin } from "../../../lib/api/client";
 import { User } from "../../../lib/users/create";
 import { login } from "../../../lib/users/login";
 
+// A 1 x 1 pixel PNG
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWE6WQAAAABJRU5ErkJggg==",
+  "base64",
+);
+
 test.describe("characters", { tag: ["@campaigns"] }, () => {
+  test("a player gives their character a token with an uploaded image", async ({ page, request }) => {
+    const player = User.createRandom();
+    const token = await createUserAndLogin(request, player);
+    const campaign = await Campaign.create(request, token);
+    await callRPC(request, "campaigns.v1.CharacterService/Create", { campaignId: campaign.id, name: "Aragorn" }, token);
+
+    await login(page, player);
+    await page.goto(`/campaigns/view/?id=${campaign.id}`);
+    await page.getByRole("button", { name: "Edit the token of Aragorn" }).click();
+    const editor = page.getByRole("form", { name: "Token of Aragorn" });
+
+    await test.step("by uploading an image", async () => {
+      await page
+        .getByLabel("Upload an image for Aragorn")
+        .setInputFiles({ name: "ranger.png", mimeType: "image/png", buffer: PNG });
+      await expect(page.getByRole("list", { name: "Images of Aragorn" })).toContainText("ranger.png");
+    });
+
+    await test.step("and using it for a look", async () => {
+      await editor.getByRole("button", { name: "Add look" }).click();
+      await editor.getByLabel("Image").selectOption({ label: "ranger.png" });
+      await editor.getByRole("button", { name: "Save token" }).click();
+      await expect(page.getByRole("status")).toHaveText("Token saved");
+    });
+
+    await test.step("which is still there after reloading", async () => {
+      await page.reload();
+      await page.getByRole("button", { name: "Edit the token of Aragorn" }).click();
+      await expect(editor.getByLabel("Look name")).toHaveValue("normal");
+      await expect(editor.getByRole("img", { name: "Look normal" })).toBeVisible();
+    });
+  });
+
   test("a player manages their characters, which other players can't", async ({
     browser,
     page,

@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 
+	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
@@ -31,22 +32,34 @@ const (
 
 var _ http.Handler = &AssetUploadHandler{}
 
+// CharacterImages decides who may add images to a character, and where they go.
+type CharacterImages interface {
+	// ImagePath returns the path of the image in the shared folder. The errors are connect errors.
+	ImagePath(ctx context.Context, jwt authentication.JWTContext, characterID, name string) (string, error)
+}
+
 // AssetSaver stores uploaded assets, see [assets.Manager.Save].
 type AssetSaver interface {
 	Save(ctx context.Context, sceneID, path string, content io.Reader) (*assets.Asset, error)
 	MaxUploadSize() int64
 }
 
+// AssetUploadCharacterQuery is the query parameter with the character to upload an image of, path is then the
+// name of the file.
+const AssetUploadCharacterQuery = "character_id"
+
 // AssetUploadHandler receives asset uploads: a POST with the file as its body, which unlike an RPC message is
-// streamed to disk. Only users can upload, authenticated with the Authorization header.
+// streamed to disk. Only users can upload, authenticated with the Authorization header: GMs to scenes and shared
+// folders, players to their own characters.
 type AssetUploadHandler struct {
 	identities *authentication.IdentityResolver
 	assets     AssetSaver
+	characters CharacterImages
 }
 
 // NewAssetUploadHandler creates a new AssetUploadHandler.
-func NewAssetUploadHandler(identities *authentication.IdentityResolver, saver AssetSaver) *AssetUploadHandler {
-	return &AssetUploadHandler{identities: identities, assets: saver}
+func NewAssetUploadHandler(identities *authentication.IdentityResolver, saver AssetSaver, characters CharacterImages) *AssetUploadHandler {
+	return &AssetUploadHandler{identities: identities, assets: saver, characters: characters}
 }
 
 // ServeHTTP implements http.Handler.
@@ -69,7 +82,13 @@ func (h *AssetUploadHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 		return
 	}
-	if err := authentication.PolicyRole(roles.GM).Authorize(identity); err != nil {
+	query := r.URL.Query()
+	characterID := query.Get(AssetUploadCharacterQuery)
+	role := roles.GM
+	if characterID != "" {
+		role = roles.User // Which character is checked below
+	}
+	if err := authentication.PolicyRole(role).Authorize(identity); err != nil {
 		status := http.StatusForbidden
 		if errors.Is(err, authentication.ErrIdentityRequired) {
 			status = http.StatusUnauthorized
@@ -79,13 +98,47 @@ func (h *AssetUploadHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	h.upload(w, r, identity)
+	if characterID == "" {
+		h.upload(w, r, identity, query.Get(AssetUploadSceneQuery), query.Get(AssetUploadPackQuery), query.Get(AssetUploadPathQuery))
+
+		return
+	}
+
+	jwt := authentication.JWTContext{Valid: true, Claims: identity.Claims}
+	p, err := h.characters.ImagePath(r.Context(), jwt, characterID, query.Get(AssetUploadPathQuery))
+	if err != nil {
+		h.refuseCharacter(w, r, identity, characterID, err)
+
+		return
+	}
+	h.upload(w, r, identity, "", "", p)
+}
+
+// refuseCharacter answers an upload for a character that isn't allowed.
+func (h *AssetUploadHandler) refuseCharacter(w http.ResponseWriter, r *http.Request, identity *authentication.Identity, characterID string, err error) {
+	logger := assetUploadLogger.From(r.Context(), "userId", identity.ID, "characterId", characterID)
+
+	status, known := map[connect.Code]int{
+		connect.CodeNotFound:         http.StatusNotFound,
+		connect.CodePermissionDenied: http.StatusForbidden,
+		connect.CodeInvalidArgument:  http.StatusBadRequest,
+	}[connect.CodeOf(err)]
+	if !known {
+		status = http.StatusInternalServerError
+	}
+	message := err.Error()
+	if status == http.StatusInternalServerError {
+		logger.Error("could not check the upload of a character image", "error", err)
+		message = "could not save the file"
+	} else {
+		logger.Info("refused upload", "error", err)
+	}
+	_, _ = io.Copy(io.Discard, io.LimitReader(r.Body, h.assets.MaxUploadSize()))
+	http.Error(w, message, status)
 }
 
 // upload saves the body as a new asset, the caller has done the checks.
-func (h *AssetUploadHandler) upload(w http.ResponseWriter, r *http.Request, identity *authentication.Identity) {
-	query := r.URL.Query()
-	sceneID, pack, p := query.Get(AssetUploadSceneQuery), query.Get(AssetUploadPackQuery), query.Get(AssetUploadPathQuery)
+func (h *AssetUploadHandler) upload(w http.ResponseWriter, r *http.Request, identity *authentication.Identity, sceneID, pack, p string) {
 	logger := assetUploadLogger.From(r.Context(), "userId", identity.ID, "sceneId", sceneID, "pack", pack, "path", p)
 
 	var asset *assets.Asset
