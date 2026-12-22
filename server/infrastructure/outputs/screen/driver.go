@@ -64,6 +64,11 @@ func (d *Driver) Apply(ctx context.Context, scene scenes.Ref, _ string, device *
 		ControllerLogger.From(ctx, "sceneId", scene.SceneID, "deviceId", device.ID, "entryId", board.Handout.ID).
 			Warn("handout shown without its image, the asset is not available")
 	}
+	// Per device, where the instruction is per target
+	st.Touch = device.TouchMode()
+	if ins.TouchLocked {
+		st.Touch = devices.TouchNone
+	}
 	d.screens.GetOrCreate(device.ID).SetState(ctx, st)
 
 	return nil

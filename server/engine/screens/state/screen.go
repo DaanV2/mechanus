@@ -3,19 +3,21 @@ package state
 import (
 	"time"
 
+	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/pkg/must"
 )
 
 // ScreenState represents the complete state of a screen.
 type ScreenState struct {
-	Environment  *Environment  `json:"environment"`             // Environment state
-	Grid         *GridSettings `json:"grid"`                    // Grid settings
-	Layers       []*Layer      `json:"layers"`                  // List of layers, each containing entities, bottom first
-	View         *View         `json:"view"`                    // What the screen shows
-	Camera       *Camera       `json:"camera"`                  // Which part of the view is visible
-	Fog          *Fog          `json:"fog,omitempty"`           // Fog of war, nil for a view without one
-	SplashScreen *SplashScreen `json:"splash_screen,omitempty"` // Optional splash screen, if nil assumed to be not shown
+	Environment  *Environment      `json:"environment"`             // Environment state
+	Grid         *GridSettings     `json:"grid"`                    // Grid settings
+	Layers       []*Layer          `json:"layers"`                  // List of layers, each containing entities, bottom first
+	View         *View             `json:"view"`                    // What the screen shows
+	Camera       *Camera           `json:"camera"`                  // Which part of the view is visible
+	Fog          *Fog              `json:"fog,omitempty"`           // Fog of war, nil for a view without one
+	Touch        devices.TouchMode `json:"touch,omitempty"`         // What the device's touch screen may do
+	SplashScreen *SplashScreen     `json:"splash_screen,omitempty"` // Optional splash screen, if nil assumed to be not shown
 }
 
 // NewScreenState creates a new screen state with default values.

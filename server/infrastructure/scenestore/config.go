@@ -307,7 +307,7 @@ func (c *ConfigStore) loadRoom(files []configFile) (*devices.Room, string, error
 			room.Bindings = map[string][]string{}
 		}
 
-		return nil
+		return room.Validate()
 	})
 }
 

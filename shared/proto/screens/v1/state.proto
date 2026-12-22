@@ -15,6 +15,7 @@ message ScreenState {
   View view = 4; // What the screen shows
   Camera camera = 5; // Which part of the view is visible
   Fog fog = 6; // Fog of war over a battle map, unset without
+  TouchMode touch = 7; // What the screen's own touch input may do, ignored by the screens of logged in users
   optional SplashScreen splash_screen = 20;
 }
 
@@ -34,6 +35,14 @@ message GridSettings {
   string line_color = 7; // Hex color code of the grid lines
   int32 columns = 8; // Width of the map in grid cells, 0 when the images on the map decide its size
   int32 rows = 9; // Height of the map in grid cells, 0 when the images on the map decide its size
+}
+
+// TouchMode is what a paired device may do with its touch screen.
+enum TouchMode {
+  TOUCH_MODE_UNSPECIFIED = 0; // The default: view
+  TOUCH_MODE_NONE = 1; // Touch is ignored: the room file says so, or the GM locked it
+  TOUCH_MODE_VIEW = 2; // Pan and zoom
+  TOUCH_MODE_CONTROL = 3; // Also move tokens
 }
 
 // ViewKind is the type of view a screen shows.

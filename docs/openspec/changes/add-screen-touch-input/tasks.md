@@ -2,12 +2,13 @@
 
 ## 1. Touch
 
-- [ ] 1.1 Add the `touch` device setting and validate touch messages server-side; verify with tests
-- [ ] 1.2 Handle touch gestures in the client; verify on a touch-emulated Playwright run
-- [ ] 1.3 Add the GM touch lock; verify with a test
-- [ ] 1.4 Run `just server lint` and `just server test` and fix every reported issue
-- [ ] 1.5 Run `just client lint` and `npm run check` in client/ and fix every reported issue
+- [x] 1.1 Add the `touch` device setting and validate touch messages server-side; verify with tests
+- [x] 1.2 Handle pan, pinch zoom and token drag per touch mode in the client; verify on a touch-emulated Playwright run
+- [x] 1.3 Add the GM touch lock; verify with a test
+- [x] 1.4 Run `just server lint` and `just server test` and fix every reported issue
+- [x] 1.5 Run `just client lint` and `npm run check` in client/ and fix every reported issue
 - [ ] 1.6 Decide whether a touch screen scrolls a long handout on the info board, which cuts it off today, and build it if so; verify with a Playwright test
+- [ ] 1.7 Add ping and measure to the `view` and `control` modes (neither exists yet; see design.md), with `none` and the lock refusing a ping server-side; verify with tests
 
 ## Workflow follow-up
 

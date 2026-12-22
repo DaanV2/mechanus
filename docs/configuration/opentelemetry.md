@@ -134,7 +134,7 @@ Spans worth searching for:
 | --- | --- |
 | `scenes.Activate`, `scenes.SetVariant`, `scenes.Reset`, `scenes.Adjust`, `scenes.ApplyAdjustment`, `scenes.ClearAdjustment`, `scenes.Exit` | A change of the active scene, including waiting for another change |
 | `scenes.SwitchCampaign`, `scenes.CampaignDeleted`, `scenes.Restore` | Playing another campaign (`campaign.id`), restoring the active scene on startup |
-| `scenes.MoveEntity`, `scenes.SpawnEntity`, `scenes.RemoveEntity`, `scenes.SetEntityHidden`, `scenes.SetEntityCharacter`, `scenes.SetEntityControllers`, `scenes.SetMovementLock`, `scenes.SetLayerGroup`, `scenes.SetCamera`, `scenes.SetFogEnabled`, `scenes.AddFogShape`, `scenes.ResetFog` | Play on the battle map |
+| `scenes.MoveEntity`, `scenes.SpawnEntity`, `scenes.RemoveEntity`, `scenes.SetEntityHidden`, `scenes.SetEntityCharacter`, `scenes.SetEntityControllers`, `scenes.SetMovementLock`, `scenes.SetTouchLock`, `scenes.SetLayerGroup`, `scenes.SetCamera`, `scenes.SetFogEnabled`, `scenes.AddFogShape`, `scenes.ResetFog` | Play on the battle map |
 | `scenes.ShowHandout`, `scenes.RefreshInfoBoards` | The GM picking a handout, info boards following a change of the journal |
 | `scenes.Dispatch` | Instructing the devices of a change |
 | `devices.Apply` | One instruction to one device: `device.id`, `device.integration`, `scene.id`, `scene.target` |

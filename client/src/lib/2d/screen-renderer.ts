@@ -2,6 +2,7 @@ import { Container, Application as PixiApplication } from 'pixi.js';
 import type { SplashScreen as SplashScreenState } from '../../proto/screens/v1/splash_screen_pb';
 import type { EntityRemove, EntityUpdate } from '../../proto/screens/v1/server_pb';
 import {
+  TouchMode,
   ViewKind,
   type Asset,
   type Camera,
@@ -37,6 +38,7 @@ export class ScreenRenderer {
   private contents: ViewContent[] = [];
   private current?: ViewContent;
   private controls?: BattleMapActions;
+  private followTouch = false;
   private detachControls?: () => void;
   private fogListener?: (fog: Fog | undefined) => void;
   private readonly fogEditor = new FogEditor(
@@ -140,9 +142,13 @@ export class ScreenRenderer {
     if (this.current instanceof BattleMapView) this.current.setCamera(camera);
   }
 
-  /** Lets the pointer move tokens and the camera of battle maps, which the actions send to the server. */
-  enableControls(actions: BattleMapActions) {
+  /**
+   * Lets the pointer move tokens and the camera of battle maps, which the actions send to the server. With
+   * followTouch, for a paired device, only as far as the touch mode of the state allows.
+   */
+  enableControls(actions: BattleMapActions, followTouch = false) {
     this.controls = actions;
+    this.followTouch = followTouch;
     this.attachControls();
   }
 
@@ -197,7 +203,9 @@ export class ScreenRenderer {
   private attachControls() {
     this.detachControls?.();
     this.detachControls = undefined;
-    if (this.controls && this.state && this.current instanceof BattleMapView) {
+    const touch = this.followTouch ? this.state?.touch : TouchMode.CONTROL;
+    const enabled = touch !== TouchMode.NONE;
+    if (enabled && this.controls && this.state && this.current instanceof BattleMapView) {
       const rooms = this.state.fog?.room ?? [];
       this.detachControls = attachBattleMapControls(
         this.app.stage,
@@ -205,7 +213,10 @@ export class ScreenRenderer {
         this.current,
         this.state,
         this.controls,
-        this.fogEditor.tool ? (point) => this.fogEditor.click(point, rooms) : undefined
+        {
+          moveTokens: touch === TouchMode.CONTROL,
+          click: this.fogEditor.tool ? (point) => this.fogEditor.click(point, rooms) : undefined
+        }
       );
     }
     this.drawGuides();

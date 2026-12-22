@@ -64,6 +64,9 @@ const (
 	// SceneServiceSetMovementLockProcedure is the fully-qualified name of the SceneService's
 	// SetMovementLock RPC.
 	SceneServiceSetMovementLockProcedure = "/scenes.v1.SceneService/SetMovementLock"
+	// SceneServiceSetTouchLockProcedure is the fully-qualified name of the SceneService's SetTouchLock
+	// RPC.
+	SceneServiceSetTouchLockProcedure = "/scenes.v1.SceneService/SetTouchLock"
 	// SceneServiceSetEntityCharacterProcedure is the fully-qualified name of the SceneService's
 	// SetEntityCharacter RPC.
 	SceneServiceSetEntityCharacterProcedure = "/scenes.v1.SceneService/SetEntityCharacter"
@@ -108,6 +111,8 @@ type SceneServiceClient interface {
 	SetEntityControllers(context.Context, *connect.Request[v1.SetEntityControllersRequest]) (*connect.Response[v1.SetEntityControllersResponse], error)
 	// Freeze or unfreeze token movement by players, requires the gm role
 	SetMovementLock(context.Context, *connect.Request[v1.SetMovementLockRequest]) (*connect.Response[v1.SetMovementLockResponse], error)
+	// SetTouchLock makes paired devices ignore their touch screens, or lets them use them again.
+	SetTouchLock(context.Context, *connect.Request[v1.SetTouchLockRequest]) (*connect.Response[v1.SetTouchLockResponse], error)
 	// Link an entity of the active scene to a character, whose player then controls it; an empty ID unlinks
 	SetEntityCharacter(context.Context, *connect.Request[v1.SetEntityCharacterRequest]) (*connect.Response[v1.SetEntityCharacterResponse], error)
 	// Throw away what happened in a scene during play, so it starts again from its configuration.
@@ -208,6 +213,12 @@ func NewSceneServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			connect.WithSchema(sceneServiceMethods.ByName("SetMovementLock")),
 			connect.WithClientOptions(opts...),
 		),
+		setTouchLock: connect.NewClient[v1.SetTouchLockRequest, v1.SetTouchLockResponse](
+			httpClient,
+			baseURL+SceneServiceSetTouchLockProcedure,
+			connect.WithSchema(sceneServiceMethods.ByName("SetTouchLock")),
+			connect.WithClientOptions(opts...),
+		),
 		setEntityCharacter: connect.NewClient[v1.SetEntityCharacterRequest, v1.SetEntityCharacterResponse](
 			httpClient,
 			baseURL+SceneServiceSetEntityCharacterProcedure,
@@ -261,6 +272,7 @@ type sceneServiceClient struct {
 	moveEntity           *connect.Client[v1.MoveEntityRequest, v1.MoveEntityResponse]
 	setEntityControllers *connect.Client[v1.SetEntityControllersRequest, v1.SetEntityControllersResponse]
 	setMovementLock      *connect.Client[v1.SetMovementLockRequest, v1.SetMovementLockResponse]
+	setTouchLock         *connect.Client[v1.SetTouchLockRequest, v1.SetTouchLockResponse]
 	setEntityCharacter   *connect.Client[v1.SetEntityCharacterRequest, v1.SetEntityCharacterResponse]
 	reset                *connect.Client[v1.ResetSceneRequest, v1.ResetSceneResponse]
 	adjust               *connect.Client[v1.AdjustRequest, v1.AdjustResponse]
@@ -329,6 +341,11 @@ func (c *sceneServiceClient) SetMovementLock(ctx context.Context, req *connect.R
 	return c.setMovementLock.CallUnary(ctx, req)
 }
 
+// SetTouchLock calls scenes.v1.SceneService.SetTouchLock.
+func (c *sceneServiceClient) SetTouchLock(ctx context.Context, req *connect.Request[v1.SetTouchLockRequest]) (*connect.Response[v1.SetTouchLockResponse], error) {
+	return c.setTouchLock.CallUnary(ctx, req)
+}
+
 // SetEntityCharacter calls scenes.v1.SceneService.SetEntityCharacter.
 func (c *sceneServiceClient) SetEntityCharacter(ctx context.Context, req *connect.Request[v1.SetEntityCharacterRequest]) (*connect.Response[v1.SetEntityCharacterResponse], error) {
 	return c.setEntityCharacter.CallUnary(ctx, req)
@@ -386,6 +403,8 @@ type SceneServiceHandler interface {
 	SetEntityControllers(context.Context, *connect.Request[v1.SetEntityControllersRequest]) (*connect.Response[v1.SetEntityControllersResponse], error)
 	// Freeze or unfreeze token movement by players, requires the gm role
 	SetMovementLock(context.Context, *connect.Request[v1.SetMovementLockRequest]) (*connect.Response[v1.SetMovementLockResponse], error)
+	// SetTouchLock makes paired devices ignore their touch screens, or lets them use them again.
+	SetTouchLock(context.Context, *connect.Request[v1.SetTouchLockRequest]) (*connect.Response[v1.SetTouchLockResponse], error)
 	// Link an entity of the active scene to a character, whose player then controls it; an empty ID unlinks
 	SetEntityCharacter(context.Context, *connect.Request[v1.SetEntityCharacterRequest]) (*connect.Response[v1.SetEntityCharacterResponse], error)
 	// Throw away what happened in a scene during play, so it starts again from its configuration.
@@ -482,6 +501,12 @@ func NewSceneServiceHandler(svc SceneServiceHandler, opts ...connect.HandlerOpti
 		connect.WithSchema(sceneServiceMethods.ByName("SetMovementLock")),
 		connect.WithHandlerOptions(opts...),
 	)
+	sceneServiceSetTouchLockHandler := connect.NewUnaryHandler(
+		SceneServiceSetTouchLockProcedure,
+		svc.SetTouchLock,
+		connect.WithSchema(sceneServiceMethods.ByName("SetTouchLock")),
+		connect.WithHandlerOptions(opts...),
+	)
 	sceneServiceSetEntityCharacterHandler := connect.NewUnaryHandler(
 		SceneServiceSetEntityCharacterProcedure,
 		svc.SetEntityCharacter,
@@ -544,6 +569,8 @@ func NewSceneServiceHandler(svc SceneServiceHandler, opts ...connect.HandlerOpti
 			sceneServiceSetEntityControllersHandler.ServeHTTP(w, r)
 		case SceneServiceSetMovementLockProcedure:
 			sceneServiceSetMovementLockHandler.ServeHTTP(w, r)
+		case SceneServiceSetTouchLockProcedure:
+			sceneServiceSetTouchLockHandler.ServeHTTP(w, r)
 		case SceneServiceSetEntityCharacterProcedure:
 			sceneServiceSetEntityCharacterHandler.ServeHTTP(w, r)
 		case SceneServiceResetProcedure:
@@ -611,6 +638,10 @@ func (UnimplementedSceneServiceHandler) SetEntityControllers(context.Context, *c
 
 func (UnimplementedSceneServiceHandler) SetMovementLock(context.Context, *connect.Request[v1.SetMovementLockRequest]) (*connect.Response[v1.SetMovementLockResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scenes.v1.SceneService.SetMovementLock is not implemented"))
+}
+
+func (UnimplementedSceneServiceHandler) SetTouchLock(context.Context, *connect.Request[v1.SetTouchLockRequest]) (*connect.Response[v1.SetTouchLockResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scenes.v1.SceneService.SetTouchLock is not implemented"))
 }
 
 func (UnimplementedSceneServiceHandler) SetEntityCharacter(context.Context, *connect.Request[v1.SetEntityCharacterRequest]) (*connect.Response[v1.SetEntityCharacterResponse], error) {

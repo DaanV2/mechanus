@@ -112,10 +112,10 @@
       });
     }
 
-    // A logged in user looking at a screen can move tokens and the camera. A paired device only shows it: touch
-    // control is configured per device, which is not built yet
-    if (!asDevice) {
-      renderer.enableControls({
+    // A logged in user looking at a screen can move tokens and the camera, a paired device what the touch setting
+    // of the room allows
+    renderer.enableControls(
+      {
         moveEntity: (entityId, position) =>
           conn?.send({
             action: {
@@ -135,8 +135,9 @@
               })
             }
           })
-      });
-    }
+      },
+      asDevice
+    );
 
     const changeFog = (change: ChangeFog['change']) =>
       conn?.send({ action: { case: 'changeFog', value: create(ChangeFogSchema, { change }) } });

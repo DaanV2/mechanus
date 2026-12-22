@@ -138,6 +138,11 @@ var _ = Describe("SceneServiceHandler", func() {
 
 			return err
 		}),
+		Entry("set touch lock", func(ctx context.Context) error {
+			_, err := handler.SetTouchLock(ctx, connect.NewRequest(&scenesv1.SetTouchLockRequest{Locked: true}))
+
+			return err
+		}),
 		Entry("adjust", func(ctx context.Context) error {
 			_, err := handler.Adjust(ctx, connect.NewRequest(&scenesv1.AdjustRequest{}))
 

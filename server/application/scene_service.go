@@ -349,6 +349,29 @@ func (s *SceneService) MovementLocked() bool {
 	return s.active != nil && s.active.State.MovementLocked
 }
 
+// TouchLocked reports whether the GM locked the touch screens in the active scene.
+func (s *SceneService) TouchLocked() bool {
+	s.lock.Lock()
+	defer s.lock.Unlock()
+
+	return s.active != nil && s.active.State.TouchLocked
+}
+
+// SetTouchLock makes paired devices ignore their touch screens in the active scene, or lets them use them again.
+func (s *SceneService) SetTouchLock(ctx context.Context, locked bool) (*scenes.Transition, error) {
+	ctx, span := startSpan(ctx, "scenes.SetTouchLock")
+	defer span.End()
+
+	s.lock.Lock()
+	defer s.lock.Unlock()
+
+	return s.change(ctx, func(sc *scenes.Scene) error {
+		sc.State.TouchLocked = locked
+
+		return nil
+	})
+}
+
 // SetEntityControllers replaces the users who may move an entity of the active scene.
 func (s *SceneService) SetEntityControllers(ctx context.Context, entityID string, userIDs []string) (*scenes.Transition, error) {
 	ctx, span := startSpan(ctx, "scenes.SetEntityControllers", attrEntityID.String(entityID))

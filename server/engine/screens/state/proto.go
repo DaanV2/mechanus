@@ -4,11 +4,18 @@ import (
 	"maps"
 	"slices"
 
+	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
+
+var touchModes = map[devices.TouchMode]screensv1.TouchMode{
+	devices.TouchNone:    screensv1.TouchMode_TOUCH_MODE_NONE,
+	devices.TouchView:    screensv1.TouchMode_TOUCH_MODE_VIEW,
+	devices.TouchControl: screensv1.TouchMode_TOUCH_MODE_CONTROL,
+}
 
 var viewKinds = map[scenes.ViewKind]screensv1.ViewKind{
 	scenes.ViewBattleMap: screensv1.ViewKind_VIEW_KIND_BATTLEMAP,
@@ -76,6 +83,7 @@ func (s *ScreenState) toProto(shown func(*Entity) bool) *screensv1.ScreenState {
 	}
 
 	return &screensv1.ScreenState{
+		Touch:        touchModes[s.Touch],
 		Environment:  s.Environment.ToProto(),
 		Grid:         s.Grid.ToProto(),
 		Layer:        layers,

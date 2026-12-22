@@ -29,36 +29,34 @@ var (
 // Controller carries out the play actions screens send on the active scene.
 //
 // GMs may move every token, other users only the tokens they control and only while the GM hasn't
-// locked movement. Paired devices can only move the camera: touch control is not built yet.
+// locked movement. A paired device follows the touch setting of the room: it may move the camera
+// unless it is [devices.TouchNone], and tokens only with [devices.TouchControl], as the configured
+// user or role. The GM can lock the touch screens of all devices.
 // Every action needs the screen to show a battle map of the active scene.
 type Controller struct {
 	scenes *application.SceneService
+	rooms  application.RoomConfigStore
 }
 
-// NewController creates a controller acting on the given scene service.
-func NewController(sceneService *application.SceneService) *Controller {
-	return &Controller{scenes: sceneService}
+// NewController creates a controller acting on the given scene service, with the touch settings of the room.
+func NewController(sceneService *application.SceneService, rooms application.RoomConfigStore) *Controller {
+	return &Controller{scenes: sceneService, rooms: rooms}
 }
 
 // MoveEntity implements screens.SceneController.
 func (c *Controller) MoveEntity(ctx context.Context, conn *screens.ConnectionInfo, screenID, entityID string, position vectors.Vector2D) error {
-	if !isUser(conn) {
-		return screens.Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED,
-			fmt.Errorf("moving tokens: %w, only logged in users can", ErrNotAllowed))
+	move, actor, err := c.mover(ctx, conn)
+	if err != nil {
+		return err
 	}
 	if err := c.requireBattleMap(ctx, screenID); err != nil {
 		return err
 	}
 
-	var err error
-	if conn.IsGM() {
-		err = c.scenes.MoveEntity(ctx, entityID, position)
-	} else {
-		err = c.scenes.MoveControlledEntity(ctx, conn.ID, entityID, position)
-	}
+	err = move(ctx, entityID, position)
 	if err == nil || errors.Is(err, application.ErrDeviceUpdate) {
-		ControllerLogger.From(ctx, "userId", conn.ID, "entityId", entityID).
-			Debug("moved entity", "x", position.X, "y", position.Y, "deviceErrors", err)
+		ControllerLogger.From(ctx, "userId", actor, "entityId", entityID).
+			Debug("moved entity", "x", position.X, "y", position.Y, "screenId", screenID, "deviceErrors", err)
 
 		return nil
 	}
@@ -66,8 +64,78 @@ func (c *Controller) MoveEntity(ctx context.Context, conn *screens.ConnectionInf
 	return refusal(err)
 }
 
+// moveFunc moves a token with the rights of whoever it was made for.
+type moveFunc func(ctx context.Context, entityID string, position vectors.Vector2D) error
+
+// mover returns how the connection may move tokens, and the user or role it acts as.
+func (c *Controller) mover(ctx context.Context, conn *screens.ConnectionInfo) (moveFunc, string, error) {
+	switch {
+	case isUser(conn) && conn.IsGM():
+		return c.moveAsGM, conn.ID, nil
+	case isUser(conn):
+		return c.moveAs(conn.ID), conn.ID, nil
+	case conn == nil || conn.Type != devices.DeviceTypeDevice:
+		return nil, "", screens.Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED,
+			fmt.Errorf("moving tokens: %w, only logged in users can", ErrNotAllowed))
+	}
+
+	device, err := c.touchDevice(ctx, conn)
+	if err != nil {
+		return nil, "", err
+	}
+	if device.TouchMode() != devices.TouchControl {
+		return nil, "", screens.Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED,
+			fmt.Errorf("moving tokens: %w, this device's touch setting is %q", ErrNotAllowed, device.TouchMode()))
+	}
+	// The rights stay inside this move: the connection itself stays a device, which sees no more than before
+	if device.TouchRole == roles.GM {
+		return c.moveAsGM, device.TouchRole.String(), nil
+	}
+
+	return c.moveAs(device.TouchUser), device.TouchUser, nil
+}
+
+func (c *Controller) moveAsGM(ctx context.Context, entityID string, position vectors.Vector2D) error {
+	return c.scenes.MoveEntity(ctx, entityID, position)
+}
+
+func (c *Controller) moveAs(userID string) moveFunc {
+	return func(ctx context.Context, entityID string, position vectors.Vector2D) error {
+		return c.scenes.MoveControlledEntity(ctx, userID, entityID, position)
+	}
+}
+
+// touchDevice returns the settings of a connected device that wants to use its touch screen, and refuses while
+// the GM locked them or the room ignores its touch screen. A device the room doesn't know has the defaults.
+func (c *Controller) touchDevice(ctx context.Context, conn *screens.ConnectionInfo) (*devices.Device, error) {
+	room, err := c.rooms.CurrentRoom(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("loading the room: %w", err)
+	}
+	device, ok := room.Devices[conn.DeviceID]
+	if !ok {
+		device = &devices.Device{ID: conn.DeviceID}
+	}
+	if c.scenes.TouchLocked() {
+		return nil, screens.Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_FAILED_PRECONDITION,
+			fmt.Errorf("%w: touch is locked", ErrNotAllowed))
+	}
+	if device.TouchMode() == devices.TouchNone {
+		return nil, screens.Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED,
+			fmt.Errorf("%w: touch is off for this device", ErrNotAllowed))
+	}
+
+	return device, nil
+}
+
 // SetCamera implements screens.SceneController.
-func (c *Controller) SetCamera(ctx context.Context, _ *screens.ConnectionInfo, screenID string, camera state.Camera) error {
+func (c *Controller) SetCamera(ctx context.Context, conn *screens.ConnectionInfo, screenID string, camera state.Camera) error {
+	if conn != nil && conn.Type == devices.DeviceTypeDevice {
+		if _, err := c.touchDevice(ctx, conn); err != nil {
+			return err
+		}
+	}
+
 	err := c.scenes.SetCamera(ctx, screenID, scenes.Camera{Center: camera.Center, Zoom: camera.Zoom})
 	if err == nil || errors.Is(err, application.ErrDeviceUpdate) {
 		if err != nil {

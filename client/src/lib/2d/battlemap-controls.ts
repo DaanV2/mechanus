@@ -15,11 +15,22 @@ const WHEEL_ZOOM_STEP = 1.1;
 /** How far a pointer may move, in screen pixels, and still click. */
 const CLICK_DISTANCE = 5;
 
+interface Point {
+  x: number;
+  y: number;
+}
+
+export interface BattleMapControlOptions {
+  /** Without it a press on a token pans the map. */
+  moveTokens: boolean;
+  /** Takes a click, rather than a drag. Tokens stay where they are. */
+  click?: (point: GridPoint) => void;
+}
+
 /**
- * Lets a pointer move tokens (snapped to the grid) and pan / zoom the battle map. Moves are shown right
- * away and then sent; the server answers with the same move, or an error on which the screen is redrawn.
- * With a click handler tokens stay where they are and a click, rather than a drag, is handed to it.
- * Returns a function that removes the controls again.
+ * Lets pointers move tokens (snapped to the grid) and pan / zoom the battle map, with a wheel or by pinching
+ * with two fingers. Moves are shown right away and then sent; the server answers with the same move, or an error
+ * on which the screen is redrawn. Returns a function that removes the controls again.
  */
 export function attachBattleMapControls(
   stage: Container,
@@ -27,11 +38,24 @@ export function attachBattleMapControls(
   view: BattleMapView,
   state: ScreenState,
   actions: BattleMapActions,
-  click?: (point: GridPoint) => void
+  { moveTokens, click }: BattleMapControlOptions
 ): () => void {
+  // Every finger (or the mouse) that is down, by pointer ID
+  const pointers = new Map<number, Point>();
   let dragging:
-    { layerId: string; entity: Entity; token: Container; dx: number; dy: number } | undefined;
+    | {
+        pointerId: number;
+        layerId: string;
+        entity: Entity;
+        token: Container;
+        dx: number;
+        dy: number;
+        from: Point;
+      }
+    | undefined;
   let panning: { x: number; y: number; moved: boolean } | undefined;
+  // Set from the second finger until the last one is lifted
+  let pinching = false;
   let wheelTimer: ReturnType<typeof setTimeout> | undefined;
 
   const sendCamera = () => {
@@ -39,28 +63,98 @@ export function attachBattleMapControls(
     actions.setCamera(camera.center, camera.zoom);
   };
 
+  // A primary pointer is the only one down: forget fingers whose release never arrived
+  const press = (e: FederatedPointerEvent) => {
+    if (e.isPrimary) {
+      pointers.clear();
+      pinching = false;
+      panning = undefined;
+      dragging = undefined;
+    }
+    pointers.set(e.pointerId, { x: e.global.x, y: e.global.y });
+  };
+
   const tokens = view.tokens(state);
   for (const { layerId, entity, token } of tokens) {
-    // Without a click handler tokens can be dragged, with one a press on a token is a press on the map
+    // When tokens can't be dragged a press on a token is a press on the map
     token.eventMode = 'passive';
     token.cursor = 'default';
-    if (click) continue;
+    if (click || !moveTokens) continue;
 
     token.eventMode = 'static';
     token.cursor = 'grab';
     token.on('pointerdown', (e: FederatedPointerEvent) => {
+      // A second finger pinches, also on a token
+      if (!e.isPrimary && pointers.size > 0) return;
+
       e.stopPropagation();
+      press(e);
       const p = view.toMap(e.global.x, e.global.y);
-      dragging = { layerId, entity, token, dx: p.x - token.x, dy: p.y - token.y };
+      dragging = {
+        pointerId: e.pointerId,
+        layerId,
+        entity,
+        token,
+        dx: p.x - token.x,
+        dy: p.y - token.y,
+        from: { x: token.x, y: token.y }
+      };
       token.cursor = 'grabbing';
     });
   }
 
-  const down = (e: FederatedPointerEvent) => {
-    panning = { x: e.global.x, y: e.global.y, moved: false };
+  /** The middle of the first two fingers, and how far they are apart. */
+  const span = () => {
+    const [a, b] = [...pointers.values()];
+
+    return {
+      x: (a.x + b.x) / 2,
+      y: (a.y + b.y) / 2,
+      distance: Math.hypot(a.x - b.x, a.y - b.y)
+    };
   };
-  const move = (e: FederatedPointerEvent) => {
+
+  const down = (e: FederatedPointerEvent) => {
+    press(e);
+    if (pointers.size === 1) {
+      panning = { x: e.global.x, y: e.global.y, moved: false };
+
+      return;
+    }
+
+    // A second finger makes it a pinch: a token that was being dragged goes back
     if (dragging) {
+      dragging.token.position.set(dragging.from.x, dragging.from.y);
+      dragging.token.cursor = 'grab';
+      dragging = undefined;
+    }
+    panning = undefined;
+    pinching = true;
+  };
+
+  const pinch = (e: FederatedPointerEvent) => {
+    const before = span();
+    pointers.set(e.pointerId, { x: e.global.x, y: e.global.y });
+    const after = span();
+    view.pan(after.x - before.x, after.y - before.y);
+    if (before.distance === 0) return;
+
+    const zoom = view.camera().zoom;
+    view.zoomBy(after.distance / before.distance);
+    // Zooming is around the middle of the screen: pan so what is between the fingers stays there
+    const grown = 1 - view.camera().zoom / zoom;
+    view.pan(
+      (after.x - screen.x - screen.width / 2) * grown,
+      (after.y - screen.y - screen.height / 2) * grown
+    );
+  };
+
+  const move = (e: FederatedPointerEvent) => {
+    if (!pointers.has(e.pointerId)) return;
+
+    if (pinching) {
+      if (pointers.size > 1) pinch(e);
+    } else if (dragging) {
       const p = view.toMap(e.global.x, e.global.y);
       dragging.token.position.set(p.x - dragging.dx, p.y - dragging.dy);
     } else if (panning) {
@@ -74,7 +168,14 @@ export function attachBattleMapControls(
     }
   };
   const up = (e: FederatedPointerEvent) => {
-    if (dragging) {
+    if (!pointers.delete(e.pointerId)) return;
+
+    if (pinching) {
+      if (pointers.size > 0) return;
+
+      pinching = false;
+      sendCamera();
+    } else if (dragging?.pointerId === e.pointerId) {
       const { layerId, entity, token } = dragging;
       const raw = view.tokenPosition(entity, token);
       const position = { x: Math.round(raw.x), y: Math.round(raw.y) };
