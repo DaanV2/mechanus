@@ -9,20 +9,20 @@
 
 ## 2. Conditional jobs (after 1.4)
 
-- [ ] 2.1 Decide what stays on pull requests (design.md, question 2)
+- [x] 2.1 Decide what stays on pull requests (design.md, question 2)
 - [ ] 2.2 Add the `changes` job with the path map in design.md; verify with a documentation, client, server and workflow change
 - [ ] 2.3 Add the `setup-go` and `setup-node` composite actions and the reusable workflow inputs in design.md
 - [ ] 2.4 Split `ci.yaml` into `pr.yaml`, `main.yaml` (reduced set) and `nightly.yaml` (everything); verify a dependency change on `main` still writes the caches pull requests read
 - [ ] 2.5 Cancel superseded pull request runs; stop jobs waiting on `proto`; add `reopened` to the pull request triggers
 - [ ] 2.6 Add the generated proto code check and `actionlint`
-- [ ] 2.7 Update the "CI layout" notes in CLAUDE.md and `docs/development.md`
+- [x] 2.7 Update the "CI layout" notes in CLAUDE.md and `docs/development.md`
 
 ## 3. Playwright and npm
 
 - [ ] 3.1 Remove the `dependencies` of the mobile projects; verify the suite passes
 - [ ] 3.2 Shard the suite over 3 jobs with merged reports; verify it stays stable over repeated runs, and check job queue times
 - [ ] 3.3 Skip browser downloads where unused and cache the rest; verify a second run restores them
-- [ ] 3.4 Stop the client tests' `webServer` rebuilding the app
+- [x] 3.4 Stop the client tests' `webServer` rebuilding the app
 
 ## 4. Docker
 

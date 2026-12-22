@@ -1,0 +1,36 @@
+name: Setup Node
+description: Node and `npm ci` for one folder, without install scripts. Check out the repository first.
+
+inputs:
+  directory:
+    description: Folder holding package.json and package-lock.json
+    required: true
+  browsers:
+    description: Playwright browsers to install, space separated. Empty installs none.
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: ⚒️ Setup Node.js Environment
+      uses: actions/setup-node@v7
+      with:
+        cache: npm
+        cache-dependency-path: ${{ inputs.directory }}/package-lock.json
+        node-version-file: ${{ inputs.directory }}/package.json
+
+    # --ignore-scripts: the packages' postinstall downloads every Playwright browser
+    - name: ⚒️ Setup Project
+      shell: bash
+      working-directory: ${{ inputs.directory }}
+      run: npm ci --ignore-scripts
+
+    - name: 🌐 Install browsers
+      if: inputs.browsers != ''
+      shell: bash
+      working-directory: ${{ inputs.directory }}
+      env:
+        BROWSERS: ${{ inputs.browsers }}
+      run: |
+        read -ra browsers <<< "$BROWSERS"
+        npx playwright install --with-deps "${browsers[@]}"

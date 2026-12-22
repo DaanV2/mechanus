@@ -1,0 +1,87 @@
+name: 🌙 Nightly
+# Everything, whatever changed: the safety net for what pull requests and main leave out. It also
+# refreshes the caches and finds new advisories (govulncheck). A failure opens an issue.
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  workflows:
+    name: 🔧 Workflows
+    uses: ./.github/workflows/workflow-checks.yaml
+
+  proto:
+    name: 🗃️ Proto
+    uses: ./.github/workflows/proto-checks.yaml
+    permissions:
+      contents: read
+      pull-requests: write
+
+  client:
+    name: 🖼️ Client
+    uses: ./.github/workflows/client-checks.yaml
+
+  server:
+    name: 🗄️ Server
+    uses: ./.github/workflows/server-checks.yaml
+
+  docker:
+    name: 🐳 Docker
+    uses: ./.github/workflows/docker-checks.yaml
+
+  e2e:
+    name: 🎭 Integration tests
+    needs: docker
+    uses: ./.github/workflows/integration-tests.yaml
+
+  release:
+    name: 📦 Release build
+    uses: ./.github/workflows/release-checks.yaml
+
+  openspec:
+    name: 📐 OpenSpec
+    uses: ./.github/workflows/openspec-checks.yaml
+
+  docs:
+    name: 📚 Docs site
+    uses: ./.github/workflows/docs-site.yaml
+
+  summary:
+    name: 📝 Summary
+    needs: [workflows, proto, client, server, docker, e2e, release, openspec, docs]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - name: 📦 Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: 📝 Summary
+        uses: ./.github/actions/check-summary
+
+      - name: 🚨 Report a failure in an issue
+        if: contains(needs.*.result, 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Nightly checks failed
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          issue=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title \
+            --jq "[.[] | select(.title == env.TITLE)][0].number // empty")
+          if [[ -n "$issue" ]]; then
+            gh issue comment "$issue" --body "Failed again: $RUN_URL"
+          else
+            gh issue create --title "$TITLE" --body "The nightly run failed: $RUN_URL"
+          fi

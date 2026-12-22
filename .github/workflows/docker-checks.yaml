@@ -5,11 +5,22 @@ env:
 
 on:
   workflow_call:
+    inputs:
+      default-build:
+        type: boolean
+        default: true
+      multi-arch:
+        type: boolean
+        default: true
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   docker-checks:
     name: 🐳 Default build
+    if: github.event_name == 'workflow_dispatch' || inputs.default-build
     runs-on: ubuntu-latest
     steps:
       - name: 📦 Checkout Repository
@@ -43,6 +54,7 @@ jobs:
   # Same build as the release (release-assets.yaml), for every platform the image is published for.
   docker-multi-arch:
     name: 🐳 Multi-arch build (amd64 + arm64)
+    if: github.event_name == 'workflow_dispatch' || inputs.multi-arch
     runs-on: ubuntu-latest
     steps:
       - name: 📦 Checkout Repository

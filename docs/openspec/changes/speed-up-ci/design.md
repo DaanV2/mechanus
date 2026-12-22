@@ -140,7 +140,7 @@ In order of expected payoff:
 1. Split Playwright into 3 shards, each with its own server, and merge the reports. Remove the `dependencies` of the mobile projects first. `workers` is already `100%`.
 2. Skip jobs by path.
 3. Cancel superseded pull request runs (`concurrency` per pull request, never on `main`).
-4. `npm ci --ignore-scripts` in jobs that need no browser, and a cached install of only the needed browsers elsewhere. The client tests' `webServer` should stop rebuilding what the compile step built.
+4. `npm ci --ignore-scripts`, and an install of only the browsers a job needs. Browsers are not cached: the Actions cache is already full. The client tests' `webServer` should stop rebuilding what the compile step built.
 5. Start jobs without waiting for `proto`.
 
 Estimates, not measurements:
@@ -157,14 +157,14 @@ Below about 5 minutes, the multi-arch build and the Windows server tests are the
 ### Quality
 
 - Required before merge: everything that runs, including Docker, release build, proto, OpenSpec and docs site.
-- New: generated proto code is checked (`buf generate`, then `git diff --exit-code`), with plugin versions pinned as in `server/go.mod` and `buf.gen.yaml`.
+- New: generated proto code is checked (`buf generate`, then `git diff --exit-code`); `buf.gen.yaml` runs the Go plugins with `go tool`, at the versions in `server/go.mod`.
 - New: `actionlint` on workflow changes.
 
 ### Migration order
 
-1. Add the PR gate next to the current checks, keeping the calling jobs' names, which the ruleset matches.
-2. A maintainer replaces the 9 required checks in the `main` ruleset with `✅ PR gate`.
-3. Only then make jobs conditional.
+The gate and the path filters land in one pull request. The maintainer swaps the required checks just before merging it:
+1. The pull request shows `✅ PR gate` green.
+2. A maintainer replaces the 9 required checks in the `main` ruleset with `✅ PR gate`, and merges.
 
 ## Risks / Trade-offs
 
@@ -172,14 +172,14 @@ Below about 5 minutes, the multi-arch build and the Windows server tests are the
 - [GitHub disables schedules in a public repository after 60 days without activity] → re-enable `nightly.yaml` after a quiet period.
 - [A break on `main` outside the smoke set shows up only the next night, possibly after a release was cut from it] → run `nightly.yaml` by hand before publishing a release.
 - [Sharding exposes tests that depend on each other] → each shard has its own server; verify over repeated runs.
-- [Browser caches grow a full Actions cache] → shrink the Go and Docker caches in the same step.
-- [A draft's green gate satisfies the ruleset right after "ready for review", before the new run reports] → see Open Questions.
+- [The proto check generates the TypeScript code with a remote buf.build plugin, which limits unauthenticated calls] → re-run; add a `BUF_TOKEN` if it recurs.
+- [A draft's green gate satisfies the ruleset right after "ready for review"] → drafts run the same checks, so their result is a real one.
 - [About 20 jobs per full run, and several pull requests at once, can queue: GitHub limits concurrent jobs per account, macOS more tightly (20 and 5 on the Free plan)] → check queue times after sharding; the estimates assume no queueing.
 
 ## Open Questions
 
-1. **Drafts.** Run the same checks on drafts (recommended: free on a public repository, superseded runs are cancelled, a draft's gate is then a real result, and the `ready_for_review` trigger is no longer needed), or keep skipping Docker, release and e2e there and make the gate fail on drafts? Either way, a gate must never pass on a draft that skipped checks.
-2. **Windows, macOS, multi-arch and release build.** Keep them on pull requests, filtered by path (recommended: they run in parallel, so moving them saves little time and lowers quality), or run them only in `nightly.yaml`?
-3. **Native arm64 runner** for the multi-arch build (task 4.1).
-4. **Release cache in `cd.yaml`** (task 5.3).
-5. **Up-to-date branches.** The ruleset requires a branch to be up to date before merging, so each merge makes every other open pull request run CI again. Turning that off (maintainer) saves those runs, but lets untested combinations reach `main`, where only the smoke set and the nightly run would catch them. The reduced `main` relies on this rule, so keeping it on is recommended.
+Decided on 2026-12-22: drafts run the same checks as ready pull requests, and Windows, macOS, multi-arch and release builds run on pull requests when their paths change.
+
+1. **Native arm64 runner** for the multi-arch build (task 4.1).
+2. **Release cache in `cd.yaml`** (task 5.3).
+3. **Up-to-date branches.** The ruleset requires a branch to be up to date before merging, so each merge makes every other open pull request run CI again. Turning that off (maintainer) saves those runs, but lets untested combinations reach `main`, where only the smoke set and the nightly run would catch them. The reduced `main` relies on this rule, so keeping it on is recommended.

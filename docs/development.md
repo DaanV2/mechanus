@@ -58,9 +58,21 @@ The following ports are exposed:
 - `8080` - Main web server (HTTP). Configurable via `--server.port` / `SERVER_PORT`.
 - `8443` - Reserved in `docker-compose.yaml` for a future HTTPS listener; the server does not yet bind to it.
 
+## CI
+
+| Workflow | Runs on | What |
+| --- | --- | --- |
+| [`pr.yaml`](../.github/workflows/pr.yaml) | pull requests, drafts too | the checks for what changed; `✅ PR gate` is the one required check |
+| [`main.yaml`](../.github/workflows/main.yaml) | push to `main` | a reduced set: proto, Linux build and test, Docker build |
+| [`nightly.yaml`](../.github/workflows/nightly.yaml) | every night, or by hand | everything; a failure opens an issue. Run it before publishing a release |
+
+The jobs are reusable workflows in [`.github/workflows/`](../.github/workflows/), their shared steps composite actions in [`.github/actions/`](../.github/actions/).
+Which paths run which checks is in [`.github/scripts/changes.sh`](../.github/scripts/changes.sh); a path it does not know runs everything.
+Test the scripts with `bash .github/scripts/test.sh` (needs `jq`).
+
 ## Docs site
 
-The documentation is published to GitHub Pages by [`.github/workflows/pages.yaml`](../.github/workflows/pages.yaml) on every push to `main`. The site is a SvelteKit project in [`docs/site/`](./site/) that renders the Markdown in `docs/` (not `docs/openspec/`); pull requests build it without deploying.
+The documentation is published to GitHub Pages by [`.github/workflows/pages.yaml`](../.github/workflows/pages.yaml) on every push to `main`. The site is a SvelteKit project in [`docs/site/`](./site/) that renders the Markdown in `docs/` (not `docs/openspec/`); pull requests that change it build it (through `pr.yaml`) without deploying.
 
 ```bash
 cd docs/site

@@ -1,0 +1,74 @@
+name: 🔀 Changes
+
+on:
+  workflow_call:
+    outputs:
+      workflows: { value: "${{ jobs.changes.outputs.workflows }}" }
+      proto: { value: "${{ jobs.changes.outputs.proto }}" }
+      server: { value: "${{ jobs.changes.outputs.server }}" }
+      client: { value: "${{ jobs.changes.outputs.client }}" }
+      docker: { value: "${{ jobs.changes.outputs.docker }}" }
+      multiarch: { value: "${{ jobs.changes.outputs.multiarch }}" }
+      e2e: { value: "${{ jobs.changes.outputs.e2e }}" }
+      release: { value: "${{ jobs.changes.outputs.release }}" }
+      openspec: { value: "${{ jobs.changes.outputs.openspec }}" }
+      docs: { value: "${{ jobs.changes.outputs.docs }}" }
+      godeps: { value: "${{ jobs.changes.outputs.godeps }}" }
+      npmdeps: { value: "${{ jobs.changes.outputs.npmdeps }}" }
+      image: { value: "${{ jobs.changes.outputs.image }}" }
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: 🔀 Detect changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      workflows: ${{ steps.areas.outputs.workflows }}
+      proto: ${{ steps.areas.outputs.proto }}
+      server: ${{ steps.areas.outputs.server }}
+      client: ${{ steps.areas.outputs.client }}
+      docker: ${{ steps.areas.outputs.docker }}
+      multiarch: ${{ steps.areas.outputs.multiarch }}
+      e2e: ${{ steps.areas.outputs.e2e }}
+      release: ${{ steps.areas.outputs.release }}
+      openspec: ${{ steps.areas.outputs.openspec }}
+      docs: ${{ steps.areas.outputs.docs }}
+      godeps: ${{ steps.areas.outputs.godeps }}
+      npmdeps: ${{ steps.areas.outputs.npmdeps }}
+      image: ${{ steps.areas.outputs.image }}
+    steps:
+      - name: 📦 Checkout Repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # a push is compared with the commit before it
+          filter: blob:none
+
+      - name: 🧪 Test the path map and the gate
+        run: bash .github/scripts/test.sh
+
+      # Anything that goes wrong here, or an event without a list of files, runs everything.
+      - name: 🔀 Map changed files to areas
+        id: areas
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+          PR_FILES: ${{ github.event.pull_request.changed_files }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          mode=""
+          if [[ "$EVENT" == "pull_request" ]] && ((PR_FILES < 3000)); then # the API lists no more
+            gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" \
+              --jq '.[] | .filename, .previous_filename // empty' > changed.txt || mode=all
+          elif [[ "$EVENT" == "push" ]]; then
+            git diff --name-only --no-renames "$BEFORE" "$GITHUB_SHA" > changed.txt || mode=all
+          else
+            mode=all
+          fi
+          touch changed.txt
+          bash .github/scripts/changes.sh $mode < changed.txt | tee -a "$GITHUB_OUTPUT"

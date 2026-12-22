@@ -1,0 +1,74 @@
+name: ⚙️ Main
+# A reduced set of checks: the ruleset has pull requests up to date before they are squashed, so
+# what lands here was tested. nightly.yaml runs everything.
+#
+# Pull requests can only read caches written on main, so a change of dependencies also runs the
+# jobs that write the affected ones.
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: 🔀 Changes
+    uses: ./.github/workflows/changes.yaml
+    permissions:
+      contents: read
+      pull-requests: read
+
+  proto:
+    name: 🗃️ Proto
+    uses: ./.github/workflows/proto-checks.yaml
+    permissions:
+      contents: read
+      pull-requests: write
+
+  client:
+    name: 🖼️ Client
+    needs: changes
+    uses: ./.github/workflows/client-checks.yaml
+    with:
+      lint: false
+      os: ${{ needs.changes.outputs.npmdeps == 'true' && '["ubuntu-latest", "windows-latest", "macOS-latest"]' || '["ubuntu-latest"]' }}
+
+  server:
+    name: 🗄️ Server
+    needs: changes
+    uses: ./.github/workflows/server-checks.yaml
+    with:
+      lint: false
+      databases: "[]"
+      os: ${{ needs.changes.outputs.godeps == 'true' && '["ubuntu-latest", "windows-latest", "macos-latest"]' || '["ubuntu-latest"]' }}
+
+  docker:
+    name: 🐳 Docker
+    needs: changes
+    uses: ./.github/workflows/docker-checks.yaml
+    with:
+      multi-arch: ${{ needs.changes.outputs.godeps == 'true' || needs.changes.outputs.npmdeps == 'true' || needs.changes.outputs.image == 'true' }}
+
+  release:
+    name: 📦 Release build
+    needs: changes
+    if: needs.changes.outputs.godeps == 'true'
+    uses: ./.github/workflows/release-checks.yaml
+
+  summary:
+    name: 📝 Summary
+    needs: [changes, proto, client, server, docker, release]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: 📦 Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: 📝 Summary
+        uses: ./.github/actions/check-summary

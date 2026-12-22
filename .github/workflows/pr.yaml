@@ -1,0 +1,106 @@
+name: ⚙️ PR
+# Checks what a pull request changed. `✅ PR gate` is the one check the main ruleset requires.
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: 🔀 Changes
+    uses: ./.github/workflows/changes.yaml
+    permissions:
+      contents: read
+      pull-requests: read
+
+  workflows:
+    name: 🔧 Workflows
+    needs: changes
+    if: needs.changes.outputs.workflows == 'true'
+    uses: ./.github/workflows/workflow-checks.yaml
+
+  proto:
+    name: 🗃️ Proto
+    needs: changes
+    if: needs.changes.outputs.proto == 'true'
+    uses: ./.github/workflows/proto-checks.yaml
+    permissions:
+      contents: read
+      pull-requests: write
+
+  client:
+    name: 🖼️ Client
+    needs: changes
+    if: needs.changes.outputs.client == 'true'
+    uses: ./.github/workflows/client-checks.yaml
+
+  server:
+    name: 🗄️ Server
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
+    uses: ./.github/workflows/server-checks.yaml
+
+  docker:
+    name: 🐳 Docker
+    needs: changes
+    if: needs.changes.outputs.docker == 'true' || needs.changes.outputs.multiarch == 'true'
+    uses: ./.github/workflows/docker-checks.yaml
+    with:
+      default-build: ${{ needs.changes.outputs.docker == 'true' }}
+      multi-arch: ${{ needs.changes.outputs.multiarch == 'true' }}
+
+  e2e:
+    name: 🎭 Integration tests
+    needs: [changes, docker]
+    if: needs.changes.outputs.e2e == 'true'
+    uses: ./.github/workflows/integration-tests.yaml
+
+  release:
+    name: 📦 Release build
+    needs: changes
+    if: needs.changes.outputs.release == 'true'
+    uses: ./.github/workflows/release-checks.yaml
+
+  openspec:
+    name: 📐 OpenSpec
+    needs: changes
+    if: needs.changes.outputs.openspec == 'true'
+    uses: ./.github/workflows/openspec-checks.yaml
+
+  docs:
+    name: 📚 Docs site
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
+    uses: ./.github/workflows/docs-site.yaml
+
+  gate:
+    name: ✅ PR gate
+    needs: [changes, workflows, proto, client, server, docker, e2e, release, openspec, docs]
+    # Always: a required check that is skipped counts as passed.
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: 📦 Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: 📝 Summary
+        uses: ./.github/actions/check-summary
+
+      # The verdict comes from `needs`, not from the list of the summary. Skips don't count.
+      - name: 🚦 Block on failed checks
+        if: always()
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: bash .github/scripts/verdict.sh
