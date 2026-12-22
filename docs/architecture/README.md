@@ -7,6 +7,7 @@ Mechanus is a server-driven UI system for local TTRPG setups. A single Go server
 | Doc                                      | What it covers                                                                        |
 | ---------------------------------------- | ------------------------------------------------------------------------------------- |
 | [scenes.md](./scenes.md)                 | Scenes, variants, targets, rooms; how scenes instruct screens, lights, music, devices |
+| [scene-service.md](./scene-service.md) | SceneService, the driver framework, scene storage, adding an integration             |
 | [server.md](./server.md)                 | Go server — Clean Architecture layers, startup/shutdown lifecycle, HTTP handler stack |
 | [client.md](./client.md)                 | SvelteKit + Pixi.js client — view types, rendering, toolchain                         |
 | [communication/](./communication/README.md) | ConnectRPC/gRPC services, WebSocket screen protocol, scene assets, MQTT, static files |

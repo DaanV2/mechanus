@@ -30,6 +30,6 @@ None.
 ## Impact
 
 - New `docs/site/` SvelteKit project (own `package.json`), new `.github/workflows/pages.yaml`
-- `docs/` Markdown moved and split; `README.md` files and in-repo links to moved pages updated (`server/docs` and `client/docs` pages themselves are untouched)
+- `docs/` Markdown split where a page mixed kinds (files are otherwise not moved); `README.md` files and in-repo links to moved pages updated (`server/docs` and `client/docs` pages themselves are untouched)
 - `server/cmd/config/` gets a `schema` command; `server/infrastructure/config` gets metadata (descriptions) for each setting
 - Repo Pages settings: source set to GitHub Actions (manual, by a maintainer)
