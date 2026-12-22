@@ -25,7 +25,7 @@ The system SHALL let any user create a campaign, becoming its owner.
 - **THEN** they are recorded as its owner and see it in their overview
 
 ### Requirement: Owner and admin manage a campaign
-The system SHALL let only the owner, GMs and admins edit a campaign and add or remove players, and only the owner and admins delete it; other members SHALL only see it and leave it. Campaigns without an owner SHALL be managed by GMs and admins.
+The system SHALL let only the owner, and users with the `gm` role or a role that inherits it, edit or delete a campaign and add or remove players; other members SHALL only see it and leave it. Campaigns without an owner SHALL be managed by GMs and admins.
 
 #### Scenario: Member tries to edit
 - **WHEN** a member who is not the owner or a GM edits the campaign
@@ -37,7 +37,7 @@ The system SHALL let only the owner, GMs and admins edit a campaign and add or r
 
 #### Scenario: GM tries to delete
 - **WHEN** a GM who is not the owner deletes a campaign
-- **THEN** the system responds `PermissionDenied`
+- **THEN** it disappears from every overview
 
 #### Scenario: Member leaves
 - **WHEN** a member leaves a campaign
