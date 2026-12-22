@@ -1,6 +1,6 @@
 @campaigns
 Feature: Campaigns
-  The rules of docs/openspec/specs/campaigns/spec.md, checked against a running server.
+  Some of the rules of docs/openspec/specs/campaigns/spec.md, checked against a running server.
   Each rule below has the name of a requirement in that spec.
 
   Background:

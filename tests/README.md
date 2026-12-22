@@ -60,7 +60,7 @@ make test
 
 ### Business Rules
 
-Who may do what, and who sees what, is written as Gherkin scenarios in `rules/features`, run with
+Some rules about who may do what, so far part of the `campaigns` spec, are written as Gherkin scenarios in `rules/features`, run with
 [playwright-bdd](https://vitalets.github.io/playwright-bdd/). Their `Rule:` blocks carry the names of the
 requirements in [`docs/openspec/specs`](../docs/openspec/specs). The steps in `rules/steps` only call the API, so
 the scenarios need a server but no browser or web client, and run once instead of per browser.
