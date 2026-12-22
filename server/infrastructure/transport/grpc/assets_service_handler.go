@@ -6,6 +6,7 @@ import (
 
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
+	"github.com/DaanV2/mechanus/server/engine/resources"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
@@ -119,7 +120,7 @@ func (a *AssetServiceHandler) delete(ctx context.Context, sceneID, p string) (*c
 
 // assetLogFields names a location as the upload logs do: the scene and the pack it is in.
 func assetLogFields(location string) []any {
-	pack, scene := scenes.SplitID(location)
+	pack, scene := resources.SplitID(location)
 	if scene == "" {
 		location = ""
 	}

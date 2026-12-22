@@ -10,7 +10,7 @@ import (
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
-	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/engine/resources"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
@@ -383,7 +383,7 @@ func (h *JournalServiceHandler) checkImage(ref string) error {
 	if ref == "" {
 		return nil
 	}
-	if !strings.HasPrefix(ref, scenes.SharedAssetPrefix) {
+	if !strings.HasPrefix(ref, resources.SharedAssetPrefix) {
 		return connect.NewError(connect.CodeInvalidArgument, ErrInvalidJournalImage)
 	}
 	resolved, err := h.assets.Resolve("", ref)

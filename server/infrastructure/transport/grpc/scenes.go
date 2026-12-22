@@ -10,6 +10,7 @@ import (
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
+	"github.com/DaanV2/mechanus/server/engine/resources"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
@@ -261,7 +262,7 @@ func toScene(cfg *scenes.Config) *scenesv1.Scene {
 		variants = append(variants, &scenesv1.Variant{Id: v.ID, Name: v.Name, Tags: v.Tags})
 	}
 
-	pack, _ := scenes.SplitID(cfg.ID)
+	pack, _ := resources.SplitID(cfg.ID)
 
 	return &scenesv1.Scene{
 		Id:             cfg.ID,

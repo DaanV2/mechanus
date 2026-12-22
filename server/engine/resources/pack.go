@@ -1,4 +1,4 @@
-package scenes
+package resources
 
 import "strings"
 

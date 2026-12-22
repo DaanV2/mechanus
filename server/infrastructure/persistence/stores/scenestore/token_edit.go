@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"slices"
 
+	"github.com/DaanV2/mechanus/server/engine/resources"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/config/configfile"
 )
@@ -27,7 +28,7 @@ var (
 
 // SharedToken is a shared token as it is listed.
 type SharedToken struct {
-	Ref   string // The ID entities refer to it with, with the pack it is in (see [scenes.JoinID])
+	Ref   string // The ID entities refer to it with, with the pack it is in (see [resources.JoinID])
 	Pack  string // Empty for the GM's own
 	Token scenes.Token
 }
@@ -45,7 +46,7 @@ func (c *ConfigStore) ListTokens(ctx context.Context) ([]SharedToken, error) {
 			}
 			ref := id
 			if pack != "" {
-				ref = scenes.JoinID(pack, id)
+				ref = resources.JoinID(pack, id)
 			}
 			result = append(result, SharedToken{Ref: ref, Pack: pack, Token: *token})
 		}

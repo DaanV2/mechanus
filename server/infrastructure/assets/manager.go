@@ -14,6 +14,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/DaanV2/mechanus/server/engine/resources"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/config/paths"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
@@ -375,9 +376,9 @@ func (m *Manager) describe(sceneID, p string, info fs.FileInfo) (*Asset, error) 
 	ref, of := p, sceneID
 	if scene == "" {
 		// A shared asset, referred to with the pack it is in
-		ref, of = scenes.SharedAssetPrefix+p, ""
+		ref, of = resources.SharedAssetPrefix+p, ""
 		if pack != "" {
-			ref = scenes.JoinID(pack, ref)
+			ref = resources.JoinID(pack, ref)
 		}
 	}
 	resolved, err := m.store.Resolve(of, ref)

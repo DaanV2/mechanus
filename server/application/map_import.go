@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/DaanV2/mechanus/server/engine/resources"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
@@ -212,7 +213,7 @@ func importTarget(in MapImport) (*ImportedMap, string, error) {
 
 	result := &ImportedMap{SceneID: in.SceneID}
 	// Maps can't be imported into the scenes of a content pack
-	if result.SceneID != "" && !scenes.ValidID(result.SceneID) {
+	if result.SceneID != "" && !resources.ValidID(result.SceneID) {
 		return nil, "", fmt.Errorf("%w: %q", ErrImportSceneID, result.SceneID)
 	}
 	if result.SceneID == "" {

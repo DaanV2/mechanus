@@ -9,26 +9,26 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/engine/resources"
 )
 
 // ErrPackNotFound is returned when a content pack is not installed.
 var ErrPackNotFound = errors.New("content pack not found")
 
 // Location is how [Manager] is told where assets are: the ID of a scene, empty for the GM's shared folder. The shared
-// folder of a content pack is the pack's ID with an empty scene, see [scenes.JoinID]. A scene of a pack carries the
+// folder of a content pack is the pack's ID with an empty scene, see [resources.JoinID]. A scene of a pack carries the
 // pack in its ID, so pack only has to be given for a pack's shared folder.
 func Location(pack, sceneID string) (string, error) {
 	if pack == "" {
 		return sceneID, nil
 	}
-	if !scenes.ValidID(pack) {
+	if !resources.ValidID(pack) {
 		return "", fmt.Errorf("pack %q: %w", pack, ErrInvalidAsset)
 	}
 	if sceneID == "" {
-		return scenes.JoinID(pack, ""), nil
+		return resources.JoinID(pack, ""), nil
 	}
-	if of, _ := scenes.SplitID(sceneID); of != pack {
+	if of, _ := resources.SplitID(sceneID); of != pack {
 		return "", fmt.Errorf("scene %q is not of pack %q: %w", sceneID, pack, ErrInvalidAsset)
 	}
 
@@ -37,8 +37,8 @@ func Location(pack, sceneID string) (string, error) {
 
 // splitLocation splits a location into its pack and scene, see [Location].
 func splitLocation(location string) (pack, scene string, err error) {
-	pack, scene = scenes.SplitID(location)
-	if strings.Contains(location, scenes.PackSeparator) && !scenes.ValidID(pack) {
+	pack, scene = resources.SplitID(location)
+	if strings.Contains(location, resources.PackSeparator) && !resources.ValidID(pack) {
 		return "", "", fmt.Errorf("%q: %w", location, ErrInvalidAsset)
 	}
 	if scene != "" && (!validName(scene) || strings.Contains(scene, "/")) {
@@ -54,7 +54,7 @@ func sharedFolder(pack string) string {
 		return sharedDir
 	}
 
-	return path.Join(scenes.PacksFolder, pack, sharedDir)
+	return path.Join(resources.PacksFolder, pack, sharedDir)
 }
 
 // sceneFolder returns the folder of a scene of a pack, or of the GM when pack is empty.
@@ -63,7 +63,7 @@ func sceneFolder(pack, scene string) string {
 		return path.Join(scenesDir, scene)
 	}
 
-	return path.Join(scenes.PacksFolder, pack, scenesDir, scene)
+	return path.Join(resources.PacksFolder, pack, scenesDir, scene)
 }
 
 // filePaths maps a reference in the configuration of a scene to the paths in the asset file system it can mean, the
@@ -72,8 +72,8 @@ func sceneFolder(pack, scene string) string {
 // The configuration of a pack's scene comes from someone else, so what it refers to can't leave the folder the
 // reference starts in, and can't be in another pack. Its shared assets are the pack's own, or else the GM's.
 func filePaths(sceneID, ref string) ([]string, error) {
-	pack, scene := scenes.SplitID(sceneID)
-	if strings.Contains(sceneID, scenes.PackSeparator) && !scenes.ValidID(pack) {
+	pack, scene := resources.SplitID(sceneID)
+	if strings.Contains(sceneID, resources.PackSeparator) && !resources.ValidID(pack) {
 		return nil, fmt.Errorf("scene %q: %w", sceneID, ErrInvalidAsset)
 	}
 
@@ -81,15 +81,15 @@ func filePaths(sceneID, ref string) ([]string, error) {
 		paths []string
 		err   error
 	)
-	other, rest, namesPack := cutPackShared(ref)
+	other, rest, namesPack := resources.CutPackShared(ref)
 	switch {
 	case namesPack:
 		if pack != "" && other != pack {
 			return nil, fmt.Errorf("%q: %w: a pack can't refer to another pack", ref, ErrInvalidAsset)
 		}
 		paths, err = below(rest, sharedFolder(other))
-	case strings.HasPrefix(ref, scenes.SharedAssetPrefix):
-		rest = strings.TrimPrefix(ref, scenes.SharedAssetPrefix)
+	case strings.HasPrefix(ref, resources.SharedAssetPrefix):
+		rest = strings.TrimPrefix(ref, resources.SharedAssetPrefix)
 		if pack == "" {
 			paths = []string{path.Join(sharedDir, rest)}
 		} else {
@@ -117,16 +117,6 @@ func filePaths(sceneID, ref string) ([]string, error) {
 	return paths, nil
 }
 
-// cutPackShared splits a reference to the shared folder of a named pack, such as goblin-caves:shared:/barrel.png.
-func cutPackShared(ref string) (pack, rest string, ok bool) {
-	pack, rest, ok = strings.Cut(ref, scenes.PackSeparator+scenes.SharedAssetPrefix)
-	if !ok || !scenes.ValidID(pack) {
-		return "", "", false
-	}
-
-	return pack, rest, true
-}
-
 // below joins a path to each of the folders, refusing one that would end up outside its folder.
 func below(p string, folders ...string) ([]string, error) {
 	result := make([]string, 0, len(folders))
@@ -146,7 +136,7 @@ func below(p string, folders ...string) ([]string, error) {
 // there is no link.
 func linkFree(root fs.FS, p string) bool {
 	parts := strings.Split(p, "/")
-	if parts[0] != scenes.PacksFolder {
+	if parts[0] != resources.PacksFolder {
 		return true
 	}
 	for i := 3; i <= len(parts); i++ {
@@ -165,7 +155,7 @@ func linkFree(root fs.FS, p string) bool {
 
 // Packs returns the IDs of the installed content packs, sorted.
 func (m *Manager) Packs() ([]string, error) {
-	entries, err := os.ReadDir(filepath.Join(m.dir, scenes.PacksFolder))
+	entries, err := os.ReadDir(filepath.Join(m.dir, resources.PacksFolder))
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, nil
 	}
@@ -175,7 +165,7 @@ func (m *Manager) Packs() ([]string, error) {
 
 	var result []string
 	for _, entry := range entries {
-		if scenes.ValidID(entry.Name()) && m.hasPack(entry.Name()) {
+		if resources.ValidID(entry.Name()) && m.hasPack(entry.Name()) {
 			result = append(result, entry.Name())
 		}
 	}
@@ -185,7 +175,7 @@ func (m *Manager) Packs() ([]string, error) {
 
 // hasPack reports whether a pack is installed.
 func (m *Manager) hasPack(pack string) bool {
-	info, err := os.Stat(filepath.Join(m.dir, scenes.PacksFolder, pack))
+	info, err := os.Stat(filepath.Join(m.dir, resources.PacksFolder, pack))
 
 	return err == nil && info.IsDir()
 }

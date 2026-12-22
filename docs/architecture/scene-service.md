@@ -85,7 +85,7 @@ Config files are YAML or JSON (by extension) with a `version` field; older versi
 
 ### Content packs
 
-A [content pack](../configuration/content-packs.md) is a folder `packs/<pack id>/` with its own `scenes/`, `shared/` and `tokens/`. Its scenes have the ID `<pack id>:<scene id>` (`scenes.JoinID` / `SplitID`), which their saved state is keyed by (within a campaign, like any scene) and what the API and drivers see. It is never used as a file name: `ConfigStore` and `infrastructure/assets` split it and map it to the pack's folder. A pack is third party content, so links inside it are not followed, its scenes have no campaign, and its references can't leave the folder they start in. `shared:/` in a pack's files means the pack's shared folder, falling back to the GM's.
+A [content pack](../configuration/content-packs.md) is a folder `packs/<pack id>/` with its own `scenes/`, `shared/` and `tokens/`. Its scenes have the ID `<pack id>:<scene id>` (`resources.JoinID` / `SplitID`), which their saved state is keyed by (within a campaign, like any scene) and what the API and drivers see. It is never used as a file name: `ConfigStore` and `infrastructure/assets` split it and map it to the pack's folder. A pack is third party content, so links inside it are not followed, its scenes have no campaign, and its references can't leave the folder they start in. `shared:/` in a pack's files means the pack's shared folder, falling back to the GM's.
 
 ## Code map
 
@@ -93,6 +93,7 @@ A [content pack](../configuration/content-packs.md) is a folder `packs/<pack id>
 server/
 ├── engine/
 │   ├── devices/            Device, Kind, Room (target → device bindings), integration identifiers   [config]
+│   ├── resources/          Content pack IDs, references to shared assets                                 [config]
 │   ├── scenes/
 │   │   ├── config.go       Config, Entity, Variant                                                    [config]
 │   │   ├── battlemap.go    BattleMap: grid + ordered image / entity layers, parsing, validation       [config]

@@ -16,6 +16,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/DaanV2/mechanus/server/engine/resources"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/config/paths"
 )
@@ -150,9 +151,9 @@ func servable(p string) bool {
 		return len(parts) >= 2
 	case scenesDir:
 		return len(parts) >= 3
-	case scenes.PacksFolder:
+	case resources.PacksFolder:
 		// The same two folders, below the pack's own
-		return len(parts) >= 4 && scenes.ValidID(parts[1]) && parts[2] != scenes.PacksFolder && servable(strings.Join(parts[2:], "/"))
+		return len(parts) >= 4 && resources.ValidID(parts[1]) && parts[2] != resources.PacksFolder && servable(strings.Join(parts[2:], "/"))
 	default:
 		return false
 	}

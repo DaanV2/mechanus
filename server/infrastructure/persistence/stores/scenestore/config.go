@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/DaanV2/mechanus/server/engine/devices"
+	"github.com/DaanV2/mechanus/server/engine/resources"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/config/configfile"
 	"github.com/DaanV2/mechanus/server/infrastructure/config/paths"
@@ -52,7 +53,7 @@ type FileError struct {
 // [ConfigStore.WriteSceneConfig], as are the GM's own shared tokens, see [ConfigStore.SaveToken].
 //
 // A content pack adds scenes of its own in <dir>/packs/<pack id>/scenes, known as <pack id>:<scene id> (see
-// [scenes.JoinID]). A pack comes from someone else: links inside it are not followed.
+// [resources.JoinID]). A pack comes from someone else: links inside it are not followed.
 //
 // Scene files are read on demand: [ConfigStore.ListSceneConfigs] scans the scenes folder on every call
 // and [ConfigStore.GetSceneConfig] reads the file of the scene asked for, so added, edited or removed
@@ -93,7 +94,7 @@ func NewFileConfigStore(ctx context.Context, roomID string) (*ConfigStore, error
 	if err != nil {
 		return nil, fmt.Errorf("app config dir: %w", err)
 	}
-	for _, folder := range []string{scenesFolder, roomsFolder, tokensFolder, scenes.PacksFolder} {
+	for _, folder := range []string{scenesFolder, roomsFolder, tokensFolder, resources.PacksFolder} {
 		if err := os.MkdirAll(filepath.Join(dir, folder), 0o750); err != nil {
 			return nil, fmt.Errorf("creating %s folder: %w", folder, err)
 		}
@@ -197,8 +198,8 @@ func (c *ConfigStore) scanScenes(ctx context.Context) (configs []*scenes.Config,
 
 	read("", c.listFolder(ctx, scenesFolder))
 	for _, pack := range c.listPacks(ctx) {
-		if !scenes.ValidID(pack) {
-			errs[scenes.PacksFolder+"/"+pack] = fmt.Errorf("%w: rename the pack's folder, only letters, digits, - and _ can be used", ErrInvalidID)
+		if !resources.ValidID(pack) {
+			errs[resources.PacksFolder+"/"+pack] = fmt.Errorf("%w: rename the pack's folder, only letters, digits, - and _ can be used", ErrInvalidID)
 
 			continue
 		}
@@ -306,7 +307,7 @@ func loadScene(files []configFile, pack, id string) (*scenes.Config, string, err
 	})
 	if cfg != nil && err == nil && pack != "" {
 		// A pack can't know the campaigns of the table it is used at
-		cfg.ID, cfg.CampaignID = scenes.JoinID(pack, id), ""
+		cfg.ID, cfg.CampaignID = resources.JoinID(pack, id), ""
 	}
 
 	return cfg, file, err
@@ -397,7 +398,7 @@ func withID(files []configFile, id string) []configFile {
 
 // listPacks returns the names of the folders in the packs folder, sorted. A pack's folder may itself be a link.
 func (c *ConfigStore) listPacks(ctx context.Context) []string {
-	dir := filepath.Join(c.dir, scenes.PacksFolder)
+	dir := filepath.Join(c.dir, resources.PacksFolder)
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		if !errors.Is(err, fs.ErrNotExist) {
@@ -423,7 +424,7 @@ func (c *ConfigStore) listPacks(ctx context.Context) []string {
 // packSceneFiles returns the config file candidates of a pack's scenes. Links are not followed: neither a linked
 // scenes folder nor a linked file is read.
 func (c *ConfigStore) packSceneFiles(ctx context.Context, pack string) []configFile {
-	folder := path.Join(scenes.PacksFolder, pack, scenesFolder)
+	folder := path.Join(resources.PacksFolder, pack, scenesFolder)
 	info, err := os.Lstat(filepath.Join(c.dir, filepath.FromSlash(folder)))
 	if err != nil {
 		if !errors.Is(err, fs.ErrNotExist) {
@@ -488,7 +489,7 @@ func isCandidate(name string) bool {
 
 // validateID only allows IDs that are safe as file names, as file storage uses them as such.
 func validateID(id string) error {
-	if !scenes.ValidID(id) {
+	if !resources.ValidID(id) {
 		return fmt.Errorf("%q: %w", id, ErrInvalidID)
 	}
 
@@ -497,8 +498,8 @@ func validateID(id string) error {
 
 // splitSceneID splits the ID of a scene into its pack, empty for the GM's own, and the ID within it.
 func splitSceneID(sceneID string) (pack, id string, err error) {
-	pack, id = scenes.SplitID(sceneID)
-	if strings.Contains(sceneID, scenes.PackSeparator) && !scenes.ValidID(pack) {
+	pack, id = resources.SplitID(sceneID)
+	if strings.Contains(sceneID, resources.PackSeparator) && !resources.ValidID(pack) {
 		return "", "", fmt.Errorf("%q: %w", sceneID, ErrInvalidID)
 	}
 

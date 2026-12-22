@@ -5,7 +5,7 @@ import (
 	"path"
 	"strings"
 
-	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/engine/resources"
 )
 
 const (
@@ -36,7 +36,7 @@ func SharedRef(resource string) (string, bool) {
 		return "", false
 	}
 
-	return scenes.SharedAssetPrefix + name, true
+	return resources.SharedAssetPrefix + name, true
 }
 
 // importInfo is what the .import file next to a resource says.

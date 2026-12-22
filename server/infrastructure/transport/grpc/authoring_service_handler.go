@@ -11,6 +11,7 @@ import (
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
+	"github.com/DaanV2/mechanus/server/engine/resources"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/engine/screens/state"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
@@ -56,7 +57,7 @@ func (h *AuthoringServiceHandler) getSceneConfig(ctx context.Context, sceneID st
 	if err != nil {
 		return nil, h.fail(ctx, "could not read the scene file", err, "sceneId", sceneID)
 	}
-	pack, _ := scenes.SplitID(cfg.ID)
+	pack, _ := resources.SplitID(cfg.ID)
 
 	return connect.NewResponse(&scenesv1.GetSceneConfigResponse{Config: toSceneConfig(cfg), Revision: revision, ReadOnly: pack != ""}), nil
 }
@@ -142,7 +143,7 @@ func (h *AuthoringServiceHandler) PreviewScene(ctx context.Context, req *connect
 // previewScene builds what every target would get, the caller has done the checks.
 func (h *AuthoringServiceHandler) previewScene(ctx context.Context, cfg *scenes.Config, variantID string) (*connect.Response[scenesv1.PreviewSceneResponse], error) {
 	// The ID names the folder assets are looked up in
-	if pack, id := scenes.SplitID(cfg.ID); !scenes.ValidID(id) || (pack != "" && !scenes.ValidID(pack)) {
+	if pack, id := resources.SplitID(cfg.ID); !resources.ValidID(id) || (pack != "" && !resources.ValidID(pack)) {
 		return nil, connect.NewError(connect.CodeInvalidArgument, scenestore.ErrInvalidID)
 	}
 

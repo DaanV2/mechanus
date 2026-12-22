@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/DaanV2/mechanus/server/engine/devices"
+	"github.com/DaanV2/mechanus/server/engine/resources"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/config/configfile"
 )
@@ -62,7 +63,7 @@ func (c *ConfigStore) ReadSceneConfig(ctx context.Context, sceneID string) (*sce
 // WriteSceneConfig implements application.ConfigAuthor: it replaces the file of a scene that still has the given
 // revision, or creates one when the revision is empty. It returns the new revision.
 func (c *ConfigStore) WriteSceneConfig(ctx context.Context, cfg *scenes.Config, revision string) (string, error) {
-	if strings.Contains(cfg.ID, scenes.PackSeparator) {
+	if strings.Contains(cfg.ID, resources.PackSeparator) {
 		return "", fmt.Errorf("scene %q of a content pack: %w", cfg.ID, scenes.ErrConfigReadOnly)
 	}
 

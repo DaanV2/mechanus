@@ -11,6 +11,7 @@ import (
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
+	"github.com/DaanV2/mechanus/server/engine/resources"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
@@ -210,7 +211,7 @@ func (h *CharacterServiceHandler) SetToken(ctx context.Context, req *connect.Req
 	// A player only uses the images of the character, a GM any shared one
 	within := ""
 	if !jwt.IsAuthenicatedWithRole(roles.GM) {
-		within = scenes.SharedAssetPrefix + scenes.CharacterImageFolder(character.OwnerID, character.ID) + "/"
+		within = resources.SharedAssetPrefix + scenes.CharacterImageFolder(character.OwnerID, character.ID) + "/"
 	}
 	if err := checkLooks(h.assets, looks, character.Looks, within); err != nil {
 		return nil, connect.NewError(connect.CodeInvalidArgument, err)
@@ -242,7 +243,7 @@ func checkLooks(references AssetReferences, looks, current []scenes.Look, within
 		if slices.ContainsFunc(current, func(c scenes.Look) bool { return c.Asset == look.Asset }) {
 			continue
 		}
-		if !scenes.IsSharedAsset(look.Asset) || !strings.HasPrefix(look.Asset, within) {
+		if !resources.IsSharedAsset(look.Asset) || !strings.HasPrefix(look.Asset, within) {
 			return fmt.Errorf("look %q: %w", look.Name, ErrInvalidTokenImage)
 		}
 		resolved, err := references.Resolve("", look.Asset)

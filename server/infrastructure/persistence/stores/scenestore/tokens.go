@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/DaanV2/mechanus/server/engine/resources"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/config/configfile"
 )
@@ -41,7 +42,7 @@ func (c *ConfigStore) scanTokens(ctx context.Context) map[string]error {
 // scene refer to into the configuration. A token that can't be found or loaded is left out, its entities are drawn
 // as placeholders.
 func (c *ConfigStore) ResolveSharedTokens(ctx context.Context, cfg *scenes.Config) {
-	own, _ := scenes.SplitID(cfg.ID)
+	own, _ := resources.SplitID(cfg.ID)
 	folders := map[string]map[string][]configFile{} // Pack -> ID -> files
 	for i := range cfg.Entities {
 		ref := cfg.Entities[i].Token
@@ -55,7 +56,7 @@ func (c *ConfigStore) ResolveSharedTokens(ctx context.Context, cfg *scenes.Confi
 			continue
 		}
 
-		pack, id := scenes.SplitID(ref)
+		pack, id := resources.SplitID(ref)
 		if pack == "" {
 			pack = own // A plain ID in a pack's scene means the pack's token
 		}
@@ -102,10 +103,10 @@ func validateSharedToken(token *scenes.Token, pack string) error {
 		return err
 	}
 	for _, look := range token.Looks {
-		if !scenes.IsSharedAsset(look.Asset) {
-			return fmt.Errorf("%w: look %q: a shared token can only use %s assets", scenes.ErrInvalidToken, look.Name, scenes.SharedAssetPrefix)
+		if !resources.IsSharedAsset(look.Asset) {
+			return fmt.Errorf("%w: look %q: a shared token can only use %s assets", scenes.ErrInvalidToken, look.Name, resources.SharedAssetPrefix)
 		}
-		other, _, namesPack := strings.Cut(look.Asset, scenes.PackSeparator+scenes.SharedAssetPrefix)
+		other, _, namesPack := resources.CutPackShared(look.Asset)
 		if namesPack && pack != "" && other != pack {
 			return fmt.Errorf("%w: look %q: a pack can't refer to another pack", scenes.ErrInvalidToken, look.Name)
 		}
@@ -120,7 +121,7 @@ func checkTokenReferences(cfg *scenes.Config, pack string) error {
 		return nil
 	}
 	for i := range cfg.Entities {
-		if other, _ := scenes.SplitID(cfg.Entities[i].Token); other != "" && other != pack {
+		if other, _ := resources.SplitID(cfg.Entities[i].Token); other != "" && other != pack {
 			return fmt.Errorf("%w: entity %q: a pack can't refer to another pack", scenes.ErrInvalidEntity, cfg.Entities[i].ID)
 		}
 	}
@@ -144,10 +145,10 @@ func byTokenID(files []configFile) map[string][]configFile {
 func (c *ConfigStore) tokenFiles(ctx context.Context, pack string) []configFile {
 	folder := tokensFolder
 	if pack != "" {
-		if !scenes.ValidID(pack) {
+		if !resources.ValidID(pack) {
 			return nil
 		}
-		folder = path.Join(scenes.PacksFolder, pack, tokensFolder)
+		folder = path.Join(resources.PacksFolder, pack, tokensFolder)
 		if info, err := os.Lstat(filepath.Join(c.dir, filepath.FromSlash(folder))); err != nil || !info.IsDir() {
 			return nil
 		}

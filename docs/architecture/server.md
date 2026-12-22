@@ -20,6 +20,7 @@ Pure domain logic. Zero imports from infrastructure. Current domains:
 
 - `engine/authentication/roles` — the roles, which role includes which, and role checks
 - `engine/devices` — devices, device kinds, integration identifiers, and the room (target → device bindings)
+- `engine/resources` — IDs of resources in a content pack, references to shared assets
 - `engine/scenes` — scene model: `Config` (authored, from file storage), `State` (runtime, saved in the database), `Scene` (both), per-target instructions, transitions (see [scenes.md](./scenes.md))
 - `engine/screens` — `ScreenHandler` and `ScreenManager`; manages WebSocket listeners per screen, broadcasts state updates
 
