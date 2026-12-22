@@ -69,7 +69,7 @@ type ScreenInstruction struct {
 	LayerGroups map[string]bool `json:"-"`
 	// Fog is the scene's fog of war, nil for none. Filled in by [Scene.Instructions] for battle map views, never stored.
 	Fog *Fog `json:"-"`
-	// InfoBoard is what the journal of the scene's campaign puts on an info board view. Filled in by the scene
+	// InfoBoard is what the journal of the campaign being played puts on an info board view. Filled in by the scene
 	// service, never stored.
 	InfoBoard *InfoBoard `json:"-"`
 }

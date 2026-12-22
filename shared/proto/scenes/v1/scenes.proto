@@ -42,10 +42,10 @@ service SceneService {
   rpc Adjust(AdjustRequest) returns (AdjustResponse) {}
   // Drop the live adjustment of one target, so it follows the active variant again
   rpc ClearAdjustment(ClearAdjustmentRequest) returns (ClearAdjustmentResponse) {}
-  // List the devices of the room with whether they can be reached and how their last instruction went
   // Show a journal entry on the info boards of the active scene, or none. It has to be a visible entry of the
-  // scene's campaign. Requires the gm role
+  // campaign being played. Requires the gm role
   rpc SetHandout(SetHandoutRequest) returns (SetHandoutResponse) {}
+  // List the devices of the room with whether they can be reached and how their last instruction went
   rpc ListDeviceStatuses(ListDeviceStatusesRequest) returns (ListDeviceStatusesResponse) {}
 }
 

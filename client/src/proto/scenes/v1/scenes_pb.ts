@@ -1747,9 +1747,8 @@ export const SceneService: GenService<{
     output: typeof ClearAdjustmentResponseSchema;
   },
   /**
-   * List the devices of the room with whether they can be reached and how their last instruction went
    * Show a journal entry on the info boards of the active scene, or none. It has to be a visible entry of the
-   * scene's campaign. Requires the gm role
+   * campaign being played. Requires the gm role
    *
    * @generated from rpc scenes.v1.SceneService.SetHandout
    */
@@ -1759,6 +1758,8 @@ export const SceneService: GenService<{
     output: typeof SetHandoutResponseSchema;
   },
   /**
+   * List the devices of the room with whether they can be reached and how their last instruction went
+   *
    * @generated from rpc scenes.v1.SceneService.ListDeviceStatuses
    */
   listDeviceStatuses: {

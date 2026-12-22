@@ -53,7 +53,7 @@ The client SHALL render an `infoboard` view that lists the titles of the journal
 - **THEN** the board lists it without a scene change
 
 #### Scenario: Campaign switched
-- **WHEN** the GM switches to another campaign
+- **WHEN** the GM switches to a campaign whose resumed scene shows an info board
 - **THEN** info boards show the journal of that campaign
 
 ### Requirement: Info board handout

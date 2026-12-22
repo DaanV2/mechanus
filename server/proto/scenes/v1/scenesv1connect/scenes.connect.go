@@ -118,10 +118,10 @@ type SceneServiceClient interface {
 	Adjust(context.Context, *connect.Request[v1.AdjustRequest]) (*connect.Response[v1.AdjustResponse], error)
 	// Drop the live adjustment of one target, so it follows the active variant again
 	ClearAdjustment(context.Context, *connect.Request[v1.ClearAdjustmentRequest]) (*connect.Response[v1.ClearAdjustmentResponse], error)
-	// List the devices of the room with whether they can be reached and how their last instruction went
 	// Show a journal entry on the info boards of the active scene, or none. It has to be a visible entry of the
-	// scene's campaign. Requires the gm role
+	// campaign being played. Requires the gm role
 	SetHandout(context.Context, *connect.Request[v1.SetHandoutRequest]) (*connect.Response[v1.SetHandoutResponse], error)
+	// List the devices of the room with whether they can be reached and how their last instruction went
 	ListDeviceStatuses(context.Context, *connect.Request[v1.ListDeviceStatusesRequest]) (*connect.Response[v1.ListDeviceStatusesResponse], error)
 }
 
@@ -396,10 +396,10 @@ type SceneServiceHandler interface {
 	Adjust(context.Context, *connect.Request[v1.AdjustRequest]) (*connect.Response[v1.AdjustResponse], error)
 	// Drop the live adjustment of one target, so it follows the active variant again
 	ClearAdjustment(context.Context, *connect.Request[v1.ClearAdjustmentRequest]) (*connect.Response[v1.ClearAdjustmentResponse], error)
-	// List the devices of the room with whether they can be reached and how their last instruction went
 	// Show a journal entry on the info boards of the active scene, or none. It has to be a visible entry of the
-	// scene's campaign. Requires the gm role
+	// campaign being played. Requires the gm role
 	SetHandout(context.Context, *connect.Request[v1.SetHandoutRequest]) (*connect.Response[v1.SetHandoutResponse], error)
+	// List the devices of the room with whether they can be reached and how their last instruction went
 	ListDeviceStatuses(context.Context, *connect.Request[v1.ListDeviceStatusesRequest]) (*connect.Response[v1.ListDeviceStatusesResponse], error)
 }
 
