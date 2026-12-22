@@ -58,6 +58,11 @@ To run all tests:
 make test
 ```
 
+### Server Configuration
+
+The server of the tests runs with the example files of `docs/examples/battlemap`, and the files of `test-data/config`
+copied over them: a room with extra screens for the touch tests.
+
 ### Errors in the Browser
 
 A test fails when a page has an uncaught error or logs one with `console.error`. Import `test` and `expect` from

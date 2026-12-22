@@ -1,7 +1,10 @@
-import { type APIRequestContext, type Page } from "@playwright/test";
+import { type APIRequestContext, type Browser, type Page } from "@playwright/test";
 import { expect, test } from "../../lib/fixtures";
 import { Campaign } from "../../lib/api/campaigns";
 import { callRPC, createUserAndLogin, login as apiLogin } from "../../lib/api/client";
+import { watchFrames } from "../../lib/devices/frames";
+import { pairTouchScreen } from "../../lib/devices/pair";
+import { fingers } from "../../lib/devices/touch";
 import { User } from "../../lib/users/create";
 import { login } from "../../lib/users/login";
 
@@ -543,6 +546,254 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
       await expect(music).not.toContainText("Adjusted");
       await expect(fog.getByRole("button", { name: "Fog off" })).toBeVisible();
       await expect(fog).not.toContainText("Adjusted");
+    });
+  });
+});
+
+// The screens of the touch tests are in tests/test-data/config/rooms/room.yaml
+test.describe("touch screens and map tools", { tag: ["@scenes", "@battlemap", "@touch"] }, () => {
+  let token = "";
+  const screens: Page[] = [];
+
+  /** Pairs a touch screen and waits until it shows the map, recording what it sends and gets. */
+  async function openTouchScreen(browser: Browser, request: APIRequestContext, deviceId: string) {
+    let frames!: ReturnType<typeof watchFrames>;
+    const page = await pairTouchScreen(browser, request, token, deviceId, {
+      beforePairing: async (opened) => {
+        frames = watchFrames(opened);
+      },
+    });
+    screens.push(page);
+    await expectColors(page, { "the hero": [heroPoint, HERO] });
+
+    return { page, frames, touch: await fingers(page) };
+  }
+
+  /** Opens the screen players use, as a logged in user. */
+  async function openOwnDevice(browser: Browser, user: User) {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    const page = await context.newPage();
+    screens.push(page);
+    const frames = watchFrames(page);
+    await login(page, user);
+    await page.goto("/views/devices/?device=players");
+    await expectColors(page, { "the hero": [heroPoint, HERO] });
+
+    return { page, frames };
+  }
+
+  const [heroX, heroY] = cell(4, 4);
+  const heroPoint: [number, number] = [heroX - 28, heroY];
+  const tools = (page: Page) => page.getByRole("toolbar", { name: "Map tools" });
+  const button = (page: Page, name: string) => tools(page).getByRole("button", { name });
+  /** For what should not happen, there is nothing to wait for but time. */
+  const settle = (page: Page) => page.waitForTimeout(1000);
+
+  async function heroPosition(request: APIRequestContext) {
+    const { active } = await callRPC<{
+      active: { entities: { id: string; position?: { x?: number; y?: number } }[] };
+    }>(request, "scenes.v1.SceneService/GetActive", {}, token);
+
+    return active.entities.find((e) => e.id === "hero")?.position;
+  }
+
+  async function shown(page: Page) {
+    // The map without the toolbars and the overlay
+    return (await page.screenshot({ clip: { x: 100, y: 100, width: 1000, height: 500 } })).toString("base64");
+  }
+
+  async function mouseDrag(page: Page, from: [number, number], to: [number, number]) {
+    await page.mouse.move(...from);
+    await page.mouse.down();
+    await page.mouse.move(...to, { steps: 8 });
+    await page.mouse.up();
+  }
+
+  test.beforeEach(async ({ request }) => {
+    test.setTimeout(120000);
+    token = await apiLogin(request, User.createAdmin());
+    await callRPC(request, "scenes.v1.SceneService/Activate", { sceneId: SCENE }, token);
+    await callRPC(request, "scenes.v1.SceneService/Reset", { sceneId: SCENE }, token);
+  });
+
+  test.afterEach(async ({ request }) => {
+    for (const page of screens.splice(0)) await page.context().close();
+    await callRPC(request, "scenes.v1.SceneService/Activate", { sceneId: SCENE }, token);
+    await callRPC(request, "scenes.v1.SceneService/Reset", { sceneId: SCENE }, token);
+  });
+
+  test("a paired screen does what its touch mode allows", async ({ browser, request }) => {
+    await test.step("off: nothing is sent and there are no tools", async () => {
+      const off = await openTouchScreen(browser, request, "touch-off");
+      await off.touch.drag(heroPoint, cell(7, 6));
+      await off.touch.down(cell(9, 6));
+      await settle(off.page);
+      await off.touch.up();
+      expect(off.frames.sent).toEqual([]);
+      await expect(tools(off.page)).toHaveCount(0);
+    });
+
+    await test.step("view: dragging a token pans the map", async () => {
+      const view = await openTouchScreen(browser, request, DEVICE);
+      await view.touch.drag(cell(4, 4), cell(6, 4));
+      await expect.poll(() => view.frames.sent).toEqual(["camera"]);
+      expect(await heroPosition(request)).toBeUndefined();
+      await callRPC(request, "scenes.v1.SceneService/Reset", { sceneId: SCENE }, token);
+    });
+
+    await test.step("control: dragging a token moves it, two fingers zoom", async () => {
+      const control = await openTouchScreen(browser, request, "touch-control");
+      await control.touch.drag(cell(4, 4), cell(6, 6));
+      await expect.poll(() => heroPosition(request)).toEqual({ x: 6, y: 6 });
+      expect(control.frames.sent).toEqual(["move"]);
+
+      control.frames.clear();
+      const before = await shown(control.page);
+      // Starting on the token, which must not move
+      await control.touch.down(cell(6, 6), cell(9, 6));
+      await control.touch.move(cell(5, 6), cell(10, 6));
+      await control.touch.up();
+      await expect.poll(() => control.frames.sent).toEqual(["camera"]);
+      expect(await shown(control.page)).not.toBe(before);
+      expect(await heroPosition(request)).toEqual({ x: 6, y: 6 });
+    });
+  });
+
+  test("the lock stops the touch screens, not the users", async ({ browser, request }) => {
+    const table = await openTouchScreen(browser, request, "touch-control");
+    const own = await openOwnDevice(browser, User.createAdmin());
+
+    await callRPC(request, "scenes.v1.SceneService/SetTouchLock", { locked: true }, token);
+    await expect(tools(table.page)).toHaveCount(0);
+    await table.touch.drag(cell(4, 4), cell(6, 6));
+    await table.touch.down(cell(9, 6));
+    await settle(table.page);
+    await table.touch.up();
+    expect(table.frames.sent).toEqual([]);
+    await expect(tools(own.page)).toBeVisible();
+
+    await callRPC(request, "scenes.v1.SceneService/SetTouchLock", { locked: false }, token);
+    await expect(tools(table.page)).toBeVisible();
+  });
+
+  test("a ping shows on the other screens, by long press or with the tool", async ({ browser, request }) => {
+    const table = await openTouchScreen(browser, request, "touch-control");
+    const own = await openOwnDevice(browser, User.createAdmin());
+
+    await test.step("a long press on a token pings and leaves it", async () => {
+      await table.touch.down(cell(4, 4));
+      await expect.poll(() => own.frames.received).toEqual(["ping"]);
+      await table.touch.up();
+      await settle(table.page);
+      expect(table.frames.sent).toEqual(["ping"]);
+      expect(await heroPosition(request)).toBeUndefined();
+    });
+
+    await test.step("a cancelled touch doesn't ping", async () => {
+      table.frames.clear();
+      await table.touch.down(cell(9, 6));
+      await table.touch.cancel();
+      await settle(table.page);
+      expect(table.frames.sent).toEqual([]);
+    });
+
+    await test.step("holding the mouse button still pings too", async () => {
+      table.frames.clear();
+      await own.page.mouse.move(...cell(9, 5));
+      await own.page.mouse.down();
+      await expect.poll(() => table.frames.received).toEqual(["ping"]);
+      await own.page.mouse.up();
+    });
+
+    await test.step("with the ping tool a click is enough", async () => {
+      table.frames.clear();
+      await button(own.page, "Ping").click();
+      await own.page.mouse.click(...cell(9, 5));
+      await expect.poll(() => table.frames.received).toEqual(["ping"]);
+    });
+  });
+
+  test("a ruler is private until shown to others", async ({ browser, request }) => {
+    const table = await openTouchScreen(browser, request, "touch-control");
+    const own = await openOwnDevice(browser, User.createAdmin());
+    await button(own.page, "Ruler").click();
+
+    await test.step("private: nothing is sent, and the map doesn't move", async () => {
+      const before = await shown(own.page);
+      await own.page.mouse.move(...cell(4, 3));
+      await own.page.mouse.down();
+      await own.page.mouse.move(...cell(7, 6), { steps: 8 });
+      expect(await shown(own.page), "the ruler").not.toBe(before);
+      await own.page.mouse.up();
+      await expect.poll(() => shown(own.page)).toBe(before);
+      expect(own.frames.sent).toEqual([]);
+    });
+
+    await test.step("shown to others until let go", async () => {
+      await button(own.page, "Show others").click();
+      const before = await shown(table.page);
+      await own.page.mouse.move(...cell(4, 3));
+      await own.page.mouse.down();
+      await own.page.mouse.move(...cell(7, 6), { steps: 8 });
+      await expect.poll(() => shown(table.page)).not.toBe(before);
+      await own.page.mouse.up();
+      await expect.poll(() => shown(table.page)).toBe(before);
+    });
+
+    await test.step("a cancelled touch stops being sent", async () => {
+      await button(table.page, "Ruler").click();
+      await button(table.page, "Show others").click();
+      table.frames.clear();
+      await table.touch.down(cell(4, 4));
+      await table.touch.move(cell(6, 4));
+      await table.touch.cancel();
+      await settle(table.page);
+      const count = table.frames.sent.length;
+      expect(count).toBeGreaterThan(0);
+      // Longer than a held ruler waits to be sent again
+      await table.page.waitForTimeout(1500);
+      expect(table.frames.sent).toHaveLength(count);
+    });
+  });
+
+  test("a user's own device looks around by itself, unless the GM moves the table", async ({ browser, request }) => {
+    const user = User.createRandom();
+    await createUserAndLogin(request, user);
+    const table = await openTouchScreen(browser, request, "touch-control");
+    const player = await openOwnDevice(browser, user);
+    const gm = await openOwnDevice(browser, User.createAdmin());
+    const start = await shown(table.page);
+    await expect(button(player.page, "Move the table")).toHaveCount(0);
+
+    await test.step("a player pans without moving anyone else", async () => {
+      await mouseDrag(player.page, [900, 500], [700, 500]);
+      await expect(button(player.page, "Follow table")).toBeVisible();
+      await settle(player.page);
+      expect(player.frames.sent).toEqual([]);
+      expect(await shown(table.page)).toBe(start);
+    });
+
+    await test.step("and keeps that view when the table moves, until following again", async () => {
+      const own = await shown(player.page);
+      await table.touch.drag([900, 500], [780, 410]);
+      await expect.poll(() => shown(gm.page)).not.toBe(start);
+      expect(await shown(player.page)).toBe(own);
+
+      await button(player.page, "Follow table").click();
+      await expect.poll(() => shown(player.page)).toBe(await shown(gm.page));
+      await expect(button(player.page, "Follow table")).toHaveCount(0);
+    });
+
+    await test.step("the GM moves the table only with the toggle on", async () => {
+      const tableBefore = await shown(table.page);
+      await mouseDrag(gm.page, [900, 500], [750, 500]);
+      await settle(gm.page);
+      expect(gm.frames.sent).toEqual([]);
+
+      await button(gm.page, "Move the table").click();
+      await mouseDrag(gm.page, [700, 500], [880, 500]);
+      await expect.poll(() => gm.frames.sent).toEqual(["camera"]);
+      await expect.poll(() => shown(table.page)).not.toBe(tableBefore);
     });
   });
 });
