@@ -69,6 +69,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	userService := application.NewUserService(userRepo)
 	campaignService := application.NewCampaignService(campaignRepo)
 	characterService := application.NewCharacterService(repositories.NewCharacterRepository(db))
+	journalService := application.NewJournalService(repositories.NewJournalRepository(db))
 	inviteService := application.NewInviteService(repositories.NewInviteRepository(db), userService, campaignService, authCfg.InviteDuration)
 	screenManager := screens.NewScreenManager()
 	deviceService := application.NewDeviceService(repositories.NewDeviceRepository(db), jwtService, jtiService, screenManager)
@@ -101,6 +102,10 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	sceneService.AddBattleMapDriver(screenDriver)
 	campaignService.OnDelete(sceneService.CampaignDeleted)
 	screenManager.SetController(screen.NewController(sceneService))
+	// Info boards show the journal of the campaign, and follow its changes
+	sceneService.SetJournal(journalService)
+	journalService.SetListener(sceneService)
+	campaignService.SetJournalListener(sceneService)
 
 	// Servers
 	websocketHandler := websocket.NewWebsocketHandler(screenManager, jwtService, deviceService.Room(sceneConfigs), websocketCfg)
@@ -129,6 +134,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		Asset:     grpc.NewAssetServiceHandler(assetManager),
 		Campaign:  campaignHandler,
 		Character: grpc.NewCharacterServiceHandler(characterService, campaignHandler),
+		Journal:   grpc.NewJournalServiceHandler(journalService, campaignHandler, assetStore),
 		Login:     grpc.NewLoginServiceHandler(userService, jwtService, jtiService),
 		Scene:     grpc.NewSceneServiceHandler(sceneService, deviceMonitor, sceneConfigs, characterService, userService, campaignService),
 		User:      grpc.NewUserServiceHandler(userService, jtiService, grpc.UserServiceOptions{SignupEnabled: authCfg.SignupEnabled}),

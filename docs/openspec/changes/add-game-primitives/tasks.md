@@ -14,7 +14,8 @@
 - [ ] 2.1 Render the `initiative` overlay; verify with a Playwright test
 - [ ] 2.2 Add portraits and the `entities` overlay on all views; verify visually and with a Playwright test
 - [ ] 2.3 Add GM controls for bars, conditions, initiative and stats; verify with a Playwright test
-- [ ] 2.4 Run `just client lint` and `npm run check` in client/ and fix every reported issue
+- [ ] 2.4 Show the initiative order on the info board; verify with a Playwright test
+- [ ] 2.5 Run `just client lint` and `npm run check` in client/ and fix every reported issue
 
 ## Workflow follow-up
 

@@ -10,7 +10,8 @@
 - [x] 2.1 Add the session object and campaign switching; verify with tests
 - [x] 2.2 Persist and restore the active scene on restart; verify with an integration test (`server/tests/integration`)
 - [x] 2.3 Add a campaign switcher to the GM view; verify with a Playwright test
-- [x] 2.4 Run `just client lint` and `npm run check` in client/ and fix every reported issue
+- [x] 2.4 Make the info board show the journal of the campaign being played; verify with tests
+- [x] 2.5 Run `just client lint` and `npm run check` in client/ and fix every reported issue
 
 ## Workflow follow-up
 

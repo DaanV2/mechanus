@@ -192,6 +192,8 @@
           </p>
         {/if}
 
+        <a href="/campaigns/journal/?id={campaign.id}" class="link inline-block">Open journal</a>
+
         {#if campaign.createdAt}
           <div class="space-y-1">
             <p class="text-muted text-sm">Created</p>

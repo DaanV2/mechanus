@@ -39,6 +39,8 @@ func setupDatabase(setupCtx context.Context, dbOptions ...persistence.Option) (*
 		&models.User{},
 		&models.Campaign{},
 		&models.Character{},
+		&models.JournalEntry{},
+		&models.JournalNote{},
 		&models.JTI{},
 		&models.Invite{},
 		&models.Device{},

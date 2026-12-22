@@ -86,6 +86,8 @@ type State struct {
 	LayerGroups map[string]bool `json:"layer_groups,omitempty"`
 	// Fog is the fog of war, nil while the GM has never touched it: no fog
 	Fog *Fog `json:"fog,omitempty"`
+	// Handout is the journal entry the GM put on the info boards: nil follows the scene file, empty shows none
+	Handout *string `json:"handout,omitempty"`
 }
 
 // NewState creates the initial state for a scene from its configuration.

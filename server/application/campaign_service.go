@@ -19,6 +19,12 @@ var (
 type CampaignService struct {
 	repo     *repositories.CampaignRepository
 	onDelete []func(ctx context.Context, campaignId string)
+	listener JournalListener
+}
+
+// SetJournalListener registers who is told that a campaign's journal is gone, to call before the service is used.
+func (s *CampaignService) SetJournalListener(listener JournalListener) {
+	s.listener = listener
 }
 
 // NewCampaignService creates a new CampaignService with the provided repository.
@@ -77,6 +83,10 @@ func (s *CampaignService) OnDelete(f func(ctx context.Context, campaignId string
 func (s *CampaignService) Delete(ctx context.Context, campaignId string) error {
 	if err := s.repo.Delete(ctx, campaignId); err != nil {
 		return err
+	}
+	// The journal listener first: info boards are emptied while the campaign is still the one being played
+	if s.listener != nil {
+		s.listener.JournalChanged(ctx, campaignId)
 	}
 	for _, f := range s.onDelete {
 		f(ctx, campaignId)

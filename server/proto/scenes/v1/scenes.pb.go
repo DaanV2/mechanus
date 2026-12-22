@@ -915,6 +915,7 @@ type ActiveScene struct {
 	Lights         []*LightTarget         `protobuf:"bytes,5,rep,name=lights,proto3" json:"lights,omitempty"`                                        // Instructed light targets, sorted
 	Music          []*MusicTarget         `protobuf:"bytes,6,rep,name=music,proto3" json:"music,omitempty"`                                          // Instructed music targets, sorted
 	Custom         []*CustomTarget        `protobuf:"bytes,7,rep,name=custom,proto3" json:"custom,omitempty"`                                        // Custom targets with presets, sorted
+	InfoBoard      *ActiveInfoBoard       `protobuf:"bytes,9,opt,name=info_board,json=infoBoard,proto3,oneof" json:"info_board,omitempty"`           // Unset when the scene has no info board
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -1001,6 +1002,13 @@ func (x *ActiveScene) GetMusic() []*MusicTarget {
 func (x *ActiveScene) GetCustom() []*CustomTarget {
 	if x != nil {
 		return x.Custom
+	}
+	return nil
+}
+
+func (x *ActiveScene) GetInfoBoard() *ActiveInfoBoard {
+	if x != nil {
+		return x.InfoBoard
 	}
 	return nil
 }
@@ -2990,6 +2998,155 @@ func (x *ClearAdjustmentResponse) GetDeviceErrors() []string {
 	return nil
 }
 
+// What the info boards of the active scene show
+type ActiveInfoBoard struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CampaignId    string                 `protobuf:"bytes,1,opt,name=campaign_id,json=campaignId,proto3" json:"campaign_id,omitempty"` // The campaign whose journal they show, empty for none
+	HandoutId     []string               `protobuf:"bytes,2,rep,name=handout_id,json=handoutId,proto3" json:"handout_id,omitempty"`    // The entries shown as handout, screens can differ
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ActiveInfoBoard) Reset() {
+	*x = ActiveInfoBoard{}
+	mi := &file_scenes_v1_scenes_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ActiveInfoBoard) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ActiveInfoBoard) ProtoMessage() {}
+
+func (x *ActiveInfoBoard) ProtoReflect() protoreflect.Message {
+	mi := &file_scenes_v1_scenes_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ActiveInfoBoard.ProtoReflect.Descriptor instead.
+func (*ActiveInfoBoard) Descriptor() ([]byte, []int) {
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{48}
+}
+
+func (x *ActiveInfoBoard) GetCampaignId() string {
+	if x != nil {
+		return x.CampaignId
+	}
+	return ""
+}
+
+func (x *ActiveInfoBoard) GetHandoutId() []string {
+	if x != nil {
+		return x.HandoutId
+	}
+	return nil
+}
+
+type SetHandoutRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EntryId       string                 `protobuf:"bytes,1,opt,name=entry_id,json=entryId,proto3" json:"entry_id,omitempty"` // The journal entry UUID, empty for no handout
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetHandoutRequest) Reset() {
+	*x = SetHandoutRequest{}
+	mi := &file_scenes_v1_scenes_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetHandoutRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetHandoutRequest) ProtoMessage() {}
+
+func (x *SetHandoutRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_scenes_v1_scenes_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetHandoutRequest.ProtoReflect.Descriptor instead.
+func (*SetHandoutRequest) Descriptor() ([]byte, []int) {
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{49}
+}
+
+func (x *SetHandoutRequest) GetEntryId() string {
+	if x != nil {
+		return x.EntryId
+	}
+	return ""
+}
+
+type SetHandoutResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Active        *ActiveScene           `protobuf:"bytes,1,opt,name=active,proto3" json:"active,omitempty"`
+	DeviceErrors  []string               `protobuf:"bytes,2,rep,name=device_errors,json=deviceErrors,proto3" json:"device_errors,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetHandoutResponse) Reset() {
+	*x = SetHandoutResponse{}
+	mi := &file_scenes_v1_scenes_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetHandoutResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetHandoutResponse) ProtoMessage() {}
+
+func (x *SetHandoutResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_scenes_v1_scenes_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetHandoutResponse.ProtoReflect.Descriptor instead.
+func (*SetHandoutResponse) Descriptor() ([]byte, []int) {
+	return file_scenes_v1_scenes_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *SetHandoutResponse) GetActive() *ActiveScene {
+	if x != nil {
+		return x.Active
+	}
+	return nil
+}
+
+func (x *SetHandoutResponse) GetDeviceErrors() []string {
+	if x != nil {
+		return x.DeviceErrors
+	}
+	return nil
+}
+
 var File_scenes_v1_scenes_proto protoreflect.FileDescriptor
 
 const file_scenes_v1_scenes_proto_rawDesc = "" +
@@ -3041,7 +3198,7 @@ const file_scenes_v1_scenes_proto_rawDesc = "" +
 	"\x04tags\x18\x03 \x03(\v2\x1c.scenes.v1.Variant.TagsEntryR\x04tags\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xf5\x02\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xc4\x03\n" +
 	"\vActiveScene\x12&\n" +
 	"\x05scene\x18\x01 \x01(\v2\x10.scenes.v1.SceneR\x05scene\x12\x1d\n" +
 	"\n" +
@@ -3051,7 +3208,10 @@ const file_scenes_v1_scenes_proto_rawDesc = "" +
 	"\flayer_groups\x18\x04 \x03(\v2\x15.scenes.v1.LayerGroupR\vlayerGroups\x12.\n" +
 	"\x06lights\x18\x05 \x03(\v2\x16.scenes.v1.LightTargetR\x06lights\x12,\n" +
 	"\x05music\x18\x06 \x03(\v2\x16.scenes.v1.MusicTargetR\x05music\x12/\n" +
-	"\x06custom\x18\a \x03(\v2\x17.scenes.v1.CustomTargetR\x06custom\":\n" +
+	"\x06custom\x18\a \x03(\v2\x17.scenes.v1.CustomTargetR\x06custom\x12>\n" +
+	"\n" +
+	"info_board\x18\t \x01(\v2\x1a.scenes.v1.ActiveInfoBoardH\x00R\tinfoBoard\x88\x01\x01B\r\n" +
+	"\v_info_board\":\n" +
 	"\n" +
 	"LayerGroup\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x18\n" +
@@ -3190,6 +3350,16 @@ const file_scenes_v1_scenes_proto_rawDesc = "" +
 	"\x06target\x18\x02 \x01(\tR\x06target\"n\n" +
 	"\x17ClearAdjustmentResponse\x12.\n" +
 	"\x06active\x18\x01 \x01(\v2\x16.scenes.v1.ActiveSceneR\x06active\x12#\n" +
+	"\rdevice_errors\x18\x02 \x03(\tR\fdeviceErrors\"Q\n" +
+	"\x0fActiveInfoBoard\x12\x1f\n" +
+	"\vcampaign_id\x18\x01 \x01(\tR\n" +
+	"campaignId\x12\x1d\n" +
+	"\n" +
+	"handout_id\x18\x02 \x03(\tR\thandoutId\".\n" +
+	"\x11SetHandoutRequest\x12\x19\n" +
+	"\bentry_id\x18\x01 \x01(\tR\aentryId\"i\n" +
+	"\x12SetHandoutResponse\x12.\n" +
+	"\x06active\x18\x01 \x01(\v2\x16.scenes.v1.ActiveSceneR\x06active\x12#\n" +
 	"\rdevice_errors\x18\x02 \x03(\tR\fdeviceErrors*\x85\x01\n" +
 	"\n" +
 	"EntityKind\x12\x1b\n" +
@@ -3212,7 +3382,7 @@ const file_scenes_v1_scenes_proto_rawDesc = "" +
 	"\x17TARGET_KIND_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11TARGET_KIND_LIGHT\x10\x01\x12\x15\n" +
 	"\x11TARGET_KIND_MUSIC\x10\x02\x12\x16\n" +
-	"\x12TARGET_KIND_CUSTOM\x10\x032\xcd\v\n" +
+	"\x12TARGET_KIND_CUSTOM\x10\x032\x9a\f\n" +
 	"\fSceneService\x12E\n" +
 	"\x04List\x12\x1c.scenes.v1.ListScenesRequest\x1a\x1d.scenes.v1.ListScenesResponse\"\x00\x12W\n" +
 	"\x0eSwitchCampaign\x12 .scenes.v1.SwitchCampaignRequest\x1a!.scenes.v1.SwitchCampaignResponse\"\x00\x12O\n" +
@@ -3231,7 +3401,9 @@ const file_scenes_v1_scenes_proto_rawDesc = "" +
 	"\x12SetEntityCharacter\x12$.scenes.v1.SetEntityCharacterRequest\x1a%.scenes.v1.SetEntityCharacterResponse\"\x00\x12F\n" +
 	"\x05Reset\x12\x1c.scenes.v1.ResetSceneRequest\x1a\x1d.scenes.v1.ResetSceneResponse\"\x00\x12?\n" +
 	"\x06Adjust\x12\x18.scenes.v1.AdjustRequest\x1a\x19.scenes.v1.AdjustResponse\"\x00\x12Z\n" +
-	"\x0fClearAdjustment\x12!.scenes.v1.ClearAdjustmentRequest\x1a\".scenes.v1.ClearAdjustmentResponse\"\x00\x12c\n" +
+	"\x0fClearAdjustment\x12!.scenes.v1.ClearAdjustmentRequest\x1a\".scenes.v1.ClearAdjustmentResponse\"\x00\x12K\n" +
+	"\n" +
+	"SetHandout\x12\x1c.scenes.v1.SetHandoutRequest\x1a\x1d.scenes.v1.SetHandoutResponse\"\x00\x12c\n" +
 	"\x12ListDeviceStatuses\x12$.scenes.v1.ListDeviceStatusesRequest\x1a%.scenes.v1.ListDeviceStatusesResponse\"\x00B<Z:github.com/DaanV2/mechanus/server/proto/scenes/v1;scenesv1b\x06proto3"
 
 var (
@@ -3247,7 +3419,7 @@ func file_scenes_v1_scenes_proto_rawDescGZIP() []byte {
 }
 
 var file_scenes_v1_scenes_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_scenes_v1_scenes_proto_msgTypes = make([]protoimpl.MessageInfo, 49)
+var file_scenes_v1_scenes_proto_msgTypes = make([]protoimpl.MessageInfo, 52)
 var file_scenes_v1_scenes_proto_goTypes = []any{
 	(EntityKind)(0),                      // 0: scenes.v1.EntityKind
 	(DeviceState)(0),                     // 1: scenes.v1.DeviceState
@@ -3301,8 +3473,11 @@ var file_scenes_v1_scenes_proto_goTypes = []any{
 	(*AdjustResponse)(nil),               // 49: scenes.v1.AdjustResponse
 	(*ClearAdjustmentRequest)(nil),       // 50: scenes.v1.ClearAdjustmentRequest
 	(*ClearAdjustmentResponse)(nil),      // 51: scenes.v1.ClearAdjustmentResponse
-	nil,                                  // 52: scenes.v1.Variant.TagsEntry
-	(*timestamppb.Timestamp)(nil),        // 53: google.protobuf.Timestamp
+	(*ActiveInfoBoard)(nil),              // 52: scenes.v1.ActiveInfoBoard
+	(*SetHandoutRequest)(nil),            // 53: scenes.v1.SetHandoutRequest
+	(*SetHandoutResponse)(nil),           // 54: scenes.v1.SetHandoutResponse
+	nil,                                  // 55: scenes.v1.Variant.TagsEntry
+	(*timestamppb.Timestamp)(nil),        // 56: google.protobuf.Timestamp
 }
 var file_scenes_v1_scenes_proto_depIdxs = []int32{
 	15, // 0: scenes.v1.ListScenesResponse.scenes:type_name -> scenes.v1.Scene
@@ -3312,77 +3487,81 @@ var file_scenes_v1_scenes_proto_depIdxs = []int32{
 	17, // 4: scenes.v1.SetVariantResponse.active:type_name -> scenes.v1.ActiveScene
 	17, // 5: scenes.v1.GetActiveSceneResponse.active:type_name -> scenes.v1.ActiveScene
 	16, // 6: scenes.v1.Scene.variants:type_name -> scenes.v1.Variant
-	52, // 7: scenes.v1.Variant.tags:type_name -> scenes.v1.Variant.TagsEntry
+	55, // 7: scenes.v1.Variant.tags:type_name -> scenes.v1.Variant.TagsEntry
 	15, // 8: scenes.v1.ActiveScene.scene:type_name -> scenes.v1.Scene
 	33, // 9: scenes.v1.ActiveScene.entities:type_name -> scenes.v1.Entity
 	18, // 10: scenes.v1.ActiveScene.layer_groups:type_name -> scenes.v1.LayerGroup
 	42, // 11: scenes.v1.ActiveScene.lights:type_name -> scenes.v1.LightTarget
 	43, // 12: scenes.v1.ActiveScene.music:type_name -> scenes.v1.MusicTarget
 	44, // 13: scenes.v1.ActiveScene.custom:type_name -> scenes.v1.CustomTarget
-	17, // 14: scenes.v1.SetLayerGroupVisibleResponse.active:type_name -> scenes.v1.ActiveScene
-	17, // 15: scenes.v1.SetEntityHiddenResponse.active:type_name -> scenes.v1.ActiveScene
-	0,  // 16: scenes.v1.SpawnEntityRequest.kind:type_name -> scenes.v1.EntityKind
-	34, // 17: scenes.v1.SpawnEntityRequest.position:type_name -> scenes.v1.Position
-	17, // 18: scenes.v1.SpawnEntityResponse.active:type_name -> scenes.v1.ActiveScene
-	17, // 19: scenes.v1.RemoveEntityResponse.active:type_name -> scenes.v1.ActiveScene
-	34, // 20: scenes.v1.MoveEntityRequest.position:type_name -> scenes.v1.Position
-	17, // 21: scenes.v1.MoveEntityResponse.active:type_name -> scenes.v1.ActiveScene
-	17, // 22: scenes.v1.ResetSceneResponse.active:type_name -> scenes.v1.ActiveScene
-	17, // 23: scenes.v1.SetEntityCharacterResponse.active:type_name -> scenes.v1.ActiveScene
-	0,  // 24: scenes.v1.Entity.kind:type_name -> scenes.v1.EntityKind
-	34, // 25: scenes.v1.Entity.position:type_name -> scenes.v1.Position
-	37, // 26: scenes.v1.ListDeviceStatusesResponse.devices:type_name -> scenes.v1.DeviceStatus
-	1,  // 27: scenes.v1.DeviceStatus.state:type_name -> scenes.v1.DeviceState
-	53, // 28: scenes.v1.DeviceStatus.last_apply:type_name -> google.protobuf.Timestamp
-	17, // 29: scenes.v1.SetEntityControllersResponse.active:type_name -> scenes.v1.ActiveScene
-	17, // 30: scenes.v1.SetMovementLockResponse.active:type_name -> scenes.v1.ActiveScene
-	2,  // 31: scenes.v1.MusicTarget.action:type_name -> scenes.v1.MusicAction
-	45, // 32: scenes.v1.CustomTarget.presets:type_name -> scenes.v1.Preset
-	2,  // 33: scenes.v1.MusicAdjustment.action:type_name -> scenes.v1.MusicAction
-	46, // 34: scenes.v1.AdjustRequest.light:type_name -> scenes.v1.LightAdjustment
-	47, // 35: scenes.v1.AdjustRequest.music:type_name -> scenes.v1.MusicAdjustment
-	17, // 36: scenes.v1.AdjustResponse.active:type_name -> scenes.v1.ActiveScene
-	3,  // 37: scenes.v1.ClearAdjustmentRequest.kind:type_name -> scenes.v1.TargetKind
-	17, // 38: scenes.v1.ClearAdjustmentResponse.active:type_name -> scenes.v1.ActiveScene
-	4,  // 39: scenes.v1.SceneService.List:input_type -> scenes.v1.ListScenesRequest
-	7,  // 40: scenes.v1.SceneService.SwitchCampaign:input_type -> scenes.v1.SwitchCampaignRequest
-	9,  // 41: scenes.v1.SceneService.Activate:input_type -> scenes.v1.ActivateSceneRequest
-	11, // 42: scenes.v1.SceneService.SetVariant:input_type -> scenes.v1.SetVariantRequest
-	13, // 43: scenes.v1.SceneService.GetActive:input_type -> scenes.v1.GetActiveSceneRequest
-	21, // 44: scenes.v1.SceneService.SetEntityHidden:input_type -> scenes.v1.SetEntityHiddenRequest
-	19, // 45: scenes.v1.SceneService.SetLayerGroupVisible:input_type -> scenes.v1.SetLayerGroupVisibleRequest
-	23, // 46: scenes.v1.SceneService.SpawnEntity:input_type -> scenes.v1.SpawnEntityRequest
-	25, // 47: scenes.v1.SceneService.RemoveEntity:input_type -> scenes.v1.RemoveEntityRequest
-	27, // 48: scenes.v1.SceneService.MoveEntity:input_type -> scenes.v1.MoveEntityRequest
-	38, // 49: scenes.v1.SceneService.SetEntityControllers:input_type -> scenes.v1.SetEntityControllersRequest
-	40, // 50: scenes.v1.SceneService.SetMovementLock:input_type -> scenes.v1.SetMovementLockRequest
-	31, // 51: scenes.v1.SceneService.SetEntityCharacter:input_type -> scenes.v1.SetEntityCharacterRequest
-	29, // 52: scenes.v1.SceneService.Reset:input_type -> scenes.v1.ResetSceneRequest
-	48, // 53: scenes.v1.SceneService.Adjust:input_type -> scenes.v1.AdjustRequest
-	50, // 54: scenes.v1.SceneService.ClearAdjustment:input_type -> scenes.v1.ClearAdjustmentRequest
-	35, // 55: scenes.v1.SceneService.ListDeviceStatuses:input_type -> scenes.v1.ListDeviceStatusesRequest
-	5,  // 56: scenes.v1.SceneService.List:output_type -> scenes.v1.ListScenesResponse
-	8,  // 57: scenes.v1.SceneService.SwitchCampaign:output_type -> scenes.v1.SwitchCampaignResponse
-	10, // 58: scenes.v1.SceneService.Activate:output_type -> scenes.v1.ActivateSceneResponse
-	12, // 59: scenes.v1.SceneService.SetVariant:output_type -> scenes.v1.SetVariantResponse
-	14, // 60: scenes.v1.SceneService.GetActive:output_type -> scenes.v1.GetActiveSceneResponse
-	22, // 61: scenes.v1.SceneService.SetEntityHidden:output_type -> scenes.v1.SetEntityHiddenResponse
-	20, // 62: scenes.v1.SceneService.SetLayerGroupVisible:output_type -> scenes.v1.SetLayerGroupVisibleResponse
-	24, // 63: scenes.v1.SceneService.SpawnEntity:output_type -> scenes.v1.SpawnEntityResponse
-	26, // 64: scenes.v1.SceneService.RemoveEntity:output_type -> scenes.v1.RemoveEntityResponse
-	28, // 65: scenes.v1.SceneService.MoveEntity:output_type -> scenes.v1.MoveEntityResponse
-	39, // 66: scenes.v1.SceneService.SetEntityControllers:output_type -> scenes.v1.SetEntityControllersResponse
-	41, // 67: scenes.v1.SceneService.SetMovementLock:output_type -> scenes.v1.SetMovementLockResponse
-	32, // 68: scenes.v1.SceneService.SetEntityCharacter:output_type -> scenes.v1.SetEntityCharacterResponse
-	30, // 69: scenes.v1.SceneService.Reset:output_type -> scenes.v1.ResetSceneResponse
-	49, // 70: scenes.v1.SceneService.Adjust:output_type -> scenes.v1.AdjustResponse
-	51, // 71: scenes.v1.SceneService.ClearAdjustment:output_type -> scenes.v1.ClearAdjustmentResponse
-	36, // 72: scenes.v1.SceneService.ListDeviceStatuses:output_type -> scenes.v1.ListDeviceStatusesResponse
-	56, // [56:73] is the sub-list for method output_type
-	39, // [39:56] is the sub-list for method input_type
-	39, // [39:39] is the sub-list for extension type_name
-	39, // [39:39] is the sub-list for extension extendee
-	0,  // [0:39] is the sub-list for field type_name
+	52, // 14: scenes.v1.ActiveScene.info_board:type_name -> scenes.v1.ActiveInfoBoard
+	17, // 15: scenes.v1.SetLayerGroupVisibleResponse.active:type_name -> scenes.v1.ActiveScene
+	17, // 16: scenes.v1.SetEntityHiddenResponse.active:type_name -> scenes.v1.ActiveScene
+	0,  // 17: scenes.v1.SpawnEntityRequest.kind:type_name -> scenes.v1.EntityKind
+	34, // 18: scenes.v1.SpawnEntityRequest.position:type_name -> scenes.v1.Position
+	17, // 19: scenes.v1.SpawnEntityResponse.active:type_name -> scenes.v1.ActiveScene
+	17, // 20: scenes.v1.RemoveEntityResponse.active:type_name -> scenes.v1.ActiveScene
+	34, // 21: scenes.v1.MoveEntityRequest.position:type_name -> scenes.v1.Position
+	17, // 22: scenes.v1.MoveEntityResponse.active:type_name -> scenes.v1.ActiveScene
+	17, // 23: scenes.v1.ResetSceneResponse.active:type_name -> scenes.v1.ActiveScene
+	17, // 24: scenes.v1.SetEntityCharacterResponse.active:type_name -> scenes.v1.ActiveScene
+	0,  // 25: scenes.v1.Entity.kind:type_name -> scenes.v1.EntityKind
+	34, // 26: scenes.v1.Entity.position:type_name -> scenes.v1.Position
+	37, // 27: scenes.v1.ListDeviceStatusesResponse.devices:type_name -> scenes.v1.DeviceStatus
+	1,  // 28: scenes.v1.DeviceStatus.state:type_name -> scenes.v1.DeviceState
+	56, // 29: scenes.v1.DeviceStatus.last_apply:type_name -> google.protobuf.Timestamp
+	17, // 30: scenes.v1.SetEntityControllersResponse.active:type_name -> scenes.v1.ActiveScene
+	17, // 31: scenes.v1.SetMovementLockResponse.active:type_name -> scenes.v1.ActiveScene
+	2,  // 32: scenes.v1.MusicTarget.action:type_name -> scenes.v1.MusicAction
+	45, // 33: scenes.v1.CustomTarget.presets:type_name -> scenes.v1.Preset
+	2,  // 34: scenes.v1.MusicAdjustment.action:type_name -> scenes.v1.MusicAction
+	46, // 35: scenes.v1.AdjustRequest.light:type_name -> scenes.v1.LightAdjustment
+	47, // 36: scenes.v1.AdjustRequest.music:type_name -> scenes.v1.MusicAdjustment
+	17, // 37: scenes.v1.AdjustResponse.active:type_name -> scenes.v1.ActiveScene
+	3,  // 38: scenes.v1.ClearAdjustmentRequest.kind:type_name -> scenes.v1.TargetKind
+	17, // 39: scenes.v1.ClearAdjustmentResponse.active:type_name -> scenes.v1.ActiveScene
+	17, // 40: scenes.v1.SetHandoutResponse.active:type_name -> scenes.v1.ActiveScene
+	4,  // 41: scenes.v1.SceneService.List:input_type -> scenes.v1.ListScenesRequest
+	7,  // 42: scenes.v1.SceneService.SwitchCampaign:input_type -> scenes.v1.SwitchCampaignRequest
+	9,  // 43: scenes.v1.SceneService.Activate:input_type -> scenes.v1.ActivateSceneRequest
+	11, // 44: scenes.v1.SceneService.SetVariant:input_type -> scenes.v1.SetVariantRequest
+	13, // 45: scenes.v1.SceneService.GetActive:input_type -> scenes.v1.GetActiveSceneRequest
+	21, // 46: scenes.v1.SceneService.SetEntityHidden:input_type -> scenes.v1.SetEntityHiddenRequest
+	19, // 47: scenes.v1.SceneService.SetLayerGroupVisible:input_type -> scenes.v1.SetLayerGroupVisibleRequest
+	23, // 48: scenes.v1.SceneService.SpawnEntity:input_type -> scenes.v1.SpawnEntityRequest
+	25, // 49: scenes.v1.SceneService.RemoveEntity:input_type -> scenes.v1.RemoveEntityRequest
+	27, // 50: scenes.v1.SceneService.MoveEntity:input_type -> scenes.v1.MoveEntityRequest
+	38, // 51: scenes.v1.SceneService.SetEntityControllers:input_type -> scenes.v1.SetEntityControllersRequest
+	40, // 52: scenes.v1.SceneService.SetMovementLock:input_type -> scenes.v1.SetMovementLockRequest
+	31, // 53: scenes.v1.SceneService.SetEntityCharacter:input_type -> scenes.v1.SetEntityCharacterRequest
+	29, // 54: scenes.v1.SceneService.Reset:input_type -> scenes.v1.ResetSceneRequest
+	48, // 55: scenes.v1.SceneService.Adjust:input_type -> scenes.v1.AdjustRequest
+	50, // 56: scenes.v1.SceneService.ClearAdjustment:input_type -> scenes.v1.ClearAdjustmentRequest
+	53, // 57: scenes.v1.SceneService.SetHandout:input_type -> scenes.v1.SetHandoutRequest
+	35, // 58: scenes.v1.SceneService.ListDeviceStatuses:input_type -> scenes.v1.ListDeviceStatusesRequest
+	5,  // 59: scenes.v1.SceneService.List:output_type -> scenes.v1.ListScenesResponse
+	8,  // 60: scenes.v1.SceneService.SwitchCampaign:output_type -> scenes.v1.SwitchCampaignResponse
+	10, // 61: scenes.v1.SceneService.Activate:output_type -> scenes.v1.ActivateSceneResponse
+	12, // 62: scenes.v1.SceneService.SetVariant:output_type -> scenes.v1.SetVariantResponse
+	14, // 63: scenes.v1.SceneService.GetActive:output_type -> scenes.v1.GetActiveSceneResponse
+	22, // 64: scenes.v1.SceneService.SetEntityHidden:output_type -> scenes.v1.SetEntityHiddenResponse
+	20, // 65: scenes.v1.SceneService.SetLayerGroupVisible:output_type -> scenes.v1.SetLayerGroupVisibleResponse
+	24, // 66: scenes.v1.SceneService.SpawnEntity:output_type -> scenes.v1.SpawnEntityResponse
+	26, // 67: scenes.v1.SceneService.RemoveEntity:output_type -> scenes.v1.RemoveEntityResponse
+	28, // 68: scenes.v1.SceneService.MoveEntity:output_type -> scenes.v1.MoveEntityResponse
+	39, // 69: scenes.v1.SceneService.SetEntityControllers:output_type -> scenes.v1.SetEntityControllersResponse
+	41, // 70: scenes.v1.SceneService.SetMovementLock:output_type -> scenes.v1.SetMovementLockResponse
+	32, // 71: scenes.v1.SceneService.SetEntityCharacter:output_type -> scenes.v1.SetEntityCharacterResponse
+	30, // 72: scenes.v1.SceneService.Reset:output_type -> scenes.v1.ResetSceneResponse
+	49, // 73: scenes.v1.SceneService.Adjust:output_type -> scenes.v1.AdjustResponse
+	51, // 74: scenes.v1.SceneService.ClearAdjustment:output_type -> scenes.v1.ClearAdjustmentResponse
+	54, // 75: scenes.v1.SceneService.SetHandout:output_type -> scenes.v1.SetHandoutResponse
+	36, // 76: scenes.v1.SceneService.ListDeviceStatuses:output_type -> scenes.v1.ListDeviceStatusesResponse
+	59, // [59:77] is the sub-list for method output_type
+	41, // [41:59] is the sub-list for method input_type
+	41, // [41:41] is the sub-list for extension type_name
+	41, // [41:41] is the sub-list for extension extendee
+	0,  // [0:41] is the sub-list for field type_name
 }
 
 func init() { file_scenes_v1_scenes_proto_init() }
@@ -3392,6 +3571,7 @@ func file_scenes_v1_scenes_proto_init() {
 	}
 	file_scenes_v1_scenes_proto_msgTypes[4].OneofWrappers = []any{}
 	file_scenes_v1_scenes_proto_msgTypes[10].OneofWrappers = []any{}
+	file_scenes_v1_scenes_proto_msgTypes[13].OneofWrappers = []any{}
 	file_scenes_v1_scenes_proto_msgTypes[19].OneofWrappers = []any{}
 	file_scenes_v1_scenes_proto_msgTypes[26].OneofWrappers = []any{}
 	file_scenes_v1_scenes_proto_msgTypes[29].OneofWrappers = []any{}
@@ -3408,7 +3588,7 @@ func file_scenes_v1_scenes_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_scenes_v1_scenes_proto_rawDesc), len(file_scenes_v1_scenes_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   49,
+			NumMessages:   52,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

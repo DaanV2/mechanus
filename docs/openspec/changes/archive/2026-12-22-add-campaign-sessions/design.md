@@ -17,3 +17,4 @@ Scene state is currently saved per scene only.
 - Existing scene state has no campaign → dropped: breaking changes need no migration before 1.0
 - A campaign without an active scene leaves the devices as they were → `handle-released-targets`
 - State is saved on load and exit only, so a crash loses the play since → `save-state-during-play`
+- The info board used the scene file's `campaign_id`. Decided: it shows the journal of the campaign being played, and `campaign_id` picks nothing anymore

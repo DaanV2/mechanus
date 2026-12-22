@@ -60,6 +60,10 @@ func (d *Driver) Apply(ctx context.Context, scene scenes.Ref, _ string, device *
 	if err != nil {
 		return err
 	}
+	if board := st.View.InfoBoard; board != nil && board.Handout != nil && board.Handout.Image == nil && ins.InfoBoard.Handout.Image != "" {
+		ControllerLogger.From(ctx, "sceneId", scene.SceneID, "deviceId", device.ID, "entryId", board.Handout.ID).
+			Warn("handout shown without its image, the asset is not available")
+	}
 	d.screens.GetOrCreate(device.ID).SetState(ctx, st)
 
 	return nil
@@ -103,6 +107,10 @@ func (d *Driver) State(scene scenes.Ref, ins *scenes.ScreenInstruction) (*state.
 		return st, nil
 	}
 
+	if ins.View == scenes.ViewInfoBoard && ins.InfoBoard != nil {
+		st.View.InfoBoard = d.infoBoard(scene.SceneID, ins.InfoBoard)
+	}
+
 	if ins.Asset != "" {
 		asset, err := d.asset(scene.SceneID, ins.Asset)
 		if err != nil {
@@ -112,6 +120,22 @@ func (d *Driver) State(scene scenes.Ref, ins *scenes.ScreenInstruction) (*state.
 	}
 
 	return st, nil
+}
+
+// infoBoard builds the content of an info board. A handout whose image is gone is shown without it: failing
+// would leave the previous board on the screen, which may show what was hidden since.
+func (d *Driver) infoBoard(sceneID string, board *scenes.InfoBoard) *state.InfoBoard {
+	result := &state.InfoBoard{Entries: board.Entries}
+	if h := board.Handout; h != nil {
+		result.Handout = &state.Handout{ID: h.ID, Title: h.Title, Text: h.Text}
+		if h.Image != "" {
+			if image, err := d.asset(sceneID, h.Image); err == nil {
+				result.Handout.Image = image
+			}
+		}
+	}
+
+	return result
 }
 
 // applyBattleMap adds the battle map the instruction points to: a battle map file, or a plain image

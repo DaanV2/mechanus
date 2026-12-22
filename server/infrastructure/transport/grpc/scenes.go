@@ -201,6 +201,9 @@ func (s *SceneServiceHandler) active(ctx context.Context) *scenesv1.ActiveScene 
 	}
 
 	active := &scenesv1.ActiveScene{Scene: toScene(cfg), VariantId: ref.VariantID, Entities: toEntities(s.scenes.ActiveEntities()), LayerGroups: toLayerGroups(s.scenes.ActiveLayerGroups(ctx)), MovementLocked: s.scenes.MovementLocked()}
+	if board := s.scenes.ActiveInfoBoard(); board != nil {
+		active.InfoBoard = &scenesv1.ActiveInfoBoard{CampaignId: board.CampaignID, HandoutId: board.Handouts}
+	}
 	targets, err := s.scenes.ActiveTargets()
 	if err != nil {
 		SceneLogger.From(ctx, "sceneId", ref.SceneID).Error("could not read the targets of the active scene", "error", err)
@@ -234,6 +237,8 @@ func splitDeviceErrors(t *scenes.Transition, err error) ([]string, error) {
 
 func sceneError(err error) error {
 	switch {
+	case errors.Is(err, application.ErrHandoutNotFound):
+		return connect.NewError(connect.CodeNotFound, err)
 	case errors.Is(err, scenes.ErrSceneNotFound), errors.Is(err, scenes.ErrVariantNotFound):
 		return connect.NewError(connect.CodeNotFound, err)
 	case errors.Is(err, scenes.ErrEntityNotFound), errors.Is(err, scenes.ErrTargetNotFound), errors.Is(err, scenes.ErrPresetNotFound):

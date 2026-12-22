@@ -54,6 +54,25 @@ message View {
   optional string component = 3; // Client component name, for VIEW_KIND_CUSTOM
   map<string, string> params = 4; // View specific options
   repeated Overlay overlay = 5; // Widgets drawn on top of the view, in order
+  optional InfoBoard info_board = 6; // Content of a VIEW_KIND_INFOBOARD
+}
+
+// InfoBoard is what a campaign's journal puts on a screen. Nothing of hidden entries is in it.
+message InfoBoard {
+  repeated InfoBoardEntry entry = 1; // The visible entries, oldest first
+  optional InfoBoardHandout handout = 2; // The entry shown in full, unset for none
+}
+
+message InfoBoardEntry {
+  string id = 1; // The entry UUID
+  string title = 2;
+}
+
+message InfoBoardHandout {
+  string id = 1; // The entry UUID
+  string title = 2;
+  string text = 3; // Plain text
+  optional Asset image = 4;
 }
 
 // OverlayKind is the type of widget drawn on top of a view.

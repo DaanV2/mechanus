@@ -116,6 +116,22 @@ variants:
 				Expect(road.Variants[0].Instructions.Screens["table"].Asset).To(Equal("images/rain.webp"))
 			})
 
+			It("reads the handout of an info board", func(ctx SpecContext) {
+				util_test.WriteRawFile(dir, "scenes/road.yaml", `
+version: 1
+id: road
+instructions:
+  screens:
+    wall: { view: infoboard, handout: 0b7c1f2e }
+`)
+				store.Load(ctx)
+				Expect(store.Errors()).To(BeEmpty())
+
+				road, err := store.GetSceneConfig(ctx, "road")
+				Expect(err).ToNot(HaveOccurred())
+				Expect(road.Instructions.Screens["wall"].Handout).To(Equal("0b7c1f2e"))
+			})
+
 			It("takes the id from the file name when the file has none", func(ctx SpecContext) {
 				util_test.WriteRawFile(dir, "scenes/road.yml", "version: 1\nname: Road")
 				store.Load(ctx)

@@ -85,6 +85,7 @@ func (s *SceneService) AfterInitialize(ctx context.Context) error {
 		return nil
 	}
 
+	s.board = s.readBoard(ctx, campaignID)
 	t, err := s.transition(ctx, scenes.Ref{}, scenes.Instructions{}, next)
 	switch {
 	case t == nil:
@@ -122,7 +123,7 @@ func (s *SceneService) switchCampaign(ctx context.Context, campaignID string) (*
 
 		return nil, err
 	}
-	s.campaignID, s.active = campaignID, nil
+	s.campaignID, s.active, s.board = campaignID, nil, nil
 	if next == nil {
 		return nil, nil //nolint:nilnil // Switched, the campaign has no scene yet
 	}
@@ -130,6 +131,8 @@ func (s *SceneService) switchCampaign(ctx context.Context, campaignID string) (*
 	if from == next.Ref() {
 		from = scenes.Ref{}
 	}
+
+	s.board = s.readBoard(ctx, campaignID)
 
 	// No previous instructions: every device is instructed, the state of the scene differs per campaign
 	return s.transition(ctx, from, scenes.Instructions{}, next)

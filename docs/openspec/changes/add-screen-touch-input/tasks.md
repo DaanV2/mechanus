@@ -7,6 +7,7 @@
 - [ ] 1.3 Add the GM touch lock; verify with a test
 - [ ] 1.4 Run `just server lint` and `just server test` and fix every reported issue
 - [ ] 1.5 Run `just client lint` and `npm run check` in client/ and fix every reported issue
+- [ ] 1.6 Decide whether a touch screen scrolls a long handout on the info board, which cuts it off today, and build it if so; verify with a Playwright test
 
 ## Workflow follow-up
 

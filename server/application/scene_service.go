@@ -112,6 +112,8 @@ type SceneService struct {
 	active     *scenes.Scene
 	listeners  []SceneListener
 	battleMaps map[string]BattleMapDriver
+	journal    JournalReader
+	board      []scenes.JournalEntry // What the info boards of the active scene show of the journal
 }
 
 // NewSceneService creates a new SceneService with the given drivers.
@@ -207,6 +209,8 @@ func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) 
 	if err := s.saveSession(ctx, sceneID); err != nil {
 		return nil, err
 	}
+
+	s.board = s.readBoard(ctx, s.campaignID)
 
 	// No previous instructions: a new scene instructs every device, even where nothing would change.
 	return s.transition(ctx, from, scenes.Instructions{}, next)
@@ -309,6 +313,8 @@ func (s *SceneService) Reset(ctx context.Context, sceneID string) (*scenes.Trans
 
 	// No previous instructions: the reset scene instructs every device, as cameras and overrides that
 	// were sent live are gone too.
+	s.board = s.readBoard(ctx, s.campaignID)
+
 	return s.transition(ctx, s.active.Ref(), scenes.Instructions{}, next)
 }
 
@@ -761,6 +767,7 @@ func (s *SceneService) exit(ctx context.Context) error {
 	}
 	SceneLogger.From(ctx, "sceneId", s.active.ID()).Debug("saved the state of the exited scene")
 	s.active = nil
+	s.board = nil
 
 	return nil
 }
@@ -771,7 +778,7 @@ func (s *SceneService) change(ctx context.Context, mutate func(*scenes.Scene) er
 		return nil, ErrNoActiveScene
 	}
 	from := s.active.Ref()
-	prev, err := s.active.Instructions()
+	prev, err := s.instructions(s.active)
 	if err != nil {
 		return nil, err
 	}
@@ -785,7 +792,7 @@ func (s *SceneService) change(ctx context.Context, mutate func(*scenes.Scene) er
 // transition makes next the active scene and dispatches the changes. Device errors are joined and
 // returned; the scene is active regardless.
 func (s *SceneService) transition(ctx context.Context, from scenes.Ref, prev scenes.Instructions, next *scenes.Scene) (*scenes.Transition, error) {
-	ins, err := next.Instructions()
+	ins, err := s.instructions(next)
 	if err != nil {
 		return nil, err
 	}
@@ -796,6 +803,7 @@ func (s *SceneService) transition(ctx context.Context, from scenes.Ref, prev sce
 
 	t := scenes.NewTransition(from, prev, next.Ref(), ins)
 	s.active = next
+	warnMissingHandouts(ctx, next.ID(), t.Changes)
 
 	// TODO: handle t.Released, e.g. blank screens / stop music for targets the new scene no longer uses.
 	err = s.dispatch(ctx, room, t.To, t.Changes)
