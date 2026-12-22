@@ -43,6 +43,10 @@
 
 - [ ] 8.1 Remove the unused `campaign_id` from scene files (`scenes.Config`, `ConfigStore` for packs, docs and specs that mention it); verify with the server tests
 
+## 9. Found while adding touch input
+
+- [ ] 9.1 Decide whether a token that is held until it pings can still be dragged, and make it so; verify with a Playwright test that pauses before the first move
+
 ## Workflow follow-up
 
 - Record anything deferred in an open change, then archive this one and update the milestone list in docs/openspec/README.md.

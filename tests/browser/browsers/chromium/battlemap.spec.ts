@@ -179,8 +179,8 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
   /** Drags the token in the one cell to the other. */
   async function drag(page: Page, from: [number, number], to: [number, number]) {
     await page.mouse.move(...cell(...from));
-    await page.mouse.down();
-    await page.mouse.move(...cell(...to), { steps: 10 });
+    // Without waiting in between: a press held still for half a second is a ping, not a drag, also on a slow machine
+    await Promise.all([page.mouse.down(), page.mouse.move(...cell(...to), { steps: 10 })]);
     await page.mouse.up();
   }
 
@@ -201,12 +201,7 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
     await openTV(other);
 
     await test.step("by dragging the hero two cells right and down", async () => {
-      const [fromX, fromY] = cell(4, 4);
-      const [toX, toY] = cell(6, 6);
-      await page.mouse.move(fromX, fromY);
-      await page.mouse.down();
-      await page.mouse.move(toX, toY, { steps: 10 });
-      await page.mouse.up();
+      await drag(page, [4, 4], [6, 6]);
     });
 
     await test.step("the token moved on the screen it was dragged on", async () => {

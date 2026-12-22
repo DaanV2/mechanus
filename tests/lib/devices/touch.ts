@@ -19,11 +19,14 @@ export async function fingers(page: Page) {
     cancel: () => send("touchCancel", []),
     /** One finger from the one point to the other. */
     async drag(from: Point, to: Point, steps = 8) {
-      await send("touchStart", [from]);
-      for (let i = 1; i <= steps; i++) {
-        await send("touchMove", [
+      const move = (i: number) =>
+        send("touchMove", [
           [from[0] + ((to[0] - from[0]) * i) / steps, from[1] + ((to[1] - from[1]) * i) / steps],
         ]);
+      // The first move doesn't wait: a finger held still for half a second is a long press, also on a slow machine
+      await Promise.all([send("touchStart", [from]), move(1)]);
+      for (let i = 2; i <= steps; i++) {
+        await move(i);
       }
       await send("touchEnd", []);
     },
