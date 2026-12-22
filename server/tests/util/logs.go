@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"slices"
 	"strings"
 
 	"connectrpc.com/connect"
@@ -60,8 +61,8 @@ func Call[Req, Res any](
 
 		return resp, nil
 	})
-	for i := len(interceptors) - 1; i >= 0; i-- {
-		next = interceptors[i].WrapUnary(next)
+	for _, interceptor := range slices.Backward(interceptors) {
+		next = interceptor.WrapUnary(next)
 	}
 
 	_, err := next(ctx, req)

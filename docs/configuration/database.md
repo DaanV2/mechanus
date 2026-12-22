@@ -5,31 +5,16 @@
   - [In-memory SQLite](#in-memory-sqlite)
   - [PostgreSQL](#postgresql)
   - [MySQL](#mysql)
-  - [What is stored where](#what-is-stored-where)
 
 Mechanus supports four database backends, configured via CLI flags, environment variables, or the [config file](./config-file.md).
 
-| Flag                           | Env var                      | Default        | Description                                              |
-| ------------------------------ | ---------------------------- | -------------- | -------------------------------------------------------- |
-| `--database.type`              | `DATABASE_TYPE`              | `sqlite`       | Backend: `sqlite`, `memory`, `postgres`, `mysql`         |
-| `--database.dsn`               | `DATABASE_DSN`               | `db.sqlite`    | File path (SQLite) or connection string (Postgres/MySQL) |
-| `--database.max-idle-conns`    | `DATABASE_MAX_IDLE_CONNS`    | `2`            | Max idle connections in the pool                         |
-| `--database.max-open-conns`    | `DATABASE_MAX_OPEN_CONNS`    | `0` (no limit) | Max open connections                                     |
-| `--database.conn-max-lifetime` | `DATABASE_CONN_MAX_LIFETIME` | `1h`           | Max time a connection may be reused                      |
+The [settings reference](https://daanv2.github.io/mechanus/reference/settings/) lists every `database.*` setting with its flag, environment variable and default, including the connection pool limits.
 
 The database schema is migrated automatically on every start.
 
 ## SQLite (default)
 
-The default backend, built into the binary (pure Go, no cgo or system library needed). If `dsn` is empty or the default `db.sqlite`, the file is placed in the state folder:
-
-| OS      | Default database file                                              |
-| ------- | ------------------------------------------------------------------ |
-| Linux   | `$XDG_STATE_HOME/mechanus/db.sqlite` (default `~/.local/state/mechanus/db.sqlite`) |
-| macOS   | `~/Library/Application Support/mechanus/State/db.sqlite`           |
-| Windows | `%LOCALAPPDATA%\mechanus\db.sqlite`                                |
-
-If a `.local` folder exists in the working directory, it is used as the state folder instead (`./.local/db.sqlite`). The Docker image runs from `/app`, so mounting a volume at `/app/.local` keeps the database, see [Run the Docker image](../getting-started/docker.md#what-lives-where). `mechanus config paths` shows the folders on your machine.
+The default backend, built into the binary (pure Go, no cgo or system library needed). If `dsn` is empty or the default `db.sqlite`, the file `db.sqlite` is placed in the [state folder](./config-file.md#other-folders). The Docker image runs from `/app`, so mounting a volume at `/app/.local` keeps the database, see [Run the Docker image](../getting-started/docker.md#what-lives-where).
 
 Any other `dsn` is used as the file path; a relative path is resolved against the working directory.
 
@@ -95,13 +80,4 @@ DATABASE_TYPE=mysql
 DATABASE_DSN="mechanus:secret@tcp(localhost:3306)/mechanus?charset=utf8mb4&parseTime=True&loc=Local"
 ```
 
-## What is stored where
-
-The database holds users, campaigns, characters, invites, paired devices, issued token IDs and a key-value table. That key-value table stores the keys that sign the tokens and the runtime state of scenes (`scenes.State`, under keys prefixed `state/scene/`).
-
-Not everything is in the database, and this isn't configurable:
-
-- **Scene and room configuration** (`scenes/`, `rooms/`, `shared/`) are files in the config folder, see [config file](./config-file.md) and [battle maps](./battle-maps.md).
-- **What a screen shows** is only kept in memory: the server builds it from the active scene.
-
-The state folder holds nothing but the default SQLite file, so with PostgreSQL or MySQL there is nothing in it to back up.
+Which data is kept in the database, and which in files, is listed in [what is stored where](./config-file.md#what-is-stored-where).

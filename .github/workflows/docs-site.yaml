@@ -40,6 +40,12 @@ jobs:
       - name: ⚒️ Setup Go Environment
         uses: ./.github/actions/setup-go
 
+      # Sections of docs/ generated from Go comments. The server lint job checks them too, but a change
+      # to docs/ alone does not run it.
+      - name: 📚 Check generated docs
+        working-directory: server
+        run: go tool go-document-it --check .
+
       - name: ⚒️ Setup Project
         working-directory: docs/site
         run: npm ci

@@ -46,6 +46,12 @@ jobs:
         working-directory: server
         run: go tool govulncheck ./...
 
+      # Markdown sections generated from Go comments, same as `just server documentation-check`.
+      - name: 📚 Check generated docs
+        if: ${{ !cancelled() }}
+        working-directory: server
+        run: go tool go-document-it --check .
+
   # Build, vet and test on every platform the binary is released for.
   build-test:
     name: 📋 Build & test ${{ matrix.os }}

@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { base } from '$app/paths';
-import { allRoutes, loadMarkdown, pageAt, pageForLegacy } from '$lib/docs';
+import { allRoutes, loadMarkdown, pageAt, pageForOldPath } from '$lib/docs';
 import type { EntryGenerator, PageLoad } from './$types';
 
 export const prerender = true;
@@ -12,11 +12,11 @@ export const load: PageLoad = async ({ params }) => {
 
   const page = pageAt(route);
   if (!page?.item.source) {
-    // A path from before the site had sections: tell the visitor, and send them to where the page moved.
+    // A path from before the page moved: tell the visitor, and send them to where the page moved.
     // GitHub Pages can't redirect, so this is a page with a canonical link and a refresh.
-    const moved = pageForLegacy(route);
+    const moved = pageForOldPath(route);
     if (moved) {
-      return { movedTo: `${base}/${moved.route}/`, title: moved.item.title } as const;
+      return { movedTo: `${base}/${moved.route}/`, title: moved.title } as const;
     }
 
     error(404, 'Page not found');

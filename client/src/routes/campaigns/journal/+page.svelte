@@ -10,6 +10,7 @@
   import Notes from '$lib/components/journal/notes.svelte';
   import NavBar from '$lib/components/nav-bar.svelte';
   import Page from '$lib/components/page.svelte';
+  import { hasRole } from '$lib/authentication/roles';
   import { userHandler } from '$lib/handlers/user';
   import {
     createAssetClient,
@@ -157,7 +158,7 @@
     const current = await userHandler.restore();
     if (!current.loggedin) return goto('/users/login');
     isGM = userHandler.isGM;
-    canWrite = isGM || current.data.user.roles.includes('user');
+    canWrite = hasRole(current.data.user.roles, 'user');
 
     // The page is prerendered, so the id is read client side from the query string
     campaignId = new URLSearchParams(window.location.search).get('id') ?? '';

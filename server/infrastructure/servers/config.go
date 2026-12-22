@@ -23,12 +23,12 @@ type ServerConfig struct {
 
 func GetServerConfig() *ServerConfig {
 	return &ServerConfig{
-		Config: Config{
-			Port:        ServerPortFlag.Value(),
-			Host:        ServerHostFlag.Value(),
-			TLSCertFile: ServerTLSCertFlag.Value(),
-			TLSKeyFile:  ServerTLSKeyFlag.Value(),
-		},
+		// Config
+		Port:        ServerPortFlag.Value(),
+		Host:        ServerHostFlag.Value(),
+		TLSCertFile: ServerTLSCertFlag.Value(),
+		TLSKeyFile:  ServerTLSKeyFlag.Value(),
+		// Static
 		StaticFolder:      ServerStaticFolderFlag.Value(),
 		TrustProxyHeaders: ServerTrustProxyFlag.Value(),
 	}

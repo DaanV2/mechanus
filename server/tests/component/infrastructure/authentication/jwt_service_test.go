@@ -168,15 +168,15 @@ var _ = Describe("JwtService", func() {
 
 				now := time.Now()
 				claims := &authentication.JWTClaims{
-					RegisteredClaims: jwt.RegisteredClaims{
-						ID:        jti.ID,
-						Issuer:    authentication.JWT_ISSUER,
-						Audience:  jwt.ClaimStrings{authentication.JWT_AUDIENCE},
-						Subject:   user.ID,
-						IssuedAt:  jwt.NewNumericDate(now),
-						NotBefore: jwt.NewNumericDate(now),
-						ExpiresAt: jwt.NewNumericDate(now.Add(time.Hour)),
-					},
+					// RegisteredClaims
+					ID:        jti.ID,
+					Issuer:    authentication.JWT_ISSUER,
+					Audience:  jwt.ClaimStrings{authentication.JWT_AUDIENCE},
+					Subject:   user.ID,
+					IssuedAt:  jwt.NewNumericDate(now),
+					NotBefore: jwt.NewNumericDate(now),
+					ExpiresAt: jwt.NewNumericDate(now.Add(time.Hour)),
+					// Custom
 					User:  authentication.JWTUser{ID: user.ID, Name: user.Username, Roles: user.Roles},
 					Grant: grant,
 					Scope: scope,

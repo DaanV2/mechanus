@@ -10,6 +10,8 @@
  * @property {string} slug  Route of the page, without the section: `docker` is `/get-started/docker/`.
  * @property {string} [source]  Markdown file, relative to docs/. Omitted for pages built as routes.
  * @property {string} [summary]
+ * @property {string[]} [formerly]  Old paths that redirect here, besides the path of `source` in docs/.
+ *   Add one when a page's slug, section or file changes.
  * @property {NavItem[]} [children]  Pages nested below this one in the sidebar. Routes stay flat: `docker` under `install` is still `/get-started/docker/`.
  */
 
@@ -32,12 +34,14 @@ export const sections = [
         title: 'Install',
         slug: 'install',
         source: 'getting-started/README.md',
+        formerly: ['installation'],
         children: [
           { title: 'Docker', slug: 'docker', source: 'getting-started/docker.md' },
           {
             title: 'Run the app directly',
             slug: 'run-directly',
-            source: 'getting-started/binaries.md'
+            source: 'getting-started/binaries.md',
+            formerly: ['get-started/binaries']
           }
         ]
       },
@@ -77,7 +81,9 @@ export const sections = [
     title: 'Tools',
     slug: 'tools',
     description: 'Interactive helpers that build files for you.',
-    items: [{ title: 'Config builder', slug: 'config-builder' }]
+    items: [
+      { title: 'Config builder', slug: 'config-builder', formerly: ['guides/config-builder'] }
+    ]
   },
   {
     title: 'Reference',
@@ -107,6 +113,11 @@ export const sections = [
     items: [
       { title: 'Architecture', slug: 'architecture', source: 'architecture/README.md' },
       { title: 'Server', slug: 'server', source: 'architecture/server.md' },
+      {
+        title: 'Scene service and drivers',
+        slug: 'scene-service',
+        source: 'architecture/scene-service.md'
+      },
       { title: 'Client', slug: 'client', source: 'architecture/client.md' },
       {
         title: 'Communication',
@@ -165,3 +176,26 @@ export function sourceRoutes() {
  */
 export const legacyRoute = (/** @type {string} */ source) =>
   source.replace(/\.md$/, '').replace(/\/README$/, '');
+
+/**
+ * Every old path that redirects, with the page it now points to: the pre-site path of each
+ * Markdown page, and what a page lists under `formerly`.
+ * @returns {Map<string, { route: string, title: string }>}
+ */
+export function redirects() {
+  const pages = sections.flatMap((section) =>
+    flatItems(section).map((item) => ({ item, route: routeOf(section, item) }))
+  );
+  const routes = new Set(pages.map((p) => p.route));
+
+  /** @type {Map<string, { route: string, title: string }>} */
+  const map = new Map();
+  for (const { item, route } of pages) {
+    const old = [...(item.source ? [legacyRoute(item.source)] : []), ...(item.formerly ?? [])];
+    for (const from of old) {
+      if (!routes.has(from)) map.set(from, { route, title: item.title });
+    }
+  }
+
+  return map;
+}
