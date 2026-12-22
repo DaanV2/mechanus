@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"path"
 	"strings"
 
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
@@ -112,6 +113,11 @@ func validateLookSize(size *vectors.Vector2D) error {
 	}
 
 	return validateSize(size)
+}
+
+// CharacterImageFolder is the folder of the images of a character's token, below the GM's shared folder.
+func CharacterImageFolder(ownerID, characterID string) string {
+	return path.Join("characters", ownerID, characterID)
 }
 
 // IsSharedAsset reports whether ref points into a shared folder, the only art a token outside a scene can use.

@@ -10,7 +10,115 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file campaigns/v1/character.proto.
  */
 export const file_campaigns_v1_character: GenFile = /*@__PURE__*/
-  fileDesc("ChxjYW1wYWlnbnMvdjEvY2hhcmFjdGVyLnByb3RvEgxjYW1wYWlnbnMudjEiTgoYU2V0Q2hhcmFjdGVyVG9rZW5SZXF1ZXN0EgoKAmlkGAEgASgJEiYKBWxvb2tzGAIgAygLMhcuY2FtcGFpZ25zLnYxLlRva2VuTG9vayJHChlTZXRDaGFyYWN0ZXJUb2tlblJlc3BvbnNlEioKCWNoYXJhY3RlchgBIAEoCzIXLmNhbXBhaWducy52MS5DaGFyYWN0ZXIiRwoJVG9rZW5Mb29rEgwKBG5hbWUYASABKAkSDQoFYXNzZXQYAiABKAkSDQoFd2lkdGgYAyABKAESDgoGaGVpZ2h0GAQgASgBIk0KFkNyZWF0ZUNoYXJhY3RlclJlcXVlc3QSEwoLY2FtcGFpZ25faWQYASABKAkSDAoEbmFtZRgCIAEoCRIQCghvd25lcl9pZBgDIAEoCSJFChdDcmVhdGVDaGFyYWN0ZXJSZXNwb25zZRIqCgljaGFyYWN0ZXIYASABKAsyFy5jYW1wYWlnbnMudjEuQ2hhcmFjdGVyIiwKFUxpc3RDaGFyYWN0ZXJzUmVxdWVzdBITCgtjYW1wYWlnbl9pZBgBIAEoCSJFChZMaXN0Q2hhcmFjdGVyc1Jlc3BvbnNlEisKCmNoYXJhY3RlcnMYASADKAsyFy5jYW1wYWlnbnMudjEuQ2hhcmFjdGVyIjIKFlJlbmFtZUNoYXJhY3RlclJlcXVlc3QSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCSJFChdSZW5hbWVDaGFyYWN0ZXJSZXNwb25zZRIqCgljaGFyYWN0ZXIYASABKAsyFy5jYW1wYWlnbnMudjEuQ2hhcmFjdGVyIiQKFkRlbGV0ZUNoYXJhY3RlclJlcXVlc3QSCgoCaWQYASABKAkiGQoXRGVsZXRlQ2hhcmFjdGVyUmVzcG9uc2UiiAEKCUNoYXJhY3RlchIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhMKC2NhbXBhaWduX2lkGAMgASgJEhAKCG93bmVyX2lkGAQgASgJEhIKCmNhbl9tYW5hZ2UYBSABKAgSJgoFbG9va3MYBiADKAsyFy5jYW1wYWlnbnMudjEuVG9rZW5Mb29rMtEDChBDaGFyYWN0ZXJTZXJ2aWNlElcKBkNyZWF0ZRIkLmNhbXBhaWducy52MS5DcmVhdGVDaGFyYWN0ZXJSZXF1ZXN0GiUuY2FtcGFpZ25zLnYxLkNyZWF0ZUNoYXJhY3RlclJlc3BvbnNlIgASUwoETGlzdBIjLmNhbXBhaWducy52MS5MaXN0Q2hhcmFjdGVyc1JlcXVlc3QaJC5jYW1wYWlnbnMudjEuTGlzdENoYXJhY3RlcnNSZXNwb25zZSIAElcKBlJlbmFtZRIkLmNhbXBhaWducy52MS5SZW5hbWVDaGFyYWN0ZXJSZXF1ZXN0GiUuY2FtcGFpZ25zLnYxLlJlbmFtZUNoYXJhY3RlclJlc3BvbnNlIgASVwoGRGVsZXRlEiQuY2FtcGFpZ25zLnYxLkRlbGV0ZUNoYXJhY3RlclJlcXVlc3QaJS5jYW1wYWlnbnMudjEuRGVsZXRlQ2hhcmFjdGVyUmVzcG9uc2UiABJdCghTZXRUb2tlbhImLmNhbXBhaWducy52MS5TZXRDaGFyYWN0ZXJUb2tlblJlcXVlc3QaJy5jYW1wYWlnbnMudjEuU2V0Q2hhcmFjdGVyVG9rZW5SZXNwb25zZSIAQkJaQGdpdGh1Yi5jb20vRGFhblYyL21lY2hhbnVzL3NlcnZlci9wcm90by9jYW1wYWlnbnMvdjE7Y2FtcGFpZ25zdjFiBnByb3RvMw");
+  fileDesc("ChxjYW1wYWlnbnMvdjEvY2hhcmFjdGVyLnByb3RvEgxjYW1wYWlnbnMudjEiKAoaTGlzdENoYXJhY3RlckltYWdlc1JlcXVlc3QSCgoCaWQYASABKAkiSwobTGlzdENoYXJhY3RlckltYWdlc1Jlc3BvbnNlEiwKBmltYWdlcxgBIAMoCzIcLmNhbXBhaWducy52MS5DaGFyYWN0ZXJJbWFnZSI6Cg5DaGFyYWN0ZXJJbWFnZRIMCgRuYW1lGAEgASgJEg0KBWFzc2V0GAIgASgJEgsKA3VybBgDIAEoCSI3ChtEZWxldGVDaGFyYWN0ZXJJbWFnZVJlcXVlc3QSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCSIeChxEZWxldGVDaGFyYWN0ZXJJbWFnZVJlc3BvbnNlIk4KGFNldENoYXJhY3RlclRva2VuUmVxdWVzdBIKCgJpZBgBIAEoCRImCgVsb29rcxgCIAMoCzIXLmNhbXBhaWducy52MS5Ub2tlbkxvb2siRwoZU2V0Q2hhcmFjdGVyVG9rZW5SZXNwb25zZRIqCgljaGFyYWN0ZXIYASABKAsyFy5jYW1wYWlnbnMudjEuQ2hhcmFjdGVyIkcKCVRva2VuTG9vaxIMCgRuYW1lGAEgASgJEg0KBWFzc2V0GAIgASgJEg0KBXdpZHRoGAMgASgBEg4KBmhlaWdodBgEIAEoASJNChZDcmVhdGVDaGFyYWN0ZXJSZXF1ZXN0EhMKC2NhbXBhaWduX2lkGAEgASgJEgwKBG5hbWUYAiABKAkSEAoIb3duZXJfaWQYAyABKAkiRQoXQ3JlYXRlQ2hhcmFjdGVyUmVzcG9uc2USKgoJY2hhcmFjdGVyGAEgASgLMhcuY2FtcGFpZ25zLnYxLkNoYXJhY3RlciIsChVMaXN0Q2hhcmFjdGVyc1JlcXVlc3QSEwoLY2FtcGFpZ25faWQYASABKAkiRQoWTGlzdENoYXJhY3RlcnNSZXNwb25zZRIrCgpjaGFyYWN0ZXJzGAEgAygLMhcuY2FtcGFpZ25zLnYxLkNoYXJhY3RlciIyChZSZW5hbWVDaGFyYWN0ZXJSZXF1ZXN0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkiRQoXUmVuYW1lQ2hhcmFjdGVyUmVzcG9uc2USKgoJY2hhcmFjdGVyGAEgASgLMhcuY2FtcGFpZ25zLnYxLkNoYXJhY3RlciIkChZEZWxldGVDaGFyYWN0ZXJSZXF1ZXN0EgoKAmlkGAEgASgJIhkKF0RlbGV0ZUNoYXJhY3RlclJlc3BvbnNlIogBCglDaGFyYWN0ZXISCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRITCgtjYW1wYWlnbl9pZBgDIAEoCRIQCghvd25lcl9pZBgEIAEoCRISCgpjYW5fbWFuYWdlGAUgASgIEiYKBWxvb2tzGAYgAygLMhcuY2FtcGFpZ25zLnYxLlRva2VuTG9vazKeBQoQQ2hhcmFjdGVyU2VydmljZRJXCgZDcmVhdGUSJC5jYW1wYWlnbnMudjEuQ3JlYXRlQ2hhcmFjdGVyUmVxdWVzdBolLmNhbXBhaWducy52MS5DcmVhdGVDaGFyYWN0ZXJSZXNwb25zZSIAElMKBExpc3QSIy5jYW1wYWlnbnMudjEuTGlzdENoYXJhY3RlcnNSZXF1ZXN0GiQuY2FtcGFpZ25zLnYxLkxpc3RDaGFyYWN0ZXJzUmVzcG9uc2UiABJXCgZSZW5hbWUSJC5jYW1wYWlnbnMudjEuUmVuYW1lQ2hhcmFjdGVyUmVxdWVzdBolLmNhbXBhaWducy52MS5SZW5hbWVDaGFyYWN0ZXJSZXNwb25zZSIAElcKBkRlbGV0ZRIkLmNhbXBhaWducy52MS5EZWxldGVDaGFyYWN0ZXJSZXF1ZXN0GiUuY2FtcGFpZ25zLnYxLkRlbGV0ZUNoYXJhY3RlclJlc3BvbnNlIgASXQoIU2V0VG9rZW4SJi5jYW1wYWlnbnMudjEuU2V0Q2hhcmFjdGVyVG9rZW5SZXF1ZXN0GicuY2FtcGFpZ25zLnYxLlNldENoYXJhY3RlclRva2VuUmVzcG9uc2UiABJjCgpMaXN0SW1hZ2VzEiguY2FtcGFpZ25zLnYxLkxpc3RDaGFyYWN0ZXJJbWFnZXNSZXF1ZXN0GikuY2FtcGFpZ25zLnYxLkxpc3RDaGFyYWN0ZXJJbWFnZXNSZXNwb25zZSIAEmYKC0RlbGV0ZUltYWdlEikuY2FtcGFpZ25zLnYxLkRlbGV0ZUNoYXJhY3RlckltYWdlUmVxdWVzdBoqLmNhbXBhaWducy52MS5EZWxldGVDaGFyYWN0ZXJJbWFnZVJlc3BvbnNlIgBCQlpAZ2l0aHViLmNvbS9EYWFuVjIvbWVjaGFudXMvc2VydmVyL3Byb3RvL2NhbXBhaWducy92MTtjYW1wYWlnbnN2MWIGcHJvdG8z");
+
+/**
+ * @generated from message campaigns.v1.ListCharacterImagesRequest
+ */
+export type ListCharacterImagesRequest = Message<"campaigns.v1.ListCharacterImagesRequest"> & {
+  /**
+   * The character UUID
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message campaigns.v1.ListCharacterImagesRequest.
+ * Use `create(ListCharacterImagesRequestSchema)` to create a new message.
+ */
+export const ListCharacterImagesRequestSchema: GenMessage<ListCharacterImagesRequest> = /*@__PURE__*/
+  messageDesc(file_campaigns_v1_character, 0);
+
+/**
+ * @generated from message campaigns.v1.ListCharacterImagesResponse
+ */
+export type ListCharacterImagesResponse = Message<"campaigns.v1.ListCharacterImagesResponse"> & {
+  /**
+   * @generated from field: repeated campaigns.v1.CharacterImage images = 1;
+   */
+  images: CharacterImage[];
+};
+
+/**
+ * Describes the message campaigns.v1.ListCharacterImagesResponse.
+ * Use `create(ListCharacterImagesResponseSchema)` to create a new message.
+ */
+export const ListCharacterImagesResponseSchema: GenMessage<ListCharacterImagesResponse> = /*@__PURE__*/
+  messageDesc(file_campaigns_v1_character, 1);
+
+/**
+ * @generated from message campaigns.v1.CharacterImage
+ */
+export type CharacterImage = Message<"campaigns.v1.CharacterImage"> & {
+  /**
+   * The file name
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * What a look of the token refers to it with
+   *
+   * @generated from field: string asset = 2;
+   */
+  asset: string;
+
+  /**
+   * Where to load it from, relative to the server
+   *
+   * @generated from field: string url = 3;
+   */
+  url: string;
+};
+
+/**
+ * Describes the message campaigns.v1.CharacterImage.
+ * Use `create(CharacterImageSchema)` to create a new message.
+ */
+export const CharacterImageSchema: GenMessage<CharacterImage> = /*@__PURE__*/
+  messageDesc(file_campaigns_v1_character, 2);
+
+/**
+ * @generated from message campaigns.v1.DeleteCharacterImageRequest
+ */
+export type DeleteCharacterImageRequest = Message<"campaigns.v1.DeleteCharacterImageRequest"> & {
+  /**
+   * The character UUID
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * The file name
+   *
+   * @generated from field: string name = 2;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message campaigns.v1.DeleteCharacterImageRequest.
+ * Use `create(DeleteCharacterImageRequestSchema)` to create a new message.
+ */
+export const DeleteCharacterImageRequestSchema: GenMessage<DeleteCharacterImageRequest> = /*@__PURE__*/
+  messageDesc(file_campaigns_v1_character, 3);
+
+/**
+ * @generated from message campaigns.v1.DeleteCharacterImageResponse
+ */
+export type DeleteCharacterImageResponse = Message<"campaigns.v1.DeleteCharacterImageResponse"> & {
+};
+
+/**
+ * Describes the message campaigns.v1.DeleteCharacterImageResponse.
+ * Use `create(DeleteCharacterImageResponseSchema)` to create a new message.
+ */
+export const DeleteCharacterImageResponseSchema: GenMessage<DeleteCharacterImageResponse> = /*@__PURE__*/
+  messageDesc(file_campaigns_v1_character, 4);
 
 /**
  * @generated from message campaigns.v1.SetCharacterTokenRequest
@@ -36,7 +144,7 @@ export type SetCharacterTokenRequest = Message<"campaigns.v1.SetCharacterTokenRe
  * Use `create(SetCharacterTokenRequestSchema)` to create a new message.
  */
 export const SetCharacterTokenRequestSchema: GenMessage<SetCharacterTokenRequest> = /*@__PURE__*/
-  messageDesc(file_campaigns_v1_character, 0);
+  messageDesc(file_campaigns_v1_character, 5);
 
 /**
  * @generated from message campaigns.v1.SetCharacterTokenResponse
@@ -53,7 +161,7 @@ export type SetCharacterTokenResponse = Message<"campaigns.v1.SetCharacterTokenR
  * Use `create(SetCharacterTokenResponseSchema)` to create a new message.
  */
 export const SetCharacterTokenResponseSchema: GenMessage<SetCharacterTokenResponse> = /*@__PURE__*/
-  messageDesc(file_campaigns_v1_character, 1);
+  messageDesc(file_campaigns_v1_character, 6);
 
 /**
  * One appearance of a token
@@ -69,7 +177,7 @@ export type TokenLook = Message<"campaigns.v1.TokenLook"> & {
   name: string;
 
   /**
-   * A shared image asset, e.g. shared:/tokens/druid.png
+   * A shared image asset. A player only uses the images of the character, see ListImages
    *
    * @generated from field: string asset = 2;
    */
@@ -93,7 +201,7 @@ export type TokenLook = Message<"campaigns.v1.TokenLook"> & {
  * Use `create(TokenLookSchema)` to create a new message.
  */
 export const TokenLookSchema: GenMessage<TokenLook> = /*@__PURE__*/
-  messageDesc(file_campaigns_v1_character, 2);
+  messageDesc(file_campaigns_v1_character, 7);
 
 /**
  * @generated from message campaigns.v1.CreateCharacterRequest
@@ -126,7 +234,7 @@ export type CreateCharacterRequest = Message<"campaigns.v1.CreateCharacterReques
  * Use `create(CreateCharacterRequestSchema)` to create a new message.
  */
 export const CreateCharacterRequestSchema: GenMessage<CreateCharacterRequest> = /*@__PURE__*/
-  messageDesc(file_campaigns_v1_character, 3);
+  messageDesc(file_campaigns_v1_character, 8);
 
 /**
  * @generated from message campaigns.v1.CreateCharacterResponse
@@ -143,7 +251,7 @@ export type CreateCharacterResponse = Message<"campaigns.v1.CreateCharacterRespo
  * Use `create(CreateCharacterResponseSchema)` to create a new message.
  */
 export const CreateCharacterResponseSchema: GenMessage<CreateCharacterResponse> = /*@__PURE__*/
-  messageDesc(file_campaigns_v1_character, 4);
+  messageDesc(file_campaigns_v1_character, 9);
 
 /**
  * @generated from message campaigns.v1.ListCharactersRequest
@@ -162,7 +270,7 @@ export type ListCharactersRequest = Message<"campaigns.v1.ListCharactersRequest"
  * Use `create(ListCharactersRequestSchema)` to create a new message.
  */
 export const ListCharactersRequestSchema: GenMessage<ListCharactersRequest> = /*@__PURE__*/
-  messageDesc(file_campaigns_v1_character, 5);
+  messageDesc(file_campaigns_v1_character, 10);
 
 /**
  * @generated from message campaigns.v1.ListCharactersResponse
@@ -179,7 +287,7 @@ export type ListCharactersResponse = Message<"campaigns.v1.ListCharactersRespons
  * Use `create(ListCharactersResponseSchema)` to create a new message.
  */
 export const ListCharactersResponseSchema: GenMessage<ListCharactersResponse> = /*@__PURE__*/
-  messageDesc(file_campaigns_v1_character, 6);
+  messageDesc(file_campaigns_v1_character, 11);
 
 /**
  * @generated from message campaigns.v1.RenameCharacterRequest
@@ -205,7 +313,7 @@ export type RenameCharacterRequest = Message<"campaigns.v1.RenameCharacterReques
  * Use `create(RenameCharacterRequestSchema)` to create a new message.
  */
 export const RenameCharacterRequestSchema: GenMessage<RenameCharacterRequest> = /*@__PURE__*/
-  messageDesc(file_campaigns_v1_character, 7);
+  messageDesc(file_campaigns_v1_character, 12);
 
 /**
  * @generated from message campaigns.v1.RenameCharacterResponse
@@ -222,7 +330,7 @@ export type RenameCharacterResponse = Message<"campaigns.v1.RenameCharacterRespo
  * Use `create(RenameCharacterResponseSchema)` to create a new message.
  */
 export const RenameCharacterResponseSchema: GenMessage<RenameCharacterResponse> = /*@__PURE__*/
-  messageDesc(file_campaigns_v1_character, 8);
+  messageDesc(file_campaigns_v1_character, 13);
 
 /**
  * @generated from message campaigns.v1.DeleteCharacterRequest
@@ -241,7 +349,7 @@ export type DeleteCharacterRequest = Message<"campaigns.v1.DeleteCharacterReques
  * Use `create(DeleteCharacterRequestSchema)` to create a new message.
  */
 export const DeleteCharacterRequestSchema: GenMessage<DeleteCharacterRequest> = /*@__PURE__*/
-  messageDesc(file_campaigns_v1_character, 9);
+  messageDesc(file_campaigns_v1_character, 14);
 
 /**
  * @generated from message campaigns.v1.DeleteCharacterResponse
@@ -254,7 +362,7 @@ export type DeleteCharacterResponse = Message<"campaigns.v1.DeleteCharacterRespo
  * Use `create(DeleteCharacterResponseSchema)` to create a new message.
  */
 export const DeleteCharacterResponseSchema: GenMessage<DeleteCharacterResponse> = /*@__PURE__*/
-  messageDesc(file_campaigns_v1_character, 10);
+  messageDesc(file_campaigns_v1_character, 15);
 
 /**
  * @generated from message campaigns.v1.Character
@@ -308,7 +416,7 @@ export type Character = Message<"campaigns.v1.Character"> & {
  * Use `create(CharacterSchema)` to create a new message.
  */
 export const CharacterSchema: GenMessage<Character> = /*@__PURE__*/
-  messageDesc(file_campaigns_v1_character, 11);
+  messageDesc(file_campaigns_v1_character, 16);
 
 /**
  * Characters belong to a campaign and to one of its players
@@ -366,6 +474,27 @@ export const CharacterService: GenService<{
     methodKind: "unary";
     input: typeof SetCharacterTokenRequestSchema;
     output: typeof SetCharacterTokenResponseSchema;
+  },
+  /**
+   * List the images uploaded for the character's token, only available to its player, GMs and admins.
+   * Images are uploaded with a POST to /api/assets/upload?character_id=<id>&path=<file name>
+   *
+   * @generated from rpc campaigns.v1.CharacterService.ListImages
+   */
+  listImages: {
+    methodKind: "unary";
+    input: typeof ListCharacterImagesRequestSchema;
+    output: typeof ListCharacterImagesResponseSchema;
+  },
+  /**
+   * Delete an image of the character, only available to its player, GMs and admins
+   *
+   * @generated from rpc campaigns.v1.CharacterService.DeleteImage
+   */
+  deleteImage: {
+    methodKind: "unary";
+    input: typeof DeleteCharacterImageRequestSchema;
+    output: typeof DeleteCharacterImageResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_campaigns_v1_character, 0);

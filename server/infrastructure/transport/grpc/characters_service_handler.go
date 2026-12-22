@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"path"
 	"slices"
 	"strings"
 
@@ -11,6 +12,7 @@ import (
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
@@ -28,12 +30,14 @@ const (
 )
 
 var (
+	// ErrInvalidImageName is returned for the name of a character image that is a path or not an image.
+	ErrInvalidImageName = errors.New("give the name of an image file (avif, gif, jpg, png, svg, webp)")
 	// ErrInvalidCharacterName is returned when a character has no name.
 	ErrInvalidCharacterName = errors.New("character name cannot be empty")
 	// ErrNotCharacterOwner is returned when someone else than its player or a GM changes a character.
 	ErrNotCharacterOwner = errors.New("only the player of the character, a GM or an admin can do this")
 	// ErrInvalidTokenImage is returned when the art of a look is not a shared image asset.
-	ErrInvalidTokenImage = errors.New("the image has to be an existing shared image asset")
+	ErrInvalidTokenImage = errors.New("the image has to be an existing image, for a player one of the character's own")
 )
 
 // CharacterServiceHandler implements the characters gRPC service.
@@ -43,11 +47,19 @@ type CharacterServiceHandler struct {
 	campaigns *CampaignServiceHandler
 	// assets checks the art of a token exists
 	assets AssetReferences
+	// images are the files a character's own images are among
+	images CharacterImageStore
+}
+
+// CharacterImageStore lists and removes the images of characters, see [assets.Manager].
+type CharacterImageStore interface {
+	ListBelow(ctx context.Context, location, dir string) ([]*assets.Asset, error)
+	Delete(ctx context.Context, location, path string) error
 }
 
 // NewCharacterServiceHandler creates a new CharacterServiceHandler.
-func NewCharacterServiceHandler(characters *application.CharacterService, campaigns *CampaignServiceHandler, assetReferences AssetReferences) *CharacterServiceHandler {
-	return &CharacterServiceHandler{characters: characters, campaigns: campaigns, assets: assetReferences}
+func NewCharacterServiceHandler(characters *application.CharacterService, campaigns *CampaignServiceHandler, assetReferences AssetReferences, images CharacterImageStore) *CharacterServiceHandler {
+	return &CharacterServiceHandler{characters: characters, campaigns: campaigns, assets: assetReferences, images: images}
 }
 
 // Create implements campaignsv1connect.CharacterServiceHandler.
@@ -195,7 +207,12 @@ func (h *CharacterServiceHandler) SetToken(ctx context.Context, req *connect.Req
 		return nil, err
 	}
 	looks := toLooks(req.Msg.GetLooks())
-	if err := h.checkLooks(looks, character.Looks); err != nil {
+	// A player only uses the images of the character, a GM any shared one
+	within := scenes.SharedAssetPrefix
+	if !jwt.IsAuthenicatedWithRole(roles.GM) {
+		within += scenes.CharacterImageFolder(character.OwnerID, character.ID) + "/"
+	}
+	if err := h.checkLooks(looks, character.Looks, within); err != nil {
 		return nil, connect.NewError(connect.CodeInvalidArgument, err)
 	}
 
@@ -214,9 +231,10 @@ func (h *CharacterServiceHandler) setToken(ctx context.Context, jwt authenticati
 	return connect.NewResponse(&campaignsv1.SetCharacterTokenResponse{Character: toCharacter(jwt, character)}), nil
 }
 
-// checkLooks accepts usable looks of which the art is a shared image. An image that was removed from the assets
-// stays usable for the looks that already had it, so it doesn't block editing the others.
-func (h *CharacterServiceHandler) checkLooks(looks, current []scenes.Look) error {
+// checkLooks accepts usable looks of which the art is a shared image whose reference starts with within. Art the
+// character already has stays usable, also when it was removed from the assets since or was chosen by a GM, so it
+// doesn't block editing the other looks.
+func (h *CharacterServiceHandler) checkLooks(looks, current []scenes.Look, within string) error {
 	if err := scenes.ValidateLooks(looks); err != nil {
 		return err
 	}
@@ -224,7 +242,7 @@ func (h *CharacterServiceHandler) checkLooks(looks, current []scenes.Look) error
 		if slices.ContainsFunc(current, func(c scenes.Look) bool { return c.Asset == look.Asset }) {
 			continue
 		}
-		if !scenes.IsSharedAsset(look.Asset) {
+		if !scenes.IsSharedAsset(look.Asset) || !strings.HasPrefix(look.Asset, within) {
 			return fmt.Errorf("look %q: %w", look.Name, ErrInvalidTokenImage)
 		}
 		resolved, err := h.assets.Resolve("", look.Asset)
@@ -260,6 +278,87 @@ func fromLooks(looks []scenes.Look) []*campaignsv1.TokenLook {
 	}
 
 	return result
+}
+
+// ImagePath returns where an image of the character is stored, relative to the shared folder, when the caller may
+// add one. The errors are those of the API.
+func (h *CharacterServiceHandler) ImagePath(ctx context.Context, jwt authentication.JWTContext, characterID, name string) (string, error) {
+	character, err := h.manageableCharacter(ctx, jwt, characterID)
+	if err != nil {
+		return "", err
+	}
+
+	return imagePath(character, name)
+}
+
+// imagePath returns the path of an image of the character: one file, in the character's folder.
+func imagePath(character *models.Character, name string) (string, error) {
+	if strings.ContainsAny(name, `/\`) || !assets.IsImage(name) {
+		return "", connect.NewError(connect.CodeInvalidArgument, ErrInvalidImageName)
+	}
+
+	return path.Join(scenes.CharacterImageFolder(character.OwnerID, character.ID), name), nil
+}
+
+// ListImages implements campaignsv1connect.CharacterServiceHandler.
+func (h *CharacterServiceHandler) ListImages(ctx context.Context, req *connect.Request[campaignsv1.ListCharacterImagesRequest]) (*connect.Response[campaignsv1.ListCharacterImagesResponse], error) {
+	jwt, err := requireRole(ctx, roles.User)
+	if err != nil {
+		return nil, err
+	}
+
+	character, err := h.manageableCharacter(ctx, jwt, req.Msg.GetId())
+	if err != nil {
+		return nil, err
+	}
+
+	return h.listImages(ctx, character)
+}
+
+// listImages returns the images of the character, the caller has done the checks.
+func (h *CharacterServiceHandler) listImages(ctx context.Context, character *models.Character) (*connect.Response[campaignsv1.ListCharacterImagesResponse], error) {
+	list, err := h.images.ListBelow(ctx, "", scenes.CharacterImageFolder(character.OwnerID, character.ID))
+	if err != nil {
+		CharacterLogger.From(ctx, "characterId", character.ID).Error("could not list the images of a character", "error", err)
+
+		return nil, connect.NewError(connect.CodeInternal, errAssetFailure)
+	}
+
+	result := make([]*campaignsv1.CharacterImage, 0, len(list))
+	for _, image := range list {
+		result = append(result, &campaignsv1.CharacterImage{Name: path.Base(image.Path), Asset: image.Reference, Url: image.URL})
+	}
+
+	return connect.NewResponse(&campaignsv1.ListCharacterImagesResponse{Images: result}), nil
+}
+
+// DeleteImage implements campaignsv1connect.CharacterServiceHandler.
+func (h *CharacterServiceHandler) DeleteImage(ctx context.Context, req *connect.Request[campaignsv1.DeleteCharacterImageRequest]) (*connect.Response[campaignsv1.DeleteCharacterImageResponse], error) {
+	jwt, err := requireRole(ctx, roles.User)
+	if err != nil {
+		return nil, err
+	}
+
+	character, err := h.manageableCharacter(ctx, jwt, req.Msg.GetId())
+	if err != nil {
+		return nil, err
+	}
+	p, err := imagePath(character, req.Msg.GetName())
+	if err != nil {
+		return nil, err
+	}
+
+	return h.deleteImage(ctx, jwt, character, p)
+}
+
+// deleteImage removes the image, the caller has done the checks.
+func (h *CharacterServiceHandler) deleteImage(ctx context.Context, jwt authentication.JWTContext, character *models.Character, p string) (*connect.Response[campaignsv1.DeleteCharacterImageResponse], error) {
+	if err := h.images.Delete(ctx, "", p); err != nil {
+		return nil, assetError(ctx, err)
+	}
+	CharacterLogger.From(ctx).Info("deleted character image", "characterId", character.ID, "userId", jwt.Claims.User.ID, "path", p)
+
+	return connect.NewResponse(&campaignsv1.DeleteCharacterImageResponse{}), nil
 }
 
 // manageableCharacter looks up a character the caller may change. A character of a campaign the caller can't

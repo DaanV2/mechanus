@@ -91,6 +91,14 @@ func (m *Manager) MaxUploadSize() int64 {
 
 // List returns the assets of a scene or the shared folder, sorted by path.
 func (m *Manager) List(ctx context.Context, sceneID string) ([]*Asset, error) {
+	return m.ListBelow(ctx, sceneID, ".")
+}
+
+// ListBelow is [Manager.List] for the assets in one folder of the location, none when that folder isn't there.
+func (m *Manager) ListBelow(ctx context.Context, sceneID, dir string) ([]*Asset, error) {
+	if err := validateListed(dir); err != nil {
+		return nil, err
+	}
 	folder, err := m.folder(ctx, sceneID)
 	if err != nil {
 		return nil, err
@@ -105,17 +113,19 @@ func (m *Manager) List(ctx context.Context, sceneID string) ([]*Asset, error) {
 	defer func() { _ = root.Close() }()
 
 	result := []*Asset{}
-	err = fs.WalkDir(root.FS(), ".", func(p string, entry fs.DirEntry, err error) error {
+	err = fs.WalkDir(root.FS(), dir, func(p string, entry fs.DirEntry, err error) error {
 		switch {
 		case ctx.Err() != nil:
 			return ctx.Err()
-		case err != nil && p == ".":
+		case p == dir && errors.Is(err, fs.ErrNotExist):
+			return fs.SkipAll
+		case err != nil && p == dir:
 			return err
 		case err != nil:
 			ManagerLogger.From(ctx).Warn("could not list asset folder, skipping it", "folder", path.Join(folder, p), "error", err)
 
 			return fs.SkipDir
-		case p != "." && strings.HasPrefix(entry.Name(), "."):
+		case p != dir && strings.HasPrefix(entry.Name(), "."):
 			if entry.IsDir() {
 				return fs.SkipDir
 			}
@@ -145,6 +155,15 @@ func (m *Manager) List(ctx context.Context, sceneID string) ([]*Asset, error) {
 	}
 
 	return result, nil
+}
+
+// validateListed checks the folder of a location that is listed, "." for all of it.
+func validateListed(dir string) error {
+	if dir == "." {
+		return nil
+	}
+
+	return validateNames(dir)
 }
 
 // Save stores a new asset with the given content. An existing file is not replaced.
