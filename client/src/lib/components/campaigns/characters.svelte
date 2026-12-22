@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CharacterToken from '$lib/components/campaigns/character-token.svelte';
   import ActionButton from '$lib/components/buttons/action-button.svelte';
   import ErrorMessage from '$lib/components/error-message.svelte';
   import type { MechanusError } from '$lib/components/errors';
@@ -24,6 +25,8 @@
   let ownerId = $state('');
   let renaming = $state('');
   let newName = $state('');
+  // The character of which the token is being edited
+  let tokenOf = $state('');
 
   let isMember = $derived(campaign.members.some((member) => member.id === currentUserId));
   let owners = $derived(
@@ -99,6 +102,14 @@
                 <Button
                   size="xs"
                   color="alternative"
+                  aria-label={`Edit the token of ${character.name}`}
+                  aria-expanded={tokenOf === character.id}
+                  onclick={() => (tokenOf = tokenOf === character.id ? '' : character.id)}
+                  >Token</Button
+                >
+                <Button
+                  size="xs"
+                  color="alternative"
                   aria-label={`Rename ${character.name}`}
                   onclick={() => ((renaming = character.id), (newName = character.name))}
                   >Rename</Button
@@ -113,6 +124,9 @@
               </span>
             {/if}
           </div>
+          {#if tokenOf === character.id}
+            <CharacterToken {character} {isGM} onsaved={() => run(async () => {})} />
+          {/if}
         {/if}
       </ListgroupItem>
     {:else}
