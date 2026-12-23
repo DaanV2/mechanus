@@ -9,6 +9,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/application/services/characters"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
@@ -55,7 +56,8 @@ var _ = Describe("tokens", func() {
 
 	BeforeEach(func(ctx SpecContext) {
 		db := util_test.CreateDatabase(ctx)
-		characterService = characters.NewService(repositories.NewCharacterRepository(db))
+		bus := appevents.NewEventBus()
+		characterService = characters.NewService(repositories.NewCharacterRepository(db), bus.Characters)
 		druid = &models.Character{Name: "Robin", CampaignID: "campaign"}
 		Expect(characterService.Create(ctx, druid)).To(Succeed())
 
@@ -73,9 +75,9 @@ var _ = Describe("tokens", func() {
 		driver := screen.NewDriver(screenManager, assets.NewStore(os.DirFS(dir)))
 		stateStore, err := scenestore.NewDBStateStore(db)
 		Expect(err).ToNot(HaveOccurred())
-		service = appscenes.NewSceneService(store, stateStore, util_test.Sessions(stateStore), nil, appscenes.NewComposer(nil, nil, characterService),
+		service = appscenes.NewSceneService(store, stateStore, util_test.Sessions(stateStore), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, characterService),
 			appscenes.NewDispatcher(store, nil, driver))
-		characterService.OnTokenChange(service.CharacterTokenChanged)
+		bus.Characters.AfterTokenChange.Register(service.CharacterTokenChanged)
 		_, err = service.SwitchCampaign(ctx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 	})

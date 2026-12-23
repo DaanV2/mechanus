@@ -3,9 +3,9 @@ package characters
 import (
 	"context"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/infrastructure/events"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
@@ -13,17 +13,11 @@ import (
 
 // Service manages the characters of the campaigns.
 type Service struct {
-	repo          *repositories.CharacterRepository
-	onTokenChange events.Hooks[string] // Called with the character ID
+	repo   *repositories.CharacterRepository
+	events *appevents.CharacterEvents
 }
 
 var _ appscenes.CharacterLookReader = &Service{}
-
-// OnTokenChange registers a function called with the character ID after the token of a character changed, or the
-// character was deleted. Register while wiring the application, before it serves requests.
-func (s *Service) OnTokenChange(f events.Hookfn[string]) events.Subscription {
-	return s.onTokenChange.Register(f)
-}
 
 // CharacterLooks implements [appscenes.CharacterLookReader].
 func (s *Service) CharacterLooks(ctx context.Context, id string) ([]scenes.Look, error) {
@@ -43,18 +37,18 @@ func (s *Service) SetLooks(ctx context.Context, id string, looks []scenes.Look) 
 	return s.changed(ctx, id, s.repo.SetLooks(ctx, id, looks))
 }
 
-// changed calls the [Service.OnTokenChange] hooks when a change of a token succeeded, and returns its error.
+// changed calls the [appevents.CharacterEvents.AfterTokenChange] hooks when a change of a token succeeded, and returns its error.
 func (s *Service) changed(ctx context.Context, id string, err error) error {
 	if err == nil {
-		s.onTokenChange.Call(ctx, id)
+		s.events.AfterTokenChange.Call(ctx, id)
 	}
 
 	return err
 }
 
 // NewService creates a new Service.
-func NewService(repo *repositories.CharacterRepository) *Service {
-	return &Service{repo: repo}
+func NewService(repo *repositories.CharacterRepository, events *appevents.CharacterEvents) *Service {
+	return &Service{repo: repo, events: events}
 }
 
 // Get returns the character, the error of an unknown one is the not found of the database.

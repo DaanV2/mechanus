@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"connectrpc.com/connect"
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/application/services/authoring"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
@@ -76,7 +77,7 @@ var _ = Describe("AuthoringServiceHandler", func() {
 		assetStore := assets.NewStore(fstest.MapFS{"scenes/cave/maps/cave.png": {Data: []byte("png")}})
 		screenManager = screens.NewScreenManager()
 		driver := screen.NewDriver(screenManager, assetStore)
-		sceneService = appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), nil, appscenes.NewComposer(nil, nil, nil),
+		sceneService = appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(configStore, nil, driver))
 		handler = grpc.NewAuthoringServiceHandler(authoring.NewService(configStore), sceneService, driver)
 		gm = withUser(util_test.CreateGM())

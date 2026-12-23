@@ -98,7 +98,7 @@ var _ = Describe("Controller", func() {
 		roomConfig = &countedRoom{fixedRoom: fixedRoom{room}}
 		manager = screens.NewScreenManager()
 		driver := screen.NewDriver(manager, assets.NewStore(fstest.MapFS{"scenes/tavern/map.png": {Data: []byte("map")}}))
-		svc = appscenes.NewSceneService(oneScene{&scenes.Config{ID: "tavern", Entities: []scenes.Entity{{ID: "hero", Kind: scenes.EntityPlayer, Name: "Hero"}}, Instructions: scenes.Instructions{Screens: map[string]scenes.ScreenInstruction{"table": {View: scenes.ViewBattleMap, Asset: "map.png"}, "wall": {View: scenes.ViewBlank}}}}}, noStates{}, appscenes.NewSessionHandler(noStates{}, &appevents.SessionEvents{}), nil, appscenes.NewComposer(nil, nil, nil),
+		svc = appscenes.NewSceneService(oneScene{&scenes.Config{ID: "tavern", Entities: []scenes.Entity{{ID: "hero", Kind: scenes.EntityPlayer, Name: "Hero"}}, Instructions: scenes.Instructions{Screens: map[string]scenes.ScreenInstruction{"table": {View: scenes.ViewBattleMap, Asset: "map.png"}, "wall": {View: scenes.ViewBlank}}}}}, noStates{}, appscenes.NewSessionHandler(noStates{}, &appevents.SessionEvents{}), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(roomConfig, []appscenes.BattleMapDriver{driver}, driver))
 		_, err := svc.SwitchCampaign(ctx, "campaign")
 		Expect(err).ToNot(HaveOccurred())

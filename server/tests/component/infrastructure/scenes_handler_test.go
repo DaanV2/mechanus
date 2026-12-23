@@ -5,6 +5,7 @@ import (
 	"testing/fstest"
 
 	"connectrpc.com/connect"
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/application/services/characters"
 	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
@@ -65,12 +66,12 @@ var _ = Describe("SceneServiceHandler", func() {
 		screenManager = screens.NewScreenManager()
 
 		monitor := appdevices.NewMonitor(configStore, 0)
-		sceneService := appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), assetStore, appscenes.NewComposer(nil, nil, nil),
+		sceneService := appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), &appevents.SceneEvents{}, assetStore, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(configStore, nil, monitor.Track(screen.NewDriver(screenManager, assetStore))))
-		characterService := characters.NewService(repositories.NewCharacterRepository(db))
+		characterService := characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{})
 		_, err = sceneService.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
-		handler = grpc.NewSceneServiceHandler(sceneService, monitor, configStore, characterService, users.NewService(repositories.NewUserRepository(db)), campaigns.NewService(repositories.NewCampaignRepository(db)))
+		handler = grpc.NewSceneServiceHandler(sceneService, monitor, configStore, characterService, users.NewService(repositories.NewUserRepository(db)), campaigns.NewService(repositories.NewCampaignRepository(db), &appevents.CampaignEvents{}))
 		userContext = withUser(util_test.CreateGM())
 	})
 
@@ -329,12 +330,12 @@ presets:
     - { id: burst, name: Fog burst, payload: { on: true } }
 `)
 		monitor := appdevices.NewMonitor(configStore, 0)
-		sceneService := appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), nil, appscenes.NewComposer(nil, nil, nil),
+		sceneService := appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(configStore, nil))
 		_, err = sceneService.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 		handler = grpc.NewSceneServiceHandler(sceneService, monitor, configStore,
-			characters.NewService(repositories.NewCharacterRepository(db)), users.NewService(repositories.NewUserRepository(db)), campaigns.NewService(repositories.NewCampaignRepository(db)))
+			characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{}), users.NewService(repositories.NewUserRepository(db)), campaigns.NewService(repositories.NewCampaignRepository(db), &appevents.CampaignEvents{}))
 		userContext = withUser(util_test.CreateGM())
 	})
 

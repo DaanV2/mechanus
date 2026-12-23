@@ -45,7 +45,7 @@ Next to them, `application/observability` holds the span attributes and device m
 
 #### How services work together
 
-A service calls another one when it needs the answer. When something happened that others may want to react to, it calls its hooks (`events.Hooks`) and doesn't know who listens. The rules are in [CLAUDE.md](../../CLAUDE.md#key-conventions), "Between services".
+A service calls another one when it needs the answer. When something happened that others may want to react to, it raises an event on the event bus (`application/events`) and doesn't know who listens. The rules are in [CLAUDE.md](../../CLAUDE.md#key-conventions), "Between services".
 
 ```ascii
  calls (needs the answer)
@@ -57,42 +57,43 @@ A service calls another one when it needs the answer. When something happened th
                 ───► characters   tokens
                 ───► OutputDriver, BattleMapDriver ──► devices
 
- hooks (something happened)
+ event bus (something happened)
 
-   journals     OnChange        ──┐
-   campaigns    OnUpdate        ──┤
-                OnDelete        ──┼──► SceneService: instruct the devices again
-   characters   OnTokenChange   ──┘
+   Journals     AfterChange        ──┐
+   Campaigns    AfterUpdate        ──┤
+                AfterDelete        ──┼──► SceneService: instruct the devices again
+   Characters   AfterTokenChange   ──┘
 
-   SessionHandler               ─────► event bus: AfterSwitch, AfterDelete (nobody listens)
+   Scenes       AfterSceneChange   ─────► MQTT driver: publish the scene event
 
-   SceneService OnSceneChange   ─────► MQTT driver: publish the scene event
+   Scenes       AfterLiveChange    ──┐
+   Journals     AfterChange        ──┤
+                AfterNotesChange   ──┼──► updates: tell the open pages, over their WebSocket, what to read again
+   Campaigns    AfterDelete        ──┤
+                AfterMembersChange ──┘
 
-   SceneService OnLiveChange    ──┐
-   journals     OnChange        ──┤
-                OnNotesChange   ──┼──► updates: tell the open pages what to read again
-   campaigns    OnDelete        ──┤
-                OnMembersChange ──┘
+   Sessions     AfterSwitch        ─────► (nobody listens)
 ```
 
-| Hook | Called | Value |
-| --- | --- | --- |
-| `journals.Service.OnChange` | after an entry was created, changed, hidden or deleted | campaign ID |
-| `journals.Service.OnNotesChange` | after a note was written, changed or deleted | campaign ID |
-| `campaigns.Service.OnUpdate` | after a campaign was changed | campaign ID |
-| `campaigns.Service.OnDelete` | after a campaign was deleted | campaign ID |
-| `campaigns.Service.OnMembersChange` | after a player was added to or removed from a campaign | campaign ID |
-| `characters.Service.OnTokenChange` | after a character's token changed or the character was deleted | character ID |
-| `EventBus.Sessions.AfterSwitch` | after another campaign is being played, or none anymore because it was deleted. Not when the server resumes one on startup | the old and new campaign ID |
-| `EventBus.Sessions.AfterDelete` | after a campaign was deleted, also when it was not being played | campaign ID |
-| `SceneService.OnLiveChange` | after anything of the scene being played changed, before waiting for the devices | `LiveChange`: campaign ID, and whether only the battle map changed |
-| `SceneService.OnSceneChange` | after the active scene or variant changed and the devices were instructed | the transition |
+| Event | Raised by | Called | Value |
+| --- | --- | --- | --- |
+| `Journals.AfterChange` | `journals.Service` | after an entry was created, changed, hidden or deleted | campaign ID |
+| `Journals.AfterNotesChange` | `journals.Service` | after a note was written, changed or deleted | campaign ID |
+| `Campaigns.AfterUpdate` | `campaigns.Service` | after a campaign was changed | campaign ID |
+| `Campaigns.AfterDelete` | `campaigns.Service` | after a campaign was deleted | campaign ID |
+| `Campaigns.AfterMembersChange` | `campaigns.Service` | after a player was added to or removed from a campaign | campaign ID |
+| `Characters.AfterTokenChange` | `characters.Service` | after a character's token changed or the character was deleted | character ID |
+| `Sessions.AfterSwitch` | `SessionHandler` | after another campaign is being played, or none anymore because it was deleted. Not when the server resumes one on startup | the old and new campaign ID |
+| `Scenes.AfterLiveChange` | `SceneService` | after anything of the scene being played changed, before waiting for the devices | `LiveChange`: campaign ID, and whether only the battle map changed |
+| `Scenes.AfterSceneChange` | `SceneService` | after the active scene or variant changed and the devices were instructed | the transition |
 
-The `EventBus` (`application/events`) holds the hooks of events that don't belong to one service, grouped by subject. It adds no queue: its hooks work like the others. The lifecycle disposes them after the server has stopped.
+The `EventBus` groups the events by subject. Every event is a list of hooks (`events.Hooks`): there is no queue, and nothing is kept for later. A service gets only the group it raises, in its constructor. The lifecycle disposes the bus after the server has stopped.
 
-Hooks are registered in `components.BuildServer`, before the server handles requests. They run one by one in the goroutine of the change, after it was saved, so a slow one holds up the caller. They return no error: whoever reacts logs its own failures. The names say what happened, and it must not matter in which order they are registered.
+Who listens is registered in `components.ConnectEvents`, and for output drivers in `createDispatcher`, before the server handles requests. Hooks run one by one in the goroutine of the change, after it was saved, so a slow one holds up the caller. They return no error: whoever reacts logs its own failures. The names say what happened, and it must not matter for the result in which order they are registered. The open pages are registered before the devices, so they don't wait for those.
 
-`SceneService` calls `OnLiveChange` right after the change, and `OnSceneChange` after the devices of the change are done, see [order and waiting](./scene-service.md#order-and-waiting). What the pages do with it is in [updates](./communication/updates.md).
+The screens don't get their state over the bus: their WebSocket is an output device, which needs its instructions in order and returns errors.
+
+`SceneService` raises `AfterLiveChange` right after the change, and `AfterSceneChange` after the devices of the change are done, see [order and waiting](./scene-service.md#order-and-waiting). What the pages do with it is in [updates](./communication/updates.md).
 
 ### infrastructure — adapters
 
@@ -104,7 +105,7 @@ All technical adapters. See dedicated sub-docs for detail:
 | `config`              | Viper-based config loading                                     | [../../configuration/config-file.md](../configuration/config-file.md)     |
 | `config/configfile`   | Decodes authored YAML / JSON files (version, migrations)       | [scene-service.md](./scene-service.md#storage-layout)                     |
 | `config/paths`        | Config, state and user data folders per platform               | —                                                                         |
-| `events`              | Hooks a service calls to tell others that something happened   | —                                                                         |
+| `events`              | The hooks the events of the event bus are made of              | —                                                                         |
 | `health`              | `/health` and `/ready` HTTP endpoints                          | —                                                                         |
 | `lifecycle`           | Ordered AfterInitialize / BeforeShutdown / AfterShutDown hooks | —                                                                         |
 | `logging`             | Charm.sh structured logger + HTTP middleware                   | —                                                                         |

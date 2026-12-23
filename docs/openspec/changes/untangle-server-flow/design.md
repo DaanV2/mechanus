@@ -65,7 +65,11 @@ Every service gets its own package in `application/services/`. Pairing, the pair
 
 `SessionHandler` keeps the campaign being played and owns the `SessionStore`. `SceneService` gets it in its constructor, and the handler knows nothing of scenes being played. `SwitchCampaign` and `CampaignDeleted` stay on `SceneService`: the campaign has to change together with the active scene and `sent`, or a failed switch leaves half a change. So the methods that change the handler are unexported, and called under the lock of `SceneService`. Its own lock only makes reading the campaign safe.
 
-It tells about it through `SessionEvents`, part of the `EventBus` in `application/events`. The bus only groups `events.Hooks` by subject: no queue, nothing kept for later. It isn't in `engine`, which can't import `infrastructure`. `AfterSwitch` is called after the lock is released and before waiting for the devices, like `OnLiveChange`.
+The `EventBus` in `application/events` holds every event of the services, also those of campaigns, journals, characters and scenes, which had hooks of their own. It groups `events.Hooks` by subject: no queue, nothing kept for later. A service gets the group it raises in its constructor, and `components.ConnectEvents` is the one place that says who listens. It isn't in `engine`, which can't import `infrastructure`.
+
+- `Sessions.AfterSwitch` is raised after the lock is released and before waiting for the devices, like `Scenes.AfterLiveChange`. Nobody listens yet: a switch raises `AfterLiveChange` too, which the pages follow
+- A deleted campaign is one event, `Campaigns.AfterDelete`, not a second one of the session
+- The pages WebSocket hears of events through `updates.Service`, which knows who follows what and bundles quick changes. The screen WebSocket stays with the dispatcher: a screen needs its instructions in order, and its errors go back to the GM
 
 Alternative: let `SceneService` react to `AfterSwitch`. A hook returns nothing, so a switch could no longer be refused, nor return the devices that failed.
 
@@ -93,7 +97,3 @@ No new spans. Failing before the swap fails the span of the method, as now. Devi
 - [A scene whose state was saved but that never became active] → harmless: it is the fresh or resumed state, which the next activation loads. When a variant was asked for, the saved state is already on it, without the live adjustments of the variant before
 - [A switch that fails after the scene being left was saved] → its saved state has the touch lock lifted, the one being played keeps it. Only shows when the server then stops without shutting down
 - [The snapshot reads layer groups of a scene that was just left] → they belong to the map in the same snapshot, so the answer still fits together
-
-## Open Questions
-
-- Do the hooks of the other services (`campaigns`, `journals`, `characters`, `SceneService`) move to the event bus too, or does it only hold events that no single service owns? Until that is decided they stay where they are, and nobody listens to `AfterSwitch` and `AfterDelete`

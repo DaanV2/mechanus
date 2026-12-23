@@ -98,8 +98,3 @@ func (s *SessionHandler) saveScene(ctx context.Context, sceneID string) error {
 func (s *SessionHandler) switched(ctx context.Context, e appevents.IDSwitch) {
 	s.events.AfterSwitch.Call(ctx, e)
 }
-
-// deleted tells that a campaign was deleted. Call it without holding a lock.
-func (s *SessionHandler) deleted(ctx context.Context, campaignID string) {
-	s.events.AfterDelete.Call(ctx, campaignID)
-}

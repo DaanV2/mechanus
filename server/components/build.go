@@ -75,10 +75,11 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	}
 	jwtService := authentication.NewJWTService(jtiService, keyManager).WithOptions(authCfg.JWT)
 	keyManager.WithRotation(authCfg.KeyRotation, jwtService.MaxTokenLifetime())
+	eventBus := appevents.NewEventBus()
 	userService := users.NewService(userRepo)
-	campaignService := campaigns.NewService(campaignRepo)
-	characterService := characters.NewService(repositories.NewCharacterRepository(db))
-	journalService := journals.NewService(repositories.NewJournalRepository(db), userRepo)
+	campaignService := campaigns.NewService(campaignRepo, eventBus.Campaigns)
+	characterService := characters.NewService(repositories.NewCharacterRepository(db), eventBus.Characters)
+	journalService := journals.NewService(repositories.NewJournalRepository(db), userRepo, eventBus.Journals)
 	inviteService := invites.NewService(repositories.NewInviteRepository(db), userService, campaignService, authCfg.InviteDuration)
 	screenManager := screens.NewScreenManager()
 	deviceService := appdevices.NewService(repositories.NewDeviceRepository(db), jwtService, jtiService, screenManager)
@@ -102,31 +103,16 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	}
 	screenDriver := screen.NewDriver(screenManager, assetStore)
 	rooms := deviceService.Room(sceneConfigs)
-	dispatcher, deviceMonitor, onSceneChange, err := createDispatcher(lfManager, rooms, screenDriver)
+	dispatcher, deviceMonitor, err := createDispatcher(lfManager, eventBus.Scenes, rooms, screenDriver)
 	if err != nil {
 		return nil, err
 	}
-	eventBus := appevents.NewEventBus()
 	sessionHandler := appscenes.NewSessionHandler(sceneStates, eventBus.Sessions)
-	sceneService := appscenes.NewSceneService(sceneConfigs, sceneStates, sessionHandler, assetStore,
+	sceneService := appscenes.NewSceneService(sceneConfigs, sceneStates, sessionHandler, eventBus.Scenes, assetStore,
 		appscenes.NewComposer(journalService, campaignService, characterService), dispatcher)
-	for _, f := range onSceneChange {
-		sceneService.OnSceneChange(f)
-	}
 	screenManager.SetController(screen.NewController(sceneService, rooms))
-	// The open pages follow the scene and the journals. Before the devices below: a change waits for those, and the pages
-	// shouldn't
 	updateService := updates.NewService(updates.DefaultInterval)
-	sceneService.OnLiveChange(updateService.SceneChanged)
-	journalService.OnChange(updateService.JournalChanged)
-	journalService.OnNotesChange(updateService.JournalChanged)
-	campaignService.OnMembersChange(updateService.JournalReadersChanged)
-	campaignService.OnDelete(updateService.JournalReadersChanged)
-	// The devices follow what the scene shows of the campaign
-	campaignService.OnDelete(sceneService.CampaignDeleted)
-	campaignService.OnUpdate(sceneService.Refresh)
-	journalService.OnChange(sceneService.Refresh)
-	characterService.OnTokenChange(sceneService.CharacterTokenChanged)
+	ConnectEvents(eventBus, updateService, sceneService)
 
 	// Servers
 	identities := authentication.NewIdentityResolver(jwtService)

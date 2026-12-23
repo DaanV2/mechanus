@@ -5,6 +5,7 @@ import (
 	"testing/fstest"
 
 	"connectrpc.com/connect"
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/application/services/characters"
 	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
@@ -58,12 +59,12 @@ var _ = Describe("SceneServiceHandler entity controls", func() {
 		screenManager = screens.NewScreenManager()
 		driver := screen.NewDriver(screenManager, assets.NewStore(fstest.MapFS{"scenes/cave/maps/cave.png": {Data: []byte("png")}}))
 
-		sceneService = appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), nil, appscenes.NewComposer(nil, nil, nil),
+		sceneService = appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(configStore, []appscenes.BattleMapDriver{driver}, driver))
-		characterService = characters.NewService(repositories.NewCharacterRepository(db))
+		characterService = characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{})
 		_, err = sceneService.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
-		handler = grpc.NewSceneServiceHandler(sceneService, appdevices.NewMonitor(configStore, 0), configStore, characterService, users.NewService(repositories.NewUserRepository(db)), campaigns.NewService(repositories.NewCampaignRepository(db)))
+		handler = grpc.NewSceneServiceHandler(sceneService, appdevices.NewMonitor(configStore, 0), configStore, characterService, users.NewService(repositories.NewUserRepository(db)), campaigns.NewService(repositories.NewCampaignRepository(db), &appevents.CampaignEvents{}))
 		userContext = withUser(util_test.CreateGM())
 
 		_, err = handler.Activate(userContext(setupCtx), connect.NewRequest(&scenesv1.ActivateSceneRequest{SceneId: "cave"}))

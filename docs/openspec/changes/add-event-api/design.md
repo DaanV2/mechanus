@@ -12,5 +12,5 @@ MQTT already publishes scene events (see `device-drivers`). The event API mirror
 
 ## Open Questions
 
-- Do clients also hear about live changes (a moved token, fog), or only about scenes and variants as MQTT does? `OnLiveChange` of `push-changes-to-pages` could feed it, but only says that something changed, and what a token does may not be for everyone
+- Do clients also hear about live changes (a moved token, fog), or only about scenes and variants as MQTT does? `Scenes.AfterLiveChange` of the event bus could feed it, but only says that something changed, and what a token does may not be for everyone
 - Exact scopes. Candidates: `events:read` (subscribe), `events:write` (custom events in the GM view), `scenes:control` (activate / switch variant / adjust) — roadmap TBD

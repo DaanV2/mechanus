@@ -4,6 +4,7 @@ import (
 	"errors"
 	"slices"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
@@ -59,7 +60,7 @@ var _ = Describe("Tracing", func() {
 		driver = &flakyDriver{integration: devices.IntegrationSpotify, blocked: map[string]chan struct{}{}}
 		monitor := appdevices.NewMonitor(staticRoom{room}, 0)
 		states = &stateStore{saved: map[string]scenes.State{}}
-		svc = appscenes.NewSceneService(configs, states, sessions(states), nil, appscenes.NewComposer(nil, nil, nil),
+		svc = appscenes.NewSceneService(configs, states, sessions(states), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, nil, monitor.Track(driver)))
 		play(ctx, svc, campaign)
 		exporter.Reset()
@@ -102,7 +103,7 @@ var _ = Describe("Tracing", func() {
 				Screens: map[string]scenes.ScreenInstruction{"table": {View: scenes.ViewBattleMap, Asset: "cave-map"}},
 			},
 		}}
-		svc = appscenes.NewSceneService(configs, states, sessions(states), nil, appscenes.NewComposer(nil, nil, nil),
+		svc = appscenes.NewSceneService(configs, states, sessions(states), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, []appscenes.BattleMapDriver{&recordingBattleMaps{err: errors.New("tv is gone")}}, &recordingDriver{integration: devices.IntegrationScreen}))
 		play(ctx, svc, campaign)
 		_, err := svc.Activate(ctx, "cave", "")

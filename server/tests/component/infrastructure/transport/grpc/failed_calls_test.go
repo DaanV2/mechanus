@@ -9,6 +9,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
 	"github.com/DaanV2/mechanus/server/application/services/invites"
@@ -120,7 +121,7 @@ var _ = Describe("Logging a failed call", func() {
 
 	It("logs a failed invite call once", func(ctx SpecContext) {
 		handler := grpc.NewInviteServiceHandler(invites.NewService(repositories.NewInviteRepository(env.db), env.users,
-			campaigns.NewService(repositories.NewCampaignRepository(env.db)), time.Hour))
+			campaigns.NewService(repositories.NewCampaignRepository(env.db), &appevents.CampaignEvents{}), time.Hour))
 		adminCtx, _ := env.loginAs(ctx, admin)
 		dropTable(ctx, &models.Invite{})
 		interceptor := &grpc.LoggingInterceptor{}

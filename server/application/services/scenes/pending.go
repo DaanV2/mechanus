@@ -6,7 +6,6 @@ import (
 
 	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/infrastructure/events"
 )
 
 // Change is what came of a change that was made. When nothing was changed there is an error instead.
@@ -31,26 +30,10 @@ func (c Change) DeviceError() error {
 type pending struct {
 	change        Change
 	campaignID    string              // The campaign being played after the change, filled in by [SceneService.locked]
-	battleMapOnly bool                // See [LiveChange.BattleMapOnly]
+	battleMapOnly bool                // See [appevents.LiveChange.BattleMapOnly]
 	delivery      *Delivery           // Nil when no device has to be told
 	switched      *appevents.IDSwitch // Nil when the campaign stayed the same
 	event         *sceneEvent         // Nil when the scene and variant stayed the same
-}
-
-// LiveChange tells that something about the scene being played changed.
-type LiveChange struct {
-	// CampaignID is the campaign being played after the change, empty when none is anymore.
-	CampaignID string
-	// BattleMapOnly is whether only something on the battle maps moved: a token, a camera or fog.
-	BattleMapOnly bool
-}
-
-// OnLiveChange registers a function called after something about the scene being played changed, also when no device
-// had to be told: it says whatever [Change.SceneChanged] says, except on shutdown. It is called before the devices
-// are done and holds up the change, so it can't take long. Changes made at the same time can come in any order, read
-// the scene for how it is now. Register while wiring the application, before it serves requests.
-func (s *SceneService) OnLiveChange(f events.Hookfn[LiveChange]) events.Subscription {
-	return s.onLiveChange.Register(f)
 }
 
 // update mutates the active scene and waits for the devices that have to follow.
@@ -90,13 +73,13 @@ func (s *SceneService) await(ctx context.Context, p *pending) Change {
 		s.sessions.switched(hookCtx, *p.switched)
 	}
 	if p.change.SceneChanged {
-		s.onLiveChange.Call(hookCtx, LiveChange{CampaignID: p.campaignID, BattleMapOnly: p.battleMapOnly})
+		s.events.AfterLiveChange.Call(hookCtx, appevents.LiveChange{CampaignID: p.campaignID, BattleMapOnly: p.battleMapOnly})
 	}
 	if p.delivery != nil {
 		p.change.DeviceErrors = p.delivery.Wait()
 	}
 	if p.event != nil {
-		s.events.ready(p.event)
+		s.transitions.ready(p.event)
 	}
 
 	return p.change

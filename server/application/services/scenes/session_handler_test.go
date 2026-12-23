@@ -20,7 +20,6 @@ var _ = Describe("SessionHandler events", func() {
 		bus      *appevents.EventBus
 		handler  *appscenes.SessionHandler
 		switches []appevents.IDSwitch
-		deleted  []string
 	)
 
 	BeforeEach(func(ctx SpecContext) {
@@ -35,15 +34,14 @@ var _ = Describe("SessionHandler events", func() {
 		screen = &flakyDriver{integration: devices.IntegrationScreen, blocked: map[string]chan struct{}{}}
 		bus = appevents.NewEventBus()
 		handler = appscenes.NewSessionHandler(states, bus.Sessions)
-		svc = appscenes.NewSceneService(configs, states, handler, nil, appscenes.NewComposer(nil, nil, nil),
+		svc = appscenes.NewSceneService(configs, states, handler, &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, nil, screen))
 		play(ctx, svc, "a")
 		_, err := svc.Activate(ctx, "tavern", "")
 		Expect(err).ToNot(HaveOccurred())
 
-		switches, deleted = nil, nil
+		switches = nil
 		bus.Sessions.AfterSwitch.Register(func(_ context.Context, e appevents.IDSwitch) { switches = append(switches, e) })
-		bus.Sessions.AfterDelete.Register(func(_ context.Context, id string) { deleted = append(deleted, id) })
 	})
 
 	It("tells which campaign was switched to, and from which", func(ctx SpecContext) {
@@ -53,7 +51,6 @@ var _ = Describe("SessionHandler events", func() {
 		Expect(err).ToNot(HaveOccurred())
 
 		Expect(switches).To(Equal([]appevents.IDSwitch{{OldID: "a", NewID: "b"}, {OldID: "b", NewID: "a"}}))
-		Expect(deleted).To(BeEmpty())
 	})
 
 	It("tells nothing when the campaign is being played already", func(ctx SpecContext) {
@@ -83,23 +80,20 @@ var _ = Describe("SessionHandler events", func() {
 		svc.CampaignDeleted(ctx, "a")
 
 		Expect(switches).To(Equal([]appevents.IDSwitch{{OldID: "a"}}))
-		Expect(deleted).To(Equal([]string{"a"}))
 	})
 
-	It("tells only of the deletion when another campaign is deleted", func(ctx SpecContext) {
+	It("tells nothing when another campaign is deleted", func(ctx SpecContext) {
 		svc.CampaignDeleted(ctx, "b")
 
 		Expect(switches).To(BeEmpty())
-		Expect(deleted).To(Equal([]string{"b"}))
 	})
 
-	It("tells of the deletion, not of a switch, when the campaign can't be left", func(ctx SpecContext) {
+	It("tells nothing when the deleted campaign can't be left", func(ctx SpecContext) {
 		states.err = errStorage
 
 		svc.CampaignDeleted(ctx, "a")
 
 		Expect(switches).To(BeEmpty())
-		Expect(deleted).To(Equal([]string{"a"}))
 	})
 
 	It("has made the switch when it tells, and lets whoever listens read it", func(ctx SpecContext) {
@@ -136,6 +130,5 @@ var _ = Describe("SessionHandler events", func() {
 		svc.CampaignDeleted(ctx, "a")
 
 		Expect(switches).To(BeEmpty())
-		Expect(deleted).To(BeEmpty())
 	})
 })

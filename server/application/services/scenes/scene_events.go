@@ -8,11 +8,11 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/events"
 )
 
-// sceneEvents calls the scene change hooks in the order of the transitions, each after its devices are done. The
+// sceneEvents calls the AfterSceneChange hooks in the order of the transitions, each after its devices are done. The
 // devices of a later transition can be done first: its event is then left to whoever finishes the earlier one, so
 // a change never waits for the devices of another.
 type sceneEvents struct {
-	hooks events.Hooks[*scenes.Transition]
+	hooks *events.Hooks[*scenes.Transition]
 
 	lock    sync.Mutex
 	queue   []*sceneEvent

@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"sync"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/infrastructure/events"
 	"github.com/DaanV2/mechanus/server/infrastructure/lifecycle"
 	"github.com/DaanV2/mechanus/server/infrastructure/telemetry/semconv"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
@@ -44,9 +44,9 @@ type SceneService struct {
 
 	composer   *Composer
 	dispatcher *Dispatcher
-	events     sceneEvents
 
-	onLiveChange events.Hooks[LiveChange]
+	events      *appevents.SceneEvents
+	transitions sceneEvents
 
 	lock   sync.Mutex
 	active *scenes.Scene
@@ -54,14 +54,11 @@ type SceneService struct {
 }
 
 // NewSceneService creates a new SceneService. The map reader can be nil: the layer groups of maps are then not known.
-func NewSceneService(configs SceneConfigStore, states SceneStateStore, sessions *SessionHandler, mapReader BattleMapReader, composer *Composer, dispatcher *Dispatcher) *SceneService {
-	return &SceneService{configs: configs, states: states, sessions: sessions, maps: mapReader, composer: composer, dispatcher: dispatcher}
-}
-
-// OnSceneChange registers a function called with the transition after the active scene or variant changed and the
-// devices were instructed, in the order of the changes. Register while wiring the application, before it serves requests.
-func (s *SceneService) OnSceneChange(f events.Hookfn[*scenes.Transition]) events.Subscription {
-	return s.events.hooks.Register(f)
+func NewSceneService(configs SceneConfigStore, states SceneStateStore, sessions *SessionHandler, events *appevents.SceneEvents, mapReader BattleMapReader, composer *Composer, dispatcher *Dispatcher) *SceneService {
+	return &SceneService{
+		configs: configs, states: states, sessions: sessions, maps: mapReader, composer: composer, dispatcher: dispatcher,
+		events: events, transitions: sceneEvents{hooks: &events.AfterSceneChange},
+	}
 }
 
 // Active returns the active scene and variant, zero when no scene is active.
@@ -684,7 +681,7 @@ func (s *SceneService) swap(ctx context.Context, from scenes.Ref, prev scenes.In
 		delivery: s.dispatcher.Instruct(ctx, next.room, t.To, t.Changes),
 	}
 	if t.From != t.To {
-		p.event = s.events.add(ctx, t)
+		p.event = s.transitions.add(ctx, t)
 	}
 
 	return p

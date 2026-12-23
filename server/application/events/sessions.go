@@ -8,18 +8,15 @@ type IDSwitch struct {
 	NewID string
 }
 
-// SessionEvents are the events about which campaign is being played. They happen after the change was made, without
-// waiting for the devices. Changes made at the same time can come in any order.
+// SessionEvents are the events about which campaign is being played.
 type SessionEvents struct {
-	// AfterDelete is called with the ID of a campaign that was deleted, also when it wasn't being played.
-	AfterDelete events.Hooks[string]
 	// AfterSwitch is called when another campaign is being played, or none anymore because it was deleted. Not when the
-	// server starts and resumes the campaign it was playing.
+	// server starts and resumes the campaign it was playing. It doesn't wait for the devices. Changes made at the same
+	// time can come in any order.
 	AfterSwitch events.Hooks[IDSwitch]
 }
 
 // Dispose forgets everyone that listens.
 func (e *SessionEvents) Dispose() {
-	e.AfterDelete.Dispose()
 	e.AfterSwitch.Dispose()
 }

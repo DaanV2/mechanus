@@ -60,7 +60,6 @@ func (s *SceneService) CampaignDeleted(ctx context.Context, campaignID string) {
 
 		return left, nil
 	})
-	s.sessions.deleted(ctx, campaignID)
 	if p != nil {
 		if err := s.await(ctx, p).DeviceError(); err != nil {
 			logger.Warn("not every info board could be emptied", "error", err)

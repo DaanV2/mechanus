@@ -49,7 +49,7 @@ They reach the rest of the server through ports:
 | `Snapshot()`                   | What is being played, all of the same moment: the campaign, and the active scene with its variant, the entities present (hidden ones included), what can be adjusted, info boards, locks and layer groups. Which layer groups there are comes from the map file, read through the `BattleMapReader` after the lock is released. |
 | `Reset(sceneID)`               | Replace a scene's state with a fresh one from its config and save it. The active scene is reset in place and every device re-instructed, like a fresh activation; another scene picks it up on its next activation. |
 
-The `Composer` builds the instructions of a scene: `Scene.Instructions()`, filled in with the journal, ruler and character tokens as they are at that moment. It keeps no copies, reads only what a screen shows, and leaves out what can't be read. When such data changes, a hook of the service that owns it (see [server.md](./server.md#how-services-work-together)) runs `Refresh`, which composes again and sends what differs.
+The `Composer` builds the instructions of a scene: `Scene.Instructions()`, filled in with the journal, ruler and character tokens as they are at that moment. It keeps no copies, reads only what a screen shows, and leaves out what can't be read. When such data changes, an event of the service that owns it (see [server.md](./server.md#how-services-work-together)) runs `Refresh`, which composes again and sends what differs.
 
 What differs is found by comparing with `sent`: what the devices were last told. Live changes (tokens, cameras, fog) are copied into it, so the next change doesn't send the map again.
 
@@ -70,9 +70,9 @@ A change within the scene mutates its state in place, so it reads the room first
 
 Then it:
 
-3. Releases the lock, and calls the `OnLiveChange` hooks when the scene changed, also when no device has to be told. It doesn't wait for the devices first: a slow light must not hold up the [pages that follow the scene](./communication/updates.md). A refused change, a ping, a ruler and a refresh that changes nothing raise none. When another campaign is being played, the `AfterSwitch` hooks are called just before.
+3. Releases the lock, and raises `AfterLiveChange` when the scene changed, also when no device has to be told. It doesn't wait for the devices first: a slow light must not hold up the [pages that follow the scene](./communication/updates.md). A refused change, a ping, a ruler and a refresh that changes nothing raise none. When another campaign is being played, `AfterSwitch` is raised just before.
 4. Waits for the devices of this change only, to return their errors. The change was made, also when a device fails. Other changes go on meanwhile.
-5. When the scene or variant changed, calls the `OnSceneChange` hooks, in the order of the changes. If an earlier change still waits for its devices, its caller calls the hooks of the later one as well. A hook must not change the scene.
+5. When the scene or variant changed, raises `AfterSceneChange`, in the order of the changes. If an earlier change still waits for its devices, its caller raises that of the later one as well. Who listens must not change the scene.
 
 Queued work doesn't stop when the request is cancelled: `sent` already counts it as done. The time limit per instruction still applies. On shutdown the scene is saved first, and then `BeforeShutdown` waits for the queues to empty, until its deadline.
 
@@ -92,7 +92,7 @@ Everything an integration needs is the same for screens, lights, music and custo
 | A shared connection         | Optional `lifecycle` hooks on the driver: connect in `AfterInitialize` without waiting for it, close in `AfterShutDown`                              | `infrastructure/lifecycle`                  |
 | Health per device           | `devices.Monitor.Track` records the outcome of every instruction. A driver that knows better implements `devices.Checker`, whose answer is authoritative | `services/devices.Monitor`, `devices.Status` |
 | A time limit                | `devices.Monitor.Track` gives every instruction at most `integrations.apply-timeout`                                                                   | `services/devices.Monitor`                 |
-| Reacting to scene changes   | A function registered with `SceneService.OnSceneChange`, returned by `createDispatcher`                                                              | `components/outputs.go`                     |
+| Reacting to scene changes   | A function registered with `Scenes.AfterSceneChange` of the event bus, in `createDispatcher` | `components/outputs.go`                     |
 
 `devices.Monitor.Statuses` returns `unknown`, `online` or `offline` with a reason for every device in the room. A device whose integration is not configured is `offline` with `ErrNoDriver`. Status is runtime information and is not stored. Each status also carries the device's name, kind and the targets it is bound to. The screen driver checks a screen device by its connection: `online` while the device itself has its screen open (a user looking at the same screen doesn't count), otherwise `offline` with `screen.ErrNotConnected`. The GM reads the statuses through `SceneService.ListDeviceStatuses` (`scenes/v1`), shown in the GM view's Devices table, refreshed after every action of that GM and every 10 seconds.
 
@@ -151,7 +151,7 @@ server/
 │   │   ├── delivery.go     The queue per device, and waiting for what was queued
 │   │   ├── pending.go      Changing the scene under the lock, waiting for the devices without it
 │   │   ├── snapshot.go     Snapshot: what is being played, read in one go
-│   │   ├── scene_events.go Calling the OnSceneChange hooks in order
+│   │   ├── scene_events.go Raising AfterSceneChange in order
 │   │   ├── session.go      Campaign switching and restoring the active scene on startup
 │   │   ├── composer.go     Composer: the instructions of a scene with the journal, ruler and tokens + ports: RulerReader, CharacterLookReader
 │   │   ├── refresh.go      Refresh, and keeping track of what the devices were told

@@ -90,7 +90,7 @@ var _ = Describe("Monitor", func() {
 
 	create := func(ctx context.Context, timeout time.Duration) {
 		monitor = appdevices.NewMonitor(staticRoom{room}, timeout)
-		svc = appscenes.NewSceneService(configs, states, appscenes.NewSessionHandler(states, &appevents.SessionEvents{}), nil, appscenes.NewComposer(nil, nil, nil),
+		svc = appscenes.NewSceneService(configs, states, appscenes.NewSessionHandler(states, &appevents.SessionEvents{}), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, nil, monitor.Track(lights), monitor.Track(music)))
 		play(ctx, svc, campaign)
 	}

@@ -8,9 +8,9 @@
 | GM page | The answer to its own actions. Device statuses every 10 seconds |
 | Journal page | Every 10 seconds |
 | Devices page | Every 5 seconds |
-| MQTT | Scene and variant changes (`OnSceneChange`), once the devices are done |
+| MQTT | Scene and variant changes (`Scenes.AfterSceneChange`), once the devices are done |
 
-What is there already: `events.Hooks`, the `OnChange` of journals, `OnUpdate` / `OnDelete` of campaigns, the screen WebSocket with its authentication, and closing a connection with its session (`watchSession` of the WebSocket handler).
+What is there already: `events.Hooks`, the events of journals and campaigns, the screen WebSocket with its authentication, and closing a connection with its session (`watchSession` of the WebSocket handler).
 
 What gets in the way:
 
@@ -30,7 +30,7 @@ What gets in the way:
 **Non-Goals:**
 
 - Replacing the screen WebSocket. Screens keep getting the data itself, a drag has to be smooth there
-- An event bus, event sourcing, or keeping signals for later
+- A message queue, event sourcing, or keeping signals for later. The event bus of `untangle-server-flow` only groups the hooks
 - Lists that only change while somebody edits them on another page: scenes, characters, users. Those are read when the page opens
 
 ## Decisions
@@ -43,13 +43,13 @@ Alternatives: polling more often stays behind and costs reads when nothing happe
 
 ### One event per live change
 
-`SceneService.OnLiveChange` is an `events.Hooks` hook, called with the ID of the campaign being played, and whether only something on the battle map moved: a token, a camera or fog. The GM page shows none of those, so the scene topic skips them; saving the state during play needs them. It is called after the change is in memory and the lock is released, and before waiting for devices: a slow light must not hold up a page. The context doesn't end with the request.
+`Scenes.AfterLiveChange` is an event of the event bus, called with the ID of the campaign being played, and whether only something on the battle map moved: a token, a camera or fog. The GM page shows none of those, so the scene topic skips them; saving the state during play needs them. It is called after the change is in memory and the lock is released, and before waiting for devices: a slow light must not hold up a page. The context doesn't end with the request.
 
 It is raised in the shared code of `pending.go`, not by each method. That needs the result of `untangle-server-flow` to say whether the scene changed, also when there is no device to tell. A refused change, a ping, a ruler, and a refresh that changes nothing on a device raise nothing.
 
 Restoring the active scene on startup raises one too, a page can be open by then. Leaving it on shutdown doesn't.
 
-`OnSceneChange` stays as it is for MQTT: it comes after the devices are done, in the order of the transitions, with the transition.
+`Scenes.AfterSceneChange` stays as it is for MQTT: it comes after the devices are done, in the order of the transitions, with the transition.
 
 ### A WebSocket path per kind of connection
 
@@ -70,8 +70,8 @@ Alternative: a connect stream (`UpdateService.Subscribe`), which was built first
 
 | Topic | Raised by | May follow, same as the call it is read with |
 | --- | --- | --- |
-| scene | `SceneService.OnLiveChange` | GM (`SceneService.GetActive`) |
-| journal of a campaign | `journals.OnChange` and `OnNotesChange`, campaign deleted, members changed | Members and GMs (`JournalService.List`) |
+| scene | `Scenes.AfterLiveChange` | GM (`SceneService.GetActive`) |
+| journal of a campaign | `Journals.AfterChange` and `AfterNotesChange`, campaign deleted, members changed | Members and GMs (`JournalService.List`) |
 | device statuses | `devices.Monitor` | GM (`SceneService.ListDeviceStatuses`) |
 | devices | `DeviceService`, the screen connections | Admin (`DeviceService.List`) |
 
@@ -98,7 +98,7 @@ The service holds topics only, no data of other services.
 - **On shutdown**: the service ends the subscriptions in `BeforeShutdown`, and the connections are closed as going away
 - **Without a word**: the server sends `StillThere` when it had nothing to say for 30 seconds, as a page can't see the pings of the WebSocket protocol. A page that hears nothing for longer reconnects, for example after a laptop slept
 
-Taking a member off a campaign needs a hook, `campaigns.OnMembersChange`.
+Taking a member off a campaign needs an event, `Campaigns.AfterMembersChange`.
 
 ### Dropped devices
 

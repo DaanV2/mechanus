@@ -10,7 +10,7 @@ Pages have a WebSocket path of their own for this, `/api/v1/pages/{connectionId}
         │                        │ ─────── Following ───────────────────► │
         │                        │ ◄────── SceneService.GetActive ─────── │
         │ ── SetEntityHidden ──► │                                        │
-        │                        │ OnLiveChange ─► updates.Service        │
+        │                        │ AfterLiveChange ─► updates.Service     │
         │                        │ ─────── Changed(scene) ──────────────► │
         │                        │ ◄────── SceneService.GetActive ─────── │
 ```
@@ -61,6 +61,6 @@ The page itself handles the errors of its reads, never overwrites what somebody 
 ## Adding a topic
 
 1. Add a message to the `Topic` oneof in `topics.proto`, and run `just proto`.
-2. Add it to `application/services/updates`, with a method that a hook can call, and register that hook in `components.BuildServer`.
+2. Add it to `application/services/updates`, with a method that an event can call, and register it with the event bus in `components.ConnectEvents`.
 3. Convert it in `infrastructure/transport/websocket/topics.go`, and check who may follow it in `page.checkTopic`: the same as the call it is read with.
 4. Add it to `Followed` in `follow.ts`.

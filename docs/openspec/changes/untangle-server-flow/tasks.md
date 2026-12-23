@@ -29,6 +29,7 @@
 - [ ] 4.4 Move `journals.Reader` to its consumer, next to `RulerReader`
 - [ ] 4.5 Give `KeyManager` its rotation in the constructor, instead of `WithRotation` after the `JWTService` exists
 - [x] 4.6 Move the campaign being played and the `SessionStore` out of `SceneService` to a `SessionHandler` it gets in its constructor, which tells the `SessionEvents` of an event bus, see "The session handler and the event bus" in design.md; verify with specs for a switch, a failed switch, the campaign already being played and a deleted campaign
+- [x] 4.7 Move the hooks of the campaign, journal, character and scene services to the event bus, with who listens in `components.ConnectEvents`; verify with a spec that a change in the services reaches a page over its WebSocket
 
 ## 5. Rules
 

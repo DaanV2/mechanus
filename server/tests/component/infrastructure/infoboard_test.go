@@ -9,6 +9,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/application/services/characters"
 	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
@@ -74,7 +75,8 @@ var _ = Describe("Info board", func() {
 	BeforeEach(func(ctx SpecContext) {
 		db := util_test.CreateDatabase(ctx)
 		userRepo := repositories.NewUserRepository(db)
-		camps = campaigns.NewService(repositories.NewCampaignRepository(db))
+		bus := appevents.NewEventBus()
+		camps = campaigns.NewService(repositories.NewCampaignRepository(db), bus.Campaigns)
 		gm, player := util_test.CreateGM(), util_test.CreateUser()
 		for _, u := range []*models.User{gm, player} {
 			Expect(userRepo.Create(ctx, u)).To(Succeed())
@@ -106,18 +108,18 @@ var _ = Describe("Info board", func() {
 		assetStore := assets.NewStore(files)
 		screenManager = screens.NewScreenManager()
 		driver = &countingDriver{Driver: screen.NewDriver(screenManager, assetStore)}
-		journalService := journals.NewService(repositories.NewJournalRepository(db), repositories.NewUserRepository(db))
+		journalService := journals.NewService(repositories.NewJournalRepository(db), repositories.NewUserRepository(db), bus.Journals)
 		journal = &flakyJournal{Reader: journalService}
-		sceneService := appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), nil, appscenes.NewComposer(journal, nil, nil),
+		sceneService := appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), &appevents.SceneEvents{}, nil, appscenes.NewComposer(journal, nil, nil),
 			appscenes.NewDispatcher(configStore, nil, driver))
 
-		journalService.OnChange(sceneService.Refresh)
-		camps.OnDelete(sceneService.CampaignDeleted)
+		bus.Journals.AfterChange.Register(sceneService.Refresh)
+		bus.Campaigns.AfterDelete.Register(sceneService.CampaignDeleted)
 		_, err = sceneService.SwitchCampaign(ctx, campaign.ID)
 		Expect(err).ToNot(HaveOccurred())
 
 		sceneHandler = grpc.NewSceneServiceHandler(sceneService, appdevices.NewMonitor(configStore, 0), configStore,
-			characters.NewService(repositories.NewCharacterRepository(db)), users.NewService(userRepo), camps)
+			characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{}), users.NewService(userRepo), camps)
 		journalHandler = grpc.NewJournalServiceHandler(journalService,
 			grpc.NewCampaignServiceHandler(camps, users.NewService(userRepo)), assetStore)
 	})
