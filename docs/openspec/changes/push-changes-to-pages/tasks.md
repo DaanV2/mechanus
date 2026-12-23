@@ -4,10 +4,10 @@ Start after task groups 1 to 3 of `untangle-server-flow`: a failed change must n
 
 ## 1. The event
 
-- [x] 1.1 Add `SceneService.OnLiveChange`, raised in the shared code of `pending.go`; verify with a table of every method that changes the scene that each raises one event that tells whether only the battle map changed, also a hidden entity, switching to a campaign without a scene, and `CampaignDeleted`
+- [x] 1.1 Add `Scenes.AfterLiveChange`, raised in the shared code of `pending.go`; verify with a table of every method that changes the scene that each raises one event that tells whether only the battle map changed, also a hidden entity, switching to a campaign without a scene, and `CampaignDeleted`
 - [x] 1.2 Verify that a refused or failed change, a ping, a ruler and a refresh without a difference raise none, and that the event doesn't wait for a slow device
-- [x] 1.3 Add `campaigns.OnMembersChange` for adding and removing users; verify with specs
-- [x] 1.4 Add `journals.OnNotesChange` for writing, changing and deleting notes, which raised nothing; verify with specs
+- [x] 1.3 Add `Campaigns.AfterMembersChange` for adding and removing users; verify with specs
+- [x] 1.4 Add `Journals.AfterNotesChange` for writing, changing and deleting notes, which raised nothing; verify with specs
 
 ## 2. The WebSocket of the pages
 
@@ -27,8 +27,8 @@ Start after task groups 1 to 3 of `untangle-server-flow`: a failed change must n
 
 ## 4. Devices, after `move-screens-out-of-engine`
 
-- [ ] 4.1 Raise a hook when a screen connected or disconnected, after the list of connections changed
-- [ ] 4.2 Let `DeviceMonitor` signal differences: on connections, on the outcome of an instruction, and every 10 seconds while somebody is subscribed; verify with specs, also that it doesn't check without subscribers
+- [ ] 4.1 Raise an event on the event bus when a screen connected or disconnected, after the list of connections changed
+- [ ] 4.2 Let `devices.Monitor` signal differences: on connections, on the outcome of an instruction, and every 10 seconds while somebody is subscribed; verify with specs, also that it doesn't check without subscribers
 - [ ] 4.3 Signal the devices topic when a device is paired, bound, revoked, connected or disconnected
 - [ ] 4.4 GM page: replace the polling of statuses; verify with Playwright that a closed screen shows without a reload
 - [ ] 4.5 Devices page: replace the polling

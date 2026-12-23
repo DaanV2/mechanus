@@ -30,7 +30,7 @@ const (
 // reservedNames can't be used as a file name on Windows, with any extension.
 var reservedNames = regexp.MustCompile(`(?i)^(con|prn|aux|nul|com\d|lpt\d)$`)
 
-// ReadSceneConfig implements application.ConfigAuthor: it reads the file of a scene for editing, together with its
+// ReadSceneConfig implements authoring.ConfigAuthor: it reads the file of a scene for editing, together with its
 // revision.
 func (c *ConfigStore) ReadSceneConfig(ctx context.Context, sceneID string) (*scenes.Config, string, error) {
 	pack, id, err := splitSceneID(sceneID)
@@ -60,7 +60,7 @@ func (c *ConfigStore) ReadSceneConfig(ctx context.Context, sceneID string) (*sce
 	return cfg, revision, nil
 }
 
-// WriteSceneConfig implements application.ConfigAuthor: it replaces the file of a scene that still has the given
+// WriteSceneConfig implements authoring.ConfigAuthor: it replaces the file of a scene that still has the given
 // revision, or creates one when the revision is empty. It returns the new revision.
 func (c *ConfigStore) WriteSceneConfig(ctx context.Context, cfg *scenes.Config, revision string) (string, error) {
 	if strings.Contains(cfg.ID, resources.PackSeparator) {
@@ -70,7 +70,7 @@ func (c *ConfigStore) WriteSceneConfig(ctx context.Context, cfg *scenes.Config, 
 	return c.write(ctx, scenesFolder, cfg.ID, SceneMigrations, cfg, revision)
 }
 
-// ReadRoomConfig implements application.ConfigAuthor: it reads the room file for editing, together with its
+// ReadRoomConfig implements authoring.ConfigAuthor: it reads the room file for editing, together with its
 // revision. Without a file it returns an empty room and no revision.
 func (c *ConfigStore) ReadRoomConfig(ctx context.Context) (*devices.Room, string, error) {
 	files := c.filesFor(ctx, roomsFolder, c.roomID)
@@ -90,7 +90,7 @@ func (c *ConfigStore) ReadRoomConfig(ctx context.Context) (*devices.Room, string
 	return room, revision, nil
 }
 
-// WriteRoomConfig implements application.ConfigAuthor, see [ConfigStore.WriteSceneConfig].
+// WriteRoomConfig implements authoring.ConfigAuthor, see [ConfigStore.WriteSceneConfig].
 func (c *ConfigStore) WriteRoomConfig(ctx context.Context, room *devices.Room, revision string) (string, error) {
 	room.ID = c.roomID
 	result, err := c.write(ctx, roomsFolder, c.roomID, RoomMigrations, room, revision)

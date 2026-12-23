@@ -3,6 +3,7 @@ package scenes_test
 import (
 	"context"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -31,7 +32,7 @@ var _ = Describe("A change after a live change", func() {
 			},
 		}}
 		screen = &recordingDriver{integration: devices.IntegrationScreen}
-		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, nil, appscenes.NewComposer(nil, nil, nil),
+		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, sessions(&stateStore{}), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, []appscenes.BattleMapDriver{&recordingBattleMaps{}}, screen))
 		play(ctx, svc, campaign)
 		_, err := svc.Activate(ctx, "cave", "")

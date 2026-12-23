@@ -6,6 +6,7 @@ import (
 	"sync"
 	"time"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -38,6 +39,7 @@ var _ = Describe("Sending to slow devices", func() {
 		create  func() *appscenes.SceneService // As after a restart: with the same stores and devices
 
 		eventLock sync.Mutex
+		bus       *appevents.EventBus
 		events    []string // Variants, in the order the hooks were called
 	)
 
@@ -99,7 +101,9 @@ var _ = Describe("Sending to slow devices", func() {
 		live = &recordingBattleMaps{}
 		states := &stateStore{saved: map[string]scenes.State{}}
 		create = func() *appscenes.SceneService {
-			return appscenes.NewSceneService(configs, states, nil, appscenes.NewComposer(nil, nil, nil),
+			bus = appevents.NewEventBus()
+
+			return appscenes.NewSceneService(configs, states, sessions(states), bus.Scenes, nil, appscenes.NewComposer(nil, nil, nil),
 				appscenes.NewDispatcher(databaseRoom{staticRoom{room}}, []appscenes.BattleMapDriver{live}, screen, lights))
 		}
 		svc = create()
@@ -109,7 +113,7 @@ var _ = Describe("Sending to slow devices", func() {
 		Expect(allErrors(svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 1}))).To(Succeed())
 
 		events = nil
-		svc.OnSceneChange(func(_ context.Context, t *scenes.Transition) {
+		bus.Scenes.AfterSceneChange.Register(func(_ context.Context, t *scenes.Transition) {
 			eventLock.Lock()
 			defer eventLock.Unlock()
 			events = append(events, t.To.VariantID)
@@ -202,7 +206,7 @@ var _ = Describe("Sending to slow devices", func() {
 	It("doesn't keep the server from starting", func(specCtx SpecContext) {
 		block(lights, "lamp")
 		svc = create()
-		svc.OnSceneChange(func(_ context.Context, t *scenes.Transition) {
+		bus.Scenes.AfterSceneChange.Register(func(_ context.Context, t *scenes.Transition) {
 			eventLock.Lock()
 			defer eventLock.Unlock()
 			events = append(events, t.To.SceneID)

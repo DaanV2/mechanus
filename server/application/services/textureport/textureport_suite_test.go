@@ -1,4 +1,4 @@
-package application_test
+package textureport_test
 
 import (
 	"testing"
@@ -7,7 +7,7 @@ import (
 	. "github.com/onsi/gomega"
 )
 
-func TestApplication(t *testing.T) {
+func TestTextureport(t *testing.T) {
 	RegisterFailHandler(Fail)
-	RunSpecs(t, "Application Suite")
+	RunSpecs(t, "Textureport Suite")
 }

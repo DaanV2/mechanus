@@ -7,8 +7,8 @@ import (
 	"strings"
 
 	"connectrpc.com/connect"
-	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	"github.com/DaanV2/mechanus/server/application/services/characters"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
@@ -36,7 +36,7 @@ const (
 	SceneLogger logging.Prefixed = "grpc-scenes"
 )
 
-// DeviceStatuses reports the health / connection status of the devices in the room, see [application.DeviceMonitor].
+// DeviceStatuses reports the health / connection status of the devices in the room, see [appdevices.Monitor].
 type DeviceStatuses interface {
 	Statuses(ctx context.Context) ([]devices.Status, error)
 }
@@ -51,18 +51,18 @@ type SceneServiceHandler struct {
 	scenes       *appscenes.SceneService
 	devices      DeviceStatuses
 	configErrors ConfigErrors
-	characters   *application.CharacterService
+	characters   *characters.Service
 	users        *users.Service
 	campaigns    *campaigns.Service
 }
 
 // NewSceneServiceHandler creates a new SceneServiceHandler.
-func NewSceneServiceHandler(sceneService *appscenes.SceneService, deviceStatuses DeviceStatuses, configErrors ConfigErrors, characters *application.CharacterService, userService *users.Service, camps *campaigns.Service) *SceneServiceHandler {
+func NewSceneServiceHandler(sceneService *appscenes.SceneService, deviceStatuses DeviceStatuses, configErrors ConfigErrors, characterService *characters.Service, userService *users.Service, camps *campaigns.Service) *SceneServiceHandler {
 	return &SceneServiceHandler{
 		scenes:       sceneService,
 		devices:      deviceStatuses,
 		configErrors: configErrors,
-		characters:   characters,
+		characters:   characterService,
 		users:        userService,
 		campaigns:    camps,
 	}

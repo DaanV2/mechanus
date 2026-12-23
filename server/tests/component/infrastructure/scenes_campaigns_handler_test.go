@@ -4,8 +4,10 @@ import (
 	"context"
 
 	"connectrpc.com/connect"
-	"github.com/DaanV2/mechanus/server/application"
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	"github.com/DaanV2/mechanus/server/application/services/characters"
+	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/devices"
@@ -33,12 +35,13 @@ var _ = Describe("SceneServiceHandler campaigns", func() {
 		stateStore, err := scenestore.NewDBStateStore(db)
 		Expect(err).ToNot(HaveOccurred())
 		configStore, _ := util_test.CreateConfigStore(setupCtx, devices.NewRoom(scenestore.RoomID, "Living room"), &scenes.Config{ID: "cave"})
-		sceneService := appscenes.NewSceneService(configStore, stateStore, nil, appscenes.NewComposer(nil, nil, nil),
+		sceneService := appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(configStore, nil))
-		camps = campaigns.NewService(repositories.NewCampaignRepository(db))
-		camps.OnDelete(sceneService.CampaignDeleted)
-		handler = grpc.NewSceneServiceHandler(sceneService, application.NewDeviceMonitor(configStore, 0), configStore,
-			application.NewCharacterService(repositories.NewCharacterRepository(db)),
+		bus := appevents.NewEventBus()
+		camps = campaigns.NewService(repositories.NewCampaignRepository(db), bus.Campaigns)
+		bus.Campaigns.AfterDelete.Register(sceneService.CampaignDeleted)
+		handler = grpc.NewSceneServiceHandler(sceneService, appdevices.NewMonitor(configStore, 0), configStore,
+			characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{}),
 			users.NewService(repositories.NewUserRepository(db)), camps)
 		userContext = withUser(util_test.CreateGM())
 		campaign = &models.Campaign{Name: "Fellowship"}

@@ -9,7 +9,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
-	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/invites"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
@@ -32,7 +32,7 @@ var _ = Describe("InviteServiceHandler", func() {
 	BeforeEach(func(ctx SpecContext) {
 		env = newAuthEnv(ctx)
 		repo = repositories.NewInviteRepository(env.db)
-		handler = grpc.NewInviteServiceHandler(application.NewInviteService(repo, env.users, env.campaigns, time.Hour))
+		handler = grpc.NewInviteServiceHandler(invites.NewService(repo, env.users, env.campaigns, time.Hour))
 
 		_, adminClaims = env.loginAs(ctx, env.createUser(ctx, password, "admin"))
 		_, userClaims = env.loginAs(ctx, env.createUser(ctx, password, "user"))
@@ -83,7 +83,7 @@ var _ = Describe("InviteServiceHandler", func() {
 
 			invite, err = create(as(ctx, adminClaims), 365*24*time.Hour)
 			Expect(err).ShouldNot(HaveOccurred())
-			Expect(invite.GetExpiresAt().AsTime()).To(BeTemporally("~", time.Now().Add(application.MaxInviteDuration), time.Minute))
+			Expect(invite.GetExpiresAt().AsTime()).To(BeTemporally("~", time.Now().Add(invites.MaxInviteDuration), time.Minute))
 		})
 	})
 

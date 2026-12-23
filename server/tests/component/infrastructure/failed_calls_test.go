@@ -8,8 +8,9 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
-	"github.com/DaanV2/mechanus/server/application"
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	"github.com/DaanV2/mechanus/server/application/services/characters"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/devices"
@@ -41,12 +42,12 @@ var _ = Describe("Logging a failed scene call", func() {
 		stateStore, err := scenestore.NewDBStateStore(db)
 		Expect(err).ToNot(HaveOccurred())
 		configStore, _ := util_test.CreateConfigStore(setupCtx, devices.NewRoom(scenestore.RoomID, "Living room"))
-		service := appscenes.NewSceneService(configStore, stateStore, nil, appscenes.NewComposer(nil, nil, nil),
+		service := appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(configStore, nil))
 		_, err = service.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 		handler = grpc.NewSceneServiceHandler(service, brokenStatuses{}, configStore,
-			application.NewCharacterService(repositories.NewCharacterRepository(db)), users.NewService(repositories.NewUserRepository(db)), campaigns.NewService(repositories.NewCampaignRepository(db)))
+			characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{}), users.NewService(repositories.NewUserRepository(db)), campaigns.NewService(repositories.NewCampaignRepository(db), &appevents.CampaignEvents{}))
 		asUser = withUser(util_test.CreateGM())
 	})
 
@@ -117,7 +118,7 @@ var _ = Describe("Logging a failed campaign call", func() {
 		db := util_test.CreateDatabase(setupCtx)
 		userRepo := repositories.NewUserRepository(db)
 		handler = grpc.NewCampaignServiceHandler(
-			campaigns.NewService(repositories.NewCampaignRepository(db)),
+			campaigns.NewService(repositories.NewCampaignRepository(db), &appevents.CampaignEvents{}),
 			users.NewService(userRepo),
 		)
 		user := util_test.CreateUser()

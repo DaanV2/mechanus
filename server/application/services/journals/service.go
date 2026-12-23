@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"slices"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/infrastructure/events"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
 )
@@ -20,11 +20,9 @@ type Reader interface {
 
 // Service manages the journals of the campaigns.
 type Service struct {
-	repo     *repositories.JournalRepository
-	users    *repositories.UserRepository
-	onChange events.Hooks[string] // Called with the campaign ID
-
-	onNotesChange events.Hooks[string] // Called with the campaign ID
+	repo   *repositories.JournalRepository
+	users  *repositories.UserRepository
+	events *appevents.JournalEvents
 }
 
 // Journal is the content of a campaign's journal.
@@ -37,21 +35,8 @@ type Journal struct {
 var _ Reader = &Service{}
 
 // NewService creates a new Service.
-func NewService(repo *repositories.JournalRepository, users *repositories.UserRepository) *Service {
-	return &Service{repo: repo, users: users}
-}
-
-// OnChange registers a function called with the campaign ID after the entries of its journal changed. Register while
-// wiring the application, before it serves requests.
-func (s *Service) OnChange(f events.Hookfn[string]) events.Subscription {
-	return s.onChange.Register(f)
-}
-
-// OnNotesChange registers a function called with the campaign ID after a note in its journal was written, changed or
-// deleted, also a private one. Notes are not shown on devices, so they are not part of [Service.OnChange]. Register
-// while wiring the application, before it serves requests.
-func (s *Service) OnNotesChange(f events.Hookfn[string]) events.Subscription {
-	return s.onNotesChange.Register(f)
+func NewService(repo *repositories.JournalRepository, users *repositories.UserRepository, events *appevents.JournalEvents) *Service {
+	return &Service{repo: repo, users: users, events: events}
 }
 
 // VisibleEntries implements [Reader].
@@ -69,10 +54,10 @@ func (s *Service) VisibleEntries(ctx context.Context, campaignID string) ([]scen
 	return result, nil
 }
 
-// changed calls the [Service.OnChange] hooks when a change of an entry succeeded, and returns its error.
+// changed calls the [appevents.JournalEvents.AfterChange] hooks when a change of an entry succeeded, and returns its error.
 func (s *Service) changed(ctx context.Context, campaignID string, err error) error {
 	if err == nil {
-		s.onChange.Call(ctx, campaignID)
+		s.events.AfterChange.Call(ctx, campaignID)
 	}
 
 	return err
@@ -81,7 +66,7 @@ func (s *Service) changed(ctx context.Context, campaignID string, err error) err
 // notesChanged is [Service.changed] for a change of a note.
 func (s *Service) notesChanged(ctx context.Context, campaignID string, err error) error {
 	if err == nil {
-		s.onNotesChange.Call(ctx, campaignID)
+		s.events.AfterNotesChange.Call(ctx, campaignID)
 	}
 
 	return err

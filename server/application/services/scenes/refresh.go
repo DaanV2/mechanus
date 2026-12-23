@@ -5,6 +5,7 @@ import (
 	"maps"
 
 	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/telemetry/semconv"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 	"go.opentelemetry.io/otel/trace"
 )
@@ -13,7 +14,7 @@ import (
 // distance settings, ... Nothing happens when the campaign isn't being played or nothing on a device differs. The
 // change did happen, so failures are only logged. It waits for the devices that have to change, not for others.
 func (s *SceneService) Refresh(ctx context.Context, campaignID string) {
-	s.refreshIf(ctx, func() bool { return s.campaignID == campaignID })
+	s.refreshIf(ctx, func() bool { return s.sessions.CurrentCampaign() == campaignID })
 }
 
 // refreshIf instructs the devices of what differs from what they were last told, when a scene is active and applies,
@@ -25,10 +26,10 @@ func (s *SceneService) refreshIf(ctx context.Context, applies func() bool) {
 		if s.active == nil || !applies() {
 			return nil, nil //nolint:nilnil // Nothing to refresh
 		}
-		logger = logger.With("sceneId", s.active.ID(), "campaignId", s.campaignID)
+		logger = logger.With("sceneId", s.active.ID(), "campaignId", s.sessions.CurrentCampaign())
 		// The devices are brought up to date also when whoever made the change went away
 		refreshCtx, started := startSpan(context.WithoutCancel(ctx), "scenes.Refresh",
-			attrCampaignID.String(s.campaignID), attrSceneID.String(s.active.ID()))
+			semconv.CampaignID.String(s.sessions.CurrentCampaign()), semconv.SceneID.String(s.active.ID()))
 		span = started
 
 		p, err := s.change(refreshCtx, func(*scenes.Scene) error { return nil })

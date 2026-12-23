@@ -1,4 +1,4 @@
-package application
+package devices
 
 import (
 	"context"
@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/DaanV2/mechanus/server/application/services/scenes"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
@@ -51,8 +51,8 @@ const (
 const maxDeviceNameLength = 64
 
 var (
-	_ lifecycle.AfterInitialize = &DeviceService{}
-	_ lifecycle.BeforeShutdown  = &DeviceService{}
+	_ lifecycle.AfterInitialize = &Service{}
+	_ lifecycle.BeforeShutdown  = &Service{}
 )
 
 type (
@@ -87,8 +87,8 @@ type (
 		LastSeenAt time.Time
 	}
 
-	// DeviceService registers devices by pairing them, and manages their tokens.
-	DeviceService struct {
+	// Service registers devices by pairing them, and manages their tokens.
+	Service struct {
 		repo    *repositories.DeviceRepository
 		jwts    *authentication.JWTService
 		jtis    *authentication.JTIService
@@ -119,8 +119,8 @@ type (
 
 	// pairedRoom adds the bindings of paired devices to the authored room.
 	pairedRoom struct {
-		authored scenes.RoomConfigStore
-		devices  *DeviceService
+		authored appscenes.RoomConfigStore
+		devices  *Service
 	}
 )
 
@@ -134,9 +134,9 @@ func DefaultPairingOptions() PairingOptions {
 	}
 }
 
-// NewDeviceService creates a new DeviceService with the default pairing limits.
-func NewDeviceService(repo *repositories.DeviceRepository, jwts *authentication.JWTService, jtis *authentication.JTIService, screenManager *screens.ScreenManager) *DeviceService {
-	return &DeviceService{
+// NewService creates a new Service with the default pairing limits.
+func NewService(repo *repositories.DeviceRepository, jwts *authentication.JWTService, jtis *authentication.JTIService, screenManager *screens.ScreenManager) *Service {
+	return &Service{
 		repo:     repo,
 		jwts:     jwts,
 		jtis:     jtis,
@@ -149,14 +149,14 @@ func NewDeviceService(repo *repositories.DeviceRepository, jwts *authentication.
 }
 
 // WithPairingOptions replaces the limits on pairing codes.
-func (s *DeviceService) WithPairingOptions(options PairingOptions) *DeviceService {
+func (s *Service) WithPairingOptions(options PairingOptions) *Service {
 	s.options = options
 
 	return s
 }
 
 // AfterInitialize implements lifecycle.AfterInitialize, it forgets the devices that have to pair again by now.
-func (s *DeviceService) AfterInitialize(ctx context.Context) error {
+func (s *Service) AfterInitialize(ctx context.Context) error {
 	if err := s.repo.DeleteNotSeenSince(ctx, s.seenCutoff()); err != nil {
 		return fmt.Errorf("cleaning up devices: %w", err)
 	}
@@ -165,7 +165,7 @@ func (s *DeviceService) AfterInitialize(ctx context.Context) error {
 }
 
 // BeforeShutdown implements lifecycle.BeforeShutdown, it ends the open pairing streams so they don't hold up the server.
-func (s *DeviceService) BeforeShutdown(_ context.Context) error {
+func (s *Service) BeforeShutdown(_ context.Context) error {
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
@@ -179,7 +179,7 @@ func (s *DeviceService) BeforeShutdown(_ context.Context) error {
 
 // Pair runs the device's side of pairing until it is paired or ctx ends, which is when its code stops being valid.
 // Every event is handed to send, an error of send ends pairing.
-func (s *DeviceService) Pair(ctx context.Context, deviceID string, hardware devices.HardwareType, send func(PairingEvent) error) error {
+func (s *Service) Pair(ctx context.Context, deviceID string, hardware devices.HardwareType, send func(PairingEvent) error) error {
 	if !devices.ValidID(deviceID) {
 		return ErrDeviceIDInvalid
 	}
@@ -219,7 +219,7 @@ func (s *DeviceService) Pair(ctx context.Context, deviceID string, hardware devi
 }
 
 // waitForPairing returns the tokens once paired, or nil when the device needs a new code.
-func (s *DeviceService) waitForPairing(ctx context.Context, session *pairingSession) (*authentication.TokenPair, error) {
+func (s *Service) waitForPairing(ctx context.Context, session *pairingSession) (*authentication.TokenPair, error) {
 	timer := time.NewTimer(s.options.CodeLifetime)
 	defer timer.Stop()
 
@@ -238,7 +238,7 @@ func (s *DeviceService) waitForPairing(ctx context.Context, session *pairingSess
 }
 
 // openPairing registers a new session. A session of the same device gets replaced: its code stops working.
-func (s *DeviceService) openPairing(deviceID string, hardware devices.HardwareType) (*pairingSession, error) {
+func (s *Service) openPairing(deviceID string, hardware devices.HardwareType) (*pairingSession, error) {
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
@@ -270,7 +270,7 @@ func (s *DeviceService) openPairing(deviceID string, hardware devices.HardwareTy
 }
 
 // closePairing forgets a session whose stream ended. Tokens it never got to deliver are revoked again.
-func (s *DeviceService) closePairing(ctx context.Context, session *pairingSession) {
+func (s *Service) closePairing(ctx context.Context, session *pairingSession) {
 	s.lock.Lock()
 	delete(s.byCode, session.code)
 	session.code = ""
@@ -290,7 +290,7 @@ func (s *DeviceService) closePairing(ctx context.Context, session *pairingSessio
 }
 
 // revokeDetached revokes a device from a context that might have ended already, as the stream that was using it did.
-func (s *DeviceService) revokeDetached(ctx context.Context, deviceID string) error {
+func (s *Service) revokeDetached(ctx context.Context, deviceID string) error {
 	err := s.Revoke(context.WithoutCancel(ctx), deviceID)
 	if errors.Is(err, devices.ErrDeviceNotFound) {
 		return nil
@@ -314,7 +314,7 @@ func (session *pairingSession) requestCode() {
 }
 
 // newCode replaces the code of the session, the old one stops working.
-func (s *DeviceService) newCode(session *pairingSession) (PairingEvent, error) {
+func (s *Service) newCode(session *pairingSession) (PairingEvent, error) {
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
@@ -338,7 +338,7 @@ func (s *DeviceService) newCode(session *pairingSession) (PairingEvent, error) {
 }
 
 // Confirm pairs the device showing the code on behalf of confirmedBy. Pairing again replaces the old tokens of the device.
-func (s *DeviceService) Confirm(ctx context.Context, code, name, confirmedBy string) (*models.Device, error) {
+func (s *Service) Confirm(ctx context.Context, code, name, confirmedBy string) (*models.Device, error) {
 	name = strings.TrimSpace(name)
 	if name == "" || len(name) > maxDeviceNameLength {
 		return nil, ErrDeviceNameInvalid
@@ -371,7 +371,7 @@ func (s *DeviceService) Confirm(ctx context.Context, code, name, confirmedBy str
 }
 
 // claimCode uses up the code, and counts it against confirmedBy when it is wrong.
-func (s *DeviceService) claimCode(code, confirmedBy string) (*pairingSession, error) {
+func (s *Service) claimCode(code, confirmedBy string) (*pairingSession, error) {
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
@@ -406,7 +406,7 @@ func (s *DeviceService) claimCode(code, confirmedBy string) (*pairingSession, er
 }
 
 // invalidateCodes makes every device get a new code, whatever got guessed so far is now worthless.
-func (s *DeviceService) invalidateCodes() {
+func (s *Service) invalidateCodes() {
 	for code, session := range s.byCode {
 		delete(s.byCode, code)
 		session.code = ""
@@ -415,7 +415,7 @@ func (s *DeviceService) invalidateCodes() {
 }
 
 // register stores the device and starts its session, revoking the session it had when pairing again.
-func (s *DeviceService) register(ctx context.Context, session *pairingSession, name, confirmedBy string) (*models.Device, *authentication.TokenPair, error) {
+func (s *Service) register(ctx context.Context, session *pairingSession, name, confirmedBy string) (*models.Device, *authentication.TokenPair, error) {
 	previous := ""
 	device, err := s.repo.Get(ctx, session.deviceID)
 	switch {
@@ -454,7 +454,7 @@ func (s *DeviceService) register(ctx context.Context, session *pairingSession, n
 }
 
 // deliver hands the tokens to the stream of the session, returns false when that stream is gone.
-func (s *DeviceService) deliver(session *pairingSession, tokens *authentication.TokenPair) bool {
+func (s *Service) deliver(session *pairingSession, tokens *authentication.TokenPair) bool {
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
@@ -467,7 +467,7 @@ func (s *DeviceService) deliver(session *pairingSession, tokens *authentication.
 }
 
 // Refresh exchanges a device refresh token for new device tokens, and counts as the device being used.
-func (s *DeviceService) Refresh(ctx context.Context, token string) (*authentication.TokenPair, error) {
+func (s *Service) Refresh(ctx context.Context, token string) (*authentication.TokenPair, error) {
 	t, err := s.jwts.Validate(ctx, token)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrDeviceTokenInvalid, err)
@@ -501,7 +501,7 @@ func (s *DeviceService) Refresh(ctx context.Context, token string) (*authenticat
 }
 
 // List returns the paired devices, followed by the devices connected without being paired (through a logged in user).
-func (s *DeviceService) List(ctx context.Context) ([]*DeviceInfo, error) {
+func (s *Service) List(ctx context.Context) ([]*DeviceInfo, error) {
 	paired, err := s.paired(ctx)
 	if err != nil {
 		return nil, err
@@ -538,7 +538,7 @@ func (s *DeviceService) List(ctx context.Context) ([]*DeviceInfo, error) {
 }
 
 // Revoke un-pairs the device: its tokens stop working and its connections close right away, and it has to pair again.
-func (s *DeviceService) Revoke(ctx context.Context, id string) error {
+func (s *Service) Revoke(ctx context.Context, id string) error {
 	device, err := s.repo.Get(ctx, id)
 	if err != nil {
 		if persistence.IsNotExist(err) {
@@ -563,7 +563,7 @@ func (s *DeviceService) Revoke(ctx context.Context, id string) error {
 
 // Bind binds the paired device to a target of the room, an empty target removes the binding.
 // It takes effect the next time the scene instructs its devices.
-func (s *DeviceService) Bind(ctx context.Context, id, target string) (*models.Device, error) {
+func (s *Service) Bind(ctx context.Context, id, target string) (*models.Device, error) {
 	target = strings.TrimSpace(target)
 	if target != "" && !devices.ValidID(target) {
 		return nil, ErrDeviceTargetInvalid
@@ -582,7 +582,7 @@ func (s *DeviceService) Bind(ctx context.Context, id, target string) (*models.De
 
 // Room wraps the store of the authored room, so the room also binds the paired devices to their targets.
 // The authored room itself stays read only.
-func (s *DeviceService) Room(authored scenes.RoomConfigStore) scenes.RoomConfigStore {
+func (s *Service) Room(authored appscenes.RoomConfigStore) appscenes.RoomConfigStore {
 	return &pairedRoom{authored: authored, devices: s}
 }
 
@@ -625,7 +625,7 @@ func (r *pairedRoom) CurrentRoom(ctx context.Context) (*devices.Room, error) {
 }
 
 // paired returns the devices that are still paired: one that wasn't used for the lifetime of its refresh token has to pair again.
-func (s *DeviceService) paired(ctx context.Context) ([]*models.Device, error) {
+func (s *Service) paired(ctx context.Context) ([]*models.Device, error) {
 	result, err := s.repo.ListSeenSince(ctx, s.seenCutoff())
 	if err != nil {
 		return nil, fmt.Errorf("listing devices: %w", err)
@@ -634,6 +634,6 @@ func (s *DeviceService) paired(ctx context.Context) ([]*models.Device, error) {
 	return result, nil
 }
 
-func (s *DeviceService) seenCutoff() time.Time {
+func (s *Service) seenCutoff() time.Time {
 	return time.Now().Add(-s.jwts.Options().DeviceRefreshTokenDuration)
 }

@@ -14,18 +14,25 @@ import (
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	"google.golang.org/protobuf/proto"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
-	"github.com/DaanV2/mechanus/server/application/services/scenes"
+	"github.com/DaanV2/mechanus/server/application/services/journals"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/application/services/updates"
 	"github.com/DaanV2/mechanus/server/application/services/users"
+	"github.com/DaanV2/mechanus/server/components"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
+	"github.com/DaanV2/mechanus/server/engine/devices"
+	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/keyvalue"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/websocket"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xos"
+	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	pagesv1 "github.com/DaanV2/mechanus/server/proto/pages/v1"
 	util_test "github.com/DaanV2/mechanus/server/tests/util"
 )
@@ -46,6 +53,8 @@ var _ = Describe("PagesHandler", func() {
 		jwts              *authentication.JWTService
 		userService       *users.Service
 		campaignService   *campaigns.Service
+		journalService    *journals.Service
+		sceneService      *appscenes.SceneService
 		service           *updates.Service
 		server            *httptest.Server
 		campaign          *models.Campaign
@@ -85,11 +94,18 @@ var _ = Describe("PagesHandler", func() {
 		jtis = authentication.NewJTIService(db)
 		jwts = authentication.NewJWTService(jtis, keys)
 		userService = users.NewService(repositories.NewUserRepository(db))
-		campaignService = campaigns.NewService(repositories.NewCampaignRepository(db))
+		bus := appevents.NewEventBus()
+		campaignService = campaigns.NewService(repositories.NewCampaignRepository(db), bus.Campaigns)
 		service = updates.NewService(10 * time.Millisecond)
+		journalService = journals.NewService(repositories.NewJournalRepository(db), repositories.NewUserRepository(db), bus.Journals)
+		configs, _ := util_test.CreateConfigStore(ctx, devices.NewRoom(scenestore.RoomID, "Living room"),
+			&scenes.Config{ID: "cave", Entities: []scenes.Entity{{ID: "hero", Kind: scenes.EntityPlayer}}})
+		states, err := scenestore.NewDBStateStore(db)
+		Expect(err).ToNot(HaveOccurred())
+		sceneService = appscenes.NewSceneService(configs, states, appscenes.NewSessionHandler(states, bus.Sessions), bus.Scenes, nil,
+			appscenes.NewComposer(nil, nil, nil), appscenes.NewDispatcher(configs, nil))
+		components.ConnectEvents(bus, service, sceneService)
 		checkInterval, keepAlive = time.Minute, time.Minute
-		campaignService.OnMembersChange(service.JournalReadersChanged)
-		campaignService.OnDelete(service.JournalReadersChanged)
 
 		owner := createUser(ctx, roles.User)
 		member, another = createUser(ctx, roles.User), createUser(ctx, roles.User)
@@ -180,7 +196,7 @@ var _ = Describe("PagesHandler", func() {
 		asGM := following(ctx, gm(ctx), sceneTopic, journal, others)
 		asMember := following(ctx, tokenOf(ctx, member), journal)
 
-		service.SceneChanged(ctx, scenes.LiveChange{CampaignID: campaign.ID})
+		service.SceneChanged(ctx, appevents.LiveChange{CampaignID: campaign.ID})
 		Eventually(asGM.messages).Should(Receive(Equal("scene")))
 		service.JournalChanged(ctx, campaign.ID)
 		Eventually(asGM.messages).Should(Receive(Equal(changedInCampaign)))
@@ -188,10 +204,36 @@ var _ = Describe("PagesHandler", func() {
 		Consistently(asMember.messages, "50ms").ShouldNot(Receive())
 	})
 
+	It("hears over the event bus what the services change", func(ctx SpecContext) {
+		p := following(ctx, gm(ctx), sceneTopic, journal)
+
+		By("switching campaign")
+		_, err := sceneService.SwitchCampaign(ctx, campaign.ID)
+		Expect(err).ToNot(HaveOccurred())
+		Eventually(p.messages).Should(Receive(Equal("scene")))
+
+		By("activating a scene")
+		_, err = sceneService.Activate(ctx, "cave", "")
+		Expect(err).ToNot(HaveOccurred())
+		Eventually(p.messages).Should(Receive(Equal("scene")))
+
+		By("moving a token, which no page shows")
+		_, err = sceneService.MoveEntity(ctx, "hero", vectors.Vector2D{X: 1, Y: 1})
+		Expect(err).ToNot(HaveOccurred())
+		Consistently(p.messages, "50ms").ShouldNot(Receive())
+
+		By("changing the journal")
+		entry := &models.JournalEntry{CampaignID: campaign.ID, Title: "Quest"}
+		Expect(journalService.CreateEntry(ctx, entry)).To(Succeed())
+		Eventually(p.messages).Should(Receive(Equal(changedInCampaign)))
+		Expect(journalService.CreateNote(ctx, entry, &models.JournalNote{AuthorID: member.ID, Text: "note"})).To(Succeed())
+		Eventually(p.messages).Should(Receive(Equal(changedInCampaign)))
+	})
+
 	It("says nothing to a page that follows nothing", func(ctx SpecContext) {
 		p := open(ctx, gm(ctx))
 
-		service.SceneChanged(ctx, scenes.LiveChange{})
+		service.SceneChanged(ctx, appevents.LiveChange{})
 		Consistently(p.messages, "50ms").ShouldNot(Receive())
 	})
 
@@ -200,7 +242,7 @@ var _ = Describe("PagesHandler", func() {
 		ask(ctx, p, journal)
 		Eventually(p.messages).Should(Receive(Equal("following")))
 
-		service.SceneChanged(ctx, scenes.LiveChange{})
+		service.SceneChanged(ctx, appevents.LiveChange{})
 		service.JournalChanged(ctx, campaign.ID)
 		Eventually(p.messages).Should(Receive(Equal(changedInCampaign)))
 		Consistently(p.messages, "50ms").ShouldNot(Receive())

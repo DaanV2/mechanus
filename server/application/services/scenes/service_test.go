@@ -7,6 +7,7 @@ import (
 	"maps"
 	"slices"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -32,6 +33,11 @@ func (configStore) ResolveSharedTokens(context.Context, *scenes.Config) {}
 
 // campaign is the campaign the specs play.
 const campaign = "campaign"
+
+// sessions returns a session handler that nobody listens to.
+func sessions(store appscenes.SessionStore) *appscenes.SessionHandler {
+	return appscenes.NewSessionHandler(store, &appevents.SessionEvents{})
+}
 
 // play selects the campaign, scenes can only be activated in one.
 func play(ctx context.Context, svc *appscenes.SceneService, campaignID string) {
@@ -156,7 +162,7 @@ var _ = Describe("SceneService", func() {
 		states = &stateStore{saved: map[string]scenes.State{}}
 		screen = &recordingDriver{integration: devices.IntegrationScreen}
 		hue = &recordingDriver{integration: devices.IntegrationHue}
-		svc = appscenes.NewSceneService(configs, states, nil, appscenes.NewComposer(nil, nil, nil),
+		svc = appscenes.NewSceneService(configs, states, sessions(states), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, nil, screen, hue))
 		play(ctx, svc, campaign)
 	})

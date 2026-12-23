@@ -57,6 +57,22 @@ Methods return a result with the transition and the errors per device. `error` o
 
 The touch settings of a paired device are checked before that, in the screen controller, with a read of their own: a touch device reads the room 2 times instead of 3. The controller moves in `move-screens-out-of-engine`, which removes that read too.
 
+### A package per service
+
+Every service gets its own package in `application/services/`. Pairing, the paired devices and the monitor share `devices`: they are about the same thing, and the split of the device service stays inside it. Creating the admin account on the first start is no service and stays in `application`. What services share for traces and metrics is in `application/observability`, which knows no service.
+
+### The session handler and the event bus
+
+`SessionHandler` keeps the campaign being played and owns the `SessionStore`. `SceneService` gets it in its constructor, and the handler knows nothing of scenes being played. `SwitchCampaign` and `CampaignDeleted` stay on `SceneService`: the campaign has to change together with the active scene and `sent`, or a failed switch leaves half a change. So the methods that change the handler are unexported, and called under the lock of `SceneService`. Its own lock only makes reading the campaign safe.
+
+The `EventBus` in `application/events` holds every event of the services, also those of campaigns, journals, characters and scenes, which had hooks of their own. It groups `events.Hooks` by subject: no queue, nothing kept for later. A service gets the group it raises in its constructor, and `components.ConnectEvents` is the one place that says who listens. It isn't in `engine`, which can't import `infrastructure`.
+
+- `Sessions.AfterSwitch` is raised after the lock is released and before waiting for the devices, like `Scenes.AfterLiveChange`. Nobody listens yet: a switch raises `AfterLiveChange` too, which the pages follow
+- A deleted campaign is one event, `Campaigns.AfterDelete`, not a second one of the session
+- The pages WebSocket hears of events through `updates.Service`, which knows who follows what and bundles quick changes. The screen WebSocket stays with the dispatcher: a screen needs its instructions in order, and its errors go back to the GM
+
+Alternative: let `SceneService` react to `AfterSwitch`. A hook returns nothing, so a switch could no longer be refused, nor return the devices that failed.
+
 ### Layer rules in the linter
 
 `depguard` already runs. Written rules alone didn't hold: `engine/screens` imports `infrastructure`, and `ScreenManager.SetController` is a setter. Known violations are listed as exceptions with the change that removes them.
@@ -81,7 +97,3 @@ No new spans. Failing before the swap fails the span of the method, as now. Devi
 - [A scene whose state was saved but that never became active] → harmless: it is the fresh or resumed state, which the next activation loads. When a variant was asked for, the saved state is already on it, without the live adjustments of the variant before
 - [A switch that fails after the scene being left was saved] → its saved state has the touch lock lifted, the one being played keeps it. Only shows when the server then stops without shutting down
 - [The snapshot reads layer groups of a scene that was just left] → they belong to the map in the same snapshot, so the answer still fits together
-
-## Open Questions
-
-- Which package do the services left in `application` go to: one each under `application/services/`, or pairing, device registry and monitor together in `devices`?

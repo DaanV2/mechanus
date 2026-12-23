@@ -2,7 +2,7 @@
 
 ## 1. Rules in handlers
 
-- [ ] 1.1 Move the journal limits to `JournalService` and the character art rule to `CharacterService`, with tests of the services
+- [ ] 1.1 Move the journal limits to `journals.Service` and the character art rule to `characters.Service`, with tests of the services
 - [ ] 1.2 Move the role rules, and the password change with its sign out, to `UserService`. Give a new user's password as an argument: it is now passed as plain text in `models.User.PasswordHash`
 - [ ] 1.3 Move the password check and the attempt limiter of the login to `application`; an unknown user still costs a password comparison
 

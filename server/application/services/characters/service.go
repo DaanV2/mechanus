@@ -1,0 +1,77 @@
+package characters
+
+import (
+	"context"
+
+	appevents "github.com/DaanV2/mechanus/server/application/events"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
+	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
+)
+
+// Service manages the characters of the campaigns.
+type Service struct {
+	repo   *repositories.CharacterRepository
+	events *appevents.CharacterEvents
+}
+
+var _ appscenes.CharacterLookReader = &Service{}
+
+// CharacterLooks implements [appscenes.CharacterLookReader].
+func (s *Service) CharacterLooks(ctx context.Context, id string) ([]scenes.Look, error) {
+	character, err := s.repo.Get(ctx, id)
+	if persistence.IsNotExist(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	return character.Looks, nil
+}
+
+// SetLooks replaces the looks of a character's token, none removes the token.
+func (s *Service) SetLooks(ctx context.Context, id string, looks []scenes.Look) error {
+	return s.changed(ctx, id, s.repo.SetLooks(ctx, id, looks))
+}
+
+// changed calls the [appevents.CharacterEvents.AfterTokenChange] hooks when a change of a token succeeded, and returns its error.
+func (s *Service) changed(ctx context.Context, id string, err error) error {
+	if err == nil {
+		s.events.AfterTokenChange.Call(ctx, id)
+	}
+
+	return err
+}
+
+// NewService creates a new Service.
+func NewService(repo *repositories.CharacterRepository, events *appevents.CharacterEvents) *Service {
+	return &Service{repo: repo, events: events}
+}
+
+// Get returns the character, the error of an unknown one is the not found of the database.
+func (s *Service) Get(ctx context.Context, id string) (*models.Character, error) {
+	return s.repo.Get(ctx, id)
+}
+
+// List returns the characters of a campaign, or of every campaign when campaignID is empty.
+func (s *Service) List(ctx context.Context, campaignID string) ([]*models.Character, error) {
+	return s.repo.List(ctx, campaignID)
+}
+
+// Create stores a new character.
+func (s *Service) Create(ctx context.Context, character *models.Character) error {
+	return s.repo.Create(ctx, character)
+}
+
+// Rename changes the name of a character.
+func (s *Service) Rename(ctx context.Context, id, name string) error {
+	return s.repo.Rename(ctx, id, name)
+}
+
+// Delete removes a character.
+func (s *Service) Delete(ctx context.Context, id string) error {
+	return s.changed(ctx, id, s.repo.Delete(ctx, id))
+}

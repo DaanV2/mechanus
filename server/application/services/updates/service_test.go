@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/DaanV2/mechanus/server/application/services/scenes"
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/application/services/updates"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -53,19 +53,19 @@ var _ = Describe("Service", func() {
 	It("leaves out what only moves on the battle map", func(ctx SpecContext) {
 		sub := subscribe(updates.Scene())
 
-		service.SceneChanged(ctx, scenes.LiveChange{BattleMapOnly: true})
+		service.SceneChanged(ctx, appevents.LiveChange{BattleMapOnly: true})
 		Expect(next(ctx, sub)).To(BeEmpty())
 
-		service.SceneChanged(ctx, scenes.LiveChange{})
+		service.SceneChanged(ctx, appevents.LiveChange{})
 		Expect(next(ctx, sub)).To(Equal([]updates.Topic{updates.Scene()}))
 	})
 
 	It("bundles the topics that changed since", func(ctx SpecContext) {
 		sub := subscribe(updates.Journal("a"), updates.Scene())
 
-		service.SceneChanged(ctx, scenes.LiveChange{})
+		service.SceneChanged(ctx, appevents.LiveChange{})
 		service.JournalChanged(ctx, "a")
-		service.SceneChanged(ctx, scenes.LiveChange{})
+		service.SceneChanged(ctx, appevents.LiveChange{})
 
 		Expect(next(ctx, sub)).To(Equal([]updates.Topic{updates.Journal("a"), updates.Scene()}))
 		Expect(next(ctx, sub)).To(BeEmpty())
@@ -74,7 +74,7 @@ var _ = Describe("Service", func() {
 	It("tells the first change at once, and a hundred quick ones in a few times", func(ctx SpecContext) {
 		sub := subscribe(updates.Scene())
 		started := time.Now()
-		service.SceneChanged(ctx, scenes.LiveChange{})
+		service.SceneChanged(ctx, appevents.LiveChange{})
 		Expect(next(ctx, sub)).To(HaveLen(1))
 		Expect(time.Since(started)).To(BeNumerically("<", interval))
 
@@ -93,7 +93,7 @@ var _ = Describe("Service", func() {
 		for range 100 {
 			time.Sleep(3 * time.Millisecond)
 			changed = time.Now()
-			service.SceneChanged(ctx, scenes.LiveChange{})
+			service.SceneChanged(ctx, appevents.LiveChange{})
 		}
 
 		var count int
@@ -107,7 +107,7 @@ var _ = Describe("Service", func() {
 		slow := subscribe(updates.Scene())
 
 		for range 10_000 {
-			service.SceneChanged(ctx, scenes.LiveChange{})
+			service.SceneChanged(ctx, appevents.LiveChange{})
 		}
 
 		Expect(next(ctx, slow)).To(HaveLen(1))
@@ -116,9 +116,9 @@ var _ = Describe("Service", func() {
 
 	It("keeps what changed when waiting for it was given up", func(ctx SpecContext) {
 		sub := subscribe(updates.Scene())
-		service.SceneChanged(ctx, scenes.LiveChange{})
+		service.SceneChanged(ctx, appevents.LiveChange{})
 		Expect(next(ctx, sub)).To(HaveLen(1))
-		service.SceneChanged(ctx, scenes.LiveChange{})
+		service.SceneChanged(ctx, appevents.LiveChange{})
 
 		short, cancel := context.WithTimeout(ctx, interval/10)
 		defer cancel()
@@ -134,7 +134,7 @@ var _ = Describe("Service", func() {
 		cancel()
 
 		for range 100 { // Whatever comes first, a change or the end
-			service.SceneChanged(ctx, scenes.LiveChange{})
+			service.SceneChanged(ctx, appevents.LiveChange{})
 			_, err := sub.Next(ended)
 			Expect(err).To(MatchError(context.Canceled))
 		}
@@ -151,7 +151,7 @@ var _ = Describe("Service", func() {
 			_, err := sub.Next(ctx)
 			Expect(err).To(MatchError(updates.ErrEnded))
 		}
-		service.SceneChanged(ctx, scenes.LiveChange{})
+		service.SceneChanged(ctx, appevents.LiveChange{})
 		Expect(next(ctx, other)).To(HaveLen(1))
 	})
 

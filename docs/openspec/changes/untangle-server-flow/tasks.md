@@ -23,11 +23,13 @@
 
 ## 4. Package leftovers
 
-- [ ] 4.1 One place for the span attributes and device metrics that `application` and `services/scenes` both define, and name the tracer after its package; update docs/configuration/opentelemetry.md
-- [ ] 4.2 Split `DeviceService`: pairing sessions and codes, paired devices and their tokens, and the room with their bindings, which is created once
-- [ ] 4.3 Move the services in `application` to `application/services/`, see Open Questions, with one import alias per package (`appscenes`, not `scenes0`)
+- [x] 4.1 One place for the span attributes and device metrics that `application` and `services/scenes` both define, and name the tracer after its package; update docs/configuration/opentelemetry.md
+- [ ] 4.2 Split `devices.Service`: pairing sessions and codes, paired devices and their tokens, and the room with their bindings, which is created once
+- [x] 4.3 Move the services in `application` to `application/services/`, see "A package per service" in design.md, with one import alias per package (`appscenes`, not `scenes0`)
 - [ ] 4.4 Move `journals.Reader` to its consumer, next to `RulerReader`
 - [ ] 4.5 Give `KeyManager` its rotation in the constructor, instead of `WithRotation` after the `JWTService` exists
+- [x] 4.6 Move the campaign being played and the `SessionStore` out of `SceneService` to a `SessionHandler` it gets in its constructor, which tells the `SessionEvents` of an event bus, see "The session handler and the event bus" in design.md; verify with specs for a switch, a failed switch, the campaign already being played and a deleted campaign
+- [x] 4.7 Move the hooks of the campaign, journal, character and scene services to the event bus, with who listens in `components.ConnectEvents`; verify with a spec that a change in the services reaches a page over its WebSocket
 
 ## 5. Rules
 

@@ -27,5 +27,5 @@ Milestone M2 (Scene authoring). GMs already have maps made in other tools. `mech
 - `server/cmd` maps commands (`import`, `import-assets`)
 - battle map model, screen driver and the Pixi renderer in `client`
 - `docs/configuration/battle-maps.md`
-- map import use case in `server/application`, wired in `server/components`
+- map import use case in `server/application/services/mapimport`, wired in `server/components`
 - map readers, texture port (Godot PCK / stex) and battle map writer in `server/infrastructure`

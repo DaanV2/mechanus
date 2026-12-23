@@ -10,8 +10,9 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
-	"github.com/DaanV2/mechanus/server/application"
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	"github.com/DaanV2/mechanus/server/application/services/characters"
 	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
@@ -35,7 +36,7 @@ var _ = Describe("CharacterServiceHandler", func() {
 	BeforeEach(func(ctx SpecContext) {
 		db := util_test.CreateDatabase(ctx)
 		userRepo := repositories.NewUserRepository(db)
-		camps = campaigns.NewService(repositories.NewCampaignRepository(db))
+		camps = campaigns.NewService(repositories.NewCampaignRepository(db), &appevents.CampaignEvents{})
 		dir := GinkgoT().TempDir()
 		for _, file := range []string{"shared/druid.png", "shared/bear.png", "packs/caves/shared/bat.png", "shared/note.txt", "scenes/cave/secret.png"} {
 			util_test.WriteRawFile(dir, file, "content")
@@ -43,7 +44,7 @@ var _ = Describe("CharacterServiceHandler", func() {
 		store := assets.NewStore(os.DirFS(dir))
 		images = assets.NewManager(dir, store, nil, 1024)
 		handler = grpc.NewCharacterServiceHandler(
-			application.NewCharacterService(repositories.NewCharacterRepository(db)),
+			characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{}),
 			grpc.NewCampaignServiceHandler(camps, users.NewService(userRepo)),
 			store,
 			images,

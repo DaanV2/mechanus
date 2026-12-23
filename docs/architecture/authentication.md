@@ -214,7 +214,7 @@ Device (/devices/pair)              Server                          Admin (/devi
 
 ### Registration
 
-Pairing registers the device in the database (`models.Device`) under the stable ID it generated itself. `DeviceService.Bind` binds it to a target of the room; `DeviceService.Room` wraps the authored room store and merges these bindings into the room when it is read, adding the device as a `screen` device if the room file doesn't list it. The room file itself stays read only. A new binding applies the next time a scene instructs its devices. `DeviceService.List` shows the paired devices and, from the screen connections, which are connected; a device connected through a logged in user without being paired is listed as not paired.
+Pairing registers the device in the database (`models.Device`) under the stable ID it generated itself. `DeviceService.Bind` binds it to a target of the room; `devices.Service.Room` wraps the authored room store and merges these bindings into the room when it is read, adding the device as a `screen` device if the room file doesn't list it. The room file itself stays read only. A new binding applies the next time a scene instructs its devices. `DeviceService.List` shows the paired devices and, from the screen connections, which are connected; a device connected through a logged in user without being paired is listed as not paired.
 
 ## Token validation summary
 

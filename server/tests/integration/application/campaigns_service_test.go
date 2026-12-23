@@ -1,6 +1,7 @@
 package application_test
 
 import (
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
@@ -23,7 +24,7 @@ var _ = Describe("Campaign Service", func() {
 		db = util_test.CreateIntegrationDatabase(setupCtx)
 		repo = repositories.NewCampaignRepository(db)
 		userRepo = repositories.NewUserRepository(db)
-		service = campaigns.NewService(repo)
+		service = campaigns.NewService(repo, &appevents.CampaignEvents{})
 	})
 
 	Context("Get", func() {

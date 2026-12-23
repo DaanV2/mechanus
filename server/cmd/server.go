@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/initialization"
 	"github.com/DaanV2/mechanus/server/components"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
@@ -49,7 +49,7 @@ func init() {
 	// flags := serverCmd.Flags()
 	servers.ServerConfigSet.AddToSet(serverCmd.Flags())
 	persistence.DatabaseConfigSet.AddToSet(serverCmd.Flags())
-	application.InitializeConfig.AddToSet(serverCmd.Flags())
+	initialization.Config.AddToSet(serverCmd.Flags())
 	telemetry.OtelConfigSet.AddToSet(serverCmd.Flags())
 	cors.CorsConfig.AddToSet(serverCmd.Flags())
 	websocket.WebsocketConfigSet.AddToSet(serverCmd.Flags())
@@ -75,7 +75,7 @@ func ServerWorkload(cmd *cobra.Command, args []string) error {
 		log.Fatal("errors while performing initialization calls", "error", err)
 	}
 
-	application.InitializeServer(startCtx, cmpts.Users)
+	initialization.CheckServerSetup(startCtx, cmpts.Users)
 	spanStart.End()
 	server := cmpts.Server
 

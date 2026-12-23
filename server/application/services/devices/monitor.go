@@ -1,4 +1,4 @@
-package application
+package devices
 
 import (
 	"cmp"
@@ -8,17 +8,23 @@ import (
 	"sync"
 	"time"
 
+	"github.com/DaanV2/mechanus/server/application/observability"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/telemetry/semconv"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/trace"
 )
 
-// DeviceChecker is optionally implemented by an [OutputDriver] that can tell whether a device is
+var tracer = otel.Tracer("github.com/DaanV2/mechanus/server/application/services/devices")
+
+// Checker is optionally implemented by an [appscenes.OutputDriver] that can tell whether a device is
 // reachable: the broker or bridge connection is up, the light reports reachable, the speaker is
 // available, ... The answer is authoritative for the device's status. Without it the status follows
 // the outcome of the last instruction.
-type DeviceChecker interface {
+type Checker interface {
 	// CheckDevice returns why the device cannot be reached, nil when it can. It is called when the status
 	// is read, so it should be cheap, and it must honour ctx.
 	CheckDevice(ctx context.Context, device *devices.Device) error
@@ -29,9 +35,9 @@ type applyResult struct {
 	err error
 }
 
-// DeviceMonitor tracks the health / connection status of every device in the room. Drivers are
-// registered through [DeviceMonitor.Track], which also limits how long a single instruction can take.
-type DeviceMonitor struct {
+// Monitor tracks the health / connection status of every device in the room. Drivers are
+// registered through [Monitor.Track], which also limits how long a single instruction can take.
+type Monitor struct {
 	rooms   appscenes.RoomConfigStore
 	timeout time.Duration
 
@@ -40,10 +46,10 @@ type DeviceMonitor struct {
 	results map[string]applyResult
 }
 
-// NewDeviceMonitor creates a monitor for the devices in the room. Every instruction gets at most
+// NewMonitor creates a monitor for the devices in the room. Every instruction gets at most
 // timeout to complete, 0 means no limit.
-func NewDeviceMonitor(rooms appscenes.RoomConfigStore, timeout time.Duration) *DeviceMonitor {
-	return &DeviceMonitor{
+func NewMonitor(rooms appscenes.RoomConfigStore, timeout time.Duration) *Monitor {
+	return &Monitor{
 		rooms:   rooms,
 		timeout: timeout,
 		drivers: map[string]appscenes.OutputDriver{},
@@ -51,8 +57,8 @@ func NewDeviceMonitor(rooms appscenes.RoomConfigStore, timeout time.Duration) *D
 	}
 }
 
-// Track registers a driver and returns it wrapped, pass the result to [NewSceneService].
-func (m *DeviceMonitor) Track(driver appscenes.OutputDriver) appscenes.OutputDriver {
+// Track registers a driver and returns it wrapped, pass the result to [appscenes.NewDispatcher].
+func (m *Monitor) Track(driver appscenes.OutputDriver) appscenes.OutputDriver {
 	m.lock.Lock()
 	defer m.lock.Unlock()
 
@@ -62,8 +68,8 @@ func (m *DeviceMonitor) Track(driver appscenes.OutputDriver) appscenes.OutputDri
 }
 
 // Statuses returns the status of every device in the room with the targets it is bound to, sorted by device ID. A device whose
-// integration has no driver (not configured) is offline with [ErrNoDriver] as the reason.
-func (m *DeviceMonitor) Statuses(ctx context.Context) ([]devices.Status, error) {
+// integration has no driver (not configured) is offline with [appscenes.ErrNoDriver] as the reason.
+func (m *Monitor) Statuses(ctx context.Context) ([]devices.Status, error) {
 	room, err := m.rooms.CurrentRoom(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("loading room: %w", err)
@@ -89,7 +95,7 @@ func (m *DeviceMonitor) Statuses(ctx context.Context) ([]devices.Status, error) 
 	return result, nil
 }
 
-func (m *DeviceMonitor) status(ctx context.Context, device *devices.Device) devices.Status {
+func (m *Monitor) status(ctx context.Context, device *devices.Device) devices.Status {
 	m.lock.Lock()
 	driver, hasDriver := m.drivers[device.Integration]
 	last, applied := m.results[device.ID]
@@ -119,7 +125,7 @@ func (m *DeviceMonitor) status(ctx context.Context, device *devices.Device) devi
 		return status
 	}
 
-	checker, ok := driver.(DeviceChecker)
+	checker, ok := driver.(Checker)
 	if !ok {
 		return status
 	}
@@ -137,14 +143,14 @@ func (m *DeviceMonitor) status(ctx context.Context, device *devices.Device) devi
 	return status
 }
 
-func (m *DeviceMonitor) record(deviceID string, err error) {
+func (m *Monitor) record(deviceID string, err error) {
 	m.lock.Lock()
 	defer m.lock.Unlock()
 
 	m.results[deviceID] = applyResult{at: time.Now(), err: err}
 }
 
-func (m *DeviceMonitor) withTimeout(ctx context.Context) (context.Context, context.CancelFunc) {
+func (m *Monitor) withTimeout(ctx context.Context) (context.Context, context.CancelFunc) {
 	if m.timeout <= 0 {
 		return ctx, func() {}
 	}
@@ -156,19 +162,19 @@ func (m *DeviceMonitor) withTimeout(ctx context.Context) (context.Context, conte
 type trackedDriver struct {
 	appscenes.OutputDriver
 
-	monitor *DeviceMonitor
+	monitor *Monitor
 }
 
-// Apply implements [OutputDriver].
+// Apply implements [appscenes.OutputDriver].
 func (t *trackedDriver) Apply(ctx context.Context, scene scenes.Ref, target string, device *devices.Device, instruction scenes.Instruction) error {
-	ctx, span := startSpan(ctx, "devices.Apply",
-		attrDeviceID.String(device.ID),
-		attrDeviceKind.String(string(instruction.Kind())),
-		attrDeviceIntegration.String(device.Integration),
-		attrSceneID.String(scene.SceneID),
-		attrVariantID.String(scene.VariantID),
-		attrSceneTarget.String(target),
-	)
+	ctx, span := tracer.Start(ctx, "devices.Apply", trace.WithAttributes(
+		semconv.DeviceID.String(device.ID),
+		semconv.DeviceKind.String(string(instruction.Kind())),
+		semconv.DeviceIntegration.String(device.Integration),
+		semconv.SceneID.String(scene.SceneID),
+		semconv.VariantID.String(scene.VariantID),
+		semconv.SceneTarget.String(target),
+	))
 	defer span.End()
 
 	applyCtx, cancel := t.monitor.withTimeout(ctx)
@@ -176,7 +182,7 @@ func (t *trackedDriver) Apply(ctx context.Context, scene scenes.Ref, target stri
 
 	started := time.Now()
 	err := t.OutputDriver.Apply(applyCtx, scene, target, device, instruction)
-	recordInstruction(ctx, operationApply, instruction.Kind(), device.Integration, started, err)
+	observability.RecordInstruction(ctx, observability.OperationApply, instruction.Kind(), device.Integration, started, err)
 	t.monitor.record(device.ID, err)
 	if err != nil {
 		xtrace.Fail(span, err)

@@ -5,6 +5,7 @@ import (
 	"sync"
 	"time"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -16,11 +17,11 @@ import (
 // recordingLive keeps the live changes it was told about.
 type recordingLive struct {
 	lock    sync.Mutex
-	changes []appscenes.LiveChange
+	changes []appevents.LiveChange
 	ended   bool // Whether a change came with a context that had ended
 }
 
-func (r *recordingLive) Changed(ctx context.Context, change appscenes.LiveChange) {
+func (r *recordingLive) Changed(ctx context.Context, change appevents.LiveChange) {
 	r.lock.Lock()
 	defer r.lock.Unlock()
 
@@ -28,14 +29,14 @@ func (r *recordingLive) Changed(ctx context.Context, change appscenes.LiveChange
 	r.ended = r.ended || ctx.Err() != nil
 }
 
-func (r *recordingLive) all() []appscenes.LiveChange {
+func (r *recordingLive) all() []appevents.LiveChange {
 	r.lock.Lock()
 	defer r.lock.Unlock()
 
-	return append([]appscenes.LiveChange{}, r.changes...)
+	return append([]appevents.LiveChange{}, r.changes...)
 }
 
-var _ = Describe("SceneService.OnLiveChange", func() {
+var _ = Describe("SceneEvents.AfterLiveChange", func() {
 	lightsOut := scenes.LightAdjustment{Target: "ambient", Brightness: new(0.05)}
 
 	var (
@@ -72,7 +73,8 @@ var _ = Describe("SceneService.OnLiveChange", func() {
 		}
 		data = &campaignData{entries: []scenes.JournalEntry{{ID: "map", Title: "Map"}}, ruler: scenes.NewRuler("", 5)}
 		screen = &flakyDriver{integration: devices.IntegrationScreen, blocked: map[string]chan struct{}{}}
-		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, nil, appscenes.NewComposer(data, data, data),
+		bus := appevents.NewEventBus()
+		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, sessions(&stateStore{}), bus.Scenes, nil, appscenes.NewComposer(data, data, data),
 			appscenes.NewDispatcher(staticRoom{room}, []appscenes.BattleMapDriver{&recordingBattleMaps{}}, screen))
 		play(ctx, svc, campaign)
 		_, err := svc.Activate(ctx, "cave", "")
@@ -82,7 +84,7 @@ var _ = Describe("SceneService.OnLiveChange", func() {
 		Expect(err).ToNot(HaveOccurred())
 
 		recorder = &recordingLive{}
-		svc.OnLiveChange(recorder.Changed)
+		bus.Scenes.AfterLiveChange.Register(recorder.Changed)
 	})
 
 	played := func(change func(context.Context) (appscenes.Change, error)) func(context.Context) error {
@@ -90,99 +92,99 @@ var _ = Describe("SceneService.OnLiveChange", func() {
 	}
 
 	DescribeTable("tells once about a change of the scene",
-		func(ctx SpecContext, expected appscenes.LiveChange, change func(context.Context) error) {
+		func(ctx SpecContext, expected appevents.LiveChange, change func(context.Context) error) {
 			Expect(change(ctx)).To(Succeed())
 
-			Expect(recorder.all()).To(Equal([]appscenes.LiveChange{expected}))
+			Expect(recorder.all()).To(Equal([]appevents.LiveChange{expected}))
 		},
-		Entry("another scene", appscenes.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
+		Entry("another scene", appevents.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
 			return svc.Activate(ctx, "road", "")
 		})),
-		Entry("another variant", appscenes.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
+		Entry("another variant", appevents.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
 			return svc.SetVariant(ctx, "night")
 		})),
-		Entry("a reset", appscenes.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
+		Entry("a reset", appevents.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
 			return svc.Reset(ctx, "cave")
 		})),
-		Entry("overrides", appscenes.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
+		Entry("overrides", appevents.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
 			return svc.Adjust(ctx, scenes.Instructions{})
 		})),
-		Entry("an adjustment", appscenes.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
+		Entry("an adjustment", appevents.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
 			return svc.ApplyAdjustment(ctx, lightsOut)
 		})),
-		Entry("a cleared adjustment", appscenes.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
+		Entry("a cleared adjustment", appevents.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
 			return svc.ClearAdjustment(ctx, devices.KindLight, lightsOut.Target)
 		})),
-		Entry("a hidden entity", appscenes.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
+		Entry("a hidden entity", appevents.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
 			return svc.SetEntityHidden(ctx, "hero", true)
 		})),
-		Entry("a character", appscenes.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
+		Entry("a character", appevents.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
 			return svc.SetEntityCharacter(ctx, "scout", "robin", "alice")
 		})),
-		Entry("controllers", appscenes.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
+		Entry("controllers", appevents.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
 			return svc.SetEntityControllers(ctx, "hero", []string{"alice"})
 		})),
-		Entry("the touch lock", appscenes.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
+		Entry("the touch lock", appevents.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
 			return svc.SetTouchLock(ctx, true)
 		})),
-		Entry("the movement lock", appscenes.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
+		Entry("the movement lock", appevents.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
 			return svc.SetMovementLock(ctx, true)
 		})),
-		Entry("a spawned entity", appscenes.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
+		Entry("a spawned entity", appevents.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
 			return svc.SpawnEntity(ctx, &scenes.Entity{ID: "goblin", Kind: scenes.EntityEnemy}, nil)
 		})),
-		Entry("a placed character", appscenes.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
+		Entry("a placed character", appevents.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
 			return svc.PlaceCharacter(ctx, "marian", "alice", "Marian", vectors.Vector2D{X: 1})
 		})),
-		Entry("a removed entity", appscenes.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
+		Entry("a removed entity", appevents.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
 			return svc.RemoveEntity(ctx, "troll")
 		})),
-		Entry("a layer group", appscenes.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
+		Entry("a layer group", appevents.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
 			return svc.SetLayerGroup(ctx, "roofs", false)
 		})),
-		Entry("a handout", appscenes.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
+		Entry("a handout", appevents.LiveChange{CampaignID: campaign}, played(func(ctx context.Context) (appscenes.Change, error) {
 			return svc.ShowHandout(ctx, "map")
 		})),
-		Entry("a campaign without a scene", appscenes.LiveChange{CampaignID: "new"}, played(func(ctx context.Context) (appscenes.Change, error) {
+		Entry("a campaign without a scene", appevents.LiveChange{CampaignID: "new"}, played(func(ctx context.Context) (appscenes.Change, error) {
 			return svc.SwitchCampaign(ctx, "new")
 		})),
-		Entry("the campaign deleted", appscenes.LiveChange{}, func(ctx context.Context) error {
+		Entry("the campaign deleted", appevents.LiveChange{}, func(ctx context.Context) error {
 			svc.CampaignDeleted(ctx, campaign)
 
 			return nil
 		}),
-		Entry("a journal the info boards show differently", appscenes.LiveChange{CampaignID: campaign}, func(ctx context.Context) error {
+		Entry("a journal the info boards show differently", appevents.LiveChange{CampaignID: campaign}, func(ctx context.Context) error {
 			data.entries = append(data.entries, scenes.JournalEntry{ID: "letter", Title: "Letter"})
 			svc.Refresh(ctx, campaign)
 
 			return nil
 		}),
-		Entry("a character's new token", appscenes.LiveChange{CampaignID: campaign}, func(ctx context.Context) error {
+		Entry("a character's new token", appevents.LiveChange{CampaignID: campaign}, func(ctx context.Context) error {
 			data.looks = []scenes.Look{{Name: "normal", Asset: "robin.png"}}
 			svc.CharacterTokenChanged(ctx, "robin")
 
 			return nil
 		}),
 		// Only the battle map
-		Entry("a token", appscenes.LiveChange{CampaignID: campaign, BattleMapOnly: true}, played(func(ctx context.Context) (appscenes.Change, error) {
+		Entry("a token", appevents.LiveChange{CampaignID: campaign, BattleMapOnly: true}, played(func(ctx context.Context) (appscenes.Change, error) {
 			return svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 2})
 		})),
-		Entry("a token that wasn't moved before", appscenes.LiveChange{CampaignID: campaign, BattleMapOnly: true}, played(func(ctx context.Context) (appscenes.Change, error) {
+		Entry("a token that wasn't moved before", appevents.LiveChange{CampaignID: campaign, BattleMapOnly: true}, played(func(ctx context.Context) (appscenes.Change, error) {
 			return svc.MoveEntityOn(ctx, "tv", "scout", vectors.Vector2D{X: 2})
 		})),
-		Entry("a hidden token, which no screen shows", appscenes.LiveChange{CampaignID: campaign, BattleMapOnly: true}, played(func(ctx context.Context) (appscenes.Change, error) {
+		Entry("a hidden token, which no screen shows", appevents.LiveChange{CampaignID: campaign, BattleMapOnly: true}, played(func(ctx context.Context) (appscenes.Change, error) {
 			return svc.MoveEntity(ctx, "troll", vectors.Vector2D{X: 2})
 		})),
-		Entry("a camera", appscenes.LiveChange{CampaignID: campaign, BattleMapOnly: true}, played(func(ctx context.Context) (appscenes.Change, error) {
+		Entry("a camera", appevents.LiveChange{CampaignID: campaign, BattleMapOnly: true}, played(func(ctx context.Context) (appscenes.Change, error) {
 			return svc.SetCamera(ctx, "tv", scenes.Camera{Zoom: 2})
 		})),
-		Entry("fog", appscenes.LiveChange{CampaignID: campaign, BattleMapOnly: true}, played(func(ctx context.Context) (appscenes.Change, error) {
+		Entry("fog", appevents.LiveChange{CampaignID: campaign, BattleMapOnly: true}, played(func(ctx context.Context) (appscenes.Change, error) {
 			return svc.SetFogEnabled(ctx, "tv", true)
 		})),
-		Entry("a shape in the fog", appscenes.LiveChange{CampaignID: campaign, BattleMapOnly: true}, played(func(ctx context.Context) (appscenes.Change, error) {
+		Entry("a shape in the fog", appevents.LiveChange{CampaignID: campaign, BattleMapOnly: true}, played(func(ctx context.Context) (appscenes.Change, error) {
 			return svc.AddFogShape(ctx, "tv", scenes.FogShape{Reveal: true, Points: []vectors.Vector2D{{}, {X: 1}, {Y: 1}}})
 		})),
-		Entry("fog reset", appscenes.LiveChange{CampaignID: campaign, BattleMapOnly: true}, played(func(ctx context.Context) (appscenes.Change, error) {
+		Entry("fog reset", appevents.LiveChange{CampaignID: campaign, BattleMapOnly: true}, played(func(ctx context.Context) (appscenes.Change, error) {
 			return svc.ResetFog(ctx, "tv")
 		})),
 	)

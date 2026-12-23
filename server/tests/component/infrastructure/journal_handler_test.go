@@ -9,6 +9,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/application/services/journals"
 	"github.com/DaanV2/mechanus/server/application/services/users"
@@ -34,13 +35,13 @@ var _ = Describe("JournalServiceHandler", func() {
 	BeforeEach(func(ctx SpecContext) {
 		db := util_test.CreateDatabase(ctx)
 		userRepo := repositories.NewUserRepository(db)
-		campaigns := campaigns.NewService(repositories.NewCampaignRepository(db))
+		campaigns := campaigns.NewService(repositories.NewCampaignRepository(db), &appevents.CampaignEvents{})
 		files = fstest.MapFS{
 			"shared/map.png":   {Data: []byte("image")},
 			"shared/video.mp4": {Data: []byte("video")},
 		}
 		handler = grpc.NewJournalServiceHandler(
-			journals.NewService(repositories.NewJournalRepository(db), repositories.NewUserRepository(db)),
+			journals.NewService(repositories.NewJournalRepository(db), repositories.NewUserRepository(db), &appevents.JournalEvents{}),
 			grpc.NewCampaignServiceHandler(campaigns, users.NewService(userRepo)),
 			assets.NewStore(files),
 		)

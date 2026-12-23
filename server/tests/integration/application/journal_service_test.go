@@ -3,6 +3,7 @@ package application_test
 import (
 	"time"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/application/services/journals"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
@@ -21,8 +22,8 @@ var _ = Describe("Journal Service", func() {
 
 	BeforeEach(func(setupCtx SpecContext) {
 		db := util_test.CreateIntegrationDatabase(setupCtx)
-		service = journals.NewService(repositories.NewJournalRepository(db), repositories.NewUserRepository(db))
-		camps = campaigns.NewService(repositories.NewCampaignRepository(db))
+		service = journals.NewService(repositories.NewJournalRepository(db), repositories.NewUserRepository(db), &appevents.JournalEvents{})
+		camps = campaigns.NewService(repositories.NewCampaignRepository(db), &appevents.CampaignEvents{})
 	})
 
 	// The time is given, as two entries made right after each other can get the same one

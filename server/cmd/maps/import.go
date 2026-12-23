@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/mapimport"
 	"github.com/DaanV2/mechanus/server/components"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/spf13/cobra"
@@ -73,7 +73,7 @@ func importCmdWorkload(cmd *cobra.Command, args []string) error {
 	case errors.Is(err, scenes.ErrBattleMapExists):
 		return fmt.Errorf("%w\nUse --%s to overwrite, or --%s to empty the folder of the scene first",
 			err, forceFlag, cleanAllFlag)
-	case errors.Is(err, application.ErrImportSceneID):
+	case errors.Is(err, mapimport.ErrImportSceneID):
 		return fmt.Errorf("set a scene id with --%s: %w", sceneFlag, err)
 	case err != nil:
 		return err
@@ -95,8 +95,8 @@ func importCmdWorkload(cmd *cobra.Command, args []string) error {
 }
 
 // importRequest reads what to import from the flags.
-func importRequest(cmd *cobra.Command, file string) (application.MapImport, error) {
-	request := application.MapImport{File: file, Mode: scenes.KeepExisting}
+func importRequest(cmd *cobra.Command, file string) (mapimport.MapImport, error) {
+	request := mapimport.MapImport{File: file, Mode: scenes.KeepExisting}
 	flags := cmd.Flags()
 
 	for flag, value := range map[string]*string{sceneFlag: &request.SceneID, nameFlag: &request.Name} {
@@ -124,7 +124,7 @@ func importRequest(cmd *cobra.Command, file string) (application.MapImport, erro
 }
 
 // report tells what was written, what was lost, and how to use the map.
-func report(result *application.ImportedMap) string {
+func report(result *mapimport.ImportedMap) string {
 	b := &strings.Builder{}
 	list := func(title string, items []string) {
 		if len(items) == 0 {

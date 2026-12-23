@@ -1,4 +1,4 @@
-package application
+package authoring
 
 import (
 	"context"
@@ -6,8 +6,13 @@ import (
 
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/telemetry/semconv"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/trace"
 )
+
+var tracer = otel.Tracer("github.com/DaanV2/mechanus/server/application/services/authoring")
 
 // ConfigAuthor reads scene and room configuration for editing and writes it back. A revision identifies the content
 // that was read: writing with another one fails with [scenes.ErrConfigChanged], writing with an empty one creates.
@@ -18,30 +23,30 @@ type ConfigAuthor interface {
 	WriteRoomConfig(ctx context.Context, room *devices.Room, revision string) (string, error)
 }
 
-// AuthoringService creates and edits the authored scenes and room.
-type AuthoringService struct {
+// Service creates and edits the authored scenes and room.
+type Service struct {
 	configs ConfigAuthor
 }
 
-// NewAuthoringService creates a new AuthoringService.
-func NewAuthoringService(configs ConfigAuthor) *AuthoringService {
-	return &AuthoringService{configs: configs}
+// NewService creates a new Service.
+func NewService(configs ConfigAuthor) *Service {
+	return &Service{configs: configs}
 }
 
 // Scene returns the configuration of a scene and its revision.
-func (s *AuthoringService) Scene(ctx context.Context, sceneID string) (*scenes.Config, string, error) {
+func (s *Service) Scene(ctx context.Context, sceneID string) (*scenes.Config, string, error) {
 	return s.configs.ReadSceneConfig(ctx, sceneID)
 }
 
 // Room returns the authored room, without the paired devices, and its revision.
-func (s *AuthoringService) Room(ctx context.Context) (*devices.Room, string, error) {
+func (s *Service) Room(ctx context.Context) (*devices.Room, string, error) {
 	return s.configs.ReadRoomConfig(ctx)
 }
 
 // SaveScene validates the configuration and writes it to its file, returning the new revision. The active scene keeps
 // what it was activated with.
-func (s *AuthoringService) SaveScene(ctx context.Context, cfg *scenes.Config, revision string) (string, error) {
-	ctx, span := startSpan(ctx, "authoring.SaveScene", attrSceneID.String(cfg.ID))
+func (s *Service) SaveScene(ctx context.Context, cfg *scenes.Config, revision string) (string, error) {
+	ctx, span := tracer.Start(ctx, "authoring.SaveScene", trace.WithAttributes(semconv.SceneID.String(cfg.ID)))
 	defer span.End()
 
 	if err := cfg.Validate(); err != nil {
@@ -58,8 +63,8 @@ func (s *AuthoringService) SaveScene(ctx context.Context, cfg *scenes.Config, re
 }
 
 // SaveRoom validates the room and writes it to its file, returning the new revision.
-func (s *AuthoringService) SaveRoom(ctx context.Context, room *devices.Room, revision string) (string, error) {
-	ctx, span := startSpan(ctx, "authoring.SaveRoom")
+func (s *Service) SaveRoom(ctx context.Context, room *devices.Room, revision string) (string, error) {
+	ctx, span := tracer.Start(ctx, "authoring.SaveRoom")
 	defer span.End()
 
 	if err := room.Validate(); err != nil {

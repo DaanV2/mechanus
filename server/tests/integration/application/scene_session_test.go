@@ -3,6 +3,7 @@ package application_test
 import (
 	"context"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -44,7 +45,7 @@ var _ = Describe("Restarting the server", func() {
 			states, err := scenestore.NewDBStateStore(db)
 			Expect(err).ToNot(HaveOccurred())
 			screen := &instructionRecorder{}
-			service := appscenes.NewSceneService(configs, states, nil, appscenes.NewComposer(nil, nil, nil),
+			service := appscenes.NewSceneService(configs, states, util_test.Sessions(states), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
 				appscenes.NewDispatcher(configs, nil, screen))
 			Expect(service.AfterInitialize(ctx)).To(Succeed())
 

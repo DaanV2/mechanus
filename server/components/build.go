@@ -5,10 +5,14 @@ import (
 	gohttp "net/http"
 
 	"connectrpc.com/connect"
-	"github.com/DaanV2/mechanus/server/application"
+	appevents "github.com/DaanV2/mechanus/server/application/events"
+	"github.com/DaanV2/mechanus/server/application/services/authoring"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	"github.com/DaanV2/mechanus/server/application/services/characters"
+	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
+	"github.com/DaanV2/mechanus/server/application/services/invites"
 	"github.com/DaanV2/mechanus/server/application/services/journals"
-	"github.com/DaanV2/mechanus/server/application/services/scenes"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/application/services/updates"
 	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/screens"
@@ -71,13 +75,14 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	}
 	jwtService := authentication.NewJWTService(jtiService, keyManager).WithOptions(authCfg.JWT)
 	keyManager.WithRotation(authCfg.KeyRotation, jwtService.MaxTokenLifetime())
+	eventBus := appevents.NewEventBus()
 	userService := users.NewService(userRepo)
-	campaignService := campaigns.NewService(campaignRepo)
-	characterService := application.NewCharacterService(repositories.NewCharacterRepository(db))
-	journalService := journals.NewService(repositories.NewJournalRepository(db), userRepo)
-	inviteService := application.NewInviteService(repositories.NewInviteRepository(db), userService, campaignService, authCfg.InviteDuration)
+	campaignService := campaigns.NewService(campaignRepo, eventBus.Campaigns)
+	characterService := characters.NewService(repositories.NewCharacterRepository(db), eventBus.Characters)
+	journalService := journals.NewService(repositories.NewJournalRepository(db), userRepo, eventBus.Journals)
+	inviteService := invites.NewService(repositories.NewInviteRepository(db), userService, campaignService, authCfg.InviteDuration)
 	screenManager := screens.NewScreenManager()
-	deviceService := application.NewDeviceService(repositories.NewDeviceRepository(db), jwtService, jtiService, screenManager)
+	deviceService := appdevices.NewService(repositories.NewDeviceRepository(db), jwtService, jtiService, screenManager)
 
 	// Scenes: configuration from files, state in the database, devices instructed through drivers
 	assetStore, err := assets.NewAppStore()
@@ -98,29 +103,16 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	}
 	screenDriver := screen.NewDriver(screenManager, assetStore)
 	rooms := deviceService.Room(sceneConfigs)
-	dispatcher, deviceMonitor, onSceneChange, err := createDispatcher(lfManager, rooms, screenDriver)
+	dispatcher, deviceMonitor, err := createDispatcher(lfManager, eventBus.Scenes, rooms, screenDriver)
 	if err != nil {
 		return nil, err
 	}
-	sceneService := scenes.NewSceneService(sceneConfigs, sceneStates, assetStore,
-		scenes.NewComposer(journalService, campaignService, characterService), dispatcher)
-	for _, f := range onSceneChange {
-		sceneService.OnSceneChange(f)
-	}
+	sessionHandler := appscenes.NewSessionHandler(sceneStates, eventBus.Sessions)
+	sceneService := appscenes.NewSceneService(sceneConfigs, sceneStates, sessionHandler, eventBus.Scenes, assetStore,
+		appscenes.NewComposer(journalService, campaignService, characterService), dispatcher)
 	screenManager.SetController(screen.NewController(sceneService, rooms))
-	// The open pages follow the scene and the journals. Before the devices below: a change waits for those, and the pages
-	// shouldn't
 	updateService := updates.NewService(updates.DefaultInterval)
-	sceneService.OnLiveChange(updateService.SceneChanged)
-	journalService.OnChange(updateService.JournalChanged)
-	journalService.OnNotesChange(updateService.JournalChanged)
-	campaignService.OnMembersChange(updateService.JournalReadersChanged)
-	campaignService.OnDelete(updateService.JournalReadersChanged)
-	// The devices follow what the scene shows of the campaign
-	campaignService.OnDelete(sceneService.CampaignDeleted)
-	campaignService.OnUpdate(sceneService.Refresh)
-	journalService.OnChange(sceneService.Refresh)
-	characterService.OnTokenChange(sceneService.CharacterTokenChanged)
+	ConnectEvents(eventBus, updateService, sceneService)
 
 	// Servers
 	identities := authentication.NewIdentityResolver(jwtService)
@@ -156,7 +148,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		Journal:   grpc.NewJournalServiceHandler(journalService, campaignHandler, assetStore),
 		Login:     grpc.NewLoginServiceHandler(userService, jwtService, jtiService),
 		Scene:     grpc.NewSceneServiceHandler(sceneService, deviceMonitor, sceneConfigs, characterService, userService, campaignService),
-		Authoring: grpc.NewAuthoringServiceHandler(application.NewAuthoringService(sceneConfigs), sceneService, screenDriver),
+		Authoring: grpc.NewAuthoringServiceHandler(authoring.NewService(sceneConfigs), sceneService, screenDriver),
 		User:      grpc.NewUserServiceHandler(userService, jtiService, grpc.UserServiceOptions{SignupEnabled: authCfg.SignupEnabled}),
 		Invite:    grpc.NewInviteServiceHandler(inviteService),
 		Device:    grpc.NewDeviceServiceHandler(identities, deviceService),
@@ -175,7 +167,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		Components: lfManager,
 	}
 	// sceneService before screenManager: the active scene is saved while screens are still connected
-	lfManager.Add(updateService, sceneService, deviceService, screenManager, keyManager, jwtService, db, otelmanager, server.Server)
+	lfManager.Add(updateService, sceneService, deviceService, screenManager, keyManager, jwtService, db, otelmanager, server.Server, eventBus)
 
 	return server, nil
 }

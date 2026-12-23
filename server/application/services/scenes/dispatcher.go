@@ -6,8 +6,10 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/DaanV2/mechanus/server/application/observability"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/telemetry/semconv"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 	"go.opentelemetry.io/otel/trace"
 )
@@ -66,7 +68,7 @@ func (d *Dispatcher) Instruct(ctx context.Context, room *devices.Room, scene sce
 
 	// Ended by the delivery, so it includes the wait for earlier work of the devices
 	ctx, span := startSpan(context.WithoutCancel(ctx), "scenes.Dispatch",
-		attrSceneID.String(scene.SceneID), attrVariantID.String(scene.VariantID), attrDeviceCount.Int(len(queues)))
+		semconv.SceneID.String(scene.SceneID), semconv.VariantID.String(scene.VariantID), semconv.DeviceCount.Int(len(queues)))
 	delivery := newDelivery(len(queues), span)
 	for i, queue := range queues {
 		d.work.add(queue.device.ID, func() { delivery.report(i, d.applyQueue(ctx, scene, queue)) })
@@ -83,12 +85,12 @@ func (d *Dispatcher) Wait(ctx context.Context) error {
 func (d *Dispatcher) applyQueue(ctx context.Context, scene scenes.Ref, queue deviceQueue) error {
 	driver, ok := d.drivers[queue.device.Integration]
 	if !ok {
-		// Instructions of a driver are logged by the DeviceMonitor, without one nobody else does
+		// Instructions of a driver are logged by the device monitor, without one nobody else does
 		SceneLogger.From(ctx, "deviceId", queue.device.ID, "integration", queue.device.Integration, "sceneId", scene.SceneID).
 			Warn("could not instruct device", "error", ErrNoDriver)
 		// Never sent, so these are failures without a duration
 		for _, ti := range queue.instructions {
-			instructionFailures.Add(ctx, 1, deviceAttributes(operationApply, ti.Instruction.Kind(), queue.device.Integration))
+			observability.RecordUnsent(ctx, observability.OperationApply, ti.Instruction.Kind(), queue.device.Integration)
 		}
 
 		return fmt.Errorf("device %q (%s): %w", queue.device.ID, queue.device.Integration, ErrNoDriver)
@@ -165,14 +167,14 @@ type battleMapUpdate func(ctx context.Context, driver BattleMapDriver, device *d
 // be told fails its own span, not the one of the change.
 func updateDevice(ctx context.Context, driver BattleMapDriver, device *devices.Device, update battleMapUpdate) error {
 	ctx, span := startSpan(ctx, "devices.Update",
-		attrDeviceID.String(device.ID),
-		attrDeviceIntegration.String(device.Integration),
+		semconv.DeviceID.String(device.ID),
+		semconv.DeviceIntegration.String(device.Integration),
 	)
 	defer span.End()
 
 	started := time.Now()
 	err := update(ctx, driver, device)
-	recordInstruction(ctx, operationUpdate, device.Kind, device.Integration, started, err)
+	observability.RecordInstruction(ctx, observability.OperationUpdate, device.Kind, device.Integration, started, err)
 	xtrace.Fail(span, err)
 
 	return err

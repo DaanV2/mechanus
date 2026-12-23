@@ -9,7 +9,7 @@ import (
 	"strings"
 
 	"connectrpc.com/connect"
-	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/characters"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/resources"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -43,7 +43,7 @@ var (
 
 // CharacterServiceHandler implements the characters gRPC service.
 type CharacterServiceHandler struct {
-	characters *application.CharacterService
+	characters *characters.Service
 	// campaigns decides who can see a campaign
 	campaigns *CampaignServiceHandler
 	// assets checks the art of a token exists
@@ -59,8 +59,8 @@ type CharacterImageStore interface {
 }
 
 // NewCharacterServiceHandler creates a new CharacterServiceHandler.
-func NewCharacterServiceHandler(characters *application.CharacterService, campaigns *CampaignServiceHandler, assetReferences AssetReferences, images CharacterImageStore) *CharacterServiceHandler {
-	return &CharacterServiceHandler{characters: characters, campaigns: campaigns, assets: assetReferences, images: images}
+func NewCharacterServiceHandler(characterService *characters.Service, campaigns *CampaignServiceHandler, assetReferences AssetReferences, images CharacterImageStore) *CharacterServiceHandler {
+	return &CharacterServiceHandler{characters: characterService, campaigns: campaigns, assets: assetReferences, images: images}
 }
 
 // Create implements campaignsv1connect.CharacterServiceHandler.
@@ -126,13 +126,13 @@ func (h *CharacterServiceHandler) List(ctx context.Context, req *connect.Request
 
 // list returns the characters, the caller has done the checks.
 func (h *CharacterServiceHandler) list(ctx context.Context, jwt authentication.JWTContext, campaignID string) (*connect.Response[campaignsv1.ListCharactersResponse], error) {
-	characters, err := h.characters.List(ctx, campaignID)
+	found, err := h.characters.List(ctx, campaignID)
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("listing characters of campaign %q: %w", campaignID, err))
 	}
 
-	result := make([]*campaignsv1.Character, 0, len(characters))
-	for _, character := range characters {
+	result := make([]*campaignsv1.Character, 0, len(found))
+	for _, character := range found {
 		result = append(result, toCharacter(jwt, character))
 	}
 

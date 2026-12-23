@@ -3,6 +3,7 @@ package scenes_test
 import (
 	"context"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -18,7 +19,7 @@ func (l *recordingListener) SceneChanged(_ context.Context, t *scenes.Transition
 	l.transitions = append(l.transitions, t)
 }
 
-var _ = Describe("SceneService.OnSceneChange", func() {
+var _ = Describe("SceneEvents.AfterSceneChange", func() {
 	var (
 		svc      *appscenes.SceneService
 		listener *recordingListener
@@ -30,11 +31,12 @@ var _ = Describe("SceneService.OnSceneChange", func() {
 			"road":   {ID: "road"},
 		}
 		room := devices.NewRoom("room", "Living room")
-		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, nil, appscenes.NewComposer(nil, nil, nil),
+		bus := appevents.NewEventBus()
+		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, sessions(&stateStore{}), bus.Scenes, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, nil))
 		play(ctx, svc, campaign)
 		listener = &recordingListener{}
-		svc.OnSceneChange(listener.SceneChanged)
+		bus.Scenes.AfterSceneChange.Register(listener.SceneChanged)
 	})
 
 	It("is called for scene and variant switches", func(ctx SpecContext) {

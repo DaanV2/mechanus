@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"connectrpc.com/connect"
-	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/invites"
 	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
@@ -32,12 +32,12 @@ const (
 
 // InviteServiceHandler lets GMs and admins hand out invite links, and new players create their account with one.
 type InviteServiceHandler struct {
-	invites *application.InviteService
+	invites *invites.Service
 }
 
-func NewInviteServiceHandler(invites *application.InviteService) *InviteServiceHandler {
+func NewInviteServiceHandler(inviteService *invites.Service) *InviteServiceHandler {
 	return &InviteServiceHandler{
-		invites: invites,
+		invites: inviteService,
 	}
 }
 
@@ -82,13 +82,13 @@ func (h *InviteServiceHandler) List(ctx context.Context, _ *connect.Request[user
 
 // list returns the usable invites createdBy made, all of them when empty, the caller has done the checks.
 func (h *InviteServiceHandler) list(ctx context.Context, createdBy string) (*connect.Response[usersv1.ListInvitesResponse], error) {
-	invites, err := h.invites.ListUsable(ctx)
+	usable, err := h.invites.ListUsable(ctx)
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 
-	result := make([]*usersv1.Invite, 0, len(invites))
-	for _, invite := range invites {
+	result := make([]*usersv1.Invite, 0, len(usable))
+	for _, invite := range usable {
 		if createdBy == "" || invite.CreatedBy == createdBy {
 			result = append(result, toInvite(invite))
 		}
@@ -107,8 +107,8 @@ func (h *InviteServiceHandler) Revoke(ctx context.Context, req *connect.Request[
 	// Someone else's invite answers like one that doesn't exist
 	if createdBy := visibleInvites(jwt); createdBy != "" {
 		invite, err := h.invites.Lookup(ctx, req.Msg.GetId())
-		if errors.Is(err, application.ErrInviteInvalid) || (err == nil && invite.CreatedBy != createdBy) {
-			return nil, connect.NewError(connect.CodeNotFound, application.ErrInviteInvalid)
+		if errors.Is(err, invites.ErrInviteInvalid) || (err == nil && invite.CreatedBy != createdBy) {
+			return nil, connect.NewError(connect.CodeNotFound, invites.ErrInviteInvalid)
 		}
 		if err != nil {
 			return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("retrieving invite: %w", err))
@@ -121,7 +121,7 @@ func (h *InviteServiceHandler) Revoke(ctx context.Context, req *connect.Request[
 // revoke ends the invite, the caller has done the checks.
 func (h *InviteServiceHandler) revoke(ctx context.Context, userID, id string) (*connect.Response[usersv1.RevokeInviteResponse], error) {
 	if err := h.invites.Revoke(ctx, id); err != nil {
-		if errors.Is(err, application.ErrInviteInvalid) {
+		if errors.Is(err, invites.ErrInviteInvalid) {
 			return nil, connect.NewError(connect.CodeNotFound, err)
 		}
 
@@ -146,7 +146,7 @@ func visibleInvites(jwt authentication.JWTContext) string {
 func (h *InviteServiceHandler) Check(ctx context.Context, req *connect.Request[usersv1.CheckInviteRequest]) (*connect.Response[usersv1.CheckInviteResponse], error) {
 	invite, err := h.invites.Get(ctx, req.Msg.GetId())
 	if err != nil {
-		if errors.Is(err, application.ErrInviteInvalid) {
+		if errors.Is(err, invites.ErrInviteInvalid) {
 			return connect.NewResponse(&usersv1.CheckInviteResponse{Valid: false}), nil
 		}
 
@@ -174,7 +174,7 @@ func (h *InviteServiceHandler) accept(ctx context.Context, inviteID, username, p
 	user, err := h.invites.Accept(ctx, inviteID, username, []byte(password))
 	if err != nil {
 		switch {
-		case errors.Is(err, application.ErrInviteInvalid):
+		case errors.Is(err, invites.ErrInviteInvalid):
 			return nil, connect.NewError(connect.CodeFailedPrecondition, err)
 		case errors.Is(err, users.ErrUserAlreadyExists):
 			return nil, connect.NewError(connect.CodeAlreadyExists, users.ErrUserAlreadyExists)

@@ -6,10 +6,11 @@ import (
 	"fmt"
 	"sync"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/infrastructure/events"
 	"github.com/DaanV2/mechanus/server/infrastructure/lifecycle"
+	"github.com/DaanV2/mechanus/server/infrastructure/telemetry/semconv"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	"go.opentelemetry.io/otel/trace"
@@ -28,8 +29,8 @@ var (
 
 var _ lifecycle.AfterInitialize = &SceneService{}
 
-// SceneService loads, switches and exits scenes. The [Composer] works out what the devices have to do for it, the
-// [Dispatcher] tells them.
+// SceneService loads, switches and exits scenes. The [SessionHandler] keeps which campaign is being played, the
+// [Composer] works out what the devices have to do for a scene, the [Dispatcher] tells them.
 //
 // Scenes are played by a campaign, see [SceneService.SwitchCampaign]: every campaign has its own state of a
 // scene. Configuration is only ever read. The active scene's state is saved when the scene is loaded and
@@ -39,27 +40,25 @@ type SceneService struct {
 	states  SceneStateStore
 	maps    BattleMapReader
 
+	sessions *SessionHandler // Only changed while holding the lock, so the campaign and the scene fit together
+
 	composer   *Composer
 	dispatcher *Dispatcher
-	events     sceneEvents
 
-	onLiveChange events.Hooks[LiveChange]
+	events      *appevents.SceneEvents
+	transitions sceneEvents
 
-	lock       sync.Mutex
-	campaignID string // The campaign being played, empty until one is selected
-	active     *scenes.Scene
-	sent       scenes.Instructions // What the devices were last told, with the live changes since. Empty without a scene
+	lock   sync.Mutex
+	active *scenes.Scene
+	sent   scenes.Instructions // What the devices were last told, with the live changes since. Empty without a scene
 }
 
 // NewSceneService creates a new SceneService. The map reader can be nil: the layer groups of maps are then not known.
-func NewSceneService(configs SceneConfigStore, states SceneStateStore, mapReader BattleMapReader, composer *Composer, dispatcher *Dispatcher) *SceneService {
-	return &SceneService{configs: configs, states: states, maps: mapReader, composer: composer, dispatcher: dispatcher}
-}
-
-// OnSceneChange registers a function called with the transition after the active scene or variant changed and the
-// devices were instructed, in the order of the changes. Register while wiring the application, before it serves requests.
-func (s *SceneService) OnSceneChange(f events.Hookfn[*scenes.Transition]) events.Subscription {
-	return s.events.hooks.Register(f)
+func NewSceneService(configs SceneConfigStore, states SceneStateStore, sessions *SessionHandler, events *appevents.SceneEvents, mapReader BattleMapReader, composer *Composer, dispatcher *Dispatcher) *SceneService {
+	return &SceneService{
+		configs: configs, states: states, sessions: sessions, maps: mapReader, composer: composer, dispatcher: dispatcher,
+		events: events, transitions: sceneEvents{hooks: &events.AfterSceneChange},
+	}
 }
 
 // Active returns the active scene and variant, zero when no scene is active.
@@ -80,11 +79,11 @@ func (s *SceneService) Active() scenes.Ref {
 // Activating the already active scene only switches variant (or does nothing for an empty variantID).
 func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) (Change, error) {
 	// Started before taking the lock, so waiting on another change shows up as well
-	ctx, span := startSpan(ctx, "scenes.Activate", attrSceneID.String(sceneID), attrVariantID.String(variantID))
+	ctx, span := startSpan(ctx, "scenes.Activate", semconv.SceneID.String(sceneID), semconv.VariantID.String(variantID))
 	defer span.End()
 
 	return s.tell(ctx, func() (*pending, error) {
-		if s.campaignID == "" {
+		if s.sessions.CurrentCampaign() == "" {
 			return nil, ErrNoCampaign
 		}
 		if s.active != nil && s.active.ID() == sceneID {
@@ -106,7 +105,7 @@ func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) 
 				return nil, err
 			}
 		}
-		staged, err := s.stage(ctx, s.campaignID, next)
+		staged, err := s.stage(ctx, s.sessions.CurrentCampaign(), next)
 		if err != nil {
 			return nil, err
 		}
@@ -120,7 +119,7 @@ func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) 
 			}
 
 			// Last: until then the scene being left is the one that is resumed after a restart
-			return s.saveSession(ctx, sceneID)
+			return s.sessions.saveScene(ctx, sceneID)
 		})
 		if err != nil {
 			return nil, err
@@ -133,7 +132,7 @@ func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) 
 
 // SetVariant switches the variant of the active scene (empty for the default).
 func (s *SceneService) SetVariant(ctx context.Context, variantID string) (Change, error) {
-	ctx, span := startSpan(ctx, "scenes.SetVariant", attrVariantID.String(variantID))
+	ctx, span := startSpan(ctx, "scenes.SetVariant", semconv.VariantID.String(variantID))
 	defer span.End()
 
 	return s.update(ctx, func(sc *scenes.Scene) error { return sc.SetVariant(variantID) })
@@ -162,7 +161,7 @@ func (s *SceneService) ApplyAdjustment(ctx context.Context, adjustment scenes.Ad
 
 // ClearAdjustment drops the live adjustment of one target of the active scene.
 func (s *SceneService) ClearAdjustment(ctx context.Context, kind devices.Kind, target string) (Change, error) {
-	ctx, span := startSpan(ctx, "scenes.ClearAdjustment", attrDeviceKind.String(string(kind)), attrSceneTarget.String(target))
+	ctx, span := startSpan(ctx, "scenes.ClearAdjustment", semconv.DeviceKind.String(string(kind)), semconv.SceneTarget.String(target))
 	defer span.End()
 
 	return s.update(ctx, func(sc *scenes.Scene) error { return sc.ClearAdjustment(kind, target) })
@@ -176,11 +175,11 @@ func (s *SceneService) ClearAdjustment(ctx context.Context, kind devices.Kind, t
 // activation. Another scene only has its saved state replaced, which its next activation picks up;
 // there is no transition then.
 func (s *SceneService) Reset(ctx context.Context, sceneID string) (Change, error) {
-	ctx, span := startSpan(ctx, "scenes.Reset", attrSceneID.String(sceneID))
+	ctx, span := startSpan(ctx, "scenes.Reset", semconv.SceneID.String(sceneID))
 	defer span.End()
 
 	return s.tell(ctx, func() (*pending, error) {
-		if s.campaignID == "" {
+		if s.sessions.CurrentCampaign() == "" {
 			return nil, ErrNoCampaign
 		}
 		cfg, err := s.config(ctx, sceneID)
@@ -196,7 +195,7 @@ func (s *SceneService) Reset(ctx context.Context, sceneID string) (Change, error
 		if s.active == nil || s.active.ID() != sceneID {
 			return &pending{}, s.save(ctx, next.State) // Not active: no devices to instruct
 		}
-		staged, err := s.stage(ctx, s.campaignID, next)
+		staged, err := s.stage(ctx, s.sessions.CurrentCampaign(), next)
 		if err != nil {
 			return nil, err
 		}
@@ -212,7 +211,7 @@ func (s *SceneService) Reset(ctx context.Context, sceneID string) (Change, error
 
 // SetEntityHidden hides an entity of the active scene from the screens, or reveals it.
 func (s *SceneService) SetEntityHidden(ctx context.Context, entityID string, hidden bool) (Change, error) {
-	ctx, span := startSpan(ctx, "scenes.SetEntityHidden", attrEntityID.String(entityID))
+	ctx, span := startSpan(ctx, "scenes.SetEntityHidden", semconv.EntityID.String(entityID))
 	defer span.End()
 
 	return s.update(ctx, func(sc *scenes.Scene) error { return sc.State.SetHidden(entityID, hidden) })
@@ -221,7 +220,7 @@ func (s *SceneService) SetEntityHidden(ctx context.Context, entityID string, hid
 // SetEntityCharacter links an entity of the active scene to a character, or unlinks it with an empty ID.
 // The caller has checked that the character exists.
 func (s *SceneService) SetEntityCharacter(ctx context.Context, entityID, characterID, ownerID string) (Change, error) {
-	ctx, span := startSpan(ctx, "scenes.SetEntityCharacter", attrEntityID.String(entityID))
+	ctx, span := startSpan(ctx, "scenes.SetEntityCharacter", semconv.EntityID.String(entityID))
 	defer span.End()
 
 	return s.update(ctx, func(sc *scenes.Scene) error { return sc.State.SetCharacter(entityID, characterID, ownerID) })
@@ -249,7 +248,7 @@ func (s *SceneService) SetTouchLock(ctx context.Context, locked bool) (Change, e
 
 // SetEntityControllers replaces the users who may move an entity of the active scene.
 func (s *SceneService) SetEntityControllers(ctx context.Context, entityID string, userIDs []string) (Change, error) {
-	ctx, span := startSpan(ctx, "scenes.SetEntityControllers", attrEntityID.String(entityID))
+	ctx, span := startSpan(ctx, "scenes.SetEntityControllers", semconv.EntityID.String(entityID))
 	defer span.End()
 
 	return s.update(ctx, func(sc *scenes.Scene) error { return sc.State.SetControllers(entityID, userIDs) })
@@ -270,7 +269,7 @@ func (s *SceneService) SetMovementLock(ctx context.Context, locked bool) (Change
 // SpawnEntity adds an entity to the active scene during play, at position when given. Without a
 // position, and not placed by the battle map, it isn't drawn on battle maps until it is moved.
 func (s *SceneService) SpawnEntity(ctx context.Context, entity *scenes.Entity, position *vectors.Vector2D) (Change, error) {
-	ctx, span := startSpan(ctx, "scenes.SpawnEntity", attrEntityID.String(entity.ID))
+	ctx, span := startSpan(ctx, "scenes.SpawnEntity", semconv.EntityID.String(entity.ID))
 	defer span.End()
 
 	// Checked first, so a refused spawn leaves no entity behind
@@ -295,7 +294,7 @@ func (s *SceneService) SpawnEntity(ctx context.Context, entity *scenes.Entity, p
 // PlaceCharacter adds a character to the active scene at position, with the character's token and controlled by
 // its player. [scenes.ErrCharacterPlaced] when it is in the scene already.
 func (s *SceneService) PlaceCharacter(ctx context.Context, characterID, ownerID, name string, position vectors.Vector2D) (Change, error) {
-	ctx, span := startSpan(ctx, "scenes.PlaceCharacter", attrEntityID.String(scenes.CharacterEntityID(characterID)))
+	ctx, span := startSpan(ctx, "scenes.PlaceCharacter", semconv.EntityID.String(scenes.CharacterEntityID(characterID)))
 	defer span.End()
 
 	// Checked first, so a refused placement leaves no entity behind
@@ -318,7 +317,7 @@ func (s *SceneService) PlaceCharacter(ctx context.Context, characterID, ownerID,
 
 // RemoveEntity removes an entity from the active scene (defeated, fled, ...).
 func (s *SceneService) RemoveEntity(ctx context.Context, entityID string) (Change, error) {
-	ctx, span := startSpan(ctx, "scenes.RemoveEntity", attrEntityID.String(entityID))
+	ctx, span := startSpan(ctx, "scenes.RemoveEntity", semconv.EntityID.String(entityID))
 	defer span.End()
 
 	return s.update(ctx, func(sc *scenes.Scene) error { return sc.State.Remove(entityID) })
@@ -329,7 +328,7 @@ func (s *SceneService) RemoveEntity(ctx context.Context, entityID string) (Chang
 // the state yet: then those screens are re-instructed once, as the battle map may not have drawn it.
 // A hidden entity is moved without telling any screen.
 func (s *SceneService) MoveEntity(ctx context.Context, entityID string, position vectors.Vector2D) (Change, error) {
-	ctx, span := startSpan(ctx, "scenes.MoveEntity", attrEntityID.String(entityID))
+	ctx, span := startSpan(ctx, "scenes.MoveEntity", semconv.EntityID.String(entityID))
 	defer span.End()
 
 	return s.tell(ctx, func() (*pending, error) {
@@ -343,7 +342,7 @@ func (s *SceneService) MoveEntity(ctx context.Context, entityID string, position
 
 // MoveEntityOn is [SceneService.MoveEntity] made on a screen device, [ErrNoBattleMap] when that shows none.
 func (s *SceneService) MoveEntityOn(ctx context.Context, deviceID, entityID string, position vectors.Vector2D) (Change, error) {
-	ctx, span := startSpan(ctx, "scenes.MoveEntity", attrDeviceID.String(deviceID), attrEntityID.String(entityID))
+	ctx, span := startSpan(ctx, "scenes.MoveEntity", semconv.DeviceID.String(deviceID), semconv.EntityID.String(entityID))
 	defer span.End()
 
 	return s.tell(ctx, func() (*pending, error) {
@@ -359,7 +358,7 @@ func (s *SceneService) MoveEntityOn(ctx context.Context, deviceID, entityID stri
 // MoveControlledEntity is [SceneService.MoveEntityOn] on behalf of a player: it is refused when the GM
 // locked movement or the user doesn't control the entity.
 func (s *SceneService) MoveControlledEntity(ctx context.Context, deviceID, userID, entityID string, position vectors.Vector2D) (Change, error) {
-	ctx, span := startSpan(ctx, "scenes.MoveEntity", attrDeviceID.String(deviceID), attrEntityID.String(entityID))
+	ctx, span := startSpan(ctx, "scenes.MoveEntity", semconv.DeviceID.String(deviceID), semconv.EntityID.String(entityID))
 	defer span.End()
 
 	return s.tell(ctx, func() (*pending, error) {
@@ -414,7 +413,7 @@ func (s *SceneService) moveEntity(ctx context.Context, room *devices.Room, entit
 // SetCamera moves the camera of the battle maps a screen device shows in the active scene. Every
 // device bound to the same targets follows. Returns [ErrNoBattleMap] when the device shows none.
 func (s *SceneService) SetCamera(ctx context.Context, deviceID string, camera scenes.Camera) (Change, error) {
-	ctx, span := startSpan(ctx, "scenes.SetCamera", attrDeviceID.String(deviceID))
+	ctx, span := startSpan(ctx, "scenes.SetCamera", semconv.DeviceID.String(deviceID))
 	defer span.End()
 
 	if err := camera.Validate(); err != nil {
@@ -531,7 +530,7 @@ func (s *SceneService) load(ctx context.Context, sceneID string) (*scenes.Scene,
 		return nil, err
 	}
 
-	return s.loadState(ctx, s.campaignID, cfg)
+	return s.loadState(ctx, s.sessions.CurrentCampaign(), cfg)
 }
 
 // loadState loads a configured scene the way the campaign left it.
@@ -583,7 +582,7 @@ func (s *SceneService) config(ctx context.Context, sceneID string) (*scenes.Conf
 
 // save stores the state of a scene of the current campaign.
 func (s *SceneService) save(ctx context.Context, state *scenes.State) error {
-	if err := s.states.SaveSceneState(ctx, s.campaignID, state); err != nil {
+	if err := s.states.SaveSceneState(ctx, s.sessions.CurrentCampaign(), state); err != nil {
 		err = fmt.Errorf("saving state of scene %q: %w", state.SceneID, err)
 		xtrace.Fail(trace.SpanFromContext(ctx), err)
 
@@ -640,7 +639,7 @@ func (s *SceneService) changeIn(ctx context.Context, room *devices.Room, mutate 
 		return nil, err
 	}
 	// Only fails for a variant that isn't configured, which no mutation can switch to
-	ins, err := s.composer.Compose(ctx, s.campaignID, s.active)
+	ins, err := s.composer.Compose(ctx, s.sessions.CurrentCampaign(), s.active)
 	if err != nil {
 		return nil, err
 	}
@@ -682,7 +681,7 @@ func (s *SceneService) swap(ctx context.Context, from scenes.Ref, prev scenes.In
 		delivery: s.dispatcher.Instruct(ctx, next.room, t.To, t.Changes),
 	}
 	if t.From != t.To {
-		p.event = s.events.add(ctx, t)
+		p.event = s.transitions.add(ctx, t)
 	}
 
 	return p

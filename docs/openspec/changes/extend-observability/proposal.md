@@ -10,7 +10,7 @@ Parking lot (no milestone). Observability gaps left after traces and logs were a
 - Errors in the browser clients are only written to the browser console, where no test looks: the Playwright suites fail a test whose page has one. They are not reported to the server
 - The authenticator logs the user as `user.id` / `user.name` / `user.valid`, while log keys are camelCase and handlers add `userId` themselves: use one key, once
 - Most handlers log a failed call that the logging interceptor logs as well, some at a level that doesn't match whose fault it is: log each once
-- The span attribute keys are written out in both `server/application/tracing.go` and `server/application/services/scenes/tracing.go`: move them to one package
+- The span attribute keys were written out in two packages: they are now in `server/application/observability`
 - No behaviour change a spec describes
 
 ## Capabilities

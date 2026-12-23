@@ -10,8 +10,10 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
-	"github.com/DaanV2/mechanus/server/application"
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	"github.com/DaanV2/mechanus/server/application/services/characters"
+	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
 	"github.com/DaanV2/mechanus/server/application/services/journals"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/application/services/users"
@@ -92,7 +94,7 @@ var _ = Describe("While a device is slow", func() {
 	BeforeEach(func(ctx SpecContext) {
 		db := util_test.CreateDatabase(ctx)
 		userRepo := repositories.NewUserRepository(db)
-		camps := campaigns.NewService(repositories.NewCampaignRepository(db))
+		camps := campaigns.NewService(repositories.NewCampaignRepository(db), &appevents.CampaignEvents{})
 		gm := util_test.CreateGM()
 		Expect(userRepo.Create(ctx, gm)).To(Succeed())
 		campaign = &models.Campaign{Name: "Fellowship"}
@@ -133,15 +135,16 @@ var _ = Describe("While a device is slow", func() {
 		screenManager = screens.NewScreenManager()
 		driver := screen.NewDriver(screenManager, assetStore)
 		lights = &slowLights{asked: make(chan string, 10), answer: make(chan struct{})}
-		journalService := journals.NewService(repositories.NewJournalRepository(db), userRepo)
-		sceneService = appscenes.NewSceneService(configStore, stateStore, nil, appscenes.NewComposer(journalService, nil, nil),
+		bus := appevents.NewEventBus()
+		journalService := journals.NewService(repositories.NewJournalRepository(db), userRepo, bus.Journals)
+		sceneService = appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), &appevents.SceneEvents{}, nil, appscenes.NewComposer(journalService, nil, nil),
 			appscenes.NewDispatcher(configStore, []appscenes.BattleMapDriver{driver}, driver, lights))
-		journalService.OnChange(sceneService.Refresh)
+		bus.Journals.AfterChange.Register(sceneService.Refresh)
 		_, err = sceneService.SwitchCampaign(ctx, campaign.ID)
 		Expect(err).ToNot(HaveOccurred())
 
-		sceneHandler = grpc.NewSceneServiceHandler(sceneService, application.NewDeviceMonitor(configStore, 0), configStore,
-			application.NewCharacterService(repositories.NewCharacterRepository(db)), users.NewService(userRepo), camps)
+		sceneHandler = grpc.NewSceneServiceHandler(sceneService, appdevices.NewMonitor(configStore, 0), configStore,
+			characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{}), users.NewService(userRepo), camps)
 		journalHandler = grpc.NewJournalServiceHandler(journalService,
 			grpc.NewCampaignServiceHandler(camps, users.NewService(userRepo)), assetStore)
 

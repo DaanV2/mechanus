@@ -33,7 +33,7 @@ func (s *SceneService) ShowHandout(ctx context.Context, entryID string) (Change,
 		}
 
 		// Checked against the journal as it is now, not as the boards last showed it
-		board, err := s.composer.VisibleEntries(ctx, s.campaignID)
+		board, err := s.composer.VisibleEntries(ctx, s.sessions.CurrentCampaign())
 		if err != nil {
 			xtrace.Fail(span, err)
 
@@ -60,7 +60,7 @@ func (s *SceneService) infoBoard() *ActiveInfoBoard {
 			continue
 		}
 		if result == nil {
-			result = &ActiveInfoBoard{CampaignID: s.campaignID}
+			result = &ActiveInfoBoard{CampaignID: s.sessions.CurrentCampaign()}
 		}
 		if board.Handout != nil && !slices.Contains(result.Handouts, board.Handout.ID) {
 			result.Handouts = append(result.Handouts, board.Handout.ID)

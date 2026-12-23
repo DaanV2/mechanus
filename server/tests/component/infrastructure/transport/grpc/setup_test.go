@@ -7,6 +7,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
@@ -39,7 +40,7 @@ func newAuthEnv(ctx context.Context) *authEnv {
 		users:     users.NewService(repositories.NewUserRepository(db)),
 		jtis:      jtis,
 		jwts:      authentication.NewJWTService(jtis, keys),
-		campaigns: campaigns.NewService(repositories.NewCampaignRepository(db)),
+		campaigns: campaigns.NewService(repositories.NewCampaignRepository(db), &appevents.CampaignEvents{}),
 	}
 }
 

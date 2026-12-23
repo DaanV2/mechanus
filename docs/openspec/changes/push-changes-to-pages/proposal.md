@@ -31,7 +31,7 @@ On the server only a new scene or variant tells others that something happened (
 ## Impact
 
 - New `pages/v1` proto, the WebSocket path for pages, and `application/services/updates`
-- `SceneService`, `campaigns.Service`, `DeviceMonitor`, `DeviceService`, the screen connections, `components`
+- `SceneService`, `campaigns.Service`, `devices.Monitor`, `DeviceService`, the screen connections, `components`
 - Client: the GM, journal and devices pages
 - After task groups 1 to 3 of `untangle-server-flow`. The device tasks also come after `move-screens-out-of-engine`
 - `save-state-during-play` builds on the same event, `add-event-api` can

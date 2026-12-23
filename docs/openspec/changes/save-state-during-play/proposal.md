@@ -17,4 +17,4 @@ Milestone M5 (Sessions & campaigns). Scene state is saved when a scene is loaded
 ## Impact
 
 - `SceneService`: saving after changes, without slowing down token drags
-- Listens to `SceneService.OnLiveChange` of `push-changes-to-pages` (its task group 1), so no change can be forgotten. That group can be built before the rest of that change, after task groups 1 and 2 of `untangle-server-flow`
+- Listens to `Scenes.AfterLiveChange` of the event bus, from `push-changes-to-pages` (its task group 1), so no change can be forgotten. That group can be built before the rest of that change, after task groups 1 and 2 of `untangle-server-flow`

@@ -10,7 +10,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
-	"github.com/DaanV2/mechanus/server/application"
+	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/screens"
@@ -44,14 +44,14 @@ func (p *pairing) nextCode() string {
 var _ = Describe("DeviceService", func() {
 	var (
 		env     *authEnv
-		service *application.DeviceService
+		service *appdevices.Service
 		manager *screens.ScreenManager
 		client  devicesv1connect.DeviceServiceClient
 		admin   string
 	)
 
-	start := func(options application.PairingOptions) {
-		service = application.NewDeviceService(repositories.NewDeviceRepository(env.db), env.jwts, env.jtis, manager).WithPairingOptions(options)
+	start := func(options appdevices.PairingOptions) {
+		service = appdevices.NewService(repositories.NewDeviceRepository(env.db), env.jwts, env.jtis, manager).WithPairingOptions(options)
 		_, handler := devicesv1connect.NewDeviceServiceHandler(grpc.NewDeviceServiceHandler(authentication.NewIdentityResolver(env.jwts), service))
 		server := httptest.NewServer(handler)
 		DeferCleanup(server.Close)
@@ -124,7 +124,7 @@ var _ = Describe("DeviceService", func() {
 	BeforeEach(func(setupCtx SpecContext) {
 		env = newAuthEnv(setupCtx)
 		manager = screens.NewScreenManager()
-		start(application.DefaultPairingOptions())
+		start(appdevices.DefaultPairingOptions())
 
 		tokens, err := env.jwts.CreateSession(setupCtx, env.createUser(setupCtx, "password", roles.Admin.String()), authentication.GrantPassword)
 		Expect(err).ShouldNot(HaveOccurred())
@@ -217,7 +217,7 @@ var _ = Describe("DeviceService", func() {
 			codes := make(chan string, 1)
 			ended := make(chan error, 1)
 			go func() {
-				ended <- service.Pair(streamCtx, "tv-1", devices.HardwareScreen, func(event application.PairingEvent) error {
+				ended <- service.Pair(streamCtx, "tv-1", devices.HardwareScreen, func(event appdevices.PairingEvent) error {
 					codes <- event.Code
 
 					return nil
@@ -235,7 +235,7 @@ var _ = Describe("DeviceService", func() {
 		}, SpecTimeout(15*time.Second))
 
 		It("gets renewed when it expires, the old one stops working", func(ctx SpecContext) {
-			options := application.DefaultPairingOptions()
+			options := appdevices.DefaultPairingOptions()
 			options.CodeLifetime = 100 * time.Millisecond
 			start(options)
 
@@ -272,7 +272,7 @@ var _ = Describe("DeviceService", func() {
 		}
 
 		It("replaces every open code after a few wrong guesses, and refuses more attempts", func(ctx SpecContext) {
-			options := application.DefaultPairingOptions()
+			options := appdevices.DefaultPairingOptions()
 			options.MaxWrongCodes = 3
 			start(options)
 
@@ -293,7 +293,7 @@ var _ = Describe("DeviceService", func() {
 		}, SpecTimeout(15*time.Second))
 
 		It("lets attempts through again after the window", func(ctx SpecContext) {
-			options := application.DefaultPairingOptions()
+			options := appdevices.DefaultPairingOptions()
 			options.MaxWrongCodes = 1
 			options.GuessWindow = 100 * time.Millisecond
 			start(options)
@@ -312,7 +312,7 @@ var _ = Describe("DeviceService", func() {
 		}, SpecTimeout(15*time.Second))
 
 		It("limits how many devices pair at once", func(ctx SpecContext) {
-			options := application.DefaultPairingOptions()
+			options := appdevices.DefaultPairingOptions()
 			options.MaxSessions = 1
 			start(options)
 

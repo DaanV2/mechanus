@@ -14,7 +14,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
-	"github.com/DaanV2/mechanus/server/application"
+	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
@@ -89,7 +89,7 @@ var _ = Describe("DeviceService authorization", func() {
 
 	var (
 		env     *authEnv
-		service *application.DeviceService
+		service *appdevices.Service
 		repo    *repositories.DeviceRepository
 		client  devicesv1connect.DeviceServiceClient
 
@@ -374,7 +374,7 @@ var _ = Describe("DeviceService authorization", func() {
 	BeforeEach(func(ctx SpecContext) {
 		env = newAuthEnv(ctx)
 		repo = repositories.NewDeviceRepository(env.db)
-		service = application.NewDeviceService(repo, env.jwts, env.jtis, screens.NewScreenManager())
+		service = appdevices.NewService(repo, env.jwts, env.jtis, screens.NewScreenManager())
 
 		// The interceptors the server puts in front of the device service
 		_, handler := devicesv1connect.NewDeviceServiceHandler(

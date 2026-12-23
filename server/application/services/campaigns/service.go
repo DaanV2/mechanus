@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/infrastructure/events"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xslices"
@@ -19,18 +19,8 @@ var (
 
 // Service provides operations for managing campaigns in the application.
 type Service struct {
-	repo *repositories.CampaignRepository
-
-	// Called with the campaign ID
-	onUpdate        events.Hooks[string]
-	onDelete        events.Hooks[string]
-	onMembersChange events.Hooks[string]
-}
-
-// OnUpdate registers a function called with the campaign ID after a campaign was updated. Register while wiring the
-// application, before it serves requests.
-func (s *Service) OnUpdate(f events.Hookfn[string]) events.Subscription {
-	return s.onUpdate.Register(f)
+	repo   *repositories.CampaignRepository
+	events *appevents.CampaignEvents
 }
 
 // Ruler implements [RulerReader].
@@ -43,9 +33,9 @@ func (s *Service) Ruler(ctx context.Context, campaignId string) (scenes.Ruler, e
 	return scenes.NewRuler(scenes.DiagonalRule(campaign.DiagonalRule), campaign.FeetPerSquare), nil
 }
 
-// NewService creates a new Service with the provided repository.
-func NewService(repo *repositories.CampaignRepository) *Service {
-	return &Service{repo: repo}
+// NewService creates a new Service with the provided repository, that tells the events about changes.
+func NewService(repo *repositories.CampaignRepository, events *appevents.CampaignEvents) *Service {
+	return &Service{repo: repo, events: events}
 }
 
 // Create creates a new campaign in the database.
@@ -89,15 +79,9 @@ func (s *Service) Update(ctx context.Context, campaign *models.Campaign) error {
 	if err := s.repo.Update(ctx, campaign); err != nil {
 		return err
 	}
-	s.onUpdate.Call(ctx, campaign.ID)
+	s.events.AfterUpdate.Call(ctx, campaign.ID)
 
 	return nil
-}
-
-// OnDelete registers a function called with the campaign ID after a campaign was deleted, so it can let go of it.
-// Register while wiring the application, before it serves requests.
-func (s *Service) OnDelete(f events.Hookfn[string]) events.Subscription {
-	return s.onDelete.Register(f)
 }
 
 // Delete soft deletes the campaign: it disappears from lookups and lists, but stays in the database.
@@ -105,15 +89,9 @@ func (s *Service) Delete(ctx context.Context, campaignId string) error {
 	if err := s.repo.Delete(ctx, campaignId); err != nil {
 		return err
 	}
-	s.onDelete.Call(ctx, campaignId)
+	s.events.AfterDelete.Call(ctx, campaignId)
 
 	return nil
-}
-
-// OnMembersChange registers a function called with the campaign ID after a user was added to or removed from a campaign.
-// Register while wiring the application, before it serves requests.
-func (s *Service) OnMembersChange(f events.Hookfn[string]) events.Subscription {
-	return s.onMembersChange.Register(f)
 }
 
 // AddUsers adds a user to a campaign and updates the relationships in both objects.
@@ -125,7 +103,7 @@ func (s *Service) AddUsers(ctx context.Context, campaign *models.Campaign, user 
 
 	campaign.Users = xslices.AddIfMissing(campaign.Users, user)
 	user.Campaigns = xslices.AddIfMissing(user.Campaigns, campaign)
-	s.onMembersChange.Call(ctx, campaign.ID)
+	s.events.AfterMembersChange.Call(ctx, campaign.ID)
 
 	return nil
 }
@@ -144,7 +122,7 @@ func (s *Service) RemoveUser(ctx context.Context, campaign *models.Campaign, use
 
 	campaign.Users = xslices.RemoveID(campaign.Users, user)
 	user.Campaigns = xslices.RemoveID(user.Campaigns, campaign)
-	s.onMembersChange.Call(ctx, campaign.ID)
+	s.events.AfterMembersChange.Call(ctx, campaign.ID)
 
 	return nil
 }

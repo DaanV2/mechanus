@@ -3,7 +3,7 @@
 ## 1. Split off the rules
 
 - [ ] 1.1 Separate the access and fog rules from the connection and proto code, with unit tests next to them in `engine`
-- [ ] 1.2 Add a port in `application` for listing and closing the connections of a device, used by `DeviceService`
+- [ ] 1.2 Add a port in `application/services/devices` for listing and closing the connections of a device, used by its `Service`
 
 ## 2. Move the transport code
 

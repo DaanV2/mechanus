@@ -6,6 +6,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/application/services/journals"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
@@ -29,8 +30,9 @@ var _ = Describe("What a campaign tells others about", func() {
 	BeforeEach(func(ctx SpecContext) {
 		db := util_test.CreateDatabase(ctx)
 		userRepo := repositories.NewUserRepository(db)
-		camps = campaigns.NewService(repositories.NewCampaignRepository(db))
-		journal = journals.NewService(repositories.NewJournalRepository(db), userRepo)
+		bus := appevents.NewEventBus()
+		camps = campaigns.NewService(repositories.NewCampaignRepository(db), bus.Campaigns)
+		journal = journals.NewService(repositories.NewJournalRepository(db), userRepo, bus.Journals)
 		owner, player = util_test.CreateUser(), util_test.CreateUser()
 		Expect(userRepo.Create(ctx, owner)).To(Succeed())
 		Expect(userRepo.Create(ctx, player)).To(Succeed())
@@ -38,9 +40,11 @@ var _ = Describe("What a campaign tells others about", func() {
 		Expect(camps.CreateWithUser(ctx, campaign, owner)).To(Succeed())
 
 		calls = nil
-		camps.OnMembersChange(record("members"))
-		journal.OnChange(record("entries"))
-		journal.OnNotesChange(record("notes"))
+		bus.Campaigns.AfterMembersChange.Register(record("members"))
+		bus.Journals.AfterChange.Register(record("entries"))
+		bus.Journals.AfterNotesChange.Register(record("notes"))
+		bus.Campaigns.AfterUpdate.Register(record("updated"))
+		bus.Campaigns.AfterDelete.Register(record("deleted"))
 	})
 
 	It("tells when a member is added or removed", func(ctx SpecContext) {
@@ -49,6 +53,14 @@ var _ = Describe("What a campaign tells others about", func() {
 
 		Expect(camps.RemoveUser(ctx, campaign, player)).To(Succeed())
 		Expect(calls).To(Equal([]string{"members " + campaign.ID, "members " + campaign.ID}))
+	})
+
+	It("tells when it is changed or deleted", func(ctx SpecContext) {
+		campaign.Name = "Company"
+		Expect(camps.Update(ctx, campaign)).To(Succeed())
+		Expect(camps.Delete(ctx, campaign.ID)).To(Succeed())
+
+		Expect(calls).To(Equal([]string{"updated " + campaign.ID, "deleted " + campaign.ID}))
 	})
 
 	It("says nothing when the owner can't be removed", func(ctx SpecContext) {

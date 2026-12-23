@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -93,7 +94,8 @@ var _ = Describe("A scene change that fails", func() {
 		states = &stateStore{saved: map[string]scenes.State{}}
 		screen = &recordingDriver{integration: devices.IntegrationScreen}
 		live = &recordingBattleMaps{}
-		svc = appscenes.NewSceneService(configs, states, nil, appscenes.NewComposer(nil, nil, nil),
+		bus := appevents.NewEventBus()
+		svc = appscenes.NewSceneService(configs, states, sessions(states), bus.Scenes, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(room, []appscenes.BattleMapDriver{live}, screen))
 
 		play(ctx, svc, other)
@@ -108,9 +110,9 @@ var _ = Describe("A scene change that fails", func() {
 		Expect(err).ToNot(HaveOccurred())
 
 		listener = &recordingListener{}
-		svc.OnSceneChange(listener.SceneChanged)
+		bus.Scenes.AfterSceneChange.Register(listener.SceneChanged)
 		announced = &recordingLive{}
-		svc.OnLiveChange(announced.Changed)
+		bus.Scenes.AfterLiveChange.Register(announced.Changed)
 		screen.applied, live.updates = nil, nil
 		exporter.Reset()
 	})

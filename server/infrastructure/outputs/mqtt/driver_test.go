@@ -9,7 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/DaanV2/mechanus/server/application"
+	appevents "github.com/DaanV2/mechanus/server/application/events"
+	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -228,8 +229,8 @@ var _ = Describe("Driver", func() {
 			Expect(room.Bind("smoke", "a-broken")).To(Succeed())
 			Expect(room.Bind("smoke", "fog")).To(Succeed())
 
-			monitor := application.NewDeviceMonitor(staticRoom{room}, time.Second)
-			service := appscenes.NewSceneService(staticScene{&scenes.Config{ID: "tavern", Instructions: scenes.Instructions{Custom: map[string]scenes.CustomInstruction{"smoke": {Payload: json.RawMessage(`{"burst":1}`)}}}}}, noState{}, nil, appscenes.NewComposer(nil, nil, nil),
+			monitor := appdevices.NewMonitor(staticRoom{room}, time.Second)
+			service := appscenes.NewSceneService(staticScene{&scenes.Config{ID: "tavern", Instructions: scenes.Instructions{Custom: map[string]scenes.CustomInstruction{"smoke": {Payload: json.RawMessage(`{"burst":1}`)}}}}}, noState{}, appscenes.NewSessionHandler(noState{}, &appevents.SessionEvents{}), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
 				appscenes.NewDispatcher(staticRoom{room}, nil, monitor.Track(driver)))
 			_, err := service.SwitchCampaign(ctx, "campaign")
 			Expect(err).ToNot(HaveOccurred())

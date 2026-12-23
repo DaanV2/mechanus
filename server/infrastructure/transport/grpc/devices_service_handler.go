@@ -5,7 +5,7 @@ import (
 	"errors"
 
 	"connectrpc.com/connect"
-	"github.com/DaanV2/mechanus/server/application"
+	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
@@ -27,11 +27,11 @@ const (
 // is refused on all of them, also on those that need none.
 type DeviceServiceHandler struct {
 	identities *authentication.IdentityResolver
-	devices    *application.DeviceService
+	devices    *appdevices.Service
 }
 
 // NewDeviceServiceHandler creates a new DeviceServiceHandler.
-func NewDeviceServiceHandler(identities *authentication.IdentityResolver, deviceService *application.DeviceService) *DeviceServiceHandler {
+func NewDeviceServiceHandler(identities *authentication.IdentityResolver, deviceService *appdevices.Service) *DeviceServiceHandler {
 	return &DeviceServiceHandler{
 		identities: identities,
 		devices:    deviceService,
@@ -52,7 +52,7 @@ func (h *DeviceServiceHandler) Pair(ctx context.Context, req *connect.Request[de
 
 // pair streams the pairing events to the device until it is paired, the caller has done the checks.
 func (h *DeviceServiceHandler) pair(ctx context.Context, deviceID string, hardware devices.HardwareType, stream *connect.ServerStream[devicesv1.PairResponse]) error {
-	err := h.devices.Pair(ctx, deviceID, hardware, func(event application.PairingEvent) error {
+	err := h.devices.Pair(ctx, deviceID, hardware, func(event appdevices.PairingEvent) error {
 		return stream.Send(toPairResponse(event))
 	})
 
@@ -182,20 +182,20 @@ func (h *DeviceServiceHandler) toError(err error) error {
 		return nil
 	case errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
 		return connect.NewError(connect.CodeCanceled, err) // The device left, nothing to report
-	case errors.Is(err, application.ErrDeviceIDInvalid),
-		errors.Is(err, application.ErrDeviceNameInvalid),
-		errors.Is(err, application.ErrDeviceTargetInvalid):
+	case errors.Is(err, appdevices.ErrDeviceIDInvalid),
+		errors.Is(err, appdevices.ErrDeviceNameInvalid),
+		errors.Is(err, appdevices.ErrDeviceTargetInvalid):
 		return connect.NewError(connect.CodeInvalidArgument, err)
-	case errors.Is(err, application.ErrPairingCodeInvalid):
-		return connect.NewError(connect.CodeFailedPrecondition, application.ErrPairingCodeInvalid)
-	case errors.Is(err, application.ErrTooManyPairingAttempts), errors.Is(err, application.ErrPairingBusy):
+	case errors.Is(err, appdevices.ErrPairingCodeInvalid):
+		return connect.NewError(connect.CodeFailedPrecondition, appdevices.ErrPairingCodeInvalid)
+	case errors.Is(err, appdevices.ErrTooManyPairingAttempts), errors.Is(err, appdevices.ErrPairingBusy):
 		return connect.NewError(connect.CodeResourceExhausted, err)
-	case errors.Is(err, application.ErrPairingReplaced):
+	case errors.Is(err, appdevices.ErrPairingReplaced):
 		return connect.NewError(connect.CodeAborted, err)
-	case errors.Is(err, application.ErrPairingStopped):
+	case errors.Is(err, appdevices.ErrPairingStopped):
 		return connect.NewError(connect.CodeUnavailable, err)
-	case errors.Is(err, application.ErrDeviceTokenInvalid):
-		return connect.NewError(connect.CodeUnauthenticated, application.ErrDeviceTokenInvalid)
+	case errors.Is(err, appdevices.ErrDeviceTokenInvalid):
+		return connect.NewError(connect.CodeUnauthenticated, appdevices.ErrDeviceTokenInvalid)
 	case errors.Is(err, devices.ErrDeviceNotFound):
 		return connect.NewError(connect.CodeNotFound, err)
 	}
@@ -203,7 +203,7 @@ func (h *DeviceServiceHandler) toError(err error) error {
 	return connect.NewError(connect.CodeInternal, err)
 }
 
-func toPairResponse(event application.PairingEvent) *devicesv1.PairResponse {
+func toPairResponse(event appdevices.PairingEvent) *devicesv1.PairResponse {
 	if event.Tokens != nil {
 		return &devicesv1.PairResponse{Event: &devicesv1.PairResponse_Tokens{Tokens: toDeviceTokens(event.Tokens)}}
 	}

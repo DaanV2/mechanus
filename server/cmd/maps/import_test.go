@@ -10,7 +10,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/mapimport"
 	cmd_maps "github.com/DaanV2/mechanus/server/cmd/maps"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/engine/screens"
@@ -191,7 +191,7 @@ var _ = Describe("maps import", func() {
 			put("scenes/cave/cave.dd2vtt", string(fixture))
 
 			_, err := run(ctx, filepath.Join(config, "scenes", "cave", "cave.dd2vtt"), "--clean-all")
-			Expect(err).To(MatchError(application.ErrImportInFolder))
+			Expect(err).To(MatchError(mapimport.ErrImportInFolder))
 			Expect(written()).To(ConsistOf("scenes/cave/cave.dd2vtt", mapFile, goblin))
 		})
 	})

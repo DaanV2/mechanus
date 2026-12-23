@@ -38,7 +38,7 @@ func (c *ConfigStore) scanTokens(ctx context.Context) map[string]error {
 	return errs
 }
 
-// ResolveSharedTokens implements application.SceneConfigStore: it reads the shared tokens the entities of the
+// ResolveSharedTokens implements appscenes.SceneConfigStore: it reads the shared tokens the entities of the
 // scene refer to into the configuration. A token that can't be found or loaded is left out, its entities are drawn
 // as placeholders.
 func (c *ConfigStore) ResolveSharedTokens(ctx context.Context, cfg *scenes.Config) {
