@@ -113,5 +113,6 @@ Changes that don't belong to a milestone yet.
 - [`add-hue-light-driver`](./changes/add-hue-light-driver/), [`add-home-assistant-light-driver`](./changes/add-home-assistant-light-driver/), [`add-matter-light-driver`](./changes/add-matter-light-driver/): native light integrations, moved out of M4 to be built later
 - [`update-vulnerable-dependencies`](./changes/update-vulnerable-dependencies/): open Dependabot alerts and pending `go fix` rewrites
 - [`unpin-otelhttp`](./changes/unpin-otelhttp/): `otelhttp` is held at 0.72.0, as newer versions record query strings in traces
-- [`move-screens-out-of-engine`](./changes/move-screens-out-of-engine/): the screen connections are transport code in the domain layer
+- [`move-screens-out-of-engine`](./changes/move-screens-out-of-engine/): the screen connections are transport code in the domain layer, and incoming and outgoing messages run through each other
 - [`move-rules-out-of-handlers`](./changes/move-rules-out-of-handlers/): business rules in gRPC handlers, shared tokens skip `application`
+- [`untangle-server-flow`](./changes/untangle-server-flow/): a failed scene change can leave no scene active; one order for changes, one result, layer rules in the linter. Comes before `save-state-during-play`

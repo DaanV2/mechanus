@@ -1,0 +1,31 @@
+# Proposal
+
+## Why
+
+Parking lot (no milestone). A review of how a change flows through the server found that a scene change is made before the steps that can fail. When one of those fails, the GM gets an error for a change that did happen, or is left without an active scene while the screens still show the old one. Around it, the same outcome is reported in two ways, one answer is put together from several reads, and a token drag reads the room two or three times.
+
+## What Changes
+
+- A scene change first does everything that can fail (reading, validating, saving), then becomes active, then tells the devices. A change that fails leaves the scene as it was
+- "The change happened, but a device could not be told" has one form, instead of a transition with an error next to `ErrDeviceUpdate`
+- The active scene is returned from one snapshot, and reading map files for it doesn't hold up play
+- A play action reads the room once
+- Leftovers of the new package layout: duplicate metrics and tracing code, services in two places, `DeviceService` doing three jobs
+- CLAUDE.md gets the rules this follows from, and the linter checks the layer boundaries
+
+## Capabilities
+
+### New Capabilities
+
+None.
+
+### Modified Capabilities
+
+- `scene-control`: a scene change that fails leaves the active scene as it was
+
+## Impact
+
+- server/application/services/scenes, server/application, server/components
+- server/infrastructure/transport/grpc (scene handlers), server/infrastructure/outputs/screen
+- server/.golangci.yml, CLAUDE.md, docs/architecture
+- Do task group 1 before `save-state-during-play`, which changes the same code. The path of play actions from the screens is part of `move-screens-out-of-engine`, rules in handlers of `move-rules-out-of-handlers`

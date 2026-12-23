@@ -11,6 +11,14 @@
 - [ ] 2.2 Update the tracer and meter scope names, and the docs in docs/architecture and docs/configuration/opentelemetry.md
 - [ ] 2.3 Run `just server checks` and the browser tests
 
+## 3. Split incoming from outgoing
+
+- [ ] 3.1 Handle client messages (move, camera, fog, ping, ruler) in a type that gets the controller in its constructor, and remove `SetController` from `ScreenManager`; verify the WebSocket and controller specs
+- [ ] 3.2 Move `Controller` from `infrastructure/outputs/screen` to the incoming side; verify that `outputs/screen` no longer calls `SceneService`
+- [ ] 3.3 Keep the span per message and the logs of refused and failed actions; verify with the tracing specs
+- [ ] 3.4 Draw the path of a play action in docs/architecture/server.md
+- [ ] 3.5 Run `just server checks` and the browser tests
+
 ## Workflow follow-up
 
 - Record anything deferred in an open change, then archive this one and update the milestone list in docs/openspec/README.md.
