@@ -115,3 +115,4 @@ Changes that don't belong to a milestone yet.
 - [`unpin-otelhttp`](./changes/unpin-otelhttp/): `otelhttp` is held at 0.72.0, as newer versions record query strings in traces
 - [`move-screens-out-of-engine`](./changes/move-screens-out-of-engine/): the screen connections are transport code in the domain layer
 - [`move-rules-out-of-handlers`](./changes/move-rules-out-of-handlers/): business rules in gRPC handlers, shared tokens skip `application`
+- [`split-scene-service`](./changes/split-scene-service/): the scene service without copies of other services' data, slow devices no longer hold up the rest
