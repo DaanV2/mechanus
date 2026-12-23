@@ -76,7 +76,7 @@
       "gridPos": {
         "x": 0,
         "y": 8,
-        "w": 12,
+        "w": 8,
         "h": 8
       },
       "datasource": {
@@ -98,13 +98,41 @@
       ]
     },
     {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Pages following changes",
+      "gridPos": {
+        "x": 8,
+        "y": 8,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(mechanus_update_streams{job=\"mechanus\"})",
+          "legendFormat": "pages"
+        }
+      ]
+    },
+    {
       "id": 4,
       "type": "timeseries",
       "title": "Failed logins",
       "gridPos": {
-        "x": 12,
+        "x": 16,
         "y": 8,
-        "w": 12,
+        "w": 8,
         "h": 8
       },
       "datasource": {

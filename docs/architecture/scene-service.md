@@ -68,8 +68,9 @@ A change within the scene mutates its state in place, so it reads the room first
 
 Then it:
 
-3. Releases the lock, and waits for the devices of this change only, to return their errors. The change was made, also when a device fails. Other changes go on meanwhile.
-4. When the scene or variant changed, calls the `OnSceneChange` hooks, in the order of the changes. If an earlier change still waits for its devices, its caller calls the hooks of the later one as well. A hook must not change the scene.
+3. Releases the lock, and calls the `OnLiveChange` hooks when the scene changed, also when no device has to be told. It doesn't wait for the devices first: a slow light must not hold up the [pages that follow the scene](./communication/updates.md). A refused change, a ping, a ruler and a refresh that changes nothing raise none.
+4. Waits for the devices of this change only, to return their errors. The change was made, also when a device fails. Other changes go on meanwhile.
+5. When the scene or variant changed, calls the `OnSceneChange` hooks, in the order of the changes. If an earlier change still waits for its devices, its caller calls the hooks of the later one as well. A hook must not change the scene.
 
 Queued work doesn't stop when the request is cancelled: `sent` already counts it as done. The time limit per instruction still applies. On shutdown the scene is saved first, and then `BeforeShutdown` waits for the queues to empty, until its deadline.
 
@@ -91,7 +92,7 @@ Everything an integration needs is the same for screens, lights, music and custo
 | A time limit                | `DeviceMonitor.Track` gives every instruction at most `integrations.apply-timeout`                                                                   | `application.DeviceMonitor`                 |
 | Reacting to scene changes   | A function registered with `SceneService.OnSceneChange`, returned by `createDispatcher`                                                              | `components/outputs.go`                     |
 
-`DeviceMonitor.Statuses` returns `unknown`, `online` or `offline` with a reason for every device in the room. A device whose integration is not configured is `offline` with `ErrNoDriver`. Status is runtime information and is not stored. Each status also carries the device's name, kind and the targets it is bound to. The screen driver checks a screen device by its connection: `online` while the device itself has its screen open (a user looking at the same screen doesn't count), otherwise `offline` with `screen.ErrNotConnected`. The GM reads the statuses through `SceneService.ListDeviceStatuses` (`scenes/v1`), shown in the GM view's Devices table, refreshed after every scene change and every 10 seconds.
+`DeviceMonitor.Statuses` returns `unknown`, `online` or `offline` with a reason for every device in the room. A device whose integration is not configured is `offline` with `ErrNoDriver`. Status is runtime information and is not stored. Each status also carries the device's name, kind and the targets it is bound to. The screen driver checks a screen device by its connection: `online` while the device itself has its screen open (a user looking at the same screen doesn't count), otherwise `offline` with `screen.ErrNotConnected`. The GM reads the statuses through `SceneService.ListDeviceStatuses` (`scenes/v1`), shown in the GM view's Devices table, refreshed after every action of that GM and every 10 seconds.
 
 How the planned integrations fit, none of them built yet (`DeviceMonitor`'s tests run fake light and music drivers through the real `SceneService` to prove this):
 

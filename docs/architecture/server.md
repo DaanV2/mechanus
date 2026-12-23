@@ -62,19 +62,28 @@ A service calls another one when it needs the answer. When something happened th
    characters   OnTokenChange   ──┘
 
    SceneService OnSceneChange   ─────► MQTT driver: publish the scene event
+
+   SceneService OnLiveChange    ──┐
+   journals     OnChange        ──┤
+                OnNotesChange   ──┼──► updates: tell the open pages what to read again
+   campaigns    OnDelete        ──┤
+                OnMembersChange ──┘
 ```
 
 | Hook | Called | Value |
 | --- | --- | --- |
 | `journals.Service.OnChange` | after an entry was created, changed, hidden or deleted | campaign ID |
+| `journals.Service.OnNotesChange` | after a note was written, changed or deleted | campaign ID |
 | `campaigns.Service.OnUpdate` | after a campaign was changed | campaign ID |
 | `campaigns.Service.OnDelete` | after a campaign was deleted | campaign ID |
+| `campaigns.Service.OnMembersChange` | after a player was added to or removed from a campaign | campaign ID |
 | `CharacterService.OnTokenChange` | after a character's token changed or the character was deleted | character ID |
+| `SceneService.OnLiveChange` | after anything of the scene being played changed, before waiting for the devices | `LiveChange`: campaign ID, and whether only the battle map changed |
 | `SceneService.OnSceneChange` | after the active scene or variant changed and the devices were instructed | the transition |
 
 Hooks are registered in `components.BuildServer`, before the server handles requests. They run one by one in the goroutine of the change, after it was saved, so a slow one holds up the caller. They return no error: whoever reacts logs its own failures. The names say what happened, and it must not matter in which order they are registered.
 
-`SceneService` calls its hooks after the devices of the change are done, see [order and waiting](./scene-service.md#order-and-waiting).
+`SceneService` calls `OnLiveChange` right after the change, and `OnSceneChange` after the devices of the change are done, see [order and waiting](./scene-service.md#order-and-waiting). What the pages do with it is in [updates](./communication/updates.md).
 
 ### infrastructure — adapters
 

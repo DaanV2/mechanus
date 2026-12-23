@@ -16,7 +16,7 @@ test.describe("campaign journal", { tag: ["@campaigns"] }, () => {
     page,
     request,
   }) => {
-    // Two users, and twice the wait for the page to read the journal again
+    // Two users
     test.slow();
     const gm = User.createAdmin();
     const player = User.createRandom();
@@ -85,10 +85,7 @@ test.describe("campaign journal", { tag: ["@campaigns"] }, () => {
         .getByRole("article", { name: "The traitor" })
         .getByRole("button", { name: "Unhide" })
         .click();
-      // The player's page reads the journal every 10 seconds
-      await expect(other.getByRole("article", { name: "The traitor" })).toBeVisible({
-        timeout: 25_000,
-      });
+      await expect(other.getByRole("article", { name: "The traitor" })).toBeVisible();
     });
 
     await test.step("by the GM editing an entry", async () => {
@@ -114,7 +111,7 @@ test.describe("campaign journal", { tag: ["@campaigns"] }, () => {
         .getByRole("article", { name: "The old map" })
         .getByRole("button", { name: "Hide", exact: true })
         .click();
-      await expect(map).toHaveCount(0, { timeout: 25_000 });
+      await expect(map).toHaveCount(0);
     });
 
     await test.step("by the GM deleting an entry", async () => {

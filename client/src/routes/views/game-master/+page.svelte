@@ -14,6 +14,7 @@
     createSceneClient,
     createUserClient
   } from '#lib/stores/clients.ts';
+  import { follow } from '#lib/updates/follow.ts';
   import {
     Badge,
     Button,
@@ -32,6 +33,7 @@
     TableHeadCell
   } from 'flowbite-svelte';
   import type { MessageInitShape } from '@bufbuild/protobuf';
+  import { Code, ConnectError } from '@connectrpc/connect';
   import { onDestroy, onMount } from 'svelte';
   import {
     DeviceState,
@@ -58,7 +60,8 @@
   let active = $state<ActiveScene | undefined>(undefined);
   let deviceErrors = $state<string[]>([]);
   let configErrors = $state<ConfigFileError[]>([]);
-  let busy = $state(false);
+  let acting = $state(0); // Actions waiting for their answer
+  const busy = $derived(acting > 0);
   // Scenes are played by a campaign: each one keeps its own state of them, empty until one is selected
   let campaigns = $state<Campaign[]>([]);
   let campaignId = $state('');
@@ -73,6 +76,8 @@
   };
   let deviceStatuses = $state<DeviceStatus[] | undefined>(undefined);
   let statusTimer: ReturnType<typeof setInterval> | undefined;
+  let unfollow: (() => void) | undefined;
+  let gone = false;
 
   // Failing to read the statuses doesn't get in the way of scene control
   async function loadStatuses() {
@@ -110,45 +115,87 @@
   }
 
   async function load() {
-    const client = createSceneClient();
-    const [list, current] = await Promise.all([client.list({}), client.getActive({})]);
+    const [list] = await Promise.all([createSceneClient().list({}), readActive()]);
     scenes = list.scenes;
     configErrors = list.configErrors;
-    active = current.active;
-    campaignId = current.campaignId;
   }
 
-  async function run(action: () => Promise<{ active?: ActiveScene; deviceErrors: string[] }>) {
+  // Both a read and the answer to an action bring the active scene, and either can be the older one by the time it
+  // arrives. So an action drops the read that is going on, and reading waits until the actions are done
+  let reads = 0;
+  let reading = false;
+  let behind = false; // Something may have changed that isn't shown
+
+  async function readActive() {
+    if (busy) {
+      behind = true;
+      return;
+    }
+    const read = ++reads;
+    reading = true;
+    try {
+      const current = await createSceneClient().getActive({});
+      if (read !== reads) return;
+      active = current.active;
+      campaignId = current.campaignId;
+    } finally {
+      if (read === reads) reading = false;
+    }
+  }
+
+  // Keeps what is shown when it can't be read, unless it may not be seen anymore
+  async function followActive() {
+    try {
+      await readActive();
+      // Somebody can switch to a campaign that was made after this page was opened
+      if (campaignId && !campaigns.some((campaign) => campaign.id === campaignId)) {
+        await loadCharacters();
+      }
+    } catch (err) {
+      if (
+        err instanceof ConnectError &&
+        [Code.Unauthenticated, Code.PermissionDenied].includes(err.code)
+      ) {
+        active = undefined;
+        errorObj = err;
+        return;
+      }
+      console.warn('could not read the active scene', err);
+    }
+  }
+
+  /** Does the action and shows its answer. The campaign is the one being played after it. */
+  async function run(
+    action: () => Promise<{ active?: ActiveScene; deviceErrors: string[] }>,
+    campaign?: string
+  ) {
     errorObj = null;
-    busy = true;
+    acting++;
+    reads++;
+    behind ||= reading || acting > 1; // The answers of two actions can arrive in the wrong order
+    reading = false;
     try {
       const resp = await action();
       active = resp.active;
+      campaignId = campaign ?? campaignId;
       deviceErrors = resp.deviceErrors;
       void loadStatuses();
     } catch (err) {
       errorObj = err instanceof Error ? err : new Error('An unexpected error occurred.');
+      behind = true; // It may have been done, or have failed because of what somebody else did
     } finally {
-      busy = false;
+      acting--;
+    }
+    if (behind && !busy) {
+      behind = false;
+      await followActive();
     }
   }
 
   async function switchCampaign(select: HTMLSelectElement) {
     const next = select.value;
-    await run(() => createSceneClient().switchCampaign({ campaignId: next }));
-    if (!errorObj) {
-      campaignId = next;
-      return;
-    }
-    // The server may have switched before it failed, so ask where it is. The error stays on screen
-    try {
-      const current = await createSceneClient().getActive({});
-      active = current.active;
-      campaignId = current.campaignId;
-    } catch (err) {
-      console.warn('could not read the current campaign', err);
-    }
-    select.value = campaignId;
+    await run(() => createSceneClient().switchCampaign({ campaignId: next }), next);
+    select.value = campaignId; // Where the server is, also when it failed
   }
 
   const activate = (scene: Scene) => run(() => createSceneClient().activate({ sceneId: scene.id }));
@@ -239,10 +286,16 @@
       errorObj = err instanceof Error ? err : new Error('An unexpected error occurred.');
     }
     await loadStatuses();
+    if (gone) return;
     statusTimer = setInterval(loadStatuses, STATUS_REFRESH_MS);
+    unfollow = follow([{ topic: 'scene', read: followActive }]);
   });
 
-  onDestroy(() => clearInterval(statusTimer));
+  onDestroy(() => {
+    gone = true;
+    clearInterval(statusTimer);
+    unfollow?.();
+  });
 </script>
 
 <svelte:head>
@@ -315,6 +368,7 @@
             size="sm"
             color={active.variantId === '' ? 'primary' : 'alternative'}
             disabled={busy}
+            aria-pressed={active.variantId === ''}
             onclick={() => setVariant('')}
           >
             Base
@@ -324,6 +378,7 @@
               size="sm"
               color={active.variantId === variant.id ? 'primary' : 'alternative'}
               disabled={busy}
+              aria-pressed={active.variantId === variant.id}
               onclick={() => setVariant(variant.id)}
             >
               {variant.name || variant.id}

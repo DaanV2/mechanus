@@ -20,9 +20,9 @@ Start after task groups 1 to 3 of `untangle-server-flow`: a failed change must n
 
 ## 3. The pages
 
-- [ ] 3.1 Add a client helper that subscribes while the tab is visible, reads on every (re)connect, reads once and stops when it is refused, and has no default timeout; verify with unit tests or Playwright
-- [ ] 3.2 GM page: follow the scene; verify with a Playwright test that a variant and a hidden entity changed in one tab show in another, that a form being filled in keeps its input, and that a slow read doesn't undo the answer of an action
-- [ ] 3.3 Journal page: replace the polling, for the entries and the info board controls; verify with Playwright that a revealed entry shows, a hidden one goes away, and a removed member loses the page
+- [x] 3.1 Add a client helper that subscribes while the tab is visible, reads on every (re)connect, reads once and stops when it is refused, and has no default timeout; verify with unit tests or Playwright
+- [x] 3.2 GM page: follow the scene; verify with a Playwright test that a variant and a hidden entity changed in one tab show in another, that a form being filled in keeps its input, and that a slow read doesn't undo the answer of an action
+- [x] 3.3 Journal page: replace the polling, for the entries and the info board controls; verify with Playwright that a revealed entry shows, a hidden one goes away, and a removed member loses the page
 
 ## 4. Devices, after `move-screens-out-of-engine`
 
@@ -31,17 +31,19 @@ Start after task groups 1 to 3 of `untangle-server-flow`: a failed change must n
 - [ ] 4.3 Signal the devices topic when a device is paired, bound, revoked, connected or disconnected
 - [ ] 4.4 GM page: replace the polling of statuses; verify with Playwright that a closed screen shows without a reload
 - [ ] 4.5 Devices page: replace the polling
+- [ ] 4.6 Update the docs on this: scenes.md ("Device statuses are polled"), scene-service.md ("every 10 seconds") and the topics in communication/updates.md, and run the checks of 6.1 again
 
 ## 5. Observability and docs
 
-- [ ] 5.1 Logs, `updates.Signal` spans and the metric from design.md; verify with a tracing spec, and list them in docs/configuration/opentelemetry.md
-- [ ] 5.2 Update docs/architecture/communication/ (a page for the stream), server.md, scenes.md ("Device statuses are polled"), scene-service.md, client.md, and authentication.md on when streams end
+- [x] 5.1 Logs, `updates.Signal` spans and the metric from design.md; verify with a tracing spec, and list them in docs/configuration/opentelemetry.md
+- [x] 5.2 Update docs/architecture/communication/ (a page for the stream), server.md, scene-service.md, client.md, and authentication.md on when streams end
 - [x] 5.3 Update the description of `session-check-interval` and run `just server documentation`
 
 ## 6. Checks
 
-- [ ] 6.1 Run `just proto-lint`, `just server checks`, `just client lint`, `npm run check` in client/ and the browser tests, and fix every reported issue
+- [x] 6.1 Run `just proto-lint`, `just server checks`, `just client lint`, `npm run check` in client/ and the browser tests, and fix every reported issue
 
 ## Workflow follow-up
 
+- `tests/business-rules/features/live-updates.feature` names the delta spec of this change: point it to `docs/openspec/specs/live-updates/spec.md` when archiving.
 - Record anything deferred in an open change, then archive this one and update the milestone list in docs/openspec/README.md.

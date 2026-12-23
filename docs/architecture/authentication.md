@@ -97,6 +97,8 @@ On validation, after the signature and time checks pass, the server fetches the 
 
 Long-lived screen WebSocket connections of a user or paired device are closed (status 1008) when their access token expires, and when a periodic check (`server.websocket.session-check-interval`, default 1 minute) finds the session revoked. The browser client refreshes its access token before every (re)connect (`WebsocketHandler.open`), so a screen reconnects as the same user after such a close. A refresh that fails because of the network (or because the page was left) keeps the tokens; only a refresh the server refuses logs the user out.
 
+The streams that tell a page [what changed](./communication/updates.md) end in the same two cases, with the same check (`authentication.SessionWatcher`), and the page subscribes again with a refreshed token. They also end when a player is removed from the campaign whose journal they follow, or it is deleted: subscribing again is refused to who may no longer read it.
+
 On startup `JWTService.Cleanup` deletes revoked JTIs and JTIs not refreshed within the longest token lifetime.
 
 ## Where security checks go
