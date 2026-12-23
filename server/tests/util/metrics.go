@@ -30,7 +30,11 @@ func (m *Metrics) Sum(ctx context.Context, name string, attributes ...attribute.
 	ginkgo.GinkgoHelper()
 
 	var total int64
-	if sum, ok := m.find(ctx, name).(metricdata.Sum[int64]); ok {
+	for _, data := range m.find(ctx, name) {
+		sum, ok := data.(metricdata.Sum[int64])
+		if !ok {
+			continue
+		}
 		for _, point := range sum.DataPoints {
 			if hasAll(point.Attributes, attributes) {
 				total += point.Value
@@ -46,7 +50,11 @@ func (m *Metrics) Count(ctx context.Context, name string, attributes ...attribut
 	ginkgo.GinkgoHelper()
 
 	var total uint64
-	if histogram, ok := m.find(ctx, name).(metricdata.Histogram[float64]); ok {
+	for _, data := range m.find(ctx, name) {
+		histogram, ok := data.(metricdata.Histogram[float64])
+		if !ok {
+			continue
+		}
 		for _, point := range histogram.DataPoints {
 			if hasAll(point.Attributes, attributes) {
 				total += point.Count
@@ -57,22 +65,23 @@ func (m *Metrics) Count(ctx context.Context, name string, attributes ...attribut
 	return total
 }
 
-// find returns the data of the metric, nil when nothing was recorded for it yet.
-func (m *Metrics) find(ctx context.Context, name string) metricdata.Aggregation {
+// find returns the data of the metric from every package that records it, none when nothing was recorded for it yet.
+func (m *Metrics) find(ctx context.Context, name string) []metricdata.Aggregation {
 	ginkgo.GinkgoHelper()
 
 	var data metricdata.ResourceMetrics
 	gomega.Expect(m.reader.Collect(ctx, &data)).To(gomega.Succeed())
 
+	var result []metricdata.Aggregation
 	for _, scope := range data.ScopeMetrics {
 		for _, found := range scope.Metrics {
 			if found.Name == name {
-				return found.Data
+				result = append(result, found.Data)
 			}
 		}
 	}
 
-	return nil
+	return result
 }
 
 func hasAll(set attribute.Set, attributes []attribute.KeyValue) bool {

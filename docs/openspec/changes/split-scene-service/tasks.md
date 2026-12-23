@@ -2,8 +2,8 @@
 
 ## 1. Composer and refresh
 
-- [ ] 1.1 Bring back the 20 specs on device status and timeouts, instruction metrics and tracing that were deleted when the packages moved: `device_monitor_test.go`, `metrics_test.go` and `tracing_test.go` in `git show 4d99ce9^:server/application/`, next to the code they test, and keep `recordingDriver` only where it is used; verify they pass on the current code and lint is clean
-- [ ] 1.2 Add tests for what must not change: a token move, camera move and fog change followed by another change don't send the battle map again; verify they pass on the current code
+- [x] 1.1 Bring back the 20 specs on device status and timeouts, instruction metrics and tracing that were deleted when the packages moved: `device_monitor_test.go`, `metrics_test.go` and `tracing_test.go` in `git show 4d99ce9^:server/application/`, next to the code they test, and keep `recordingDriver` only where it is used; verify they pass on the current code and lint is clean
+- [x] 1.2 Add tests for what must not change: a token move, camera move and fog change followed by another change don't send the battle map again; verify they pass on the current code
 - [ ] 1.3 Add `Composer` with the journal, ruler and character readers, used by `SceneService` and `Preview`; verify with unit tests for each reader failing, missing and not being read when no screen needs it, and for a cancelled request
 - [ ] 1.4 Compare changes with `sent` instead of recomputing the previous instructions, copy live fields into it, and remove `board`, `ruler` and `looks`; verify with the tests of 1.2
 - [ ] 1.5 Replace `JournalChanged` and `CampaignUpdated` with `Refresh`, and use it in `CharacterTokenChanged`; verify the info board, ruler and token component tests pass
