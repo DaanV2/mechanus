@@ -9,6 +9,7 @@ Default port is `8080` (`--server.port` / `SERVER_PORT`); see [configuration/con
 | Path                       | Handled by                                              |
 | --------------------------- | -------------------------------------------------------- |
 | `/api/v1/screen/{screenId}/{id}` | WebSocket screen protocol — see [websocket.md](./websocket.md) |
+| `/api/v1/pages/{id}`       | WebSocket that tells open pages what changed — see [updates.md](../architecture/communication/updates.md) |
 | `/users.v1.LoginService/*`, `/users.v1.UserService/*` | ConnectRPC handlers (login, user management) |
 | `/health`, `/healthz`      | HTTP health check                                         |
 | `/ready`, `/readyz`        | HTTP readiness check                                      |

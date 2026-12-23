@@ -1,8 +1,11 @@
 import { Session } from '#lib/authentication/session.ts';
-import { createUpdateClient } from '#lib/stores/clients.ts';
-import { create } from '@bufbuild/protobuf';
-import { Code, ConnectError } from '@connectrpc/connect';
-import { TopicSchema, type SubscribeResponse, type Topic } from '../../proto/updates/v1/updates_pb';
+import { server_websocket_url } from '#lib/config/index.ts';
+import { randomId } from '#lib/devices/identity.ts';
+import { subprotocols } from '#lib/networking/subprotocols.ts';
+import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
+import { ClientMessageSchema } from '../../proto/pages/v1/client_pb';
+import { ServerMessageSchema, type ServerMessage } from '../../proto/pages/v1/server_pb';
+import { TopicSchema, type Topic } from '../../proto/pages/v1/topics_pb';
 
 /** Something the page shows, and how to read it again. The read handles its own errors */
 export type Followed =
@@ -11,24 +14,25 @@ export type Followed =
 
 /** The server sends something every 30 seconds. Silence for longer is a lost connection, eg after the computer slept */
 const SILENCE_MS = 45_000;
-/** How long to wait before subscribing again: after the server ended the stream, and doubling for every failed attempt */
-const RESUBSCRIBE_MS = 500;
+/** How long to wait before connecting again, doubling for every failed attempt */
+const RECONNECT_MS = 500;
 const MAX_RETRY_MS = 10_000;
 
-/** Answers that mean the topics may not be followed, or not anymore */
-const REFUSED_CODES = [
-  Code.Unauthenticated,
-  Code.PermissionDenied,
-  Code.NotFound,
-  Code.InvalidArgument
-];
+/** Close code of a connection whose token expired, or whose session was revoked */
+const STATUS_POLICY_VIOLATION = 1008;
 
-type Outcome = 'ended' | 'failed' | 'unauthenticated' | 'refused';
+/** How a connection ended */
+interface Ending {
+  /** Whether the page followed its topics */
+  confirmed: boolean;
+  /** `token`: it may be about the token. `refused`: the topics may not be followed, or not anymore */
+  reason: 'lost' | 'token' | 'refused';
+}
 
 /**
  * Reads what the page shows again whenever it changed, until the returned function is called. Everything is read when
- * the updates start, and start again: what changed before that isn't told. A tab that isn't visible follows nothing, as
- * a browser only allows a few connections. When the server refuses, everything is read once more and that was it.
+ * the page starts to follow, and starts again: what changed before that isn't told. A tab that isn't visible follows
+ * nothing, which saves its reads. When the server refuses, everything is read once more and that was it.
  */
 export function follow(followed: Followed[]): () => void {
   let connection: AbortController | undefined;
@@ -46,78 +50,99 @@ export function follow(followed: Followed[]): () => void {
       if (changed.some((topic) => matches(f, topic))) reads[i]();
     });
 
-  /** Follows the topics over one stream, and returns how it ended */
-  async function listen(signal: AbortSignal): Promise<{ outcome: Outcome; confirmed: boolean }> {
-    const attempt = new AbortController();
-    const abort = () => attempt.abort();
-    signal.addEventListener('abort', abort);
-    let silence = setTimeout(abort, SILENCE_MS);
-    let confirmed = false;
+  /** Follows the topics over one connection, and returns how it ended */
+  async function listen(signal: AbortSignal): Promise<Ending> {
+    await Session.ensureFresh();
+    if (signal.aborted) return { confirmed: false, reason: 'lost' };
 
-    const receive = (message: SubscribeResponse) => {
-      clearTimeout(silence);
-      silence = setTimeout(abort, SILENCE_MS);
-      if (confirmed) return readChanged(message.changed);
-      confirmed = true;
-      readAll();
-    };
-
-    try {
-      const stream = createUpdateClient().subscribe(
-        { topics },
-        { signal: attempt.signal, timeoutMs: 0 } // Without the default timeout, it is meant to last
+    return new Promise((resolve) => {
+      const socket = new WebSocket(
+        `${server_websocket_url()}/api/v1/pages/${randomId()}`,
+        subprotocols({ user: Session.accessToken() })
       );
-      for await (const message of stream) {
-        if (!signal.aborted) receive(message);
-      }
-    } catch (err) {
-      // Only an answer to the subscription is a refusal, after that it is a connection that got lost
-      const code = ConnectError.from(err).code;
-      if (!confirmed && code === Code.Unauthenticated) {
-        return { outcome: 'unauthenticated', confirmed };
-      }
-      if (!confirmed && REFUSED_CODES.includes(code)) return { outcome: 'refused', confirmed };
-    } finally {
-      clearTimeout(silence);
-      signal.removeEventListener('abort', abort);
-    }
+      socket.binaryType = 'arraybuffer';
+      const listeners = new AbortController();
+      let opened = false;
+      let confirmed = false;
 
-    return { outcome: confirmed ? 'ended' : 'failed', confirmed };
+      // Without waiting for the close event: on a connection that is gone it takes a while
+      const end = (reason: Ending['reason']) => {
+        clearTimeout(silence);
+        listeners.abort();
+        socket.close();
+        resolve({ confirmed, reason });
+      };
+      const lost = () => end('lost');
+      let silence = setTimeout(lost, SILENCE_MS);
+
+      const receive = ({ action }: ServerMessage) => {
+        clearTimeout(silence);
+        silence = setTimeout(lost, SILENCE_MS);
+        switch (action.case) {
+          case 'following':
+            confirmed = true;
+            return readAll();
+          case 'changed':
+            return readChanged(action.value.topics);
+          case 'refused':
+            return end('refused');
+        }
+      };
+
+      const options = { signal: listeners.signal };
+      signal.addEventListener('abort', lost, options);
+      socket.addEventListener(
+        'open',
+        () => {
+          opened = true;
+          const action = { case: 'follow' as const, value: { topics } };
+          socket.send(toBinary(ClientMessageSchema, create(ClientMessageSchema, { action })));
+        },
+        options
+      );
+      socket.addEventListener(
+        'message',
+        (event) => receive(fromBinary(ServerMessageSchema, new Uint8Array(event.data))),
+        options
+      );
+      socket.addEventListener(
+        'close',
+        // A browser can't see why a connection was refused, the token is one of the reasons
+        ({ code }) => end(!opened || code === STATUS_POLICY_VIOLATION ? 'token' : 'lost'),
+        options
+      );
+    });
   }
 
-  /** Keeps a stream open until the signal is aborted, or the server refuses */
+  /** Keeps a connection open until the signal is aborted, or the server refuses */
   async function connect(signal: AbortSignal) {
     let failures = 0;
-    let refreshed = false; // Whether the token was refreshed since the last stream
+    let refreshed = false; // Whether a new token was asked for since the page last followed
 
     while (!signal.aborted) {
-      const { outcome, confirmed } = await listen(signal);
+      const { confirmed, reason } = await listen(signal);
       if (signal.aborted) return;
       if (confirmed) {
         failures = 0;
         refreshed = false;
       }
 
-      let refused = outcome === 'refused';
-      // The error of a stream passes by the interceptor that refreshes a token for the other calls
-      if (outcome === 'unauthenticated') {
-        if (!refreshed && (await Session.refresh())) {
-          refreshed = true;
-          continue;
-        }
-        // The session is only over when the server refused it, not when it couldn't be reached
-        refused = refreshed || !Session.canRefresh();
+      if (reason === 'token' && !refreshed) {
+        refreshed = true;
+        if (await Session.refresh()) continue;
       }
       if (signal.aborted) return;
-      if (refused) {
-        readAll(); // Which takes away what may no longer be seen
+      // The server refusing a new token ends the session, which tells it from a server that can't be reached
+      const signedIn = !!Session.claims() || Session.canRefresh();
+      if (reason === 'refused' || !signedIn) {
         document.removeEventListener('visibilitychange', update);
+        readAll(); // Which takes away what may no longer be seen
 
         return;
       }
 
       if (!confirmed) failures++;
-      await wait(Math.min(RESUBSCRIBE_MS * 2 ** failures, MAX_RETRY_MS), signal);
+      await wait(Math.min(RECONNECT_MS * 2 ** failures, MAX_RETRY_MS), signal);
     }
   }
 

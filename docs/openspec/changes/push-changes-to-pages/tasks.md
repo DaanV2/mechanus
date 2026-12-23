@@ -9,18 +9,19 @@ Start after task groups 1 to 3 of `untangle-server-flow`: a failed change must n
 - [x] 1.3 Add `campaigns.OnMembersChange` for adding and removing users; verify with specs
 - [x] 1.4 Add `journals.OnNotesChange` for writing, changing and deleting notes, which raised nothing; verify with specs
 
-## 2. The stream
+## 2. The WebSocket of the pages
 
-- [x] 2.1 Add `shared/proto/updates/v1` and run `just proto`
+- [x] 2.1 Add `shared/proto/pages/v1` and run `just proto`
 - [x] 2.2 Add `application/services/updates`: topics per subscriber, bundling, `BeforeShutdown`; verify that a slow subscriber holds nothing up, that a hundred quick changes give a few signals, and that the last change always gets one
-- [x] 2.3 Add the handler with the checks per topic; verify with component tests for a GM, a member, an outsider and nobody
-- [x] 2.4 Share the session check of the screen WebSocket, and end the streams that follow a campaign's journal when a member is removed or it is deleted; verify that a stream ends then, when its token expires, its session is revoked, and on shutdown
-- [x] 2.5 Send the empty message that keeps the stream alive
-- [x] 2.6 Wire the hooks in `components`
+- [x] 2.3 Add the handler of `/api/v1/pages/{connectionId}` with the checks per topic; verify with component tests for a GM, a member, an outsider and nobody, and that following other topics replaces the earlier ones
+- [x] 2.4 Share the session check of the screen WebSocket, and check who follows a campaign's journal again when a member is removed or it is deleted; verify that it ends then, when the token expires, the session is revoked, and on shutdown
+- [x] 2.5 Send the message that keeps the connection alive
+- [x] 2.6 Wire the hooks and the route in `components`
+- [x] 2.7 Accept a WebSocket from a page on another port of the same host, and refuse other sites; verify with component tests
 
 ## 3. The pages
 
-- [x] 3.1 Add a client helper that subscribes while the tab is visible, reads on every (re)connect, reads once and stops when it is refused, and has no default timeout; verify with unit tests or Playwright
+- [x] 3.1 Add a client helper that follows while the tab is visible, reads on every (re)connect, and reads once and stops when it is refused; verify with unit tests or Playwright
 - [x] 3.2 GM page: follow the scene; verify with a Playwright test that a variant and a hidden entity changed in one tab show in another, that a form being filled in keeps its input, and that a slow read doesn't undo the answer of an action
 - [x] 3.3 Journal page: replace the polling, for the entries and the info board controls; verify with Playwright that a revealed entry shows, a hidden one goes away, and a removed member loses the page
 
@@ -35,8 +36,8 @@ Start after task groups 1 to 3 of `untangle-server-flow`: a failed change must n
 
 ## 5. Observability and docs
 
-- [x] 5.1 Logs, `updates.Signal` spans and the metric from design.md; verify with a tracing spec, and list them in docs/configuration/opentelemetry.md
-- [x] 5.2 Update docs/architecture/communication/ (a page for the stream), server.md, scene-service.md, client.md, and authentication.md on when streams end
+- [x] 5.1 Logs, `pages.Follow` and `updates.Signal` spans and the metric from design.md; verify with a tracing spec, and list them in docs/configuration/opentelemetry.md
+- [x] 5.2 Update docs/architecture/communication/ (a page for it), server.md, scene-service.md, client.md, and authentication.md on when connections end
 - [x] 5.3 Update the description of `session-check-interval` and run `just server documentation`
 
 ## 6. Checks

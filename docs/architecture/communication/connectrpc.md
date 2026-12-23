@@ -16,7 +16,6 @@ Current services:
 | `SceneService`    | `scenes/v1`    | GM scene control: list scenes, switch the campaign being played, activate a scene, switch variant, get the active scene with its entities, reveal / hide / spawn / remove / move entities, link them to characters, place characters on the map, set who controls them, lock player movement, show a journal entry on the info boards, reset a scene to its config, the status of the room's devices (GM) |
 | `TokenService` | `tokens/v1` | List, save and delete shared tokens (GM only) |
 | `DeviceService`   | `devices/v1`   | Pair a device (server stream) and refresh its tokens without a login; confirm a pairing, list, revoke and bind devices as an admin |
-| `UpdateService`   | `updates/v1`   | Tells an open page what changed (server stream), see [updates](./updates.md) |
 | `AuthoringService` | `scenes/v1`   | Read and write the scene and room files, and preview a scene without instructing devices (GM) |
 | `AssetService`    | `assets/v1`    | List, rename and delete scene and shared assets (GM). Uploads are plain HTTP, see [scene assets](./assets.md) |
 

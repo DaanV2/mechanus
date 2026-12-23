@@ -1,0 +1,19 @@
+syntax = "proto3";
+package pages.v1;
+
+import "pages/v1/topics.proto";
+
+option go_package = "github.com/DaanV2/mechanus/server/proto/pages/v1;pagesv1";
+
+// What a page sends over its WebSocket, /api/v1/pages/{connectionId}
+message ClientMessage {
+  oneof action {
+    Follow follow = 1;
+  }
+}
+
+// Asks to be told when one of the topics changes, instead of what the page followed before. The answer is Following or
+// Refused
+message Follow {
+  repeated Topic topics = 1; // 1 to 16
+}

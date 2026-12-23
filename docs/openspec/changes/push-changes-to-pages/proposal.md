@@ -12,7 +12,7 @@ On the server only a new scene or variant tells others that something happened (
 ## What Changes
 
 - Every change to the scene being played raises one event, a change that failed raises none
-- Pages of signed-in users keep one stream open while they are visible, that says what changed and not how. The page then reads it again with the call it already uses, so who may see what stays in one place
+- Pages of signed-in users have a WebSocket of their own while they are visible, that says what changed and not how. The page then reads it again with the call it already uses, so who may see what stays in one place
 - The GM page, the journal and the devices page use it instead of polling
 - Replaces `push-device-statuses`, which only covered the device statuses
 
@@ -25,11 +25,12 @@ On the server only a new scene or variant tells others that something happened (
 ### Modified Capabilities
 
 - `device-drivers`: a device that drops out shows on an open GM page
+- `screen-connection`: a WebSocket is accepted from another port of the same host
 - `campaign-journal`: the journal page follows changes, and losing access to the campaign
 
 ## Impact
 
-- New `updates/v1` proto, its handler, and `application/services/updates`
+- New `pages/v1` proto, the WebSocket path for pages, and `application/services/updates`
 - `SceneService`, `campaigns.Service`, `DeviceMonitor`, `DeviceService`, the screen connections, `components`
 - Client: the GM, journal and devices pages
 - After task groups 1 to 3 of `untangle-server-flow`. The device tasks also come after `move-screens-out-of-engine`

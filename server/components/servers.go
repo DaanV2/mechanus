@@ -27,7 +27,6 @@ import (
 	"github.com/DaanV2/mechanus/server/proto/devices/v1/devicesv1connect"
 	"github.com/DaanV2/mechanus/server/proto/scenes/v1/scenesv1connect"
 	"github.com/DaanV2/mechanus/server/proto/tokens/v1/tokensv1connect"
-	"github.com/DaanV2/mechanus/server/proto/updates/v1/updatesv1connect"
 	"github.com/DaanV2/mechanus/server/proto/users/v1/usersv1connect"
 )
 
@@ -51,6 +50,7 @@ type RouterSetup struct {
 	Interceptors     []connect.Interceptor
 	ReadyChecker     health.ReadyCheck
 	WebsocketHandler *websocket.WebsocketHandler
+	PagesHandler     *websocket.PagesHandler
 	Assets           gohttp.Handler    // Serves scene and shared assets under assets.RoutePrefix
 	AssetUpload      gohttp.Handler    // Receives asset uploads on http.AssetUploadRoute
 	WebClient        gohttp.FileSystem // The web client served under /, falls back to the static folder when nil
@@ -69,7 +69,6 @@ type RouterRPCS struct {
 	User      usersv1connect.UserServiceHandler
 	Invite    usersv1connect.InviteServiceHandler
 	Device    devicesv1connect.DeviceServiceHandler
-	Update    updatesv1connect.UpdateServiceHandler
 }
 
 // RouterConfig contains the configuration for creating a router.
@@ -100,7 +99,6 @@ func CreateRouter(setup *RouterSetup, rpcs *RouterRPCS, cfgs RouterConfig) (goht
 		usersv1connect.UserServiceName,
 		usersv1connect.InviteServiceName,
 		devicesv1connect.DeviceServiceName,
-		updatesv1connect.UpdateServiceName,
 		grpchealth.HealthV1ServiceName,
 	)
 
@@ -109,7 +107,7 @@ func CreateRouter(setup *RouterSetup, rpcs *RouterRPCS, cfgs RouterConfig) (goht
 		webClient = gohttp.Dir(cfgs.Server.StaticFolder)
 	}
 
-	wrouter := websocket.NewWebsocketRouter(setup.WebsocketHandler)
+	wrouter := websocket.NewWebsocketRouter(setup.WebsocketHandler, setup.PagesHandler)
 	router := routers.CreateRouter(
 		// gRPC
 		routers.WithGrpcRoute(assetsv1connect.NewAssetServiceHandler, rpcs.Asset, grpcOpts),
@@ -123,7 +121,6 @@ func CreateRouter(setup *RouterSetup, rpcs *RouterRPCS, cfgs RouterConfig) (goht
 		routers.WithGrpcRoute(usersv1connect.NewUserServiceHandler, rpcs.User, grpcOpts),
 		routers.WithGrpcRoute(usersv1connect.NewInviteServiceHandler, rpcs.Invite, grpcOpts),
 		routers.WithGrpcRoute(devicesv1connect.NewDeviceServiceHandler, rpcs.Device, grpcOpts),
-		routers.WithGrpcRoute(updatesv1connect.NewUpdateServiceHandler, rpcs.Update, grpcOpts),
 		// gRPC utils
 		routers.WithGrpcRoute(grpcreflect.NewHandlerV1, reflecter, grpcOpts),
 		routers.WithGrpcRoute(grpcreflect.NewHandlerV1Alpha, reflecter, grpcOpts),

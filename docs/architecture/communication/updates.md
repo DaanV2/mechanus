@@ -2,37 +2,40 @@
 
 A page that is open shows what others change without a reload. The server only says **what** changed, and the page reads it again with the call it already uses. That call does its own access checks, so who may see what is decided in one place, and a signal that is missed or sent twice does no harm.
 
-Screens don't use this: they get their state itself over the [WebSocket](./websocket.md).
+Pages have a WebSocket path of their own for this, `/api/v1/pages/{connectionId}`. Screens have [another](./websocket.md), over which they get their state itself.
 
 ```ascii
  GM hides an entity            server                               page of another GM
-        │                        │ ◄────── Subscribe(scene) ───────────── │
-        │                        │ ─────── {} confirmed ────────────────► │
+        │                        │ ◄────── Follow(scene) ──────────────── │
+        │                        │ ─────── Following ───────────────────► │
         │                        │ ◄────── SceneService.GetActive ─────── │
         │ ── SetEntityHidden ──► │                                        │
         │                        │ OnLiveChange ─► updates.Service        │
-        │                        │ ─────── {changed: scene} ────────────► │
+        │                        │ ─────── Changed(scene) ──────────────► │
         │                        │ ◄────── SceneService.GetActive ─────── │
 ```
 
-## The stream
+## The connection
 
-`UpdateService.Subscribe` (`shared/proto/updates/v1`) takes 1 to 16 topics and answers with a stream. One topic the caller may not read refuses all of it.
+Only signed-in users can connect, with the same [credentials](./websocket.md#browser-credentials) as for a screen. Every frame is one binary message of `shared/proto/pages/v1`. The connection ID is one the page makes up, for the logs.
+
+The page sends `Follow` with 1 to 16 topics, which replace what it followed before. One topic it may not read refuses them all.
 
 | Topic | Signalled when | Who may follow it |
 | --- | --- | --- |
 | `scene` | anything of the scene being played changed, or the campaign being played. Not for what only moves on the battle map: tokens, cameras and fog, which no page shows | GMs |
 | `journal` of a campaign | an entry or a note changed | Members of the campaign and GMs |
 
-| Message | Meaning |
+| Message of the server | Meaning |
 | --- | --- |
-| The first, empty | The subscription is active, everything that changes from here on is told |
-| With topics | These changed, read them again |
-| Empty, every 30 seconds | The connection is still there |
+| `Following` | Everything that changes from here on is told: read it all. Comes again when who may read a topic changed, and this user still may |
+| `Changed` | These topics changed, read them again |
+| `Refused` | The user may not read one of the topics, or not anymore. The page follows nothing now |
+| `StillThere` | Nothing changed for 30 seconds |
 
 Quick changes are bundled: the first is told at once, the next ones at most twice a second, and the last one always. A change never waits for a page.
 
-The stream ends when the token expires or the session is revoked ([authentication](../authentication.md#jti-session-revocation)), when somebody was removed from the campaign or it was deleted, and when the server stops. The page subscribes again, and is refused if it may no longer read the topic.
+The server closes the connection with status 1008 when the token expires or the session is revoked ([authentication](../authentication.md#jti-session-revocation)), and 1001 when it stops.
 
 ## In a page
 
@@ -46,16 +49,18 @@ onDestroy(unfollow);
 
 `follow` (`client/src/lib/updates/follow.ts`) takes care of the rest:
 
-- It reads everything when the stream is confirmed, also after a reconnect, as nothing was told in between.
+- It reads everything on `Following`, also after a reconnect, as nothing was told in between.
 - It reads one topic once at a time, and again afterwards when it changed meanwhile.
-- It only has a stream while the tab is visible. Browsers allow about 6 connections to a server over HTTP/1.1, and a stream holds one: use **one** `follow` per page, with all its topics.
-- It connects again after a lost connection, or 45 seconds of silence. When the server refuses, it reads once more, so the page can take away what the user may no longer see, and stops.
+- It is only connected while the tab is visible: every signal costs a read. Use **one** `follow` per page, with all its topics.
+- It connects again after a lost connection, or 45 seconds of silence.
+- It asks for a new token when the connection was closed with status 1008 or couldn't be opened, as a browser can't see why. The server refusing that one means the session is over, anything else is tried again.
+- When the page is refused or the session is over, it reads once more, so the page can take away what the user may no longer see, and stops.
 
 The page itself handles the errors of its reads, never overwrites what somebody is typing, and doesn't let a slow read undo the answer of an action that was started after it (`run` in the GM page).
 
 ## Adding a topic
 
-1. Add a message to the `Topic` oneof in `updates.proto`, and run `just proto`.
+1. Add a message to the `Topic` oneof in `topics.proto`, and run `just proto`.
 2. Add it to `application/services/updates`, with a method that a hook can call, and register that hook in `components.BuildServer`.
-3. Check who may follow it in `UpdateServiceHandler.Subscribe`: the same as the call it is read with.
+3. Convert it in `infrastructure/transport/websocket/topics.go`, and check who may follow it in `page.checkTopic`: the same as the call it is read with.
 4. Add it to `Followed` in `follow.ts`.

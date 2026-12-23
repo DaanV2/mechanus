@@ -2,7 +2,7 @@ import { type APIRequestContext, type Browser, type Page } from "@playwright/tes
 import { expect, test } from "../../../lib/fixtures";
 import { Campaign } from "../../../lib/api/campaigns";
 import { callRPC, createUserAndLogin, login as apiLogin } from "../../../lib/api/client";
-import { subscribed } from "../../../lib/api/updates";
+import { followed } from "../../../lib/api/pages";
 import { watchFrames } from "../../../lib/devices/frames";
 import { pairTouchScreen } from "../../../lib/devices/pair";
 import { fingers } from "../../../lib/devices/touch";
@@ -593,7 +593,7 @@ test.describe("the GM page while others change the scene", { tag: ["@scenes"] },
   });
 
   async function openGM(page: Page) {
-    const follows = subscribed(page);
+    const follows = followed(page);
     await page.goto("/views/game-master/");
     await follows;
     await expect(page.getByTestId("entity-spy")).toContainText("Hidden");

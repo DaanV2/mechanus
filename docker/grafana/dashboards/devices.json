@@ -120,7 +120,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(mechanus_update_streams{job=\"mechanus\"})",
+          "expr": "sum(mechanus_page_connections{job=\"mechanus\"})",
           "legendFormat": "pages"
         }
       ]

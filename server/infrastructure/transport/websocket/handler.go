@@ -30,6 +30,7 @@ const (
 	WebsocketLogger logging.Prefixed = "websocket"
 )
 
+// WebsocketHandler accepts the WebSocket of screens, and hands it to the screen manager.
 type WebsocketHandler struct {
 	screenManager *screens.ScreenManager
 	identities    *authentication.IdentityResolver
@@ -54,14 +55,6 @@ func NewWebsocketHandler(handler *screens.ScreenManager, identities *authenticat
 // Route returns the handler guarded by the policy, the route's identity ends up on the request's context.
 func (handler *WebsocketHandler) Route(policy authentication.Policy) http.Handler {
 	return mhttp.RequirePolicy(handler.identities, policy, handler)
-}
-
-func (handler *WebsocketHandler) acceptOptions() *cwebsocket.AcceptOptions {
-	// TODO: Fill in options connected via config.
-	return &cwebsocket.AcceptOptions{
-		// A browser that offers subprotocols (to pass its token) fails the connection unless the server selects one.
-		Subprotocols: []string{authentication.WebsocketSubprotocol},
-	}
 }
 
 // ServeHTTP implements http.Handler.
@@ -121,7 +114,7 @@ func (handler *WebsocketHandler) ServeHTTP(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	conn, err := cwebsocket.Accept(w, r, handler.acceptOptions())
+	conn, err := accept(w, r)
 	if err != nil {
 		logger.Warn("Could not open websocket", "error", err)
 

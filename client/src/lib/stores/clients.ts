@@ -4,7 +4,6 @@ import * as devices from '#lib/api/devices_v1.ts';
 import * as scenes from '#lib/api/scenes_v1.ts';
 import * as tokens from '#lib/api/tokens_v1.ts';
 import { createClient } from '#lib/api/client.ts';
-import * as updates from '#lib/api/updates_v1.ts';
 import * as users from '#lib/api/users_v1.ts';
 import type { Transport } from '@connectrpc/connect';
 
@@ -25,5 +24,4 @@ export const createJournalClient = () => campaigns.createJournalClient(grpcTrans
 export const createSceneClient = () => scenes.createSceneClient(grpcTransport());
 export const createTokenClient = () => tokens.createTokenClient(grpcTransport());
 export const createDeviceClient = () => devices.createDeviceClient(grpcTransport());
-export const createUpdateClient = () => updates.createUpdateClient(grpcTransport());
 export const createAuthoringClient = () => scenes.createAuthoringClient(grpcTransport());

@@ -17,6 +17,8 @@ export interface World {
   characterId: string;
   /** The answer to the last `When` step */
   response?: APIResponse;
+  /** What a page was told that tried to follow something */
+  answer?: string;
 }
 
 /** Makes the account of an actor, with the roles the name asks for */

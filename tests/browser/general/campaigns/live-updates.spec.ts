@@ -1,12 +1,23 @@
-import type { APIRequestContext } from "@playwright/test";
+import type { APIRequestContext, WebSocketRoute } from "@playwright/test";
 import { Campaign } from "../../../lib/api/campaigns";
 import { callRPC, createUserAndLogin, login as apiLogin } from "../../../lib/api/client";
-import { endStream, onSubscribe, setVisible, subscribed } from "../../../lib/api/updates";
+import { confirm, countConnections, followed, onConnect, setVisible } from "../../../lib/api/pages";
 import { expect, test } from "../../../lib/fixtures";
 import { User } from "../../../lib/users/create";
 import { login } from "../../../lib/users/login";
 
 const JOURNAL = "campaigns.v1.JournalService";
+const REFRESH = "**/users.v1.LoginService/Refresh";
+const TOKEN_EXPIRED = { code: 1008, reason: "token expired" };
+
+/** Connects the page to the server, and tells when the server answered: the page follows its topics then */
+function followThrough(socket: WebSocketRoute, answered: () => void) {
+  const server = socket.connectToServer();
+  server.onMessage((message) => {
+    socket.send(message);
+    answered();
+  });
+}
 
 // The journal page of a player, while the GM changes the journal elsewhere. That of the scene is in
 // browsers/chromium/battlemap.spec.ts, with the other tests that change the scene being played
@@ -43,7 +54,7 @@ test.describe("an open journal page", { tag: ["@campaigns"] }, () => {
   test("shows what others change, without a reload", async ({ page, request }) => {
     const id = await createEntry(request, "The old map");
     const secret = await createEntry(request, "The traitor", true);
-    const follows = subscribed(page);
+    const follows = followed(page);
     await page.goto(journalPage());
     await follows;
     const map = page.getByRole("article", { name: "The old map" });
@@ -72,13 +83,8 @@ test.describe("an open journal page", { tag: ["@campaigns"] }, () => {
 
   test("is emptied when the player is removed from the campaign, and stops following", async ({ page, request }) => {
     await createEntry(request, "The old map");
-    let subscriptions = 0;
-    await onSubscribe(page, (route, count) => {
-      subscriptions = count;
-
-      return route.continue();
-    });
-    const follows = subscribed(page);
+    const connections = countConnections(page);
+    const follows = followed(page);
     await page.goto(journalPage());
     await follows;
     await expect(page.getByRole("article")).toHaveCount(1);
@@ -94,18 +100,21 @@ test.describe("an open journal page", { tag: ["@campaigns"] }, () => {
 
     await expect(page.getByRole("article")).toHaveCount(0);
     await expect(page.locator(".error-message").first()).toBeVisible();
-    // Once to follow, once to hear that it may not: longer than it takes to try again
+    // Longer than it takes to connect again
     await page.waitForTimeout(1500);
-    expect(subscriptions).toBe(2);
+    expect(connections()).toBe(1);
   });
 
   test("shows what changed while the connection was gone", async ({ page, request }) => {
     const secret = await createEntry(request, "The traitor", true);
     await createEntry(request, "The old map");
-    await onSubscribe(page, async (route, count) => {
-      if (count > 1) return route.continue();
-      await endStream(route);
-      await setHidden(request, secret, false);
+    await onConnect(page, (socket, count) => {
+      if (count > 1) return socket.connectToServer();
+      socket.onMessage(async () => {
+        confirm(socket);
+        await setHidden(request, secret, false);
+        await socket.close();
+      });
     });
     await page.goto(journalPage());
 
@@ -114,10 +123,21 @@ test.describe("an open journal page", { tag: ["@campaigns"] }, () => {
 
   test("goes on with a new token when the old one is no longer accepted", async ({ page, request }) => {
     const secret = await createEntry(request, "The traitor", true);
-    await onSubscribe(page, (route, count) => (count > 1 ? route.continue() : endStream(route, "unauthenticated")));
-    const refreshed = page.waitForRequest((sent) => sent.url().endsWith("users.v1.LoginService/Refresh"));
+    let refreshed = false;
+    await page.route(REFRESH, (route) => {
+      refreshed = true;
+
+      return route.continue();
+    });
+    const followsAgain = new Promise<void>((resolve) => {
+      void onConnect(page, (socket, count) => {
+        if (count === 1) return void socket.close(TOKEN_EXPIRED);
+        followThrough(socket, resolve);
+      });
+    });
     await page.goto(journalPage());
-    await refreshed;
+    await followsAgain;
+    expect(refreshed).toBe(true);
 
     await setHidden(request, secret, false);
     await expect(page.getByRole("article", { name: "The traitor" })).toBeVisible();
@@ -129,30 +149,53 @@ test.describe("an open journal page", { tag: ["@campaigns"] }, () => {
     test("tries again", async ({ page, request }) => {
       const secret = await createEntry(request, "The traitor", true);
       let refreshes = 0;
-      await page.route("**/users.v1.LoginService/Refresh", (route) => {
+      await page.route(REFRESH, (route) => {
         refreshes++;
 
-        return refreshes > 1 ? route.continue() : route.abort();
+        return route.abort();
       });
-      // Refused until the page got a new token
-      let followed = () => {};
-      const follows = new Promise<void>((resolve) => (followed = resolve));
-      await onSubscribe(page, async (route) => {
-        if (refreshes < 2) return endStream(route, "unauthenticated");
-        await route.continue();
-        followed();
+      const followsAgain = new Promise<void>((resolve) => {
+        void onConnect(page, (socket, count) => {
+          if (count === 1) return void socket.close(TOKEN_EXPIRED);
+          followThrough(socket, resolve);
+        });
       });
       await page.goto(journalPage());
-      await follows;
+      await followsAgain;
+      expect(refreshes).toBe(1);
 
       await setHidden(request, secret, false);
       await expect(page.getByRole("article", { name: "The traitor" })).toBeVisible();
     });
   });
 
+  test.describe("when the session is over", () => {
+    // The browser logs a refused WebSocket itself, each in its own words
+    test.use({ allowedErrors: /could not refresh the session|websocket|can.t establish a connection/i });
+
+    test("is emptied and stops following", async ({ page, request, context }) => {
+      await createEntry(request, "The old map");
+      const connections = countConnections(page);
+      const follows = followed(page);
+      await page.goto(journalPage());
+      await follows;
+      await expect(page.getByRole("article")).toHaveCount(1);
+
+      const cookie = (await context.cookies()).find(({ name }) => name === "refresh-token")!;
+      await setVisible(page, false);
+      await callRPC(request, "users.v1.LoginService/Logout", { token: decodeURIComponent(cookie.value) });
+      await setVisible(page, true);
+
+      await expect(page.getByRole("article")).toHaveCount(0);
+      // Longer than it takes to connect again
+      await page.waitForTimeout(1500);
+      expect(connections()).toBe(2);
+    });
+  });
+
   test("follows nothing while its tab is hidden, and catches up when it is shown", async ({ page, request }) => {
     const secret = await createEntry(request, "The traitor", true);
-    const follows = subscribed(page);
+    const follows = followed(page);
     await page.goto(journalPage());
     await follows;
     await createEntry(request, "The old map");

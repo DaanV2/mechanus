@@ -9,16 +9,18 @@ Feature: Live updates
 
   Rule: Updates say what changed, not how
 
-    # Only refusals: who may follow something keeps an open stream
     Scenario Outline: The <actor> tries to follow the <topic>
       When the <actor> tries to follow the <topic>
-      Then the updates are refused with <outcome>
+      Then the page is told <outcome>
 
       Examples:
         | actor    | topic   | outcome           |
+        | gm       | scene   | following         |
         | member   | scene   | permission_denied |
         | owner    | scene   | permission_denied |
         | outsider | scene   | permission_denied |
+        | gm       | journal | following         |
+        | member   | journal | following         |
         # To someone outside the campaign it doesn't exist
         | outsider | journal | not_found         |
 
@@ -27,4 +29,4 @@ Feature: Live updates
     Scenario: A member who left tries to follow the journal
       When the member leaves the campaign
       And the member tries to follow the journal
-      Then the updates are refused with not_found
+      Then the page is told not_found

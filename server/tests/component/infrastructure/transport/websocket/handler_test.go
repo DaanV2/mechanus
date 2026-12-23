@@ -36,7 +36,7 @@ var _ = Describe("WebsocketHandler", func() {
 	setup := func() {
 		handler := websocket.NewWebsocketHandler(screenManager, authentication.NewIdentityResolver(jwtService),
 			authentication.NewSessionWatcher(jwtService, config.SessionCheckInterval), rooms)
-		router = websocket.NewWebsocketRouter(handler)
+		router = websocket.NewWebsocketRouter(handler, &websocket.PagesHandler{})
 	}
 
 	BeforeEach(func(setupCtx SpecContext) {

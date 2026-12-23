@@ -12,7 +12,7 @@ var (
 )
 
 type WebsocketConfig struct {
-	// How often the JTI of an open connection is checked for revocation, also that of an update stream.
+	// How often the JTI of an open connection is checked for revocation, of a screen or a page.
 	SessionCheckInterval time.Duration
 }
 

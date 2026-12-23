@@ -77,7 +77,7 @@ func (s *Service) JournalReadersChanged(_ context.Context, campaignID string) {
 	}
 }
 
-// BeforeShutdown implements lifecycle.BeforeShutdown: ends every subscription, the server would wait for them.
+// BeforeShutdown implements lifecycle.BeforeShutdown: ends every subscription, so the pages hear that the server stops.
 func (s *Service) BeforeShutdown(context.Context) error {
 	s.lock.Lock()
 	defer s.lock.Unlock()
