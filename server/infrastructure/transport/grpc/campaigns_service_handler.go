@@ -40,10 +40,10 @@ type CampaignServiceHandler struct {
 }
 
 // NewCampaignServiceHandler creates a new CampaignServiceHandler.
-func NewCampaignServiceHandler(camps *campaigns.Service, users *users.Service) *CampaignServiceHandler {
+func NewCampaignServiceHandler(camps *campaigns.Service, userService *users.Service) *CampaignServiceHandler {
 	return &CampaignServiceHandler{
 		campaigns: camps,
-		users:     users,
+		users:     userService,
 	}
 }
 
@@ -146,9 +146,9 @@ func toMember(user *models.User) *campaignsv1.CampaignMember {
 	}
 }
 
-func toMembers(users []*models.User) []*campaignsv1.CampaignMember {
-	members := make([]*campaignsv1.CampaignMember, 0, len(users))
-	for _, user := range users {
+func toMembers(list []*models.User) []*campaignsv1.CampaignMember {
+	members := make([]*campaignsv1.CampaignMember, 0, len(list))
+	for _, user := range list {
 		members = append(members, toMember(user))
 	}
 

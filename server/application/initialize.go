@@ -23,11 +23,11 @@ var (
 )
 
 // InitializeServer creates the admin account when there is none, such as on the first start.
-func InitializeServer(ctx context.Context, users *users.Service) {
+func InitializeServer(ctx context.Context, userService *users.Service) {
 	ctx = xgorm.WithPrefix(ctx, "checks")
 
 	// Is there an admin account?
-	admins, err := users.Find(ctx, &models.User{Roles: pq.StringArray{"admin"}})
+	admins, err := userService.Find(ctx, &models.User{Roles: pq.StringArray{"admin"}})
 	if err != nil {
 		logging.From(ctx).Fatal("error attempting to check if there is an admin account", "error", err)
 	}
@@ -38,7 +38,7 @@ func InitializeServer(ctx context.Context, users *users.Service) {
 			PasswordHash: []byte(password),
 			Roles:        pq.StringArray{"admin"},
 		}
-		if err := users.Create(ctx, &admin); err != nil {
+		if err := userService.Create(ctx, &admin); err != nil {
 			logging.From(ctx).Fatal("couldn't create admin account", "error", err)
 		}
 

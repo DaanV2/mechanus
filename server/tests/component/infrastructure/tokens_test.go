@@ -11,7 +11,6 @@ import (
 
 	"github.com/DaanV2/mechanus/server/application"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
-	scenes0 "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -33,7 +32,7 @@ var _ = Describe("tokens", func() {
 	var (
 		store         *scenestore.ConfigStore
 		dir           string
-		service       *scenes0.SceneService
+		service       *appscenes.SceneService
 		characters    *application.CharacterService
 		screenManager *screens.ScreenManager
 		druid         *models.Character

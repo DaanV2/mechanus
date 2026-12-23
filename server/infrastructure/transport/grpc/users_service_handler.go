@@ -47,9 +47,9 @@ type UserServiceHandler struct {
 	options UserServiceOptions
 }
 
-func NewUserServiceHandler(users *users.Service, jtis *authentication.JTIService, options UserServiceOptions) *UserServiceHandler {
+func NewUserServiceHandler(userService *users.Service, jtis *authentication.JTIService, options UserServiceOptions) *UserServiceHandler {
 	return &UserServiceHandler{
-		users:   users,
+		users:   userService,
 		jtis:    jtis,
 		options: options,
 	}
@@ -153,13 +153,13 @@ func (u *UserServiceHandler) List(ctx context.Context, _ *connect.Request[usersv
 
 // list returns every user, the caller has done the checks.
 func (u *UserServiceHandler) list(ctx context.Context) (*connect.Response[usersv1.ListUsersResponse], error) {
-	users, err := u.users.Find(ctx, &models.User{})
+	found, err := u.users.Find(ctx, &models.User{})
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 
-	result := make([]*usersv1.User, 0, len(users))
-	for _, user := range users {
+	result := make([]*usersv1.User, 0, len(found))
+	for _, user := range found {
 		result = append(result, toFullUser(user))
 	}
 

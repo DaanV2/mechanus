@@ -4,7 +4,6 @@ import (
 	"errors"
 
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
-	scenes0 "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
@@ -20,7 +19,7 @@ var _ = Describe("SceneService campaigns", func() {
 		states  *stateStore
 		room    *devices.Room
 		screen  *recordingDriver
-		svc     *scenes0.SceneService
+		svc     *appscenes.SceneService
 	)
 
 	position := func() *vectors.Vector2D {
@@ -51,9 +50,9 @@ var _ = Describe("SceneService campaigns", func() {
 
 	It("refuses to activate or reset a scene without a campaign", func(ctx SpecContext) {
 		_, err := svc.Activate(ctx, "tavern", "")
-		Expect(err).To(MatchError(scenes0.ErrNoCampaign))
+		Expect(err).To(MatchError(appscenes.ErrNoCampaign))
 		_, err = svc.Reset(ctx, "tavern")
-		Expect(err).To(MatchError(scenes0.ErrNoCampaign))
+		Expect(err).To(MatchError(appscenes.ErrNoCampaign))
 		Expect(states.saved).To(BeEmpty())
 	})
 

@@ -36,9 +36,9 @@ type LoginServiceHandler struct {
 	limiter *loginLimiter
 }
 
-func NewLoginServiceHandler(users *users.Service, jwts *authentication.JWTService, jtis *authentication.JTIService) *LoginServiceHandler {
+func NewLoginServiceHandler(userService *users.Service, jwts *authentication.JWTService, jtis *authentication.JTIService) *LoginServiceHandler {
 	return &LoginServiceHandler{
-		users:   users,
+		users:   userService,
 		jwts:    jwts,
 		jtis:    jtis,
 		limiter: newLoginLimiter(),

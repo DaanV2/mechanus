@@ -32,8 +32,8 @@ type InviteService struct {
 }
 
 // NewInviteService creates a new InviteService, invites created without a duration stay valid for defaultDuration.
-func NewInviteService(repo *repositories.InviteRepository, users *users.Service, camps *campaigns.Service, defaultDuration time.Duration) *InviteService {
-	return &InviteService{repo, users, camps, min(defaultDuration, MaxInviteDuration)}
+func NewInviteService(repo *repositories.InviteRepository, userService *users.Service, camps *campaigns.Service, defaultDuration time.Duration) *InviteService {
+	return &InviteService{repo, userService, camps, min(defaultDuration, MaxInviteDuration)}
 }
 
 // Create makes a new invite on behalf of createdBy, valid for the given duration. A non-empty campaignID

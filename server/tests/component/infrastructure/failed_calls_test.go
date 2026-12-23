@@ -12,7 +12,6 @@ import (
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/application/services/users"
-	users0 "github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
@@ -115,13 +114,13 @@ var _ = Describe("Logging a failed campaign call", func() {
 
 	BeforeEach(func(setupCtx SpecContext) {
 		db := util_test.CreateDatabase(setupCtx)
-		users := repositories.NewUserRepository(db)
+		userRepo := repositories.NewUserRepository(db)
 		handler = grpc.NewCampaignServiceHandler(
 			campaigns.NewService(repositories.NewCampaignRepository(db)),
-			users0.NewService(users),
+			users.NewService(userRepo),
 		)
 		user := util_test.CreateUser()
-		Expect(users.Create(setupCtx, user)).To(Succeed())
+		Expect(userRepo.Create(setupCtx, user)).To(Succeed())
 		asUser = withUser(user)
 		drop = func(ctx context.Context, model any) {
 			Expect(db.WithContext(ctx).Migrator().DropTable(model)).To(Succeed())

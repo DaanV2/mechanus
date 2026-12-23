@@ -53,7 +53,8 @@ var _ = Describe("User Service", func() {
 	Context("Get", func() {
 		It("can get a user by name", func(ctx SpecContext) {
 			user := &models.User{
-				Username: "gandalf",
+				Username:     "gandalf",
+				PasswordHash: []byte("the-one-ring"),
 			}
 
 			By("creating a new user")

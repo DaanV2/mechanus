@@ -6,7 +6,6 @@ import (
 	"testing/fstest"
 
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
-	scenes0 "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -70,7 +69,7 @@ var _ = Describe("Controller", func() {
 		controller *screen.Controller
 		user       *screens.ConnectionInfo
 		device     *screens.ConnectionInfo
-		svc        *scenes0.SceneService
+		svc        *appscenes.SceneService
 		roomConfig fixedRoom
 	)
 

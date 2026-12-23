@@ -56,13 +56,13 @@ type SceneServiceHandler struct {
 }
 
 // NewSceneServiceHandler creates a new SceneServiceHandler.
-func NewSceneServiceHandler(sceneService *appscenes.SceneService, deviceStatuses DeviceStatuses, configErrors ConfigErrors, characters *application.CharacterService, users *users.Service, camps *campaigns.Service) *SceneServiceHandler {
+func NewSceneServiceHandler(sceneService *appscenes.SceneService, deviceStatuses DeviceStatuses, configErrors ConfigErrors, characters *application.CharacterService, userService *users.Service, camps *campaigns.Service) *SceneServiceHandler {
 	return &SceneServiceHandler{
 		scenes:       sceneService,
 		devices:      deviceStatuses,
 		configErrors: configErrors,
 		characters:   characters,
-		users:        users,
+		users:        userService,
 		campaigns:    camps,
 	}
 }

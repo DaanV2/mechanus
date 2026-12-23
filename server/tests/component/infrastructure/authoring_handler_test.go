@@ -11,7 +11,6 @@ import (
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/application"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
-	scenes0 "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/engine/screens"
@@ -31,7 +30,7 @@ import (
 var _ = Describe("AuthoringServiceHandler", func() {
 	var (
 		handler       *grpc.AuthoringServiceHandler
-		sceneService  *scenes0.SceneService
+		sceneService  *appscenes.SceneService
 		screenManager *screens.ScreenManager
 		configStore   *scenestore.ConfigStore
 		configDir     string

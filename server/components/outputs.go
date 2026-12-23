@@ -3,7 +3,6 @@ package components
 import (
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/application/services/scenes"
-	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/lifecycle"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/mqtt"
@@ -36,7 +35,7 @@ func createSceneService(
 		listeners = append(listeners, driver)
 	}
 
-	service := appscenes.NewSceneService(configs, states, rooms, drivers...)
+	service := scenes.NewSceneService(configs, states, rooms, drivers...)
 	for _, l := range listeners {
 		service.AddListener(l)
 	}

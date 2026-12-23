@@ -8,7 +8,6 @@ import (
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
-	scenes0 "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -28,7 +27,7 @@ import (
 var _ = Describe("SceneServiceHandler entity controls", func() {
 	var (
 		handler       *grpc.SceneServiceHandler
-		sceneService  *scenes0.SceneService
+		sceneService  *appscenes.SceneService
 		screenManager *screens.ScreenManager
 		userContext   func(context.Context) context.Context
 		characters    *application.CharacterService
