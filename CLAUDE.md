@@ -124,7 +124,7 @@ npm run check       # svelte-check + tsc
   - **One owner per piece of data**: don't keep a copy of another service's data, read it when it is needed. If a copy can't be avoided, say in the change's `design.md` why, and what refreshes it.
   - **Dependencies go in the constructor**, no `SetX` afterwards. If that gives a cycle, the responsibilities are split wrong.
   - **Call or hook**: call a service when you need its answer or have to act on its failure. Use an `events.Hooks` hook (`infrastructure/events`) to tell that something happened, whoever reacts to it. No listener interfaces.
-  - **A hook says what happened, not what to do about it** (`OnDelete`, not `OnJournalGone`). It must work in any order of registration: a receiver that needs an order takes care of it itself.
+  - **A hook says what happened, not what to do about it** (`OnDelete`, not `OnClearInfoBoards`). It must work in any order of registration: a receiver that needs an order takes care of it itself.
   - **Don't hold a lock while waiting for a device or the network.**
   - **One reason to change per service**: before adding a field to a service, check whether it belongs in a type of its own.
 - **Scenes — configuration vs state**: authored scene / room configuration (`scenes.Config`, `devices.Room`) is read-only at runtime and comes from file storage; everything that changes during play goes in `scenes.State` and is saved to the database when a scene is loaded or exited. Keep new fields on the right side of that line.

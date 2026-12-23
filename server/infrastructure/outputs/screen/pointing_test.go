@@ -144,7 +144,7 @@ var _ = Describe("Pointing at the map", func() {
 		Expect(ruler().GetDiagonalRule()).To(Equal(screensv1.DiagonalRule_DIAGONAL_RULE_ONE_SQUARE))
 
 		rulers.ruler = scenes.NewRuler(scenes.DiagonalAlternating, 10)
-		svc.CampaignUpdated(ctx, "campaign")
+		svc.Refresh(ctx, "campaign")
 
 		Expect(ruler().GetDiagonalRule()).To(Equal(screensv1.DiagonalRule_DIAGONAL_RULE_ALTERNATING))
 		Expect(ruler().GetFeetPerSquare()).To(Equal(10.0))

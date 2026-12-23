@@ -13,7 +13,7 @@ How the server implements [scenes and outputs](./scenes.md): the service that ow
 | `SceneStateStore`  | database     | `LoadSceneState` / `SaveSceneState` per campaign and scene, and the `SessionStore`: current campaign and `LoadSession` / `SaveSession` |
 | `OutputDriver`     | integrations | `Apply(scene, target, device, instruction)`, one per integration |
 | `SceneListener`    | integrations | `SceneChanged(transition)`, told about scene and variant switches (optional) |
-| `journals.Reader`, `RulerReader`, `CharacterLookReader` | journal, campaign and character services | What info boards show, how distance is measured, the tokens of characters. How changes reach the scene: [server.md](./server.md#how-services-work-together) |
+| `journals.Reader`, `RulerReader`, `CharacterLookReader` | journal, campaign and character services | What info boards show, how distance is measured, the tokens of characters. Read by the `Composer` |
 
 | Method                         | Effect                                                                  |
 | ------------------------------ | ----------------------------------------------------------------------- |
@@ -37,6 +37,10 @@ How the server implements [scenes and outputs](./scenes.md): the service that ow
 | `SetFogEnabled` / `AddFogShape` / `ResetFog` | Fog of war (`State.Fog`, handed to the screen as `ScreenInstruction.Fog`): polygons applied in order, shared by all variants. Sent through the `BattleMapDriver`, so the map isn't reloaded. The screen filters fogged tokens per connection, see [websocket.md](communication/websocket.md). |
 | `ActiveEntities()`             | Entities present in the active scene, hidden ones included, with their state position. |
 | `Reset(sceneID)`               | Replace a scene's state with a fresh one from its config and save it. The active scene is reset in place and every device re-instructed, like a fresh activation; another scene picks it up on its next activation. |
+
+The `Composer` builds the instructions of a scene: `Scene.Instructions()`, filled in with the journal, ruler and character tokens as they are at that moment. It keeps no copies, reads only what a screen shows, and leaves out what can't be read. When such data changes, a hook of the service that owns it (see [server.md](./server.md#how-services-work-together)) runs `Refresh`, which composes again and sends what differs.
+
+What differs is found by comparing with `sent`: what the devices were last told. Live changes (tokens, cameras, fog) are copied into it, so the next change doesn't send the map again.
 
 Token and camera moves skip the full transition: an optional `BattleMapDriver` per integration (`SceneService.AddBattleMapDriver`, the screen driver for `screen`) applies them to a device in place, so dragging a token doesn't reload the map. Errors from devices that could not be told wrap `ErrDeviceUpdate`; the change happened regardless.
 
@@ -110,9 +114,11 @@ server/
 │   │   ├── service.go      SceneService: activating and changing the scene, sending instructions to devices
 │   │   ├── interfaces.go   Ports: SceneConfigStore, RoomConfigStore, SceneStateStore, SessionStore, OutputDriver, BattleMapDriver, SceneListener
 │   │   ├── session.go      Campaign switching and restoring the active scene on startup
-│   │   ├── infoboard.go    Info boards and handouts, following the journal
-│   │   ├── tokens.go       Tokens of characters + port: CharacterLookReader
-│   │   ├── table.go        Rulers and pings + port: RulerReader
+│   │   ├── composer.go     Composer: the instructions of a scene with the journal, ruler and tokens + ports: RulerReader, CharacterLookReader
+│   │   ├── refresh.go      Refresh, and keeping track of what the devices were told
+│   │   ├── infoboard.go    Handouts on the info boards
+│   │   ├── tokens.go       Following the tokens of characters
+│   │   ├── table.go        Pings and rulers
 │   │   ├── fog.go          Fog of war
 │   │   └── preview.go      What the targets of a scene would be instructed with, without instructing them
 │   ├── authoring_service.go  Editing the scene and room files + port: ConfigAuthor

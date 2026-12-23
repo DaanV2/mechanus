@@ -60,7 +60,7 @@ A live change copies the live fields (`Positions`, `Camera`, `Fog`) of the battl
 
 `Refresh(ctx, campaignID)` does nothing for a campaign that isn't being played, and is a change without a mutation otherwise. The journal and campaign hooks call it directly. `CharacterTokenChanged` stays as a thin check that the character is in the active scene, as the character hook has no campaign.
 
-`CampaignDeleted` refreshes first and then stops playing the campaign. The journal of a deleted campaign is empty, so the info boards are emptied while the scene is still active. The order now lives with the one that needs it, so `campaigns.Service.OnJournalGone` goes away.
+`CampaignDeleted` first empties the info boards in `sent`, sends that, and then stops playing the campaign. It doesn't use `Refresh`: a deleted campaign can't be read, so that would log an error and send the battle maps again with the default ruler. The order now lives with the one that needs it, so `campaigns.Service.OnJournalGone` goes away.
 
 ### A queue per device
 

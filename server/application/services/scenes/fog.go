@@ -54,11 +54,11 @@ func (s *SceneService) changeFog(ctx context.Context, mutate func(*scenes.State)
 	if s.active == nil {
 		return ErrNoActiveScene
 	}
-	targets, err := s.active.BattleMapTargets()
-	if err != nil {
+	if err := mutate(s.active.State); err != nil {
 		return err
 	}
-	if err := mutate(s.active.State); err != nil {
+	targets, err := s.keepLive()
+	if err != nil {
 		return err
 	}
 	scene, fog := s.active.Ref(), *s.active.State.Fog.Clone()

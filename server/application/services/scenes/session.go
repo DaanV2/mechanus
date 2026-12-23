@@ -33,9 +33,11 @@ func (s *SceneService) SwitchCampaign(ctx context.Context, campaignID string) (*
 	return s.switchCampaign(ctx, campaignID)
 }
 
-// CampaignDeleted stops playing the campaign when it is the current one, no campaign is selected afterwards.
+// CampaignDeleted stops playing the campaign when it is the current one, no campaign is selected afterwards. The info
+// boards are emptied first, as nothing instructs them once no scene is active.
 func (s *SceneService) CampaignDeleted(ctx context.Context, campaignID string) {
-	ctx, span := startSpan(ctx, "scenes.CampaignDeleted", attrCampaignID.String(campaignID))
+	// The campaign is gone, also when whoever deleted it went away
+	ctx, span := startSpan(context.WithoutCancel(ctx), "scenes.CampaignDeleted", attrCampaignID.String(campaignID))
 	defer span.End()
 
 	s.lock.Lock()
@@ -45,6 +47,9 @@ func (s *SceneService) CampaignDeleted(ctx context.Context, campaignID string) {
 		return
 	}
 	logger := SceneLogger.From(ctx, "campaignId", campaignID)
+	if err := s.emptyInfoBoards(ctx); err != nil {
+		logger.Warn("not every info board could be emptied", "error", err)
+	}
 	if _, err := s.switchCampaign(ctx, ""); err != nil {
 		xtrace.Fail(span, err)
 		logger.Error("could not stop playing the deleted campaign", "error", err)
@@ -85,9 +90,6 @@ func (s *SceneService) AfterInitialize(ctx context.Context) error {
 		return nil
 	}
 
-	s.board = s.readBoard(ctx, campaignID)
-	s.ruler = s.readRuler(ctx, campaignID)
-	s.looks = s.readLooks(ctx, next)
 	t, err := s.transition(ctx, scenes.Ref{}, scenes.Instructions{}, next)
 	switch {
 	case t == nil:
@@ -130,7 +132,7 @@ func (s *SceneService) switchCampaign(ctx context.Context, campaignID string) (*
 
 		return nil, err
 	}
-	s.campaignID, s.active, s.board, s.looks = campaignID, nil, nil, nil
+	s.campaignID, s.active, s.sent = campaignID, nil, scenes.Instructions{}
 	if next == nil {
 		return nil, nil //nolint:nilnil // Switched, the campaign has no scene yet
 	}
@@ -138,10 +140,6 @@ func (s *SceneService) switchCampaign(ctx context.Context, campaignID string) (*
 	if from == next.Ref() {
 		from = scenes.Ref{}
 	}
-
-	s.board = s.readBoard(ctx, campaignID)
-	s.ruler = s.readRuler(ctx, campaignID)
-	s.looks = s.readLooks(ctx, next)
 
 	// No previous instructions: every device is instructed, the state of the scene differs per campaign
 	return s.transition(ctx, from, scenes.Instructions{}, next)

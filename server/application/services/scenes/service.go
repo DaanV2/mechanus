@@ -9,7 +9,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/DaanV2/mechanus/server/application/services/journals"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/lifecycle"
@@ -49,21 +48,18 @@ type SceneService struct {
 	active     *scenes.Scene
 	listeners  []SceneListener
 	battleMaps map[string]BattleMapDriver
-	journal    journals.Reader
-	board      []scenes.JournalEntry // What the info boards of the active scene show of the journal
-	rulers     RulerReader
-	ruler      scenes.Ruler // How the campaign being played measures distance
-	characters CharacterLookReader
-	looks      map[string][]scenes.Look // Looks of the characters the entities of the active scene refer to, by character ID
+	composer   *Composer
+	sent       scenes.Instructions // What the devices were last told, with the live changes since. Empty without a scene
 }
 
 // NewSceneService creates a new SceneService with the given drivers.
 func NewSceneService(configs SceneConfigStore, states SceneStateStore, rooms RoomConfigStore, drivers ...OutputDriver) *SceneService {
 	s := &SceneService{
-		configs: configs,
-		states:  states,
-		rooms:   rooms,
-		drivers: make(map[string]OutputDriver, len(drivers)),
+		configs:  configs,
+		states:   states,
+		rooms:    rooms,
+		drivers:  make(map[string]OutputDriver, len(drivers)),
+		composer: NewComposer(nil, nil, nil),
 	}
 	for _, d := range drivers {
 		s.drivers[d.Integration()] = d
@@ -153,10 +149,6 @@ func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) 
 	if err := s.saveSession(ctx, sceneID); err != nil {
 		return nil, err
 	}
-
-	s.board = s.readBoard(ctx, s.campaignID)
-	s.ruler = s.readRuler(ctx, s.campaignID)
-	s.looks = s.readLooks(ctx, next)
 
 	// No previous instructions: a new scene instructs every device, even where nothing would change.
 	return s.transition(ctx, from, scenes.Instructions{}, next)
@@ -259,9 +251,6 @@ func (s *SceneService) Reset(ctx context.Context, sceneID string) (*scenes.Trans
 
 	// No previous instructions: the reset scene instructs every device, as cameras and overrides that
 	// were sent live are gone too.
-	s.board = s.readBoard(ctx, s.campaignID)
-	s.ruler = s.readRuler(ctx, s.campaignID)
-	s.looks = s.readLooks(ctx, next)
 
 	return s.transition(ctx, s.active.Ref(), scenes.Instructions{}, next)
 }
@@ -396,7 +385,6 @@ func (s *SceneService) PlaceCharacter(ctx context.Context, characterID, ownerID,
 		if err != nil {
 			return err
 		}
-		s.looks = s.readLooks(ctx, sc)
 
 		return sc.State.Move(id, position)
 	})
@@ -465,7 +453,7 @@ func (s *SceneService) moveEntity(ctx context.Context, entityID string, position
 	if s.active.State.Entities[entityID].Hidden {
 		return nil
 	}
-	targets, err := s.active.BattleMapTargets()
+	targets, err := s.keepLive()
 	if err != nil {
 		return err
 	}
@@ -499,6 +487,9 @@ func (s *SceneService) SetCamera(ctx context.Context, deviceID string, camera sc
 		if err := s.active.State.SetCamera(target, camera); err != nil {
 			return err
 		}
+	}
+	if _, err := s.keepLive(); err != nil {
+		return err
 	}
 	scene := s.active.Ref()
 
@@ -778,8 +769,7 @@ func (s *SceneService) exit(ctx context.Context) error {
 		return err
 	}
 	SceneLogger.From(ctx, "sceneId", s.active.ID()).Debug("saved the state of the exited scene")
-	s.active = nil
-	s.board, s.looks = nil, nil
+	s.active, s.sent = nil, scenes.Instructions{}
 
 	return nil
 }
@@ -790,21 +780,17 @@ func (s *SceneService) change(ctx context.Context, mutate func(*scenes.Scene) er
 		return nil, ErrNoActiveScene
 	}
 	from := s.active.Ref()
-	prev, err := s.instructions(s.active)
-	if err != nil {
-		return nil, err
-	}
 	if err := mutate(s.active); err != nil {
 		return nil, err
 	}
 
-	return s.transition(ctx, from, prev, s.active)
+	return s.transition(ctx, from, s.sent, s.active)
 }
 
-// transition makes next the active scene and dispatches the changes. Device errors are joined and
+// transition makes next the active scene and dispatches what differs from prev. Device errors are joined and
 // returned; the scene is active regardless.
 func (s *SceneService) transition(ctx context.Context, from scenes.Ref, prev scenes.Instructions, next *scenes.Scene) (*scenes.Transition, error) {
-	ins, err := s.instructions(next)
+	ins, err := s.composer.Compose(ctx, s.campaignID, next)
 	if err != nil {
 		return nil, err
 	}
@@ -814,7 +800,7 @@ func (s *SceneService) transition(ctx context.Context, from scenes.Ref, prev sce
 	}
 
 	t := scenes.NewTransition(from, prev, next.Ref(), ins)
-	s.active = next
+	s.active, s.sent = next, ins
 	warnMissingHandouts(ctx, next.ID(), t.Changes)
 
 	// TODO: handle t.Released, e.g. blank screens / stop music for targets the new scene no longer uses.

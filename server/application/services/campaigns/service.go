@@ -22,9 +22,8 @@ type Service struct {
 	repo *repositories.CampaignRepository
 
 	// Called with the campaign ID
-	onUpdate      events.Hooks[string]
-	onJournalGone events.Hooks[string]
-	onDelete      events.Hooks[string]
+	onUpdate events.Hooks[string]
+	onDelete events.Hooks[string]
 }
 
 // OnUpdate registers a function called with the campaign ID after a campaign was updated. Register while wiring the
@@ -41,12 +40,6 @@ func (s *Service) Ruler(ctx context.Context, campaignId string) (scenes.Ruler, e
 	}
 
 	return scenes.NewRuler(scenes.DiagonalRule(campaign.DiagonalRule), campaign.FeetPerSquare), nil
-}
-
-// OnJournalGone registers a function called with the campaign ID when its journal is gone because the campaign was
-// deleted, before the [Service.OnDelete] ones. Register while wiring the application, before it serves requests.
-func (s *Service) OnJournalGone(f events.Hookfn[string]) events.Subscription {
-	return s.onJournalGone.Register(f)
 }
 
 // NewService creates a new Service with the provided repository.
@@ -111,8 +104,6 @@ func (s *Service) Delete(ctx context.Context, campaignId string) error {
 	if err := s.repo.Delete(ctx, campaignId); err != nil {
 		return err
 	}
-	// The journal first: info boards are emptied while the campaign is still the one being played
-	s.onJournalGone.Call(ctx, campaignId)
 	s.onDelete.Call(ctx, campaignId)
 
 	return nil
