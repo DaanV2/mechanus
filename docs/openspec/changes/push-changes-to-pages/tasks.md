@@ -1,0 +1,46 @@
+# Tasks
+
+Start after task groups 1 to 3 of `untangle-server-flow`: a failed change must not be announced, and pages read the active scene more often.
+
+## 1. The event
+
+- [ ] 1.1 Add `SceneService.OnLiveChange`, raised in the shared code of `pending.go`; verify with a table of every method that changes the scene that each raises one event that tells whether only the battle map changed, also a hidden entity, switching to a campaign without a scene, and `CampaignDeleted`
+- [ ] 1.2 Verify that a refused or failed change, a ping, a ruler and a refresh without a difference raise none, and that the event doesn't wait for a slow device
+- [ ] 1.3 Add `campaigns.OnMembersChange` for adding and removing users; verify with specs
+
+## 2. The stream
+
+- [ ] 2.1 Add `shared/proto/updates/v1` and run `just proto`
+- [ ] 2.2 Add `application/services/updates`: topics per subscriber, bundling, `BeforeShutdown`; verify that a slow subscriber holds nothing up, that a hundred quick changes give a few signals, and that the last change always gets one
+- [ ] 2.3 Add the handler with the checks per topic; verify with component tests for a GM, a member, an outsider and nobody
+- [ ] 2.4 Share the session check of the screen WebSocket, and end the streams that follow a campaign's journal when a member is removed or it is deleted; verify that a stream ends then, when its token expires, its session is revoked, and on shutdown
+- [ ] 2.5 Send the empty message that keeps the stream alive
+- [ ] 2.6 Wire the hooks in `components`
+
+## 3. The pages
+
+- [ ] 3.1 Add a client helper that subscribes while the tab is visible, reads on every (re)connect, reads once and stops when it is refused, and has no default timeout; verify with unit tests or Playwright
+- [ ] 3.2 GM page: follow the scene; verify with a Playwright test that a variant and a hidden entity changed in one tab show in another, that a form being filled in keeps its input, and that a slow read doesn't undo the answer of an action
+- [ ] 3.3 Journal page: replace the polling, for the entries and the info board controls; verify with Playwright that a revealed entry shows, a hidden one goes away, and a removed member loses the page
+
+## 4. Devices, after `move-screens-out-of-engine`
+
+- [ ] 4.1 Raise a hook when a screen connected or disconnected, after the list of connections changed
+- [ ] 4.2 Let `DeviceMonitor` signal differences: on connections, on the outcome of an instruction, and every 10 seconds while somebody is subscribed; verify with specs, also that it doesn't check without subscribers
+- [ ] 4.3 Signal the devices topic when a device is paired, bound, revoked, connected or disconnected
+- [ ] 4.4 GM page: replace the polling of statuses; verify with Playwright that a closed screen shows without a reload
+- [ ] 4.5 Devices page: replace the polling
+
+## 5. Observability and docs
+
+- [ ] 5.1 Logs, `updates.Signal` spans and the metric from design.md; verify with a tracing spec, and list them in docs/configuration/opentelemetry.md
+- [ ] 5.2 Update docs/architecture/communication/ (a page for the stream), server.md, scenes.md ("Device statuses are polled"), scene-service.md, client.md, and authentication.md on when streams end
+- [ ] 5.3 Update the description of `session-check-interval` and run `just server documentation`
+
+## 6. Checks
+
+- [ ] 6.1 Run `just proto-lint`, `just server checks`, `just client lint`, `npm run check` in client/ and the browser tests, and fix every reported issue
+
+## Workflow follow-up
+
+- Record anything deferred in an open change, then archive this one and update the milestone list in docs/openspec/README.md.

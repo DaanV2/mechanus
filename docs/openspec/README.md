@@ -87,7 +87,7 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 **Goal**: campaigns, players and sessions are managed in the app, and a campaign's session continues exactly where it left off. Campaign management and campaign sessions are done.
 
-- [`save-state-during-play`](./changes/save-state-during-play/): a crash or power cut doesn't lose the play since the scene was loaded
+- [`save-state-during-play`](./changes/save-state-during-play/): a crash or power cut doesn't lose the play since the scene was loaded. Uses the event of `push-changes-to-pages`
 
 ### M6 — Polish & release
 
@@ -108,7 +108,7 @@ Changes that don't belong to a milestone yet.
 - [`fix-known-small-issues`](./changes/fix-known-small-issues/): concurrent writes on SQLite fail, the client only works on port 8080
 - [`extend-observability`](./changes/extend-observability/): own metrics and a dashboard, tests that fail on browser errors, one user key in the logs
 - [`speed-up-ci`](./changes/speed-up-ci/): CI redesign: one required PR gate, jobs run by changed path, faster Playwright and image builds
-- [`push-device-statuses`](./changes/push-device-statuses/): push device status changes to the GM view instead of polling
+- [`push-changes-to-pages`](./changes/push-changes-to-pages/): an open GM page misses what other GMs change; one event per live change, and a signal to open pages instead of polling. Comes after groups 1 to 3 of `untangle-server-flow`, its device tasks after `move-screens-out-of-engine`
 - [`add-custom-overlay`](./changes/add-custom-overlay/): draw `custom` overlays on screens
 - [`add-hue-light-driver`](./changes/add-hue-light-driver/), [`add-home-assistant-light-driver`](./changes/add-home-assistant-light-driver/), [`add-matter-light-driver`](./changes/add-matter-light-driver/): native light integrations, moved out of M4 to be built later
 - [`update-vulnerable-dependencies`](./changes/update-vulnerable-dependencies/): open Dependabot alerts and pending `go fix` rewrites

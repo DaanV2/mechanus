@@ -2,7 +2,7 @@
 
 ## 1. Event API
 
-- [ ] 1.1 Settle scopes (design.md open question)
+- [ ] 1.1 Settle scopes and which events are sent (design.md open questions)
 - [ ] 1.2 Add API token model, admin UI and revocation; verify with tests
 - [ ] 1.3 Add the event WebSocket reusing the MQTT event schema; verify with tests
 - [ ] 1.4 Document it in docs/api/

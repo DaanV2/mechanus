@@ -13,6 +13,7 @@ It also makes the flow of a play action hard to follow. A token moved on a scree
 - `application.DeviceService` uses a port for the connected screens instead of `*screens.ScreenManager`
 - What comes in from a screen and what goes out to it are apart: the screens only send, and incoming messages are handled on the transport side, by a handler that gets the controller in its constructor. `ScreenManager.SetController` goes away
 - `outputs/screen` only holds the driver, its `Controller` moves to the incoming side
+- Who may move or point at something right now (touch mode, touch lock, whom a touch screen acts as) is decided in the use case, next to `CheckControl`, instead of in `Controller`. A plain role check stays with whoever receives the message
 - No behaviour change
 
 ## Capabilities

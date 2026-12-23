@@ -45,7 +45,7 @@ A touch lock that was lifted is put back on every failure, not only when saving 
 
 ### One form for device failures
 
-Methods return a result with the transition and the errors per device. `error` only means that nothing changed. `ErrDeviceUpdate`, `splitDeviceErrors` and the `tell` / `tellLive` pair go away, and the scene handlers can share what they now each repeat: log, map the error, add the active scene.
+Methods return a result with the transition and the errors per device. `error` only means that nothing changed. The result also says whether the scene changed when no device had to be told, which a nil `pending` now hides (moving a hidden entity, switching to a campaign without a scene): `push-changes-to-pages` announces changes from it. `ErrDeviceUpdate`, `splitDeviceErrors` and the `tell` / `tellLive` pair go away, and the scene handlers can share what they now each repeat: log, map the error, add the active scene.
 
 ### One snapshot
 

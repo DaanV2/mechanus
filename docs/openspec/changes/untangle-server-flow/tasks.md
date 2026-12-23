@@ -12,7 +12,8 @@
 ## 2. One result
 
 - [ ] 2.1 Return the transition and the device errors in one result, `error` only when nothing changed; remove `ErrDeviceUpdate`, `tellLive` and `splitDeviceErrors`. `outputs/screen/controller.go` checks `ErrDeviceUpdate` too
-- [ ] 2.2 Share the logging, error mapping and answer of the scene handlers; verify the handler specs and `failed_calls_test.go` still pass
+- [ ] 2.2 Let the result say whether the scene changed, also when no device had to be told; verify with a hidden entity that is moved and a switch to a campaign without a scene
+- [ ] 2.3 Share the logging, error mapping and answer of the scene handlers; verify the handler specs and `failed_calls_test.go` still pass
 
 ## 3. One snapshot, one room read
 

@@ -28,4 +28,4 @@ None.
 - server/application/services/scenes, server/application, server/components
 - server/infrastructure/transport/grpc (scene handlers), server/infrastructure/outputs/screen
 - server/.golangci.yml, CLAUDE.md, docs/architecture
-- Do task group 1 before `save-state-during-play`, which changes the same code. The path of play actions from the screens is part of `move-screens-out-of-engine`, rules in handlers of `move-rules-out-of-handlers`
+- Do task groups 1 and 2 before `save-state-during-play`, which changes the same code and needs to know whether something changed, and groups 1 to 3 before `push-changes-to-pages`, which announces changes and reads the active scene more often. The path of play actions from the screens is part of `move-screens-out-of-engine`, rules in handlers of `move-rules-out-of-handlers`
