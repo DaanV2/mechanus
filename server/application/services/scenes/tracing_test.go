@@ -59,7 +59,8 @@ var _ = Describe("Tracing", func() {
 		driver = &flakyDriver{integration: devices.IntegrationSpotify, blocked: map[string]chan struct{}{}}
 		monitor := application.NewDeviceMonitor(staticRoom{room}, 0)
 		states = &stateStore{saved: map[string]scenes.State{}}
-		svc = appscenes.NewSceneService(configs, states, staticRoom{room}, monitor.Track(driver))
+		svc = appscenes.NewSceneService(configs, states, appscenes.NewComposer(nil, nil, nil),
+			appscenes.NewDispatcher(staticRoom{room}, nil, monitor.Track(driver)))
 		play(ctx, svc, campaign)
 		exporter.Reset()
 	})
@@ -100,9 +101,9 @@ var _ = Describe("Tracing", func() {
 				Screens: map[string]scenes.ScreenInstruction{"table": {View: scenes.ViewBattleMap, Asset: "cave-map"}},
 			},
 		}}
-		svc = appscenes.NewSceneService(configs, states, staticRoom{room}, &recordingDriver{integration: devices.IntegrationScreen})
+		svc = appscenes.NewSceneService(configs, states, appscenes.NewComposer(nil, nil, nil),
+			appscenes.NewDispatcher(staticRoom{room}, []appscenes.BattleMapDriver{&recordingBattleMaps{err: errors.New("tv is gone")}}, &recordingDriver{integration: devices.IntegrationScreen}))
 		play(ctx, svc, campaign)
-		svc.AddBattleMapDriver(&recordingBattleMaps{err: errors.New("tv is gone")})
 		_, err := svc.Activate(ctx, "cave", "")
 		Expect(err).ToNot(HaveOccurred())
 

@@ -137,7 +137,8 @@ var _ = Describe("SceneService", func() {
 		states = &stateStore{saved: map[string]scenes.State{}}
 		screen = &recordingDriver{integration: devices.IntegrationScreen}
 		hue = &recordingDriver{integration: devices.IntegrationHue}
-		svc = appscenes.NewSceneService(configs, states, staticRoom{room}, screen, hue)
+		svc = appscenes.NewSceneService(configs, states, appscenes.NewComposer(nil, nil, nil),
+			appscenes.NewDispatcher(staticRoom{room}, nil, screen, hue))
 		play(ctx, svc, campaign)
 	})
 

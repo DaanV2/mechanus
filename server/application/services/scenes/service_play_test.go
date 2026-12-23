@@ -107,9 +107,9 @@ var _ = Describe("SceneService during play", func() {
 		states = &stateStore{saved: map[string]scenes.State{}}
 		screen = &recordingDriver{integration: devices.IntegrationScreen}
 		live = &recordingBattleMaps{}
-		svc = appscenes.NewSceneService(configs, states, staticRoom{room}, screen)
+		svc = appscenes.NewSceneService(configs, states, appscenes.NewComposer(nil, nil, nil),
+			appscenes.NewDispatcher(staticRoom{room}, []appscenes.BattleMapDriver{live}, screen))
 		play(ctx, svc, campaign)
-		svc.AddBattleMapDriver(live)
 
 		_, err := svc.Activate(ctx, "cave", "")
 		Expect(err).ToNot(HaveOccurred())
@@ -426,9 +426,9 @@ var _ = Describe("SceneService layer groups", func() {
 			}},
 		}}
 		screen = &recordingDriver{integration: devices.IntegrationScreen}
-		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, staticRoom{room}, screen)
+		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, appscenes.NewComposer(nil, nil, nil),
+			appscenes.NewDispatcher(staticRoom{room}, []appscenes.BattleMapDriver{&recordingBattleMaps{}}, screen))
 		play(ctx, svc, campaign)
-		svc.AddBattleMapDriver(&recordingBattleMaps{})
 
 		_, err := svc.Activate(ctx, "vault", "")
 		Expect(err).ToNot(HaveOccurred())

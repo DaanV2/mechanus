@@ -8,6 +8,7 @@ import (
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/application/services/journals"
+	"github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
@@ -95,23 +96,21 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		return nil, err
 	}
 	screenDriver := screen.NewDriver(screenManager, assetStore)
-	sceneService, deviceMonitor, err := createSceneService(lfManager, sceneConfigs, sceneStates, deviceService.Room(sceneConfigs),
-		screenDriver,
-	)
+	rooms := deviceService.Room(sceneConfigs)
+	dispatcher, deviceMonitor, onSceneChange, err := createDispatcher(lfManager, rooms, screenDriver)
 	if err != nil {
 		return nil, err
 	}
-	// Token and camera moves reach the screens without re-sending the whole battle map
-	sceneService.AddBattleMapDriver(screenDriver)
+	sceneService := scenes.NewSceneService(sceneConfigs, sceneStates,
+		scenes.NewComposer(journalService, campaignService, characterService), dispatcher)
+	for _, f := range onSceneChange {
+		sceneService.OnSceneChange(f)
+	}
+	screenManager.SetController(screen.NewController(sceneService, rooms))
+	// The devices follow what the scene shows of the campaign
 	campaignService.OnDelete(sceneService.CampaignDeleted)
-	// Rulers count distance as the campaign says
-	sceneService.SetRuler(campaignService)
 	campaignService.OnUpdate(sceneService.Refresh)
-	screenManager.SetController(screen.NewController(sceneService, deviceService.Room(sceneConfigs)))
-	// Info boards show the journal of the campaign, and follow its changes
-	sceneService.SetJournal(journalService)
 	journalService.OnChange(sceneService.Refresh)
-	sceneService.SetCharacters(characterService)
 	characterService.OnTokenChange(sceneService.CharacterTokenChanged)
 
 	// Servers

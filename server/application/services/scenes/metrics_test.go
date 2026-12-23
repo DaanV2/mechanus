@@ -42,7 +42,8 @@ var _ = Describe("Device metrics", func() {
 		}}
 		driver = &flakyDriver{integration: devices.IntegrationSpotify, blocked: map[string]chan struct{}{}}
 		monitor := application.NewDeviceMonitor(staticRoom{room}, 0)
-		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, staticRoom{room}, monitor.Track(driver))
+		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, appscenes.NewComposer(nil, nil, nil),
+			appscenes.NewDispatcher(staticRoom{room}, nil, monitor.Track(driver)))
 		play(ctx, svc, campaign)
 	})
 
@@ -75,7 +76,8 @@ var _ = Describe("Device metrics", func() {
 			ID:           "cave",
 			Instructions: scenes.Instructions{Lights: map[string]scenes.LightInstruction{"lights": {}}},
 		}}
-		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, staticRoom{room})
+		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, appscenes.NewComposer(nil, nil, nil),
+			appscenes.NewDispatcher(staticRoom{room}, nil))
 		play(ctx, svc, campaign)
 		hue := attribute.String("device.integration", devices.IntegrationHue)
 		timed, failed := metrics.Count(ctx, duration, hue), metrics.Sum(ctx, failures, hue)
@@ -97,10 +99,9 @@ var _ = Describe("Device metrics", func() {
 				Screens: map[string]scenes.ScreenInstruction{"table": {View: scenes.ViewBattleMap, Asset: "cave-map"}},
 			},
 		}}
-		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, staticRoom{room},
-			&recordingDriver{integration: devices.IntegrationScreen})
+		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, appscenes.NewComposer(nil, nil, nil),
+			appscenes.NewDispatcher(staticRoom{room}, []appscenes.BattleMapDriver{&recordingBattleMaps{err: errors.New("tv is gone")}}, &recordingDriver{integration: devices.IntegrationScreen}))
 		play(ctx, svc, campaign)
-		svc.AddBattleMapDriver(&recordingBattleMaps{err: errors.New("tv is gone")})
 		_, err := svc.Activate(ctx, "cave", "")
 		Expect(err).ToNot(HaveOccurred())
 

@@ -7,10 +7,10 @@ import (
 	"maps"
 	"slices"
 	"sync"
-	"time"
 
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/events"
 	"github.com/DaanV2/mechanus/server/infrastructure/lifecycle"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
@@ -32,7 +32,8 @@ var (
 
 var _ lifecycle.AfterInitialize = &SceneService{}
 
-// SceneService loads, switches and exits scenes and instructs the devices in the room.
+// SceneService loads, switches and exits scenes. The [Composer] works out what the devices have to do for it, the
+// [Dispatcher] tells them.
 //
 // Scenes are played by a campaign, see [SceneService.SwitchCampaign]: every campaign has its own state of a
 // scene. Configuration is only ever read. The active scene's state is saved when the scene is loaded and
@@ -40,51 +41,27 @@ var _ lifecycle.AfterInitialize = &SceneService{}
 type SceneService struct {
 	configs SceneConfigStore
 	states  SceneStateStore
-	rooms   RoomConfigStore
-	drivers map[string]OutputDriver
+
+	composer   *Composer
+	dispatcher *Dispatcher
+	// Called when the active scene or variant changed, after the devices were instructed
+	onSceneChange events.Hooks[*scenes.Transition]
 
 	lock       sync.Mutex
 	campaignID string // The campaign being played, empty until one is selected
 	active     *scenes.Scene
-	listeners  []SceneListener
-	battleMaps map[string]BattleMapDriver
-	composer   *Composer
 	sent       scenes.Instructions // What the devices were last told, with the live changes since. Empty without a scene
 }
 
-// NewSceneService creates a new SceneService with the given drivers.
-func NewSceneService(configs SceneConfigStore, states SceneStateStore, rooms RoomConfigStore, drivers ...OutputDriver) *SceneService {
-	s := &SceneService{
-		configs:  configs,
-		states:   states,
-		rooms:    rooms,
-		drivers:  make(map[string]OutputDriver, len(drivers)),
-		composer: NewComposer(nil, nil, nil),
-	}
-	for _, d := range drivers {
-		s.drivers[d.Integration()] = d
-	}
-
-	return s
+// NewSceneService creates a new SceneService.
+func NewSceneService(configs SceneConfigStore, states SceneStateStore, composer *Composer, dispatcher *Dispatcher) *SceneService {
+	return &SceneService{configs: configs, states: states, composer: composer, dispatcher: dispatcher}
 }
 
-// AddListener registers a listener for scene and variant changes.
-func (s *SceneService) AddListener(listener SceneListener) {
-	s.lock.Lock()
-	defer s.lock.Unlock()
-
-	s.listeners = append(s.listeners, listener)
-}
-
-// AddBattleMapDriver registers the driver for live battle map changes of its integration.
-func (s *SceneService) AddBattleMapDriver(driver BattleMapDriver) {
-	s.lock.Lock()
-	defer s.lock.Unlock()
-
-	if s.battleMaps == nil {
-		s.battleMaps = map[string]BattleMapDriver{}
-	}
-	s.battleMaps[driver.Integration()] = driver
+// OnSceneChange registers a function called with the transition after the active scene or variant changed and the
+// devices were instructed. Register while wiring the application, before it serves requests.
+func (s *SceneService) OnSceneChange(f events.Hookfn[*scenes.Transition]) events.Subscription {
+	return s.onSceneChange.Register(f)
 }
 
 // Active returns the active scene and variant, zero when no scene is active.
@@ -553,7 +530,7 @@ func (s *SceneService) battleMapTargetsOf(ctx context.Context, deviceID string) 
 	if err != nil {
 		return nil, err
 	}
-	room, err := s.currentRoom(ctx)
+	room, err := s.dispatcher.Room(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -575,53 +552,14 @@ func (s *SceneService) battleMapTargetsOf(ctx context.Context, deviceID string) 
 	return result, nil
 }
 
-// updateBattleMaps hands a live change to the battle map driver of every screen device bound to the targets.
+// updateBattleMaps hands a live change to the screens bound to the targets. The change itself happened.
 func (s *SceneService) updateBattleMaps(ctx context.Context, targets []string, update battleMapUpdate) error {
-	room, err := s.currentRoom(ctx)
+	room, err := s.dispatcher.Room(ctx)
 	if err != nil {
-		return fmt.Errorf("%w: %w", ErrDeviceUpdate, err)
+		return deviceUpdateError(true, err)
 	}
 
-	var errs []error
-	seen := map[string]bool{}
-	for _, target := range targets {
-		for _, device := range room.DevicesFor(target, devices.KindScreen) {
-			if seen[device.ID] {
-				continue
-			}
-			seen[device.ID] = true
-
-			driver, ok := s.battleMaps[device.Integration]
-			if !ok {
-				continue
-			}
-			if err := updateDevice(ctx, driver, device, update); err != nil {
-				errs = append(errs, fmt.Errorf("device %q: %w", device.ID, err))
-			}
-		}
-	}
-
-	return deviceUpdateError(true, errors.Join(errs...))
-}
-
-// battleMapUpdate is a live change as it is handed to one device.
-type battleMapUpdate func(ctx context.Context, driver BattleMapDriver, device *devices.Device) error
-
-// updateDevice hands a live change to one device, in a span of its own: like an instruction, a device that can't
-// be told fails its own span, not the one of the change.
-func updateDevice(ctx context.Context, driver BattleMapDriver, device *devices.Device, update battleMapUpdate) error {
-	ctx, span := startSpan(ctx, "devices.Update",
-		attrDeviceID.String(device.ID),
-		attrDeviceIntegration.String(device.Integration),
-	)
-	defer span.End()
-
-	started := time.Now()
-	err := update(ctx, driver, device)
-	recordInstruction(ctx, operationUpdate, device.Kind, device.Integration, started, err)
-	xtrace.Fail(span, err)
-
-	return err
+	return deviceUpdateError(true, s.dispatcher.Update(ctx, room, targets, update))
 }
 
 // deviceUpdateError marks err as a device error when the change itself happened.
@@ -735,19 +673,6 @@ func (s *SceneService) save(ctx context.Context, state *scenes.State) error {
 	return nil
 }
 
-// currentRoom reads the room the devices are in.
-func (s *SceneService) currentRoom(ctx context.Context) (*devices.Room, error) {
-	room, err := s.rooms.CurrentRoom(ctx)
-	if err != nil {
-		err = fmt.Errorf("loading room: %w", err)
-		xtrace.Fail(trace.SpanFromContext(ctx), err)
-
-		return nil, err
-	}
-
-	return room, nil
-}
-
 // liftTouchLock unlocks the touch screens in the scene that is switched away from, so coming back to it finds
 // them unlocked. Call it before saving that scene, and what it returns when the switch doesn't happen after all.
 func (s *SceneService) liftTouchLock(ctx context.Context) (relock func()) {
@@ -794,7 +719,7 @@ func (s *SceneService) transition(ctx context.Context, from scenes.Ref, prev sce
 	if err != nil {
 		return nil, err
 	}
-	room, err := s.currentRoom(ctx)
+	room, err := s.dispatcher.Room(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -804,92 +729,12 @@ func (s *SceneService) transition(ctx context.Context, from scenes.Ref, prev sce
 	warnMissingHandouts(ctx, next.ID(), t.Changes)
 
 	// TODO: handle t.Released, e.g. blank screens / stop music for targets the new scene no longer uses.
-	err = s.dispatch(ctx, room, t.To, t.Changes)
+	err = s.dispatcher.Instruct(ctx, room, t.To, t.Changes)
 	if t.From != t.To {
-		for _, l := range s.listeners {
-			l.SceneChanged(ctx, t)
-		}
+		s.onSceneChange.Call(ctx, t)
 	}
 
 	return t, err
-}
-
-// dispatch instructs every device concurrently, so a slow or unreachable device does not hold up the
-// others. A device gets its instructions in order, one at a time.
-func (s *SceneService) dispatch(ctx context.Context, room *devices.Room, scene scenes.Ref, ins scenes.Instructions) error {
-	queues := deviceQueues(room, ins)
-	errs := make([]error, len(queues))
-
-	ctx, span := startSpan(ctx, "scenes.Dispatch",
-		attrSceneID.String(scene.SceneID), attrVariantID.String(scene.VariantID), attrDeviceCount.Int(len(queues)))
-	defer span.End()
-
-	var wg sync.WaitGroup
-	for i, queue := range queues {
-		wg.Go(func() { errs[i] = s.applyQueue(ctx, scene, queue) })
-	}
-	wg.Wait()
-
-	// Only this span fails, not the one of the change: the change happened, see [ErrDeviceUpdate]
-	failed := errors.Join(errs...)
-	xtrace.Fail(span, failed)
-
-	return failed
-}
-
-func (s *SceneService) applyQueue(ctx context.Context, scene scenes.Ref, queue deviceQueue) error {
-	driver, ok := s.drivers[queue.device.Integration]
-	if !ok {
-		// Instructions of a driver are logged by the DeviceMonitor, without one nobody else does
-		SceneLogger.From(ctx, "deviceId", queue.device.ID, "integration", queue.device.Integration, "sceneId", scene.SceneID).
-			Warn("could not instruct device", "error", ErrNoDriver)
-		// Never sent, so these are failures without a duration
-		for _, ti := range queue.instructions {
-			instructionFailures.Add(ctx, 1, deviceAttributes(operationApply, ti.Instruction.Kind(), queue.device.Integration))
-		}
-
-		return fmt.Errorf("device %q (%s): %w", queue.device.ID, queue.device.Integration, ErrNoDriver)
-	}
-
-	var errs []error
-	for _, ti := range queue.instructions {
-		if err := driver.Apply(ctx, scene, ti.Target, queue.device, ti.Instruction); err != nil {
-			errs = append(errs, fmt.Errorf("device %q: %w", queue.device.ID, err))
-		}
-	}
-
-	return errors.Join(errs...)
-}
-
-// deviceQueue holds the instructions for a single device.
-type deviceQueue struct {
-	device       *devices.Device
-	instructions []scenes.TargetedInstruction
-}
-
-// deviceQueues groups instructions by the device they are for, keeping the order of [scenes.Instructions.All].
-func deviceQueues(room *devices.Room, ins scenes.Instructions) []deviceQueue {
-	var queues []deviceQueue
-	index := map[string]int{}
-	for _, ti := range ins.All() {
-		for _, device := range room.DevicesFor(ti.Target, ti.Instruction.Kind()) {
-			i, ok := index[device.ID]
-			if !ok {
-				i = len(queues)
-				index[device.ID] = i
-				queues = append(queues, deviceQueue{device: device})
-			}
-			queues[i].instructions = append(queues[i].instructions, ti)
-		}
-	}
-
-	return queues
-}
-
-// LayerGrouper is implemented by a [BattleMapDriver] that can read the layer groups of a battle map file.
-type LayerGrouper interface {
-	// LayerGroups returns the groups of the battle map file ref of a scene.
-	LayerGroups(sceneID, ref string) ([]scenes.LayerGroup, error)
 }
 
 // ActiveLayerGroup is a group of layers of the battle map of the active scene, with whether it is drawn now.
@@ -923,31 +768,22 @@ func (s *SceneService) ActiveLayerGroups(ctx context.Context) []ActiveLayerGroup
 		return nil
 	}
 
-	logger := SceneLogger.From(ctx, "sceneId", s.active.ID())
 	for _, target := range slices.Sorted(maps.Keys(ins.Screens)) {
 		screen := ins.Screens[target]
 		if screen.View != scenes.ViewBattleMap || !scenes.IsBattleMapFile(screen.Asset) {
 			continue
 		}
-		for _, driver := range s.battleMaps {
-			grouper, ok := driver.(LayerGrouper)
-			if !ok {
-				continue
-			}
-			groups, err := grouper.LayerGroups(s.active.ID(), screen.Asset)
-			if err != nil {
-				logger.Warn("could not read the layer groups of the battle map", "asset", screen.Asset, "error", err)
-
-				continue
-			}
-			result := make([]ActiveLayerGroup, 0, len(groups))
-			for _, g := range groups {
-				visible, chosen := s.active.State.LayerGroups[g.Name]
-				result = append(result, ActiveLayerGroup{Name: g.Name, Visible: visible || (!chosen && !g.Hidden)})
-			}
-
-			return result
+		groups, ok := s.dispatcher.LayerGroups(ctx, s.active.ID(), screen.Asset)
+		if !ok {
+			continue
 		}
+		result := make([]ActiveLayerGroup, 0, len(groups))
+		for _, g := range groups {
+			visible, chosen := s.active.State.LayerGroups[g.Name]
+			result = append(result, ActiveLayerGroup{Name: g.Name, Visible: visible || (!chosen && !g.Hidden)})
+		}
+
+		return result
 	}
 
 	return nil

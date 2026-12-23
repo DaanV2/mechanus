@@ -60,6 +60,8 @@ A service calls another one when it needs the answer. When something happened th
    campaigns    OnUpdate        ──┤
                 OnDelete        ──┼──► SceneService: instruct the devices again
    characters   OnTokenChange   ──┘
+
+   SceneService OnSceneChange   ─────► MQTT driver: publish the scene event
 ```
 
 | Hook | Called | Value |
@@ -68,10 +70,11 @@ A service calls another one when it needs the answer. When something happened th
 | `campaigns.Service.OnUpdate` | after a campaign was changed | campaign ID |
 | `campaigns.Service.OnDelete` | after a campaign was deleted | campaign ID |
 | `CharacterService.OnTokenChange` | after a character's token changed or the character was deleted | character ID |
+| `SceneService.OnSceneChange` | after the active scene or variant changed and the devices were instructed | the transition |
 
 Hooks are registered in `components.BuildServer`, before the server handles requests. They run one by one in the goroutine of the change, after it was saved, so a slow one holds up the caller. They return no error: whoever reacts logs its own failures. The names say what happened, and it must not matter in which order they are registered.
 
-[`split-scene-service`](../openspec/changes/split-scene-service/) simplifies this: `SceneService` still gets its readers through setters, has a listener interface for scene changes (`SceneListener`), and holds its lock while devices are instructed.
+[`split-scene-service`](../openspec/changes/split-scene-service/) simplifies this: `SceneService` still holds its lock while devices are instructed.
 
 ### infrastructure — adapters
 

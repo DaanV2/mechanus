@@ -18,7 +18,7 @@ func (l *recordingListener) SceneChanged(_ context.Context, t *scenes.Transition
 	l.transitions = append(l.transitions, t)
 }
 
-var _ = Describe("SceneService listeners", func() {
+var _ = Describe("SceneService.OnSceneChange", func() {
 	var (
 		svc      *appscenes.SceneService
 		listener *recordingListener
@@ -30,13 +30,14 @@ var _ = Describe("SceneService listeners", func() {
 			"road":   {ID: "road"},
 		}
 		room := devices.NewRoom("room", "Living room")
-		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, staticRoom{room})
+		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, appscenes.NewComposer(nil, nil, nil),
+			appscenes.NewDispatcher(staticRoom{room}, nil))
 		play(ctx, svc, campaign)
 		listener = &recordingListener{}
-		svc.AddListener(listener)
+		svc.OnSceneChange(listener.SceneChanged)
 	})
 
-	It("are told about scene and variant switches", func(ctx SpecContext) {
+	It("is called for scene and variant switches", func(ctx SpecContext) {
 		_, err := svc.Activate(ctx, "tavern", "")
 		Expect(err).ToNot(HaveOccurred())
 		_, err = svc.SetVariant(ctx, "night")
@@ -51,7 +52,7 @@ var _ = Describe("SceneService listeners", func() {
 		Expect(listener.transitions[2].To).To(Equal(scenes.Ref{SceneID: "road"}))
 	})
 
-	It("are not told about changes within a variant", func(ctx SpecContext) {
+	It("is not called for changes within a variant", func(ctx SpecContext) {
 		_, err := svc.Activate(ctx, "tavern", "")
 		Expect(err).ToNot(HaveOccurred())
 		_, err = svc.Adjust(ctx, scenes.Instructions{Lights: map[string]scenes.LightInstruction{"ambient": {On: false}}})

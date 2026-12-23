@@ -75,11 +75,10 @@ var _ = Describe("Pointing at the map", func() {
 			"scenes/tavern/map.png":   {Data: []byte("map")},
 			"scenes/tavern/other.png": {Data: []byte("other")},
 		}))
-		svc = appscenes.NewSceneService(oneScene{&scenes.Config{ID: "tavern", Instructions: scenes.Instructions{Screens: map[string]scenes.ScreenInstruction{"table": {View: scenes.ViewBattleMap, Asset: "map.png"}, "players": {View: scenes.ViewBattleMap, Asset: "map.png"}, "wall": {View: scenes.ViewBattleMap, Asset: "other.png"}}}}}, noStates{}, fixedRoom{room}, driver)
 		rulers = &campaignRuler{scenes.NewRuler("", 0)}
-		svc.SetRuler(rulers)
 		shown = &shownMaps{Driver: driver, pings: map[string]scenes.Ping{}, rulers: map[string]scenes.Measurement{}}
-		svc.AddBattleMapDriver(shown)
+		svc = appscenes.NewSceneService(oneScene{&scenes.Config{ID: "tavern", Instructions: scenes.Instructions{Screens: map[string]scenes.ScreenInstruction{"table": {View: scenes.ViewBattleMap, Asset: "map.png"}, "players": {View: scenes.ViewBattleMap, Asset: "map.png"}, "wall": {View: scenes.ViewBattleMap, Asset: "other.png"}}}}}, noStates{}, appscenes.NewComposer(nil, rulers, nil),
+			appscenes.NewDispatcher(fixedRoom{room}, []appscenes.BattleMapDriver{shown}, driver))
 		_, err := svc.SwitchCampaign(ctx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 		_, err = svc.Activate(ctx, "tavern", "")

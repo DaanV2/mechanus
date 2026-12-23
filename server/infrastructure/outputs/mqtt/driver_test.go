@@ -229,7 +229,8 @@ var _ = Describe("Driver", func() {
 			Expect(room.Bind("smoke", "fog")).To(Succeed())
 
 			monitor := application.NewDeviceMonitor(staticRoom{room}, time.Second)
-			service := appscenes.NewSceneService(staticScene{&scenes.Config{ID: "tavern", Instructions: scenes.Instructions{Custom: map[string]scenes.CustomInstruction{"smoke": {Payload: json.RawMessage(`{"burst":1}`)}}}}}, noState{}, staticRoom{room}, monitor.Track(driver))
+			service := appscenes.NewSceneService(staticScene{&scenes.Config{ID: "tavern", Instructions: scenes.Instructions{Custom: map[string]scenes.CustomInstruction{"smoke": {Payload: json.RawMessage(`{"burst":1}`)}}}}}, noState{}, appscenes.NewComposer(nil, nil, nil),
+				appscenes.NewDispatcher(staticRoom{room}, nil, monitor.Track(driver)))
 			_, err := service.SwitchCampaign(ctx, "campaign")
 			Expect(err).ToNot(HaveOccurred())
 

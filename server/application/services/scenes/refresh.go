@@ -50,13 +50,13 @@ func (s *SceneService) emptyInfoBoards(ctx context.Context) error {
 	if changes.IsEmpty() {
 		return nil
 	}
-	room, err := s.currentRoom(ctx)
+	room, err := s.dispatcher.Room(ctx)
 	if err != nil {
 		return err
 	}
 	s.sent = next
 
-	return s.dispatch(ctx, room, s.active.Ref(), changes)
+	return s.dispatcher.Instruct(ctx, room, s.active.Ref(), changes)
 }
 
 // keepLive takes over what was changed live on the battle maps: positions, cameras and fog. The devices are told

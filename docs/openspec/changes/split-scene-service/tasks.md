@@ -13,11 +13,11 @@
 
 ## 2. Dispatcher
 
-- [ ] 2.1 Move the drivers, battle map drivers, room lookups and sending into `Dispatcher`, still called under the lock; verify the existing driver and scene tests pass
-- [ ] 2.2 Pass the composer and dispatcher to `NewSceneService`, remove `SetJournal`, `SetRuler`, `SetCharacters` and `AddBattleMapDriver`, and update `components` and the tests; verify the server builds and starts
-- [ ] 2.3 Replace `SceneListener` with the `OnSceneChange` hook and register the MQTT driver on it; verify the MQTT driver tests
-- [ ] 2.4 Logs and traces: `scenes.Dispatch`, `devices.Update` and the instruction metrics are the same as before; verify with the tracing and metrics tests of 1.1
-- [ ] 2.5 Update docs/architecture/scene-service.md (ports, adding a driver, reacting to scene changes); verify no text names the removed methods
+- [x] 2.1 Move the drivers, battle map drivers, room lookups and sending into `Dispatcher`, still called under the lock; verify the existing driver and scene tests pass
+- [x] 2.2 Pass the composer and dispatcher to `NewSceneService`, remove `SetJournal`, `SetRuler`, `SetCharacters` and `AddBattleMapDriver`, and update `components` and the tests; verify the server builds and starts
+- [x] 2.3 Replace `SceneListener` with the `OnSceneChange` hook and register the MQTT driver on it; verify the MQTT driver tests
+- [x] 2.4 Logs and traces: `scenes.Dispatch`, `devices.Update` and the instruction metrics are the same as before; verify with the tracing and metrics tests of 1.1
+- [x] 2.5 Update docs/architecture/scene-service.md (ports, adding a driver, reacting to scene changes); verify no text names the removed methods
 
 ## 3. Sending outside the lock
 

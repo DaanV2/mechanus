@@ -76,7 +76,8 @@ var _ = Describe("AuthoringServiceHandler", func() {
 		assetStore := assets.NewStore(fstest.MapFS{"scenes/cave/maps/cave.png": {Data: []byte("png")}})
 		screenManager = screens.NewScreenManager()
 		driver := screen.NewDriver(screenManager, assetStore)
-		sceneService = appscenes.NewSceneService(configStore, stateStore, configStore, driver)
+		sceneService = appscenes.NewSceneService(configStore, stateStore, appscenes.NewComposer(nil, nil, nil),
+			appscenes.NewDispatcher(configStore, nil, driver))
 		handler = grpc.NewAuthoringServiceHandler(application.NewAuthoringService(configStore), sceneService, driver)
 		gm = withUser(util_test.CreateGM())
 	})

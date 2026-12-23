@@ -57,8 +57,8 @@ var _ = Describe("SceneServiceHandler entity controls", func() {
 		screenManager = screens.NewScreenManager()
 		driver := screen.NewDriver(screenManager, assets.NewStore(fstest.MapFS{"scenes/cave/maps/cave.png": {Data: []byte("png")}}))
 
-		sceneService = appscenes.NewSceneService(configStore, stateStore, configStore, driver)
-		sceneService.AddBattleMapDriver(driver)
+		sceneService = appscenes.NewSceneService(configStore, stateStore, appscenes.NewComposer(nil, nil, nil),
+			appscenes.NewDispatcher(configStore, []appscenes.BattleMapDriver{driver}, driver))
 		characters = application.NewCharacterService(repositories.NewCharacterRepository(db))
 		_, err = sceneService.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())

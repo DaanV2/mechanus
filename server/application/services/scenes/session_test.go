@@ -45,7 +45,8 @@ var _ = Describe("SceneService campaigns", func() {
 		room.AddDevice(&devices.Device{ID: "tv", Kind: devices.KindScreen, Integration: devices.IntegrationScreen})
 		Expect(room.Bind("table", "tv")).To(Succeed())
 		screen = &recordingDriver{integration: devices.IntegrationScreen}
-		svc = appscenes.NewSceneService(configs, states, staticRoom{room}, screen)
+		svc = appscenes.NewSceneService(configs, states, appscenes.NewComposer(nil, nil, nil),
+			appscenes.NewDispatcher(staticRoom{room}, nil, screen))
 	})
 
 	It("refuses to activate or reset a scene without a campaign", func(ctx SpecContext) {

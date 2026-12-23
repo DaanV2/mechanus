@@ -64,7 +64,8 @@ var _ = Describe("SceneServiceHandler", func() {
 		screenManager = screens.NewScreenManager()
 
 		monitor := application.NewDeviceMonitor(configStore, 0)
-		sceneService := appscenes.NewSceneService(configStore, stateStore, configStore, monitor.Track(screen.NewDriver(screenManager, assetStore)))
+		sceneService := appscenes.NewSceneService(configStore, stateStore, appscenes.NewComposer(nil, nil, nil),
+			appscenes.NewDispatcher(configStore, nil, monitor.Track(screen.NewDriver(screenManager, assetStore))))
 		characters := application.NewCharacterService(repositories.NewCharacterRepository(db))
 		_, err = sceneService.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
@@ -327,7 +328,8 @@ presets:
     - { id: burst, name: Fog burst, payload: { on: true } }
 `)
 		monitor := application.NewDeviceMonitor(configStore, 0)
-		sceneService := appscenes.NewSceneService(configStore, stateStore, configStore)
+		sceneService := appscenes.NewSceneService(configStore, stateStore, appscenes.NewComposer(nil, nil, nil),
+			appscenes.NewDispatcher(configStore, nil))
 		_, err = sceneService.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 		handler = grpc.NewSceneServiceHandler(sceneService, monitor, configStore,

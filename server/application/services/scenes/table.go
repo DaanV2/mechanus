@@ -9,14 +9,6 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 )
 
-// SetRuler registers where the distance settings of campaigns come from. Without it they are the defaults.
-func (s *SceneService) SetRuler(reader RulerReader) {
-	s.lock.Lock()
-	defer s.lock.Unlock()
-
-	s.composer.rulers = reader
-}
-
 // Ping shows a ping on every screen showing the battle map the device shows.
 func (s *SceneService) Ping(ctx context.Context, deviceID string, ping scenes.Ping) error {
 	ctx, span := startSpan(ctx, "scenes.Ping", attrDeviceID.String(deviceID))

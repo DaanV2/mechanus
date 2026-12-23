@@ -44,7 +44,8 @@ var _ = Describe("Restarting the server", func() {
 			states, err := scenestore.NewDBStateStore(db)
 			Expect(err).ToNot(HaveOccurred())
 			screen := &instructionRecorder{}
-			service := appscenes.NewSceneService(configs, states, configs, screen)
+			service := appscenes.NewSceneService(configs, states, appscenes.NewComposer(nil, nil, nil),
+				appscenes.NewDispatcher(configs, nil, screen))
 			Expect(service.AfterInitialize(ctx)).To(Succeed())
 
 			return service, screen

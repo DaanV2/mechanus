@@ -31,8 +31,8 @@ var _ = Describe("A change after a live change", func() {
 			},
 		}}
 		screen = &recordingDriver{integration: devices.IntegrationScreen}
-		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, staticRoom{room}, screen)
-		svc.AddBattleMapDriver(&recordingBattleMaps{})
+		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, appscenes.NewComposer(nil, nil, nil),
+			appscenes.NewDispatcher(staticRoom{room}, []appscenes.BattleMapDriver{&recordingBattleMaps{}}, screen))
 		play(ctx, svc, campaign)
 		_, err := svc.Activate(ctx, "cave", "")
 		Expect(err).ToNot(HaveOccurred())

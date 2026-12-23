@@ -7,7 +7,6 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/DaanV2/mechanus/server/application/services/journals"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 )
@@ -20,14 +19,6 @@ var ErrHandoutNotFound = errors.New("no visible journal entry of the campaign be
 type ActiveInfoBoard struct {
 	CampaignID string
 	Handouts   []string // IDs of the entries shown as handout, targets can differ
-}
-
-// SetJournal registers where the content of info boards comes from. Without it they are empty.
-func (s *SceneService) SetJournal(journal journals.Reader) {
-	s.lock.Lock()
-	defer s.lock.Unlock()
-
-	s.composer.journal = journal
 }
 
 // ShowHandout shows the journal entry on the info boards of the active scene, or none with an empty ID. It

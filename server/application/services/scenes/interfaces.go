@@ -53,12 +53,6 @@ type OutputDriver interface {
 	Apply(ctx context.Context, scene scenes.Ref, target string, device *devices.Device, instruction scenes.Instruction) error
 }
 
-// SceneListener is told when the active scene or variant changed, after the devices were instructed.
-// A failing listener has no influence on the change, so it handles its own errors.
-type SceneListener interface {
-	SceneChanged(ctx context.Context, transition *scenes.Transition)
-}
-
 // BattleMapDriver applies small battle map changes to a device without re-sending its whole
 // instruction, so a moved token or camera doesn't reload the map. Devices of an integration without
 // one see these changes with their next instruction.
@@ -75,4 +69,10 @@ type BattleMapDriver interface {
 	Ping(ctx context.Context, device *devices.Device, ping scenes.Ping) error
 	// Measure shows somebody's ruler on the battle map the device shows.
 	Measure(ctx context.Context, device *devices.Device, measurement scenes.Measurement) error
+}
+
+// LayerGrouper is implemented by a [BattleMapDriver] that can read the layer groups of a battle map file.
+type LayerGrouper interface {
+	// LayerGroups returns the groups of the battle map file ref of a scene.
+	LayerGroups(sceneID, ref string) ([]scenes.LayerGroup, error)
 }
