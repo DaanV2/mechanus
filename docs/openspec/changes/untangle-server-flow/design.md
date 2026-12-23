@@ -37,7 +37,7 @@ The failures in this table, and the number of room reads below, were seen by run
 3. Swap: the active scene, `sent`, the campaign. In memory, so it can't fail
 4. Queue the work for the devices, release the lock, wait for them
 
-`change` mutates the state in place, so it reads the room first. What is left after the mutation is composing, which only fails for a variant that isn't configured, and `SetVariant` refuses those. The room is only read when there are devices to tell. A room that can't be read must not block deleting the campaign being played, switching to a campaign without a scene, resetting a scene that isn't active, or moving a hidden entity.
+`change` mutates the state in place, so it reads the room first. What is left after the mutation is composing, which only fails for a variant that isn't configured, and `SetVariant` refuses those. The room isn't read when it is known beforehand that no device has to be told; every other change within the scene reads it, also when it turns out that nothing differs. A room that can't be read must not block deleting the campaign being played, switching to a campaign without a scene, resetting a scene that isn't active, or moving a hidden entity.
 
 Alternative: mutate a copy of the state. That copies all entities and fog for every drag, for a failure that can't happen.
 
@@ -76,7 +76,8 @@ No new spans. Failing before the swap fails the span of the method, as now. Devi
 
 ## Risks / Trade-offs
 
-- [A scene whose state was saved but that never became active] → harmless: it is the fresh or resumed state, which the next activation loads
+- [A scene whose state was saved but that never became active] → harmless: it is the fresh or resumed state, which the next activation loads. When a variant was asked for, the saved state is already on it, without the live adjustments of the variant before
+- [A switch that fails after the scene being left was saved] → its saved state has the touch lock lifted, the one being played keeps it. Only shows when the server then stops without shutting down
 - [The snapshot reads layer groups of a scene that was just left] → they belong to the map in the same snapshot, so the answer still fits together
 
 ## Open Questions

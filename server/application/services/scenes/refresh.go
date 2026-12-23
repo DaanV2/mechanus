@@ -62,7 +62,7 @@ func (s *SceneService) emptyInfoBoards(ctx context.Context) (*pending, error) {
 	if changes.IsEmpty() {
 		return nil, nil //nolint:nilnil // Empty already
 	}
-	room, err := s.dispatcher.Room(ctx)
+	room, err := s.room(ctx)
 	if err != nil {
 		return nil, err
 	}

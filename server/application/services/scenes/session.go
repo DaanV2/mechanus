@@ -122,12 +122,12 @@ func (s *SceneService) restore(ctx context.Context) (*pending, error) {
 		return nil, err
 	}
 
-	p, err := s.transition(ctx, scenes.Ref{}, scenes.Instructions{}, next)
+	staged, err := s.stage(ctx, campaignID, next)
 	if err != nil {
 		return nil, fmt.Errorf("scene %q: %w", next.ID(), err)
 	}
 
-	return p, nil
+	return s.swap(ctx, scenes.Ref{}, scenes.Instructions{}, staged), nil
 }
 
 // switchCampaign is [SceneService.SwitchCampaign], the caller holds the lock. An empty ID selects no campaign.
@@ -135,31 +135,25 @@ func (s *SceneService) switchCampaign(ctx context.Context, campaignID string) (*
 	if campaignID == s.campaignID {
 		return nil, nil //nolint:nilnil // Already there, no devices to instruct
 	}
-	// Loaded first, so a campaign that can't be read leaves the current one as it is
 	next, err := s.resume(ctx, campaignID)
 	if err != nil {
 		return nil, err
 	}
-	var from scenes.Ref
-	relock := s.liftTouchLock(ctx)
-	if s.active != nil {
-		from = s.active.Ref()
-		if err := s.save(ctx, s.active.State); err != nil {
-			relock()
-
+	var staged *stagedScene // Nil without a scene: there are no devices to tell then, so no room is needed
+	if next != nil {
+		if staged, err = s.stage(ctx, campaignID, next); err != nil {
 			return nil, err
 		}
 	}
-	if err := s.states.SetCurrentCampaign(ctx, campaignID); err != nil {
-		relock()
-
-		err = fmt.Errorf("saving the current campaign: %w", err)
-		xtrace.Fail(trace.SpanFromContext(ctx), err)
-
+	var from scenes.Ref
+	if s.active != nil {
+		from = s.active.Ref()
+	}
+	if err := s.leave(ctx, func() error { return s.saveCurrentCampaign(ctx, campaignID) }); err != nil {
 		return nil, err
 	}
 	s.campaignID, s.active, s.sent = campaignID, nil, scenes.Instructions{}
-	if next == nil {
+	if staged == nil {
 		return nil, nil //nolint:nilnil // Switched, the campaign has no scene yet
 	}
 	// Two campaigns can be in the same scene and variant, listeners still have to hear about the switch
@@ -168,7 +162,7 @@ func (s *SceneService) switchCampaign(ctx context.Context, campaignID string) (*
 	}
 
 	// No previous instructions: every device is instructed, the state of the scene differs per campaign
-	return s.transition(ctx, from, scenes.Instructions{}, next)
+	return s.swap(ctx, from, scenes.Instructions{}, staged), nil
 }
 
 // resume loads the scene the campaign was playing, nil when there is none. A scene that is no longer
@@ -217,6 +211,18 @@ func (s *SceneService) resume(ctx context.Context, campaignID string) (*scenes.S
 	}
 
 	return scene, nil
+}
+
+// saveCurrentCampaign remembers which campaign is being played.
+func (s *SceneService) saveCurrentCampaign(ctx context.Context, campaignID string) error {
+	if err := s.states.SetCurrentCampaign(ctx, campaignID); err != nil {
+		err = fmt.Errorf("saving the current campaign: %w", err)
+		xtrace.Fail(trace.SpanFromContext(ctx), err)
+
+		return err
+	}
+
+	return nil
 }
 
 // saveSession remembers the scene the current campaign is playing.

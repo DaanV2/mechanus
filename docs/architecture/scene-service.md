@@ -58,13 +58,21 @@ Each change computes a transition and dispatches `Changes`: for every changed in
 
 Every device has a queue in the `Dispatcher`, shared by instructions and live changes. A device gets its work one by one, in the order the changes were made, and a slow or unreachable device only holds up itself.
 
-1. While holding its lock, `SceneService` changes the scene, composes the instructions, updates `sent` and adds the work to the queues. This gives the order.
-2. It releases the lock, and waits for the devices of this change only, to return their errors. Other changes go on meanwhile.
-3. When the scene or variant changed, the `OnSceneChange` hooks are called, in the order of the changes. If an earlier change still waits for its devices, its caller calls the hooks of the later one as well. A hook must not change the scene.
+While holding its lock, `SceneService`:
+
+1. Does everything that can fail: reads and validates, composes the next scene and reads the room (`stage`), and saves. The session or current campaign is saved last, as that decides what is resumed after a restart. When any of this fails the change is refused, and the scene, what is resumed and what the devices show stay as they were.
+2. Makes the change in memory, updates `sent` and adds the work to the queues (`swap`). This can't fail, and gives the order.
+
+A change within the scene mutates its state in place, so it reads the room first and composes after the mutation. The room isn't read when it is known beforehand that no device has to be told: one that can't be read doesn't keep the GM from switching to a campaign without a scene, or from moving a hidden entity.
+
+Then it:
+
+3. Releases the lock, and waits for the devices of this change only, to return their errors. The change was made, also when a device fails. Other changes go on meanwhile.
+4. When the scene or variant changed, calls the `OnSceneChange` hooks, in the order of the changes. If an earlier change still waits for its devices, its caller calls the hooks of the later one as well. A hook must not change the scene.
 
 Queued work doesn't stop when the request is cancelled: `sent` already counts it as done. The time limit per instruction still applies. On shutdown the scene is saved first, and then `BeforeShutdown` waits for the queues to empty, until its deadline.
 
-In code: a method that changes the scene goes through `update`, `tell` or `tellLive` (`pending.go`), which take the lock, release it, and then wait. Nothing called while holding the lock may wait for a device.
+In code: a method that changes the scene goes through `update`, `tell` or `tellLive` (`pending.go`), which take the lock, release it, and then wait. Nothing called while holding the lock may wait for a device, and nothing that can fail comes after the change.
 
 ## Driver framework
 

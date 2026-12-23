@@ -52,6 +52,10 @@ func (s *SceneService) changeFog(ctx context.Context, mutate func(*scenes.State)
 		if s.active == nil {
 			return nil, ErrNoActiveScene
 		}
+		room, err := s.room(ctx)
+		if err != nil {
+			return nil, err
+		}
 		if err := mutate(s.active.State); err != nil {
 			return nil, err
 		}
@@ -61,8 +65,8 @@ func (s *SceneService) changeFog(ctx context.Context, mutate func(*scenes.State)
 		}
 		scene, fog := s.active.Ref(), *s.active.State.Fog.Clone()
 
-		return s.updateBattleMaps(ctx, targets, func(ctx context.Context, driver BattleMapDriver, device *devices.Device) error {
+		return s.updateBattleMaps(ctx, room, targets, func(ctx context.Context, driver BattleMapDriver, device *devices.Device) error {
 			return driver.SetFog(ctx, scene, device, fog)
-		})
+		}), nil
 	})
 }

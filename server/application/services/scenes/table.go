@@ -44,7 +44,7 @@ func (s *SceneService) Measure(ctx context.Context, deviceID string, m scenes.Me
 // different maps on different targets, where the same spot means something else.
 func (s *SceneService) showOnMap(ctx context.Context, deviceID string, update battleMapUpdate) error {
 	return s.tellLive(func() (*pending, error) {
-		own, err := s.battleMapTargetsOf(ctx, deviceID)
+		room, own, err := s.battleMapTargetsOf(ctx, deviceID)
 		if err != nil {
 			return nil, err
 		}
@@ -64,6 +64,6 @@ func (s *SceneService) showOnMap(ctx context.Context, deviceID string, update ba
 			return !slices.Contains(assets, ins.Screens[target].Asset)
 		})
 
-		return s.updateBattleMaps(ctx, targets, update)
+		return s.updateBattleMaps(ctx, room, targets, update), nil
 	})
 }

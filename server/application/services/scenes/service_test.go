@@ -42,7 +42,11 @@ func play(ctx context.Context, svc *appscenes.SceneService, campaignID string) {
 type stateStore struct {
 	saved map[string]scenes.State // stored by value, as a database would
 	saves int
-	err   error // returned by every save when set
+	err   error // returned by every save of a scene when set
+
+	sceneErrs  map[string]error // returned when saving the scene with that ID
+	sessionErr error            // returned when saving a session
+	currentErr error            // returned when saving the current campaign
 
 	current  string
 	sessions map[string]scenes.Session
@@ -51,6 +55,9 @@ type stateStore struct {
 func (s *stateStore) CurrentCampaign(context.Context) (string, error) { return s.current, nil }
 
 func (s *stateStore) SetCurrentCampaign(_ context.Context, id string) error {
+	if s.currentErr != nil {
+		return s.currentErr
+	}
 	s.current = id
 
 	return nil
@@ -65,6 +72,9 @@ func (s *stateStore) LoadSession(_ context.Context, campaignID string) (scenes.S
 }
 
 func (s *stateStore) SaveSession(_ context.Context, session scenes.Session) error {
+	if s.sessionErr != nil {
+		return s.sessionErr
+	}
 	if s.sessions == nil {
 		s.sessions = map[string]scenes.Session{}
 	}
@@ -84,6 +94,9 @@ func (s *stateStore) LoadSceneState(_ context.Context, campaignID, id string) (*
 func (s *stateStore) SaveSceneState(_ context.Context, campaignID string, st *scenes.State) error {
 	if s.err != nil {
 		return s.err
+	}
+	if err := s.sceneErrs[st.SceneID]; err != nil {
+		return err
 	}
 	s.saved[campaignID+"/"+st.SceneID] = *st
 	s.saves++

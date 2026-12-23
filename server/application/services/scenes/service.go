@@ -76,7 +76,7 @@ func (s *SceneService) Active() scenes.Ref {
 }
 
 // Activate loads a scene of the current campaign and instructs the devices, [ErrNoCampaign] without one. The state of the scene being exited is saved
-// first; if that fails the switch is aborted. The loaded scene resumes from its saved state, or
+// first. When anything fails before the devices are told, the scene that was active still is. The loaded scene resumes from its saved state, or
 // starts fresh from its configuration. A non-empty variantID switches variant after loading.
 // Activating the already active scene only switches variant (or does nothing for an empty variantID).
 func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) (*scenes.Transition, error) {
@@ -107,25 +107,28 @@ func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) 
 				return nil, err
 			}
 		}
+		staged, err := s.stage(ctx, s.campaignID, next)
+		if err != nil {
+			return nil, err
+		}
 		var from scenes.Ref
 		if s.active != nil {
 			from = s.active.Ref()
 		}
-		relock := s.liftTouchLock(ctx)
-		if err := s.exit(ctx); err != nil {
-			relock()
+		err = s.leave(ctx, func() error {
+			if err := s.save(ctx, next.State); err != nil {
+				return err
+			}
 
-			return nil, err
-		}
-		if err := s.save(ctx, next.State); err != nil {
-			return nil, err
-		}
-		if err := s.saveSession(ctx, sceneID); err != nil {
+			// Last: until then the scene being left is the one that is resumed after a restart
+			return s.saveSession(ctx, sceneID)
+		})
+		if err != nil {
 			return nil, err
 		}
 
 		// No previous instructions: a new scene instructs every device, even where nothing would change.
-		return s.transition(ctx, from, scenes.Instructions{}, next)
+		return s.swap(ctx, from, scenes.Instructions{}, staged), nil
 	})
 }
 
@@ -184,7 +187,7 @@ func (s *SceneService) ActiveTargets() (scenes.Targets, error) {
 //
 // The active scene is reset in place and every device of the room is re-instructed, like a fresh
 // activation. Another scene only has its saved state replaced, which its next activation picks up;
-// the returned transition is then nil. Nothing changes when the fresh state can't be saved.
+// the returned transition is then nil.
 func (s *SceneService) Reset(ctx context.Context, sceneID string) (*scenes.Transition, error) {
 	ctx, span := startSpan(ctx, "scenes.Reset", attrSceneID.String(sceneID))
 	defer span.End()
@@ -203,17 +206,20 @@ func (s *SceneService) Reset(ctx context.Context, sceneID string) (*scenes.Trans
 
 			return nil, err
 		}
-		if err := s.save(ctx, next.State); err != nil {
+		if s.active == nil || s.active.ID() != sceneID {
+			return nil, s.save(ctx, next.State) // Not active: no devices to instruct
+		}
+		staged, err := s.stage(ctx, s.campaignID, next)
+		if err != nil {
 			return nil, err
 		}
-		if s.active == nil || s.active.ID() != sceneID {
-			return nil, nil //nolint:nilnil // Reset, but not active: no devices to instruct
+		if err := s.save(ctx, next.State); err != nil {
+			return nil, err
 		}
 
 		// No previous instructions: the reset scene instructs every device, as cameras and overrides that
 		// were sent live are gone too.
-
-		return s.transition(ctx, s.active.Ref(), scenes.Instructions{}, next)
+		return s.swap(ctx, s.active.Ref(), scenes.Instructions{}, staged), nil
 	})
 }
 
@@ -377,15 +383,19 @@ func (s *SceneService) moveEntity(ctx context.Context, entityID string, position
 	if s.active == nil {
 		return nil, ErrNoActiveScene
 	}
+	if s.active.State.Entities[entityID].Hidden {
+		return nil, s.active.State.Move(entityID, position) // No screen has to know
+	}
 	if _, moved := s.active.Position(entityID); !moved {
 		return s.change(ctx, func(sc *scenes.Scene) error { return sc.State.Move(entityID, position) })
 	}
 
-	if err := s.active.State.Move(entityID, position); err != nil {
+	room, err := s.room(ctx)
+	if err != nil {
 		return nil, err
 	}
-	if s.active.State.Entities[entityID].Hidden {
-		return nil, nil //nolint:nilnil // Moved, no screen has to know
+	if err := s.active.State.Move(entityID, position); err != nil {
+		return nil, err
 	}
 	targets, err := s.keepLive()
 	if err != nil {
@@ -393,9 +403,9 @@ func (s *SceneService) moveEntity(ctx context.Context, entityID string, position
 	}
 	scene := s.active.Ref()
 
-	return s.updateBattleMaps(ctx, targets, func(ctx context.Context, driver BattleMapDriver, device *devices.Device) error {
+	return s.updateBattleMaps(ctx, room, targets, func(ctx context.Context, driver BattleMapDriver, device *devices.Device) error {
 		return driver.MoveEntity(ctx, scene, device, entityID, position)
-	})
+	}), nil
 }
 
 // SetCamera moves the camera of the battle maps a screen device shows in the active scene. Every
@@ -411,7 +421,7 @@ func (s *SceneService) SetCamera(ctx context.Context, deviceID string, camera sc
 	}
 
 	return s.tellLive(func() (*pending, error) {
-		targets, err := s.battleMapTargetsOf(ctx, deviceID)
+		room, targets, err := s.battleMapTargetsOf(ctx, deviceID)
 		if err != nil {
 			return nil, err
 		}
@@ -425,9 +435,9 @@ func (s *SceneService) SetCamera(ctx context.Context, deviceID string, camera sc
 		}
 		scene := s.active.Ref()
 
-		return s.updateBattleMaps(ctx, targets, func(ctx context.Context, driver BattleMapDriver, device *devices.Device) error {
+		return s.updateBattleMaps(ctx, room, targets, func(ctx context.Context, driver BattleMapDriver, device *devices.Device) error {
 			return driver.SetCamera(ctx, scene, device, camera)
-		})
+		}), nil
 	})
 }
 
@@ -436,7 +446,7 @@ func (s *SceneService) ShowsBattleMap(ctx context.Context, deviceID string) (boo
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
-	_, err := s.battleMapTargetsOf(ctx, deviceID)
+	_, _, err := s.battleMapTargetsOf(ctx, deviceID)
 	switch {
 	case errors.Is(err, ErrNoBattleMap), errors.Is(err, ErrNoActiveScene):
 		return false, nil
@@ -477,18 +487,19 @@ type ActiveEntity struct {
 	Position *vectors.Vector2D // Where it was moved to during play, nil when it stands where the battle map places it
 }
 
-// battleMapTargetsOf returns the targets of the active scene that show a battle map on the device.
-func (s *SceneService) battleMapTargetsOf(ctx context.Context, deviceID string) ([]string, error) {
+// battleMapTargetsOf returns the targets of the active scene that show a battle map on the device, and the room it
+// is in.
+func (s *SceneService) battleMapTargetsOf(ctx context.Context, deviceID string) (*devices.Room, []string, error) {
 	if s.active == nil {
-		return nil, ErrNoActiveScene
+		return nil, nil, ErrNoActiveScene
 	}
 	targets, err := s.active.BattleMapTargets()
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	room, err := s.dispatcher.Room(ctx)
+	room, err := s.room(ctx)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
 	var result []string
@@ -502,21 +513,21 @@ func (s *SceneService) battleMapTargetsOf(ctx context.Context, deviceID string) 
 		}
 	}
 	if len(result) == 0 {
-		return nil, fmt.Errorf("device %q: %w", deviceID, ErrNoBattleMap)
+		return nil, nil, fmt.Errorf("device %q: %w", deviceID, ErrNoBattleMap)
 	}
 
-	return result, nil
+	return room, result, nil
 }
 
-// updateBattleMaps queues a live change for the screens bound to the targets. The change itself happened.
-func (s *SceneService) updateBattleMaps(ctx context.Context, targets []string, update battleMapUpdate) (*pending, error) {
-	// Not stopped with the request: the screens would never hear of the change
-	room, err := s.dispatcher.Room(context.WithoutCancel(ctx))
-	if err != nil {
-		return nil, deviceUpdateError(err)
-	}
+// updateBattleMaps queues a live change that was made for the screens bound to the targets.
+func (s *SceneService) updateBattleMaps(ctx context.Context, room *devices.Room, targets []string, update battleMapUpdate) *pending {
+	return &pending{delivery: s.dispatcher.Update(ctx, room, targets, update)}
+}
 
-	return &pending{delivery: s.dispatcher.Update(ctx, room, targets, update)}, nil
+// room reads the room for a change that is about to be made: read it before changing anything, as it can fail. A
+// change goes on when its request ends, so this does too.
+func (s *SceneService) room(ctx context.Context) (*devices.Room, error) {
+	return s.dispatcher.Room(context.WithoutCancel(ctx))
 }
 
 // deviceUpdateError marks err as a device error, of a change that did happen.
@@ -565,7 +576,16 @@ func (s *SceneService) Exit(ctx context.Context) error {
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
-	return s.exit(ctx)
+	if s.active == nil {
+		return nil
+	}
+	if err := s.save(ctx, s.active.State); err != nil {
+		return err
+	}
+	SceneLogger.From(ctx, "sceneId", s.active.ID()).Debug("saved the state of the exited scene")
+	s.active, s.sent = nil, scenes.Instructions{}
+
+	return nil
 }
 
 func (s *SceneService) load(ctx context.Context, sceneID string) (*scenes.Scene, error) {
@@ -636,28 +656,29 @@ func (s *SceneService) save(ctx context.Context, state *scenes.State) error {
 	return nil
 }
 
-// liftTouchLock unlocks the touch screens in the scene that is switched away from, so coming back to it finds
-// them unlocked. Call it before saving that scene, and what it returns when the switch doesn't happen after all.
-func (s *SceneService) liftTouchLock(ctx context.Context) (relock func()) {
-	if s.active == nil || !s.active.State.TouchLocked {
-		return func() {}
+// leave saves the active scene, if there is one, to switch away from it, and then does the rest of the switch that
+// can fail. The scene is saved with its touch screens unlocked, so coming back to it finds them that way. When
+// anything fails it is still the active scene, as it was.
+func (s *SceneService) leave(ctx context.Context, rest func() error) error {
+	if s.active == nil {
+		return rest()
 	}
 	state := s.active.State
+	locked := state.TouchLocked
 	state.TouchLocked = false
-	SceneLogger.From(ctx, "sceneId", s.active.ID()).Info("lifted the touch lock of the scene that is switched away from")
 
-	return func() { state.TouchLocked = true }
-}
-
-func (s *SceneService) exit(ctx context.Context) error {
-	if s.active == nil {
-		return nil
+	err := s.save(ctx, state)
+	if err == nil {
+		err = rest()
 	}
-	if err := s.save(ctx, s.active.State); err != nil {
+	if err != nil {
+		state.TouchLocked = locked
+
 		return err
 	}
-	SceneLogger.From(ctx, "sceneId", s.active.ID()).Debug("saved the state of the exited scene")
-	s.active, s.sent = nil, scenes.Instructions{}
+	if locked {
+		SceneLogger.From(ctx, "sceneId", state.SceneID).Info("lifted the touch lock of the scene that is switched away from")
+	}
 
 	return nil
 }
@@ -667,38 +688,58 @@ func (s *SceneService) change(ctx context.Context, mutate func(*scenes.Scene) er
 	if s.active == nil {
 		return nil, ErrNoActiveScene
 	}
+	room, err := s.room(ctx)
+	if err != nil {
+		return nil, err
+	}
 	from := s.active.Ref()
 	if err := mutate(s.active); err != nil {
 		return nil, err
 	}
+	// Only fails for a variant that isn't configured, which no mutation can switch to
+	ins, err := s.composer.Compose(ctx, s.campaignID, s.active)
+	if err != nil {
+		return nil, err
+	}
 
-	return s.transition(ctx, from, s.sent, s.active)
+	return s.swap(ctx, from, s.sent, &stagedScene{scene: s.active, instructions: ins, room: room}), nil
 }
 
-// transition makes next the active scene and queues what differs from prev for the devices. The scene is active, also
-// when a device fails later. The caller holds the lock.
-func (s *SceneService) transition(ctx context.Context, from scenes.Ref, prev scenes.Instructions, next *scenes.Scene) (*pending, error) {
-	ins, err := s.composer.Compose(ctx, s.campaignID, next)
+// stagedScene is a scene that is ready to become the active one: what can fail about telling the devices was done.
+type stagedScene struct {
+	scene        *scenes.Scene
+	instructions scenes.Instructions
+	room         *devices.Room
+}
+
+// stage prepares a scene to be played by the campaign, without changing anything yet.
+func (s *SceneService) stage(ctx context.Context, campaignID string, next *scenes.Scene) (*stagedScene, error) {
+	ins, err := s.composer.Compose(ctx, campaignID, next)
 	if err != nil {
 		return nil, err
 	}
-	// Not stopped with the request: the scene may have changed already, and the devices would never hear of it
-	room, err := s.dispatcher.Room(context.WithoutCancel(ctx))
+	room, err := s.room(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	t := scenes.NewTransition(from, prev, next.Ref(), ins)
-	s.active, s.sent = next, ins
-	warnMissingHandouts(ctx, next.ID(), t.Changes)
+	return &stagedScene{scene: next, instructions: ins, room: room}, nil
+}
+
+// swap makes the staged scene the active one and queues what differs from prev for the devices. It can't fail, so
+// save everything before it. The scene is active, also when a device fails later. The caller holds the lock.
+func (s *SceneService) swap(ctx context.Context, from scenes.Ref, prev scenes.Instructions, next *stagedScene) *pending {
+	t := scenes.NewTransition(from, prev, next.scene.Ref(), next.instructions)
+	s.active, s.sent = next.scene, next.instructions
+	warnMissingHandouts(ctx, next.scene.ID(), t.Changes)
 
 	// TODO: handle t.Released, e.g. blank screens / stop music for targets the new scene no longer uses.
-	p := &pending{delivery: s.dispatcher.Instruct(ctx, room, t.To, t.Changes), transition: t}
+	p := &pending{delivery: s.dispatcher.Instruct(ctx, next.room, t.To, t.Changes), transition: t}
 	if t.From != t.To {
 		p.event = s.events.add(ctx, t)
 	}
 
-	return p, nil
+	return p
 }
 
 // ActiveLayerGroup is a group of layers of the battle map of the active scene, with whether it is drawn now.

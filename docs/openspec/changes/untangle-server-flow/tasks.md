@@ -2,12 +2,12 @@
 
 ## 1. A failed change changes nothing
 
-- [ ] 1.1 Let `Activate`, `Reset`, `SwitchCampaign` and `change` follow the order in design.md; verify with specs that fail reading the room, saving either state and saving the session, and check the active scene, the session and the devices. With a room that can't be read, deleting the campaign being played, switching to a campaign without a scene and resetting an inactive scene still work
-- [ ] 1.2 Verify that a variant switch that failed calls the `OnSceneChange` hooks when tried again
-- [ ] 1.3 Update `sent` for live changes only once the room is read; verify with a move and a fog change that fail, followed by another change
-- [ ] 1.4 Put a lifted touch lock back on every failure; verify with a spec
-- [ ] 1.5 Logs and traces: a failure before the swap fails the span of the method; verify with the tracing specs
-- [ ] 1.6 Update "Order and waiting" in docs/architecture/scene-service.md
+- [x] 1.1 Let `Activate`, `Reset`, `SwitchCampaign` and `change` follow the order in design.md; verify with specs that fail reading the room, saving either state and saving the session, and check the active scene, the session and the devices. With a room that can't be read, deleting the campaign being played, switching to a campaign without a scene and resetting an inactive scene still work
+- [x] 1.2 Verify that a variant switch that failed calls the `OnSceneChange` hooks when tried again
+- [x] 1.3 Update `sent` for live changes only once the room is read; verify with a move and a fog change that fail, followed by another change
+- [x] 1.4 Put a lifted touch lock back on every failure; verify with a spec
+- [x] 1.5 Logs and traces: a failure before the swap fails the span of the method; verify with the tracing specs
+- [x] 1.6 Update "Order and waiting" in docs/architecture/scene-service.md
 
 ## 2. One result
 
@@ -19,7 +19,7 @@
 
 - [ ] 3.1 Return the active scene from one snapshot; verify with a spec that switches scenes while it is read
 - [ ] 3.2 Read layer groups outside the lock through a port of their own, and remove `LayerGrouper` from the battle map driver
-- [ ] 3.3 Read the room once per move, camera move, fog change, ping and ruler in `SceneService`, and check the battle map under the same lock; verify by counting the reads
+- [ ] 3.3 Check that a screen shows a battle map under the lock of the move or fog change itself, so a move, camera move, fog change, ping and ruler read the room once. Within `SceneService` they do, `ShowsBattleMap` is the second read; verify by counting the reads
 
 ## 4. Package leftovers
 
