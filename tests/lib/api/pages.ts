@@ -53,12 +53,12 @@ export function followed(page: Page): Promise<void> {
 
 /** Counts the connections the page made to follow changes. Call it before the page connects */
 export function countConnections(page: Page): () => number {
-  let count = 0;
+  const urls = new Set<string>(); // Each has its own ID in it, Firefox reports a refused one twice
   page.on("websocket", (socket) => {
-    if (socket.url().includes(PATH)) count++;
+    if (socket.url().includes(PATH)) urls.add(socket.url());
   });
 
-  return () => count;
+  return () => urls.size;
 }
 
 /** Lets the test decide about every connection of the page, counted from 1. Those it does nothing with stay silent */
