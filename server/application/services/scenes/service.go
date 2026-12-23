@@ -29,10 +29,10 @@ var (
 
 var _ lifecycle.AfterInitialize = &SceneService{}
 
-// SceneService loads, switches and exits scenes. The [Composer] works out what the devices have to do for it, the
-// [Dispatcher] tells them.
+// SceneService loads, switches and exits scenes. The [SessionHandler] keeps which campaign is being played, the
+// [Composer] works out what the devices have to do for a scene, the [Dispatcher] tells them.
 //
-// Scenes are played by a campaign, see [SessionHandler.SwitchCampaign]: every campaign has its own state of a
+// Scenes are played by a campaign, see [SceneService.SwitchCampaign]: every campaign has its own state of a
 // scene. Configuration is only ever read. The active scene's state is saved when the scene is loaded and
 // when it is exited (by activating another scene, switching campaign or calling [SceneService.Exit]).
 type SceneService struct {
@@ -40,21 +40,22 @@ type SceneService struct {
 	states  SceneStateStore
 	maps    BattleMapReader
 
+	sessions *SessionHandler // Only changed while holding the lock, so the campaign and the scene fit together
+
 	composer   *Composer
 	dispatcher *Dispatcher
 	events     sceneEvents
 
 	onLiveChange events.Hooks[LiveChange]
 
-	lock       sync.Mutex
-	campaignID string // The campaign being played, empty until one is selected
-	active     *scenes.Scene
-	sent       scenes.Instructions // What the devices were last told, with the live changes since. Empty without a scene
+	lock   sync.Mutex
+	active *scenes.Scene
+	sent   scenes.Instructions // What the devices were last told, with the live changes since. Empty without a scene
 }
 
 // NewSceneService creates a new SceneService. The map reader can be nil: the layer groups of maps are then not known.
-func NewSceneService(configs SceneConfigStore, states SceneStateStore, mapReader BattleMapReader, composer *Composer, dispatcher *Dispatcher) *SceneService {
-	return &SceneService{configs: configs, states: states, maps: mapReader, composer: composer, dispatcher: dispatcher}
+func NewSceneService(configs SceneConfigStore, states SceneStateStore, sessions *SessionHandler, mapReader BattleMapReader, composer *Composer, dispatcher *Dispatcher) *SceneService {
+	return &SceneService{configs: configs, states: states, sessions: sessions, maps: mapReader, composer: composer, dispatcher: dispatcher}
 }
 
 // OnSceneChange registers a function called with the transition after the active scene or variant changed and the
@@ -85,7 +86,7 @@ func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) 
 	defer span.End()
 
 	return s.tell(ctx, func() (*pending, error) {
-		if s.campaignID == "" {
+		if s.sessions.CurrentCampaign() == "" {
 			return nil, ErrNoCampaign
 		}
 		if s.active != nil && s.active.ID() == sceneID {
@@ -107,7 +108,7 @@ func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) 
 				return nil, err
 			}
 		}
-		staged, err := s.stage(ctx, s.campaignID, next)
+		staged, err := s.stage(ctx, s.sessions.CurrentCampaign(), next)
 		if err != nil {
 			return nil, err
 		}
@@ -121,7 +122,7 @@ func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) 
 			}
 
 			// Last: until then the scene being left is the one that is resumed after a restart
-			return s.saveSession(ctx, sceneID)
+			return s.sessions.saveScene(ctx, sceneID)
 		})
 		if err != nil {
 			return nil, err
@@ -181,7 +182,7 @@ func (s *SceneService) Reset(ctx context.Context, sceneID string) (Change, error
 	defer span.End()
 
 	return s.tell(ctx, func() (*pending, error) {
-		if s.campaignID == "" {
+		if s.sessions.CurrentCampaign() == "" {
 			return nil, ErrNoCampaign
 		}
 		cfg, err := s.config(ctx, sceneID)
@@ -197,7 +198,7 @@ func (s *SceneService) Reset(ctx context.Context, sceneID string) (Change, error
 		if s.active == nil || s.active.ID() != sceneID {
 			return &pending{}, s.save(ctx, next.State) // Not active: no devices to instruct
 		}
-		staged, err := s.stage(ctx, s.campaignID, next)
+		staged, err := s.stage(ctx, s.sessions.CurrentCampaign(), next)
 		if err != nil {
 			return nil, err
 		}
@@ -532,7 +533,7 @@ func (s *SceneService) load(ctx context.Context, sceneID string) (*scenes.Scene,
 		return nil, err
 	}
 
-	return s.loadState(ctx, s.campaignID, cfg)
+	return s.loadState(ctx, s.sessions.CurrentCampaign(), cfg)
 }
 
 // loadState loads a configured scene the way the campaign left it.
@@ -584,7 +585,7 @@ func (s *SceneService) config(ctx context.Context, sceneID string) (*scenes.Conf
 
 // save stores the state of a scene of the current campaign.
 func (s *SceneService) save(ctx context.Context, state *scenes.State) error {
-	if err := s.states.SaveSceneState(ctx, s.campaignID, state); err != nil {
+	if err := s.states.SaveSceneState(ctx, s.sessions.CurrentCampaign(), state); err != nil {
 		err = fmt.Errorf("saving state of scene %q: %w", state.SceneID, err)
 		xtrace.Fail(trace.SpanFromContext(ctx), err)
 
@@ -641,7 +642,7 @@ func (s *SceneService) changeIn(ctx context.Context, room *devices.Room, mutate 
 		return nil, err
 	}
 	// Only fails for a variant that isn't configured, which no mutation can switch to
-	ins, err := s.composer.Compose(ctx, s.campaignID, s.active)
+	ins, err := s.composer.Compose(ctx, s.sessions.CurrentCampaign(), s.active)
 	if err != nil {
 		return nil, err
 	}

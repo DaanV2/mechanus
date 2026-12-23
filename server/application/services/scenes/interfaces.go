@@ -34,8 +34,6 @@ type SessionStore interface {
 
 // SceneStateStore persists runtime scene state per campaign and scene. Backed by the database.
 type SceneStateStore interface {
-	SessionStore
-
 	// LoadSceneState returns the saved state of a scene in a campaign, or [scenes.ErrStateNotFound] if it was never saved.
 	LoadSceneState(ctx context.Context, campaignID, sceneID string) (*scenes.State, error)
 	SaveSceneState(ctx context.Context, campaignID string, state *scenes.State) error

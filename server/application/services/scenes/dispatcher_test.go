@@ -99,7 +99,7 @@ var _ = Describe("Sending to slow devices", func() {
 		live = &recordingBattleMaps{}
 		states := &stateStore{saved: map[string]scenes.State{}}
 		create = func() *appscenes.SceneService {
-			return appscenes.NewSceneService(configs, states, nil, appscenes.NewComposer(nil, nil, nil),
+			return appscenes.NewSceneService(configs, states, sessions(states), nil, appscenes.NewComposer(nil, nil, nil),
 				appscenes.NewDispatcher(databaseRoom{staticRoom{room}}, []appscenes.BattleMapDriver{live}, screen, lights))
 		}
 		svc = create()

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/events"
 )
@@ -29,10 +30,11 @@ func (c Change) DeviceError() error {
 // and has to be handed to [SceneService.await] after releasing it.
 type pending struct {
 	change        Change
-	campaignID    string      // The campaign being played after the change, filled in by [SceneService.locked]
-	battleMapOnly bool        // See [LiveChange.BattleMapOnly]
-	delivery      *Delivery   // Nil when no device has to be told
-	event         *sceneEvent // Nil when the scene and variant stayed the same
+	campaignID    string              // The campaign being played after the change, filled in by [SceneService.locked]
+	battleMapOnly bool                // See [LiveChange.BattleMapOnly]
+	delivery      *Delivery           // Nil when no device has to be told
+	switched      *appevents.IDSwitch // Nil when the campaign stayed the same
+	event         *sceneEvent         // Nil when the scene and variant stayed the same
 }
 
 // LiveChange tells that something about the scene being played changed.
@@ -73,7 +75,7 @@ func (s *SceneService) locked(change func() (*pending, error)) (*pending, error)
 
 	p, err := change()
 	if p != nil {
-		p.campaignID = s.campaignID
+		p.campaignID = s.sessions.CurrentCampaign()
 	}
 
 	return p, err
@@ -82,9 +84,13 @@ func (s *SceneService) locked(change func() (*pending, error)) (*pending, error)
 // await tells that the scene changed, waits for the devices of the change, and returns it with the errors of those
 // that failed. The caller doesn't hold the lock.
 func (s *SceneService) await(ctx context.Context, p *pending) Change {
+	// The change happened, also when whoever made it went away
+	hookCtx := context.WithoutCancel(ctx)
+	if p.switched != nil {
+		s.sessions.switched(hookCtx, *p.switched)
+	}
 	if p.change.SceneChanged {
-		// The change happened, also when whoever made it went away
-		s.onLiveChange.Call(context.WithoutCancel(ctx), LiveChange{CampaignID: p.campaignID, BattleMapOnly: p.battleMapOnly})
+		s.onLiveChange.Call(hookCtx, LiveChange{CampaignID: p.campaignID, BattleMapOnly: p.battleMapOnly})
 	}
 	if p.delivery != nil {
 		p.change.DeviceErrors = p.delivery.Wait()

@@ -28,7 +28,7 @@
 - [x] 4.3 Move the services in `application` to `application/services/`, see "A package per service" in design.md, with one import alias per package (`appscenes`, not `scenes0`)
 - [ ] 4.4 Move `journals.Reader` to its consumer, next to `RulerReader`
 - [ ] 4.5 Give `KeyManager` its rotation in the constructor, instead of `WithRotation` after the `JWTService` exists
-- [x] 4.6 Move switching and deleting the campaign being played from `SceneService` to `SessionHandler`, which tells the `SessionEvents` of an event bus, see "The session handler and the event bus" in design.md; verify with specs for a switch, a failed switch, the campaign already being played and a deleted campaign
+- [x] 4.6 Move the campaign being played and the `SessionStore` out of `SceneService` to a `SessionHandler` it gets in its constructor, which tells the `SessionEvents` of an event bus, see "The session handler and the event bus" in design.md; verify with specs for a switch, a failed switch, the campaign already being played and a deleted campaign
 
 ## 5. Rules
 

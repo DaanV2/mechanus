@@ -106,13 +106,13 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	if err != nil {
 		return nil, err
 	}
-	sceneService := appscenes.NewSceneService(sceneConfigs, sceneStates, assetStore,
+	eventBus := appevents.NewEventBus()
+	sessionHandler := appscenes.NewSessionHandler(sceneStates, eventBus.Sessions)
+	sceneService := appscenes.NewSceneService(sceneConfigs, sceneStates, sessionHandler, assetStore,
 		appscenes.NewComposer(journalService, campaignService, characterService), dispatcher)
 	for _, f := range onSceneChange {
 		sceneService.OnSceneChange(f)
 	}
-	eventBus := appevents.NewEventBus()
-	sessionHandler := appscenes.NewSessionHandler(sceneService, eventBus.Sessions)
 	screenManager.SetController(screen.NewController(sceneService, rooms))
 	// The open pages follow the scene and the journals. Before the devices below: a change waits for those, and the pages
 	// shouldn't
@@ -123,7 +123,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	campaignService.OnMembersChange(updateService.JournalReadersChanged)
 	campaignService.OnDelete(updateService.JournalReadersChanged)
 	// The devices follow what the scene shows of the campaign
-	campaignService.OnDelete(sessionHandler.CampaignDeleted)
+	campaignService.OnDelete(sceneService.CampaignDeleted)
 	campaignService.OnUpdate(sceneService.Refresh)
 	journalService.OnChange(sceneService.Refresh)
 	characterService.OnTokenChange(sceneService.CharacterTokenChanged)
@@ -161,7 +161,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		Token:     grpc.NewTokenServiceHandler(sceneConfigs, assetStore),
 		Journal:   grpc.NewJournalServiceHandler(journalService, campaignHandler, assetStore),
 		Login:     grpc.NewLoginServiceHandler(userService, jwtService, jtiService),
-		Scene:     grpc.NewSceneServiceHandler(sceneService, sessionHandler, deviceMonitor, sceneConfigs, characterService, userService, campaignService),
+		Scene:     grpc.NewSceneServiceHandler(sceneService, deviceMonitor, sceneConfigs, characterService, userService, campaignService),
 		Authoring: grpc.NewAuthoringServiceHandler(authoring.NewService(sceneConfigs), sceneService, screenDriver),
 		User:      grpc.NewUserServiceHandler(userService, jtiService, grpc.UserServiceOptions{SignupEnabled: authCfg.SignupEnabled}),
 		Invite:    grpc.NewInviteServiceHandler(inviteService),

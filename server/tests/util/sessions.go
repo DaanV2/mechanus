@@ -5,7 +5,7 @@ import (
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 )
 
-// Sessions returns a session handler for the scene service, that nobody listens to.
-func Sessions(service *appscenes.SceneService) *appscenes.SessionHandler {
-	return appscenes.NewSessionHandler(service, &appevents.SessionEvents{})
+// Sessions returns a session handler that nobody listens to.
+func Sessions(store appscenes.SessionStore) *appscenes.SessionHandler {
+	return appscenes.NewSessionHandler(store, &appevents.SessionEvents{})
 }

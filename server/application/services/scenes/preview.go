@@ -31,7 +31,7 @@ func (s *SceneService) Preview(ctx context.Context, cfg *scenes.Config, variantI
 		}
 	}
 
-	ins, err := s.composer.Compose(ctx, s.currentCampaign(), scene)
+	ins, err := s.composer.Compose(ctx, s.CurrentCampaign(), scene)
 	if err != nil {
 		return scenes.Ref{}, none, err
 	}

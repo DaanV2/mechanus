@@ -76,7 +76,7 @@ var _ = Describe("AuthoringServiceHandler", func() {
 		assetStore := assets.NewStore(fstest.MapFS{"scenes/cave/maps/cave.png": {Data: []byte("png")}})
 		screenManager = screens.NewScreenManager()
 		driver := screen.NewDriver(screenManager, assetStore)
-		sceneService = appscenes.NewSceneService(configStore, stateStore, nil, appscenes.NewComposer(nil, nil, nil),
+		sceneService = appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(configStore, nil, driver))
 		handler = grpc.NewAuthoringServiceHandler(authoring.NewService(configStore), sceneService, driver)
 		gm = withUser(util_test.CreateGM())
@@ -158,7 +158,7 @@ var _ = Describe("AuthoringServiceHandler", func() {
 		Expect(err).ToNot(HaveOccurred())
 		Expect(next.GetRevision()).ToNot(Equal(got.GetRevision()))
 
-		_, err = util_test.Sessions(sceneService).SwitchCampaign(ctx, "campaign")
+		_, err = sceneService.SwitchCampaign(ctx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 		_, err = sceneService.Activate(ctx, "cave", "night")
 		Expect(err).ToNot(HaveOccurred())

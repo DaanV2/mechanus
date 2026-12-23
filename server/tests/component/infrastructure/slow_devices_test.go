@@ -135,13 +135,13 @@ var _ = Describe("While a device is slow", func() {
 		driver := screen.NewDriver(screenManager, assetStore)
 		lights = &slowLights{asked: make(chan string, 10), answer: make(chan struct{})}
 		journalService := journals.NewService(repositories.NewJournalRepository(db), userRepo)
-		sceneService = appscenes.NewSceneService(configStore, stateStore, nil, appscenes.NewComposer(journalService, nil, nil),
+		sceneService = appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), nil, appscenes.NewComposer(journalService, nil, nil),
 			appscenes.NewDispatcher(configStore, []appscenes.BattleMapDriver{driver}, driver, lights))
 		journalService.OnChange(sceneService.Refresh)
-		_, err = util_test.Sessions(sceneService).SwitchCampaign(ctx, campaign.ID)
+		_, err = sceneService.SwitchCampaign(ctx, campaign.ID)
 		Expect(err).ToNot(HaveOccurred())
 
-		sceneHandler = grpc.NewSceneServiceHandler(sceneService, util_test.Sessions(sceneService), appdevices.NewMonitor(configStore, 0), configStore,
+		sceneHandler = grpc.NewSceneServiceHandler(sceneService, appdevices.NewMonitor(configStore, 0), configStore,
 			characters.NewService(repositories.NewCharacterRepository(db)), users.NewService(userRepo), camps)
 		journalHandler = grpc.NewJournalServiceHandler(journalService,
 			grpc.NewCampaignServiceHandler(camps, users.NewService(userRepo)), assetStore)

@@ -63,7 +63,7 @@ Every service gets its own package in `application/services/`. Pairing, the pair
 
 ### The session handler and the event bus
 
-`SessionHandler` switches campaign and handles a deleted one. It keeps no campaign or lock of its own: the campaign has to change together with the active scene and `sent`, or a failed switch leaves half a change. So it works on `SceneService`, in the same package and under its lock.
+`SessionHandler` keeps the campaign being played and owns the `SessionStore`. `SceneService` gets it in its constructor, and the handler knows nothing of scenes being played. `SwitchCampaign` and `CampaignDeleted` stay on `SceneService`: the campaign has to change together with the active scene and `sent`, or a failed switch leaves half a change. So the methods that change the handler are unexported, and called under the lock of `SceneService`. Its own lock only makes reading the campaign safe.
 
 It tells about it through `SessionEvents`, part of the `EventBus` in `application/events`. The bus only groups `events.Hooks` by subject: no queue, nothing kept for later. It isn't in `engine`, which can't import `infrastructure`. `AfterSwitch` is called after the lock is released and before waiting for the devices, like `OnLiveChange`.
 

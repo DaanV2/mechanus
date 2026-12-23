@@ -61,7 +61,7 @@ func (s *SceneService) snapshot(ctx context.Context) (Snapshot, layerChoices) {
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
-	result := Snapshot{CampaignID: s.campaignID}
+	result := Snapshot{CampaignID: s.sessions.CurrentCampaign()}
 	if s.active == nil {
 		return result, layerChoices{}
 	}

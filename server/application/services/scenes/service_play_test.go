@@ -107,7 +107,7 @@ var _ = Describe("SceneService during play", func() {
 		states = &stateStore{saved: map[string]scenes.State{}}
 		screen = &recordingDriver{integration: devices.IntegrationScreen}
 		live = &recordingBattleMaps{}
-		svc = appscenes.NewSceneService(configs, states, nil, appscenes.NewComposer(nil, nil, nil),
+		svc = appscenes.NewSceneService(configs, states, sessions(states), nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, []appscenes.BattleMapDriver{live}, screen))
 		play(ctx, svc, campaign)
 
@@ -368,13 +368,13 @@ var _ = Describe("SceneService during play", func() {
 			return svc.MoveEntity(ctx, "troll", vectors.Vector2D{X: 1, Y: 1})
 		}),
 		Entry("another campaign has no scene", true, func(ctx context.Context) (appscenes.Change, error) {
-			return sessions(svc).SwitchCampaign(ctx, "new")
+			return svc.SwitchCampaign(ctx, "new")
 		}),
 		Entry("the camera is moved", true, func(ctx context.Context) (appscenes.Change, error) {
 			return svc.SetCamera(ctx, "tv", scenes.Camera{Zoom: 2})
 		}),
 		Entry("the campaign is played already", false, func(ctx context.Context) (appscenes.Change, error) {
-			return sessions(svc).SwitchCampaign(ctx, campaign)
+			return svc.SwitchCampaign(ctx, campaign)
 		}),
 		Entry("a scene that isn't active is reset", false, func(ctx context.Context) (appscenes.Change, error) {
 			return svc.Reset(ctx, "road")

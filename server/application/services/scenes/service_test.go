@@ -34,15 +34,15 @@ func (configStore) ResolveSharedTokens(context.Context, *scenes.Config) {}
 // campaign is the campaign the specs play.
 const campaign = "campaign"
 
-// sessions returns a session handler for the scene service, that nobody listens to.
-func sessions(svc *appscenes.SceneService) *appscenes.SessionHandler {
-	return appscenes.NewSessionHandler(svc, &appevents.SessionEvents{})
+// sessions returns a session handler that nobody listens to.
+func sessions(store appscenes.SessionStore) *appscenes.SessionHandler {
+	return appscenes.NewSessionHandler(store, &appevents.SessionEvents{})
 }
 
 // play selects the campaign, scenes can only be activated in one.
 func play(ctx context.Context, svc *appscenes.SceneService, campaignID string) {
 	GinkgoHelper()
-	_, err := sessions(svc).SwitchCampaign(ctx, campaignID)
+	_, err := svc.SwitchCampaign(ctx, campaignID)
 	Expect(err).ToNot(HaveOccurred())
 }
 
@@ -162,7 +162,7 @@ var _ = Describe("SceneService", func() {
 		states = &stateStore{saved: map[string]scenes.State{}}
 		screen = &recordingDriver{integration: devices.IntegrationScreen}
 		hue = &recordingDriver{integration: devices.IntegrationHue}
-		svc = appscenes.NewSceneService(configs, states, nil, appscenes.NewComposer(nil, nil, nil),
+		svc = appscenes.NewSceneService(configs, states, sessions(states), nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, nil, screen, hue))
 		play(ctx, svc, campaign)
 	})

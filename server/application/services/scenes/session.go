@@ -5,18 +5,76 @@ import (
 	"errors"
 	"fmt"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/telemetry/semconv"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 	"go.opentelemetry.io/otel/trace"
 )
 
-// currentCampaign returns the campaign being played, empty when none is selected.
-func (s *SceneService) currentCampaign() string {
+// CurrentCampaign returns the campaign being played, empty when none is selected.
+func (s *SceneService) CurrentCampaign() string {
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
-	return s.campaignID
+	return s.sessions.CurrentCampaign()
+}
+
+// SwitchCampaign makes the campaign the one being played: the active scene is saved and left, and the scene
+// the campaign was playing is resumed with its state. There is no transition when the campaign has no
+// scene to resume, or was already the current one. The caller has checked that the campaign exists.
+func (s *SceneService) SwitchCampaign(ctx context.Context, campaignID string) (Change, error) {
+	ctx, span := startSpan(ctx, "scenes.SwitchCampaign", semconv.CampaignID.String(campaignID))
+	defer span.End()
+
+	return s.tell(ctx, func() (*pending, error) {
+		return s.switchCampaign(ctx, campaignID)
+	})
+}
+
+// CampaignDeleted stops playing the campaign when it is the current one, no campaign is selected afterwards. The info
+// boards are emptied first, as nothing instructs them once no scene is active.
+func (s *SceneService) CampaignDeleted(ctx context.Context, campaignID string) {
+	// The campaign is gone, also when whoever deleted it went away
+	ctx, span := startSpan(context.WithoutCancel(ctx), "scenes.CampaignDeleted", semconv.CampaignID.String(campaignID))
+	defer span.End()
+
+	logger := SceneLogger.From(ctx, "campaignId", campaignID)
+	var playing bool
+	p, err := s.locked(func() (*pending, error) {
+		playing = s.sessions.CurrentCampaign() == campaignID
+		if !playing {
+			return nil, nil //nolint:nilnil // Nothing to stop
+		}
+		boards, err := s.emptyInfoBoards(ctx)
+		if err != nil {
+			logger.Warn("the info boards could not be emptied", "error", err)
+		}
+		left, err := s.switchCampaign(ctx, "")
+		if err != nil {
+			return boards, err
+		}
+		if boards != nil {
+			left.delivery = boards.delivery
+		}
+
+		return left, nil
+	})
+	s.sessions.deleted(ctx, campaignID)
+	if p != nil {
+		if err := s.await(ctx, p).DeviceError(); err != nil {
+			logger.Warn("not every info board could be emptied", "error", err)
+		}
+	}
+	if err != nil {
+		xtrace.Fail(span, err)
+		logger.Error("could not stop playing the deleted campaign", "error", err)
+
+		return
+	}
+	if playing {
+		logger.Info("stopped playing the deleted campaign")
+	}
 }
 
 // AfterInitialize implements [lifecycle.AfterInitialize]: resumes the campaign that was being played, and
@@ -26,7 +84,7 @@ func (s *SceneService) AfterInitialize(ctx context.Context) error {
 	defer span.End()
 
 	p, err := s.locked(func() (*pending, error) { return s.restore(ctx) })
-	logger := SceneLogger.From(ctx, "campaignId", s.currentCampaign())
+	logger := SceneLogger.From(ctx, "campaignId", s.CurrentCampaign())
 	if err != nil {
 		xtrace.Fail(span, err)
 		logger.Error("could not restore the active scene", "error", err)
@@ -61,11 +119,10 @@ func (s *SceneService) AfterInitialize(ctx context.Context) error {
 
 // restore makes the campaign that was being played the current one again, with its scene. The caller holds the lock.
 func (s *SceneService) restore(ctx context.Context) (*pending, error) {
-	campaignID, err := s.states.CurrentCampaign(ctx)
+	campaignID, err := s.sessions.restore(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("reading the campaign being played: %w", err)
+		return nil, err
 	}
-	s.campaignID = campaignID
 	trace.SpanFromContext(ctx).SetAttributes(semconv.CampaignID.String(campaignID))
 
 	next, err := s.resume(ctx, campaignID)
@@ -81,9 +138,10 @@ func (s *SceneService) restore(ctx context.Context) (*pending, error) {
 	return s.swap(ctx, scenes.Ref{}, scenes.Instructions{}, staged), nil
 }
 
-// switchCampaign is what [SessionHandler.SwitchCampaign] does to the scene, the caller holds the lock. An empty ID selects no campaign.
+// switchCampaign is [SceneService.SwitchCampaign], the caller holds the lock. An empty ID selects no campaign.
 func (s *SceneService) switchCampaign(ctx context.Context, campaignID string) (*pending, error) {
-	if campaignID == s.campaignID {
+	previous := s.sessions.CurrentCampaign()
+	if campaignID == previous {
 		return &pending{}, nil // Already there
 	}
 	next, err := s.resume(ctx, campaignID)
@@ -100,12 +158,13 @@ func (s *SceneService) switchCampaign(ctx context.Context, campaignID string) (*
 	if s.active != nil {
 		from = s.active.Ref()
 	}
-	if err := s.leave(ctx, func() error { return s.saveCurrentCampaign(ctx, campaignID) }); err != nil {
+	if err := s.leave(ctx, func() error { return s.sessions.switchTo(ctx, campaignID) }); err != nil {
 		return nil, err
 	}
-	s.campaignID, s.active, s.sent = campaignID, nil, scenes.Instructions{}
+	s.active, s.sent = nil, scenes.Instructions{}
+	switched := &appevents.IDSwitch{OldID: previous, NewID: campaignID}
 	if staged == nil {
-		return &pending{change: Change{SceneChanged: true}}, nil // The campaign has no scene yet
+		return &pending{change: Change{SceneChanged: true}, switched: switched}, nil // The campaign has no scene yet
 	}
 	// Two campaigns can be in the same scene and variant, listeners still have to hear about the switch
 	if from == next.Ref() {
@@ -113,7 +172,10 @@ func (s *SceneService) switchCampaign(ctx context.Context, campaignID string) (*
 	}
 
 	// No previous instructions: every device is instructed, the state of the scene differs per campaign
-	return s.swap(ctx, from, scenes.Instructions{}, staged), nil
+	p := s.swap(ctx, from, scenes.Instructions{}, staged)
+	p.switched = switched
+
+	return p, nil
 }
 
 // resume loads the scene the campaign was playing, nil when there is none. A scene that is no longer
@@ -122,25 +184,22 @@ func (s *SceneService) resume(ctx context.Context, campaignID string) (*scenes.S
 	if campaignID == "" {
 		return nil, nil //nolint:nilnil // No campaign, no scene
 	}
-	session, err := s.states.LoadSession(ctx, campaignID)
+	sceneID, err := s.sessions.sceneOf(ctx, campaignID)
 	if err != nil {
-		err = fmt.Errorf("loading session of campaign %q: %w", campaignID, err)
-		xtrace.Fail(trace.SpanFromContext(ctx), err)
-
 		return nil, err
 	}
-	if session.SceneID == "" {
+	if sceneID == "" {
 		return nil, nil //nolint:nilnil // Nothing was activated yet
 	}
 
 	skip := func(err error) (*scenes.Scene, error) {
-		SceneLogger.From(ctx, "campaignId", campaignID, "sceneId", session.SceneID).
+		SceneLogger.From(ctx, "campaignId", campaignID, "sceneId", sceneID).
 			Warn("could not resume the scene of the campaign", "error", err)
 
 		return nil, nil //nolint:nilnil // Skipped
 	}
 
-	cfg, err := s.config(ctx, session.SceneID)
+	cfg, err := s.config(ctx, sceneID)
 	if errors.Is(err, context.Canceled) {
 		return nil, err
 	}
@@ -148,7 +207,7 @@ func (s *SceneService) resume(ctx context.Context, campaignID string) (*scenes.S
 		return skip(err)
 	}
 	// A state that can't be read is not skipped: activating the scene again would overwrite it
-	state, err := s.savedState(ctx, campaignID, session.SceneID)
+	state, err := s.savedState(ctx, campaignID, sceneID)
 	if err != nil {
 		return nil, err
 	}
@@ -162,27 +221,4 @@ func (s *SceneService) resume(ctx context.Context, campaignID string) (*scenes.S
 	}
 
 	return scene, nil
-}
-
-// saveCurrentCampaign remembers which campaign is being played.
-func (s *SceneService) saveCurrentCampaign(ctx context.Context, campaignID string) error {
-	if err := s.states.SetCurrentCampaign(ctx, campaignID); err != nil {
-		err = fmt.Errorf("saving the current campaign: %w", err)
-		xtrace.Fail(trace.SpanFromContext(ctx), err)
-
-		return err
-	}
-
-	return nil
-}
-
-// saveSession remembers the scene the current campaign is playing.
-func (s *SceneService) saveSession(ctx context.Context, sceneID string) error {
-	err := s.states.SaveSession(ctx, scenes.Session{CampaignID: s.campaignID, SceneID: sceneID})
-	if err != nil {
-		err = fmt.Errorf("saving session of campaign %q: %w", s.campaignID, err)
-		xtrace.Fail(trace.SpanFromContext(ctx), err)
-	}
-
-	return err
 }

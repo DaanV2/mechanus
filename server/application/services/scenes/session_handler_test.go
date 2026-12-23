@@ -33,23 +33,23 @@ var _ = Describe("SessionHandler events", func() {
 		}}
 		states = &stateStore{saved: map[string]scenes.State{}}
 		screen = &flakyDriver{integration: devices.IntegrationScreen, blocked: map[string]chan struct{}{}}
-		svc = appscenes.NewSceneService(configs, states, nil, appscenes.NewComposer(nil, nil, nil),
+		bus = appevents.NewEventBus()
+		handler = appscenes.NewSessionHandler(states, bus.Sessions)
+		svc = appscenes.NewSceneService(configs, states, handler, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, nil, screen))
 		play(ctx, svc, "a")
 		_, err := svc.Activate(ctx, "tavern", "")
 		Expect(err).ToNot(HaveOccurred())
 
-		bus = appevents.NewEventBus()
-		handler = appscenes.NewSessionHandler(svc, bus.Sessions)
 		switches, deleted = nil, nil
 		bus.Sessions.AfterSwitch.Register(func(_ context.Context, e appevents.IDSwitch) { switches = append(switches, e) })
 		bus.Sessions.AfterDelete.Register(func(_ context.Context, id string) { deleted = append(deleted, id) })
 	})
 
 	It("tells which campaign was switched to, and from which", func(ctx SpecContext) {
-		_, err := handler.SwitchCampaign(ctx, "b")
+		_, err := svc.SwitchCampaign(ctx, "b")
 		Expect(err).ToNot(HaveOccurred())
-		_, err = handler.SwitchCampaign(ctx, "a")
+		_, err = svc.SwitchCampaign(ctx, "a")
 		Expect(err).ToNot(HaveOccurred())
 
 		Expect(switches).To(Equal([]appevents.IDSwitch{{OldID: "a", NewID: "b"}, {OldID: "b", NewID: "a"}}))
@@ -57,7 +57,7 @@ var _ = Describe("SessionHandler events", func() {
 	})
 
 	It("tells nothing when the campaign is being played already", func(ctx SpecContext) {
-		_, err := handler.SwitchCampaign(ctx, "a")
+		_, err := svc.SwitchCampaign(ctx, "a")
 
 		Expect(err).ToNot(HaveOccurred())
 		Expect(switches).To(BeEmpty())
@@ -66,7 +66,7 @@ var _ = Describe("SessionHandler events", func() {
 	It("tells nothing when the switch fails", func(ctx SpecContext) {
 		states.err = errStorage
 
-		_, err := handler.SwitchCampaign(ctx, "b")
+		_, err := svc.SwitchCampaign(ctx, "b")
 
 		Expect(err).To(MatchError(errStorage))
 		Expect(switches).To(BeEmpty())
@@ -80,14 +80,14 @@ var _ = Describe("SessionHandler events", func() {
 	})
 
 	It("tells that no campaign is played anymore when the one being played is deleted", func(ctx SpecContext) {
-		handler.CampaignDeleted(ctx, "a")
+		svc.CampaignDeleted(ctx, "a")
 
 		Expect(switches).To(Equal([]appevents.IDSwitch{{OldID: "a"}}))
 		Expect(deleted).To(Equal([]string{"a"}))
 	})
 
 	It("tells only of the deletion when another campaign is deleted", func(ctx SpecContext) {
-		handler.CampaignDeleted(ctx, "b")
+		svc.CampaignDeleted(ctx, "b")
 
 		Expect(switches).To(BeEmpty())
 		Expect(deleted).To(Equal([]string{"b"}))
@@ -96,7 +96,7 @@ var _ = Describe("SessionHandler events", func() {
 	It("tells of the deletion, not of a switch, when the campaign can't be left", func(ctx SpecContext) {
 		states.err = errStorage
 
-		handler.CampaignDeleted(ctx, "a")
+		svc.CampaignDeleted(ctx, "a")
 
 		Expect(switches).To(BeEmpty())
 		Expect(deleted).To(Equal([]string{"a"}))
@@ -106,7 +106,7 @@ var _ = Describe("SessionHandler events", func() {
 		var current string
 		bus.Sessions.AfterSwitch.Register(func(context.Context, appevents.IDSwitch) { current = handler.CurrentCampaign() })
 
-		_, err := handler.SwitchCampaign(ctx, "b")
+		_, err := svc.SwitchCampaign(ctx, "b")
 
 		Expect(err).ToNot(HaveOccurred())
 		Expect(current).To(Equal("b"))
@@ -120,7 +120,7 @@ var _ = Describe("SessionHandler events", func() {
 		bus.Sessions.AfterSwitch.Register(func(_ context.Context, e appevents.IDSwitch) { told <- e })
 
 		go func() {
-			_, err := handler.SwitchCampaign(ctx, "a")
+			_, err := svc.SwitchCampaign(ctx, "a")
 			done <- err
 		}()
 
@@ -133,7 +133,7 @@ var _ = Describe("SessionHandler events", func() {
 	It("tells nobody once the bus is cleaned up", func(ctx SpecContext) {
 		Expect(bus.ShutdownCleanup(ctx)).To(Succeed())
 
-		handler.CampaignDeleted(ctx, "a")
+		svc.CampaignDeleted(ctx, "a")
 
 		Expect(switches).To(BeEmpty())
 		Expect(deleted).To(BeEmpty())

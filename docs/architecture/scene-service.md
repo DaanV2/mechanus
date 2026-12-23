@@ -8,8 +8,8 @@ Four types in `server/application/services/scenes` share the work:
 
 | Type           | Does |
 | -------------- | --- |
-| `SceneService` | Keeps the session: the campaign being played, the active scene and its state, and what the devices were last told |
-| `SessionHandler` | Switches which campaign is being played, stops playing one that is deleted, and tells the `SessionEvents` of the event bus. Keeps nothing itself: the campaign changes together with the scene, under the lock of `SceneService` |
+| `SceneService` | Keeps the active scene and its state, and what the devices were last told |
+| `SessionHandler` | Keeps which campaign is being played, saves that and the scene each campaign is playing, and tells the `SessionEvents` of the event bus. Only `SceneService` changes it, under its own lock, as the campaign changes together with the scene |
 | `Composer`     | Builds the instructions of a scene from the journal, distance settings and characters |
 | `Dispatcher`   | Brings instructions and live battle map changes to the devices of the room, through their drivers |
 
@@ -19,7 +19,8 @@ They reach the rest of the server through ports:
 | ------------------ | ------------ | ------------------------------------------------- |
 | `SceneConfigStore` | file storage | `GetSceneConfig(sceneID)`                         |
 | `RoomConfigStore`  | file storage, plus the bindings of paired devices (`devices.Service.Room`) | `CurrentRoom()` — devices and target bindings     |
-| `SceneStateStore`  | database     | `LoadSceneState` / `SaveSceneState` per campaign and scene, and the `SessionStore`: current campaign and `LoadSession` / `SaveSession` |
+| `SceneStateStore`  | database     | `LoadSceneState` / `SaveSceneState` per campaign and scene |
+| `SessionStore`     | database     | The current campaign, and `LoadSession` / `SaveSession` per campaign. Used by the `SessionHandler` |
 | `OutputDriver`     | integrations | `Apply(scene, target, device, instruction)`, one per integration |
 | `BattleMapReader`  | file storage | `LoadBattleMap(sceneID, ref)`: the battle map files scenes refer to (`assets.Store`) |
 | `BattleMapDriver`  | integrations | Live battle map changes: moved tokens, camera, fog, pings and rulers (optional) |
@@ -27,7 +28,7 @@ They reach the rest of the server through ports:
 
 | Method                         | Effect                                                                  |
 | ------------------------------ | ----------------------------------------------------------------------- |
-| `SessionHandler.SwitchCampaign(campaignID)` | Save and leave the active scene, resume the campaign's scene (see [Campaigns and sessions](./scenes.md#campaigns-and-sessions)). |
+| `SwitchCampaign(campaignID)`   | Save and leave the active scene, resume the campaign's scene (see [Campaigns and sessions](./scenes.md#campaigns-and-sessions)). |
 | `Activate(sceneID, variantID)` | Load (see [Lifecycle](./scenes.md#lifecycle)). Same scene → only switches variant. |
 | `SetVariant(variantID)`        | Switch variant of the active scene, clears live overrides.              |
 | `Adjust(overrides)`            | Apply whole instructions as live overrides to the active scene.                               |
@@ -69,7 +70,7 @@ A change within the scene mutates its state in place, so it reads the room first
 
 Then it:
 
-3. Releases the lock, and calls the `OnLiveChange` hooks when the scene changed, also when no device has to be told. It doesn't wait for the devices first: a slow light must not hold up the [pages that follow the scene](./communication/updates.md). A refused change, a ping, a ruler and a refresh that changes nothing raise none. When another campaign is being played, `SessionHandler` calls `AfterSwitch` just before that.
+3. Releases the lock, and calls the `OnLiveChange` hooks when the scene changed, also when no device has to be told. It doesn't wait for the devices first: a slow light must not hold up the [pages that follow the scene](./communication/updates.md). A refused change, a ping, a ruler and a refresh that changes nothing raise none. When another campaign is being played, the `AfterSwitch` hooks are called just before.
 4. Waits for the devices of this change only, to return their errors. The change was made, also when a device fails. Other changes go on meanwhile.
 5. When the scene or variant changed, calls the `OnSceneChange` hooks, in the order of the changes. If an earlier change still waits for its devices, its caller calls the hooks of the later one as well. A hook must not change the scene.
 
@@ -77,7 +78,7 @@ Queued work doesn't stop when the request is cancelled: `sent` already counts it
 
 Every method that changes something returns a `Change`: the transition, whether the scene changed (also when no device had to be told, as for a hidden entity), and the errors of devices. An `error` next to it only means that nothing was changed.
 
-In code: a method that changes the scene goes through `update` or `tell` (`pending.go`), which take the lock, release it, and then wait. `SessionHandler` does the same steps itself (`locked`, `await`), to tell the event bus in between. Nothing called while holding the lock may wait for a device, and nothing that can fail comes after the change.
+In code: a method that changes the scene goes through `update` or `tell` (`pending.go`), which take the lock, release it, and then wait. Nothing called while holding the lock may wait for a device, and nothing that can fail comes after the change.
 
 ## Driver framework
 

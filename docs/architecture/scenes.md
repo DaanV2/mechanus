@@ -53,7 +53,7 @@ State only records what differs from or adds to the configuration. That keeps th
 
 Scenes are authored independently of campaigns, but played by one. Every campaign has one session (`scenes.Session`) without a start or end: the scene it is playing, plus its own `State` of every scene it has visited. So two campaigns can use the same `tavern` scene without seeing each other's tokens.
 
-- The GM picks the campaign (`SessionHandler.SwitchCampaign`, the switcher in the GM view). The server plays one campaign at a time; activating or resetting a scene without one is refused (`ErrNoCampaign`).
+- The GM picks the campaign (`SceneService.SwitchCampaign`, the switcher in the GM view). The server plays one campaign at a time; activating or resetting a scene without one is refused (`ErrNoCampaign`).
 - Switching saves the active scene and resumes the other campaign's scene, instructing every device. A campaign that never activated a scene has none, and devices keep showing what they showed until one is activated (see [`handle-released-targets`](../openspec/changes/handle-released-targets/)).
 - Deleting the campaign being played leaves no campaign selected.
 - On startup (`AfterInitialize`) the current campaign's scene is restored and the devices are instructed again. A scene that is no longer configured is skipped, a failure is logged and never stops the server.

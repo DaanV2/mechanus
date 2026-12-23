@@ -10,7 +10,10 @@ import (
 	. "github.com/onsi/gomega"
 )
 
-var _ appscenes.SceneStateStore = (*scenestore.StateStore)(nil)
+var (
+	_ appscenes.SceneStateStore = (*scenestore.StateStore)(nil)
+	_ appscenes.SessionStore    = (*scenestore.StateStore)(nil)
+)
 
 var _ = Describe("scenestore StateStore", func() {
 	It("round trips scene state through the database", func(ctx SpecContext) {

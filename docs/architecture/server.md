@@ -33,7 +33,7 @@ Every service has a package of its own in `application/services/`. Where the nam
 - `services/users` — user CRUD, password handling
 - `services/campaigns` — campaign CRUD, who is in a campaign, its distance settings
 - `services/journals` — the journal of a campaign: entries and notes
-- `services/scenes` — `SessionHandler`: switches which campaign is being played. `SceneService`: loads / exits scenes (restoring and saving their state), switches variants, and dispatches instructions to `OutputDriver`s
+- `services/scenes` — `SessionHandler`: keeps which campaign is being played. `SceneService`: switches campaign, loads / exits scenes (restoring and saving their state), switches variants, and dispatches instructions to `OutputDriver`s
 - `services/devices` — `Service`: pairing devices, and the room with the paired devices bound in it. `Monitor`: tracks the health / connection status of every device, limits how long an instruction can take
 - `services/characters` — characters and their tokens
 - `services/invites` — single use invites to create an account
@@ -61,10 +61,8 @@ A service calls another one when it needs the answer. When something happened th
 
    journals     OnChange        ──┐
    campaigns    OnUpdate        ──┤
-                                  ├──► SceneService: instruct the devices again
+                OnDelete        ──┼──► SceneService: instruct the devices again
    characters   OnTokenChange   ──┘
-
-   campaigns    OnDelete        ─────► SessionHandler: stop playing the campaign
 
    SessionHandler               ─────► event bus: AfterSwitch, AfterDelete (nobody listens)
 

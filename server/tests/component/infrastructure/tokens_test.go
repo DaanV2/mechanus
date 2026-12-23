@@ -73,10 +73,10 @@ var _ = Describe("tokens", func() {
 		driver := screen.NewDriver(screenManager, assets.NewStore(os.DirFS(dir)))
 		stateStore, err := scenestore.NewDBStateStore(db)
 		Expect(err).ToNot(HaveOccurred())
-		service = appscenes.NewSceneService(store, stateStore, nil, appscenes.NewComposer(nil, nil, characterService),
+		service = appscenes.NewSceneService(store, stateStore, util_test.Sessions(stateStore), nil, appscenes.NewComposer(nil, nil, characterService),
 			appscenes.NewDispatcher(store, nil, driver))
 		characterService.OnTokenChange(service.CharacterTokenChanged)
-		_, err = util_test.Sessions(service).SwitchCampaign(ctx, "campaign")
+		_, err = service.SwitchCampaign(ctx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 	})
 
@@ -114,9 +114,9 @@ var _ = Describe("tokens", func() {
 			Expect(err).ToNot(HaveOccurred())
 		}
 		// Leaving and returning draws the whole map again
-		_, err = util_test.Sessions(service).SwitchCampaign(ctx, "elsewhere")
+		_, err = service.SwitchCampaign(ctx, "elsewhere")
 		Expect(err).ToNot(HaveOccurred())
-		_, err = util_test.Sessions(service).SwitchCampaign(ctx, "campaign")
+		_, err = service.SwitchCampaign(ctx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 
 		return images()
@@ -167,9 +167,9 @@ var _ = Describe("tokens", func() {
 		}))
 
 		Expect(os.RemoveAll(filepath.Join(dir, "packs", "caves"))).To(Succeed())
-		_, err := util_test.Sessions(service).SwitchCampaign(ctx, "elsewhere")
+		_, err := service.SwitchCampaign(ctx, "elsewhere")
 		Expect(err).ToNot(HaveOccurred())
-		_, err = util_test.Sessions(service).SwitchCampaign(ctx, "campaign")
+		_, err = service.SwitchCampaign(ctx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 		Expect(images()).To(Equal(map[string]string{"a": "/assets/shared/goblin.png", "b": ""}))
 	})

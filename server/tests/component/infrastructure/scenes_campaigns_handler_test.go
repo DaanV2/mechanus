@@ -34,11 +34,11 @@ var _ = Describe("SceneServiceHandler campaigns", func() {
 		stateStore, err := scenestore.NewDBStateStore(db)
 		Expect(err).ToNot(HaveOccurred())
 		configStore, _ := util_test.CreateConfigStore(setupCtx, devices.NewRoom(scenestore.RoomID, "Living room"), &scenes.Config{ID: "cave"})
-		sceneService := appscenes.NewSceneService(configStore, stateStore, nil, appscenes.NewComposer(nil, nil, nil),
+		sceneService := appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(configStore, nil))
 		camps = campaigns.NewService(repositories.NewCampaignRepository(db))
-		camps.OnDelete(util_test.Sessions(sceneService).CampaignDeleted)
-		handler = grpc.NewSceneServiceHandler(sceneService, util_test.Sessions(sceneService), appdevices.NewMonitor(configStore, 0), configStore,
+		camps.OnDelete(sceneService.CampaignDeleted)
+		handler = grpc.NewSceneServiceHandler(sceneService, appdevices.NewMonitor(configStore, 0), configStore,
 			characters.NewService(repositories.NewCharacterRepository(db)),
 			users.NewService(repositories.NewUserRepository(db)), camps)
 		userContext = withUser(util_test.CreateGM())

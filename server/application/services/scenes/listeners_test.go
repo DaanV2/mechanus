@@ -30,7 +30,7 @@ var _ = Describe("SceneService.OnSceneChange", func() {
 			"road":   {ID: "road"},
 		}
 		room := devices.NewRoom("room", "Living room")
-		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, nil, appscenes.NewComposer(nil, nil, nil),
+		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, sessions(&stateStore{}), nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, nil))
 		play(ctx, svc, campaign)
 		listener = &recordingListener{}

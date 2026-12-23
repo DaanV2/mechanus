@@ -108,15 +108,15 @@ var _ = Describe("Info board", func() {
 		driver = &countingDriver{Driver: screen.NewDriver(screenManager, assetStore)}
 		journalService := journals.NewService(repositories.NewJournalRepository(db), repositories.NewUserRepository(db))
 		journal = &flakyJournal{Reader: journalService}
-		sceneService := appscenes.NewSceneService(configStore, stateStore, nil, appscenes.NewComposer(journal, nil, nil),
+		sceneService := appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), nil, appscenes.NewComposer(journal, nil, nil),
 			appscenes.NewDispatcher(configStore, nil, driver))
 
 		journalService.OnChange(sceneService.Refresh)
-		camps.OnDelete(util_test.Sessions(sceneService).CampaignDeleted)
-		_, err = util_test.Sessions(sceneService).SwitchCampaign(ctx, campaign.ID)
+		camps.OnDelete(sceneService.CampaignDeleted)
+		_, err = sceneService.SwitchCampaign(ctx, campaign.ID)
 		Expect(err).ToNot(HaveOccurred())
 
-		sceneHandler = grpc.NewSceneServiceHandler(sceneService, util_test.Sessions(sceneService), appdevices.NewMonitor(configStore, 0), configStore,
+		sceneHandler = grpc.NewSceneServiceHandler(sceneService, appdevices.NewMonitor(configStore, 0), configStore,
 			characters.NewService(repositories.NewCharacterRepository(db)), users.NewService(userRepo), camps)
 		journalHandler = grpc.NewJournalServiceHandler(journalService,
 			grpc.NewCampaignServiceHandler(camps, users.NewService(userRepo)), assetStore)

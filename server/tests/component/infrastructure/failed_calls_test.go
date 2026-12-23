@@ -41,11 +41,11 @@ var _ = Describe("Logging a failed scene call", func() {
 		stateStore, err := scenestore.NewDBStateStore(db)
 		Expect(err).ToNot(HaveOccurred())
 		configStore, _ := util_test.CreateConfigStore(setupCtx, devices.NewRoom(scenestore.RoomID, "Living room"))
-		service := appscenes.NewSceneService(configStore, stateStore, nil, appscenes.NewComposer(nil, nil, nil),
+		service := appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(configStore, nil))
-		_, err = util_test.Sessions(service).SwitchCampaign(setupCtx, "campaign")
+		_, err = service.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
-		handler = grpc.NewSceneServiceHandler(service, util_test.Sessions(service), brokenStatuses{}, configStore,
+		handler = grpc.NewSceneServiceHandler(service, brokenStatuses{}, configStore,
 			characters.NewService(repositories.NewCharacterRepository(db)), users.NewService(repositories.NewUserRepository(db)), campaigns.NewService(repositories.NewCampaignRepository(db)))
 		asUser = withUser(util_test.CreateGM())
 	})
