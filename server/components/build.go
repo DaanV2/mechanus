@@ -101,7 +101,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	if err != nil {
 		return nil, err
 	}
-	sceneService := scenes.NewSceneService(sceneConfigs, sceneStates,
+	sceneService := scenes.NewSceneService(sceneConfigs, sceneStates, assetStore,
 		scenes.NewComposer(journalService, campaignService, characterService), dispatcher)
 	for _, f := range onSceneChange {
 		sceneService.OnSceneChange(f)

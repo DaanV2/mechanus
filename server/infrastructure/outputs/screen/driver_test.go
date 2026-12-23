@@ -213,12 +213,6 @@ var _ = Describe("Driver", func() {
 		Expect(layers(map[string]bool{"roofs": false})).To(Equal([]string{"floor"}))
 	})
 
-	It("lists the layer groups of a map", func() {
-		groups, err := driver.LayerGroups("tavern", "maps/roofs.map.json")
-		Expect(err).ToNot(HaveOccurred())
-		Expect(groups).To(Equal([]scenes.LayerGroup{{Name: "roofs", Hidden: true}}))
-	})
-
 	It("sends polygons, paths and the appearance of instances", func() {
 		st, err := driver.State(ref, &scenes.ScreenInstruction{View: scenes.ViewBattleMap, Asset: "maps/shapes.map.json"})
 		Expect(err).ToNot(HaveOccurred())

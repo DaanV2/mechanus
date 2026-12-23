@@ -20,6 +20,7 @@ They reach the rest of the server through ports:
 | `RoomConfigStore`  | file storage, plus the bindings of paired devices (`DeviceService.Room`) | `CurrentRoom()` — devices and target bindings     |
 | `SceneStateStore`  | database     | `LoadSceneState` / `SaveSceneState` per campaign and scene, and the `SessionStore`: current campaign and `LoadSession` / `SaveSession` |
 | `OutputDriver`     | integrations | `Apply(scene, target, device, instruction)`, one per integration |
+| `BattleMapReader`  | file storage | `LoadBattleMap(sceneID, ref)`: the battle map files scenes refer to (`assets.Store`) |
 | `BattleMapDriver`  | integrations | Live battle map changes: moved tokens, camera, fog, pings and rulers (optional) |
 | `journals.Reader`, `RulerReader`, `CharacterLookReader` | journal, campaign and character services | What info boards show, how distance is measured, the tokens of characters. Read by the `Composer` |
 
@@ -39,20 +40,20 @@ They reach the rest of the server through ports:
 | `SetEntityControllers` / `SetMovementLock` | Who besides the GM may move an entity, and freezing all player movement. `MoveControlledEntity` enforces both for players. |
 | `Ping` / `Measure`                          | Shows a ping or ruler on every screen showing the same battle map. Nothing is stored.                              |
 | `SetTouchLock`                              | Makes paired devices ignore their touch screens. Part of every screen instruction, so screens learn of it.          |
-| `SetLayerGroup(group, visible)` / `ActiveLayerGroups()` | Show or hide a group of battle map layers (`State.LayerGroups`, handed to the screen as `ScreenInstruction.LayerGroups`); the groups and whether each is drawn come from the map file, read through the optional `LayerGrouper` of the battle map driver. |
-| `MoveEntity(entityID, position)` | Store the position; screens showing a battle map get just the token through the `BattleMapDriver`. The first move of an entity re-instructs them instead, as the map may not draw it yet. Hidden entities are moved silently. |
+| `SetLayerGroup(group, visible)` | Show or hide a group of battle map layers (`State.LayerGroups`, handed to the screen as `ScreenInstruction.LayerGroups`). |
+| `MoveEntity(entityID, position)` / `MoveEntityOn(deviceID, ...)` | Store the position; screens showing a battle map get just the token through the `BattleMapDriver`. The first move of an entity re-instructs them instead, as the map may not draw it yet. Hidden entities are moved silently. A move made on a screen (`MoveEntityOn`, `MoveControlledEntity`) is refused when that shows no battle map, as are fog and camera changes. |
 | `SetCamera(deviceID, camera)`  | Set the camera of the battle map targets the device shows; every device bound to those targets follows through the `BattleMapDriver`. |
 | `SetFogEnabled` / `AddFogShape` / `ResetFog` | Fog of war (`State.Fog`, handed to the screen as `ScreenInstruction.Fog`): polygons applied in order, shared by all variants. Sent through the `BattleMapDriver`, so the map isn't reloaded. The screen filters fogged tokens per connection, see [websocket.md](communication/websocket.md). |
-| `ActiveEntities()`             | Entities present in the active scene, hidden ones included, with their state position. |
+| `Snapshot()`                   | What is being played, all of the same moment: the campaign, and the active scene with its variant, the entities present (hidden ones included), what can be adjusted, info boards, locks and layer groups. Which layer groups there are comes from the map file, read through the `BattleMapReader` after the lock is released. |
 | `Reset(sceneID)`               | Replace a scene's state with a fresh one from its config and save it. The active scene is reset in place and every device re-instructed, like a fresh activation; another scene picks it up on its next activation. |
 
 The `Composer` builds the instructions of a scene: `Scene.Instructions()`, filled in with the journal, ruler and character tokens as they are at that moment. It keeps no copies, reads only what a screen shows, and leaves out what can't be read. When such data changes, a hook of the service that owns it (see [server.md](./server.md#how-services-work-together)) runs `Refresh`, which composes again and sends what differs.
 
 What differs is found by comparing with `sent`: what the devices were last told. Live changes (tokens, cameras, fog) are copied into it, so the next change doesn't send the map again.
 
-Token and camera moves skip the full transition: an optional `BattleMapDriver` per integration (given to `NewDispatcher`, the screen driver for `screen`) applies them to a device in place, so dragging a token doesn't reload the map. Errors from devices that could not be told wrap `ErrDeviceUpdate`; the change happened regardless.
+Token and camera moves skip the full transition: an optional `BattleMapDriver` per integration (given to `NewDispatcher`, the screen driver for `screen`) applies them to a device in place, so dragging a token doesn't reload the map. The `Change` they return has no transition.
 
-Each change computes a transition and dispatches `Changes`: for every changed instruction, find the devices bound to its target with the matching kind and hand each to the driver registered for `device.Integration`. Device errors (including `ErrNoDriver`) are joined and returned; the scene is active regardless.
+Each change computes a transition and dispatches `Changes`: for every changed instruction, find the devices bound to its target with the matching kind and hand each to the driver registered for `device.Integration`. The errors of devices (including `ErrNoDriver`) are returned in `Change.DeviceErrors`; the scene is active regardless.
 
 ### Order and waiting
 
@@ -72,7 +73,9 @@ Then it:
 
 Queued work doesn't stop when the request is cancelled: `sent` already counts it as done. The time limit per instruction still applies. On shutdown the scene is saved first, and then `BeforeShutdown` waits for the queues to empty, until its deadline.
 
-In code: a method that changes the scene goes through `update`, `tell` or `tellLive` (`pending.go`), which take the lock, release it, and then wait. Nothing called while holding the lock may wait for a device, and nothing that can fail comes after the change.
+Every method that changes something returns a `Change`: the transition, whether the scene changed (also when no device had to be told, as for a hidden entity), and the errors of devices. An `error` next to it only means that nothing was changed.
+
+In code: a method that changes the scene goes through `update` or `tell` (`pending.go`), which take the lock, release it, and then wait. Nothing called while holding the lock may wait for a device, and nothing that can fail comes after the change.
 
 ## Driver framework
 
@@ -140,10 +143,11 @@ server/
 ├── application/
 │   ├── services/scenes/
 │   │   ├── service.go      SceneService: activating and changing the scene
-│   │   ├── interfaces.go   Ports: SceneConfigStore, RoomConfigStore, SceneStateStore, SessionStore, OutputDriver, BattleMapDriver, LayerGrouper
+│   │   ├── interfaces.go   Ports: SceneConfigStore, RoomConfigStore, SceneStateStore, SessionStore, OutputDriver, BattleMapDriver, BattleMapReader
 │   │   ├── dispatcher.go   Dispatcher: sending to the devices of the room through their drivers
 │   │   ├── delivery.go     The queue per device, and waiting for what was queued
 │   │   ├── pending.go      Changing the scene under the lock, waiting for the devices without it
+│   │   ├── snapshot.go     Snapshot: what is being played, read in one go
 │   │   ├── scene_events.go Calling the OnSceneChange hooks in order
 │   │   ├── session.go      Campaign switching and restoring the active scene on startup
 │   │   ├── composer.go     Composer: the instructions of a scene with the journal, ruler and tokens + ports: RulerReader, CharacterLookReader

@@ -49,11 +49,7 @@ var _ = Describe("Sending to slow devices", func() {
 		})
 	}
 	variant := func(id string) func(context.Context) error {
-		return func(ctx context.Context) error {
-			_, err := svc.SetVariant(ctx, id)
-
-			return err
-		}
+		return func(ctx context.Context) error { return allErrors(svc.SetVariant(ctx, id)) }
 	}
 	called := func() []string {
 		eventLock.Lock()
@@ -103,14 +99,14 @@ var _ = Describe("Sending to slow devices", func() {
 		live = &recordingBattleMaps{}
 		states := &stateStore{saved: map[string]scenes.State{}}
 		create = func() *appscenes.SceneService {
-			return appscenes.NewSceneService(configs, states, appscenes.NewComposer(nil, nil, nil),
+			return appscenes.NewSceneService(configs, states, nil, appscenes.NewComposer(nil, nil, nil),
 				appscenes.NewDispatcher(databaseRoom{staticRoom{room}}, []appscenes.BattleMapDriver{live}, screen, lights))
 		}
 		svc = create()
 		play(ctx, svc, campaign)
 		_, err := svc.Activate(ctx, "cave", "")
 		Expect(err).ToNot(HaveOccurred())
-		Expect(svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 1})).To(Succeed())
+		Expect(allErrors(svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 1}))).To(Succeed())
 
 		events = nil
 		svc.OnSceneChange(func(_ context.Context, t *scenes.Transition) {
@@ -129,8 +125,8 @@ var _ = Describe("Sending to slow devices", func() {
 		block(screen, "tv")
 		inBackground(ctx, variant("flooded"))
 		Eventually(svc.Active).Should(HaveField("VariantID", "flooded"))
-		inBackground(ctx, func(ctx context.Context) error { return svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 2}) })
-		Eventually(func() float64 { return svc.ActiveEntities()[0].Position.X }).Should(Equal(2.0))
+		inBackground(ctx, func(ctx context.Context) error { return allErrors(svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 2})) })
+		Eventually(func() float64 { return svc.Snapshot(ctx).Scene.Entities[0].Position.X }).Should(Equal(2.0))
 
 		updates := func() []liveUpdate {
 			live.lock.Lock()
@@ -194,7 +190,7 @@ var _ = Describe("Sending to slow devices", func() {
 		ctx, cancel := context.WithCancel(specCtx)
 		cancel()
 
-		Expect(svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 2})).To(Succeed())
+		Expect(allErrors(svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 2}))).To(Succeed())
 		Expect(live.updates).To(HaveLen(1))
 
 		lights.applied = nil

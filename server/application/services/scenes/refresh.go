@@ -31,7 +31,12 @@ func (s *SceneService) refreshIf(ctx context.Context, applies func() bool) {
 			attrCampaignID.String(s.campaignID), attrSceneID.String(s.active.ID()))
 		span = started
 
-		return s.change(refreshCtx, func(*scenes.Scene) error { return nil })
+		p, err := s.change(refreshCtx, func(*scenes.Scene) error { return nil })
+		if err == nil {
+			p.change.SceneChanged = !p.change.Transition.Changes.IsEmpty()
+		}
+
+		return p, err
 	})
 	if span == nil {
 		return
@@ -39,7 +44,7 @@ func (s *SceneService) refreshIf(ctx context.Context, applies func() bool) {
 	defer span.End()
 
 	if err == nil {
-		err = s.await(p)
+		err = s.await(p).DeviceError()
 	}
 	if err != nil {
 		xtrace.Fail(span, err)

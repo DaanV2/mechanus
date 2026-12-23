@@ -4,8 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"maps"
-	"slices"
 	"sync"
 
 	"github.com/DaanV2/mechanus/server/engine/devices"
@@ -26,8 +24,6 @@ var (
 	ErrNoCampaign = errors.New("no campaign selected")
 	// ErrNoBattleMap is returned when a screen device shows no battle map of the active scene.
 	ErrNoBattleMap = errors.New("device shows no battle map of the active scene")
-	// ErrDeviceUpdate wraps the errors of devices that could not be told about a change that did happen.
-	ErrDeviceUpdate = errors.New("not every device could be updated")
 )
 
 var _ lifecycle.AfterInitialize = &SceneService{}
@@ -41,6 +37,7 @@ var _ lifecycle.AfterInitialize = &SceneService{}
 type SceneService struct {
 	configs SceneConfigStore
 	states  SceneStateStore
+	maps    BattleMapReader
 
 	composer   *Composer
 	dispatcher *Dispatcher
@@ -52,9 +49,9 @@ type SceneService struct {
 	sent       scenes.Instructions // What the devices were last told, with the live changes since. Empty without a scene
 }
 
-// NewSceneService creates a new SceneService.
-func NewSceneService(configs SceneConfigStore, states SceneStateStore, composer *Composer, dispatcher *Dispatcher) *SceneService {
-	return &SceneService{configs: configs, states: states, composer: composer, dispatcher: dispatcher}
+// NewSceneService creates a new SceneService. The map reader can be nil: the layer groups of maps are then not known.
+func NewSceneService(configs SceneConfigStore, states SceneStateStore, mapReader BattleMapReader, composer *Composer, dispatcher *Dispatcher) *SceneService {
+	return &SceneService{configs: configs, states: states, maps: mapReader, composer: composer, dispatcher: dispatcher}
 }
 
 // OnSceneChange registers a function called with the transition after the active scene or variant changed and the
@@ -79,7 +76,7 @@ func (s *SceneService) Active() scenes.Ref {
 // first. When anything fails before the devices are told, the scene that was active still is. The loaded scene resumes from its saved state, or
 // starts fresh from its configuration. A non-empty variantID switches variant after loading.
 // Activating the already active scene only switches variant (or does nothing for an empty variantID).
-func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) (*scenes.Transition, error) {
+func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) (Change, error) {
 	// Started before taking the lock, so waiting on another change shows up as well
 	ctx, span := startSpan(ctx, "scenes.Activate", attrSceneID.String(sceneID), attrVariantID.String(variantID))
 	defer span.End()
@@ -133,7 +130,7 @@ func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) 
 }
 
 // SetVariant switches the variant of the active scene (empty for the default).
-func (s *SceneService) SetVariant(ctx context.Context, variantID string) (*scenes.Transition, error) {
+func (s *SceneService) SetVariant(ctx context.Context, variantID string) (Change, error) {
 	ctx, span := startSpan(ctx, "scenes.SetVariant", attrVariantID.String(variantID))
 	defer span.End()
 
@@ -141,7 +138,7 @@ func (s *SceneService) SetVariant(ctx context.Context, variantID string) (*scene
 }
 
 // Adjust applies live instruction overrides to the active scene, e.g. the GM changing the volume.
-func (s *SceneService) Adjust(ctx context.Context, overrides scenes.Instructions) (*scenes.Transition, error) {
+func (s *SceneService) Adjust(ctx context.Context, overrides scenes.Instructions) (Change, error) {
 	ctx, span := startSpan(ctx, "scenes.Adjust")
 	defer span.End()
 
@@ -154,7 +151,7 @@ func (s *SceneService) Adjust(ctx context.Context, overrides scenes.Instructions
 
 // ApplyAdjustment changes one target of the active scene, keeping the rest of its instruction. The change is
 // made on the instructions as they are now, so two quick changes don't undo each other.
-func (s *SceneService) ApplyAdjustment(ctx context.Context, adjustment scenes.Adjustment) (*scenes.Transition, error) {
+func (s *SceneService) ApplyAdjustment(ctx context.Context, adjustment scenes.Adjustment) (Change, error) {
 	ctx, span := startSpan(ctx, "scenes.ApplyAdjustment")
 	defer span.End()
 
@@ -162,23 +159,11 @@ func (s *SceneService) ApplyAdjustment(ctx context.Context, adjustment scenes.Ad
 }
 
 // ClearAdjustment drops the live adjustment of one target of the active scene.
-func (s *SceneService) ClearAdjustment(ctx context.Context, kind devices.Kind, target string) (*scenes.Transition, error) {
+func (s *SceneService) ClearAdjustment(ctx context.Context, kind devices.Kind, target string) (Change, error) {
 	ctx, span := startSpan(ctx, "scenes.ClearAdjustment", attrDeviceKind.String(string(kind)), attrSceneTarget.String(target))
 	defer span.End()
 
 	return s.update(ctx, func(sc *scenes.Scene) error { return sc.ClearAdjustment(kind, target) })
-}
-
-// ActiveTargets returns what can be adjusted in the active scene, zero when no scene is active.
-func (s *SceneService) ActiveTargets() (scenes.Targets, error) {
-	s.lock.Lock()
-	defer s.lock.Unlock()
-
-	if s.active == nil {
-		return scenes.Targets{}, nil
-	}
-
-	return s.active.Targets()
 }
 
 // Reset throws away what happened in a scene during play of the current campaign ([ErrNoCampaign] without
@@ -187,8 +172,8 @@ func (s *SceneService) ActiveTargets() (scenes.Targets, error) {
 //
 // The active scene is reset in place and every device of the room is re-instructed, like a fresh
 // activation. Another scene only has its saved state replaced, which its next activation picks up;
-// the returned transition is then nil.
-func (s *SceneService) Reset(ctx context.Context, sceneID string) (*scenes.Transition, error) {
+// there is no transition then.
+func (s *SceneService) Reset(ctx context.Context, sceneID string) (Change, error) {
 	ctx, span := startSpan(ctx, "scenes.Reset", attrSceneID.String(sceneID))
 	defer span.End()
 
@@ -207,7 +192,7 @@ func (s *SceneService) Reset(ctx context.Context, sceneID string) (*scenes.Trans
 			return nil, err
 		}
 		if s.active == nil || s.active.ID() != sceneID {
-			return nil, s.save(ctx, next.State) // Not active: no devices to instruct
+			return &pending{}, s.save(ctx, next.State) // Not active: no devices to instruct
 		}
 		staged, err := s.stage(ctx, s.campaignID, next)
 		if err != nil {
@@ -224,7 +209,7 @@ func (s *SceneService) Reset(ctx context.Context, sceneID string) (*scenes.Trans
 }
 
 // SetEntityHidden hides an entity of the active scene from the screens, or reveals it.
-func (s *SceneService) SetEntityHidden(ctx context.Context, entityID string, hidden bool) (*scenes.Transition, error) {
+func (s *SceneService) SetEntityHidden(ctx context.Context, entityID string, hidden bool) (Change, error) {
 	ctx, span := startSpan(ctx, "scenes.SetEntityHidden", attrEntityID.String(entityID))
 	defer span.End()
 
@@ -233,19 +218,11 @@ func (s *SceneService) SetEntityHidden(ctx context.Context, entityID string, hid
 
 // SetEntityCharacter links an entity of the active scene to a character, or unlinks it with an empty ID.
 // The caller has checked that the character exists.
-func (s *SceneService) SetEntityCharacter(ctx context.Context, entityID, characterID, ownerID string) (*scenes.Transition, error) {
+func (s *SceneService) SetEntityCharacter(ctx context.Context, entityID, characterID, ownerID string) (Change, error) {
 	ctx, span := startSpan(ctx, "scenes.SetEntityCharacter", attrEntityID.String(entityID))
 	defer span.End()
 
 	return s.update(ctx, func(sc *scenes.Scene) error { return sc.State.SetCharacter(entityID, characterID, ownerID) })
-}
-
-// MovementLocked reports whether the GM froze token movement by players in the active scene.
-func (s *SceneService) MovementLocked() bool {
-	s.lock.Lock()
-	defer s.lock.Unlock()
-
-	return s.active != nil && s.active.State.MovementLocked
 }
 
 // TouchLocked reports whether the GM locked the touch screens in the active scene.
@@ -257,7 +234,7 @@ func (s *SceneService) TouchLocked() bool {
 }
 
 // SetTouchLock makes paired devices ignore their touch screens in the active scene, or lets them use them again.
-func (s *SceneService) SetTouchLock(ctx context.Context, locked bool) (*scenes.Transition, error) {
+func (s *SceneService) SetTouchLock(ctx context.Context, locked bool) (Change, error) {
 	ctx, span := startSpan(ctx, "scenes.SetTouchLock")
 	defer span.End()
 
@@ -269,7 +246,7 @@ func (s *SceneService) SetTouchLock(ctx context.Context, locked bool) (*scenes.T
 }
 
 // SetEntityControllers replaces the users who may move an entity of the active scene.
-func (s *SceneService) SetEntityControllers(ctx context.Context, entityID string, userIDs []string) (*scenes.Transition, error) {
+func (s *SceneService) SetEntityControllers(ctx context.Context, entityID string, userIDs []string) (Change, error) {
 	ctx, span := startSpan(ctx, "scenes.SetEntityControllers", attrEntityID.String(entityID))
 	defer span.End()
 
@@ -277,7 +254,7 @@ func (s *SceneService) SetEntityControllers(ctx context.Context, entityID string
 }
 
 // SetMovementLock freezes or unfreezes token movement by players in the active scene.
-func (s *SceneService) SetMovementLock(ctx context.Context, locked bool) (*scenes.Transition, error) {
+func (s *SceneService) SetMovementLock(ctx context.Context, locked bool) (Change, error) {
 	ctx, span := startSpan(ctx, "scenes.SetMovementLock")
 	defer span.End()
 
@@ -290,14 +267,14 @@ func (s *SceneService) SetMovementLock(ctx context.Context, locked bool) (*scene
 
 // SpawnEntity adds an entity to the active scene during play, at position when given. Without a
 // position, and not placed by the battle map, it isn't drawn on battle maps until it is moved.
-func (s *SceneService) SpawnEntity(ctx context.Context, entity *scenes.Entity, position *vectors.Vector2D) (*scenes.Transition, error) {
+func (s *SceneService) SpawnEntity(ctx context.Context, entity *scenes.Entity, position *vectors.Vector2D) (Change, error) {
 	ctx, span := startSpan(ctx, "scenes.SpawnEntity", attrEntityID.String(entity.ID))
 	defer span.End()
 
 	// Checked first, so a refused spawn leaves no entity behind
 	if position != nil {
 		if err := scenes.ValidatePosition(*position); err != nil {
-			return nil, err
+			return Change{}, err
 		}
 	}
 
@@ -315,13 +292,13 @@ func (s *SceneService) SpawnEntity(ctx context.Context, entity *scenes.Entity, p
 
 // PlaceCharacter adds a character to the active scene at position, with the character's token and controlled by
 // its player. [scenes.ErrCharacterPlaced] when it is in the scene already.
-func (s *SceneService) PlaceCharacter(ctx context.Context, characterID, ownerID, name string, position vectors.Vector2D) (*scenes.Transition, error) {
+func (s *SceneService) PlaceCharacter(ctx context.Context, characterID, ownerID, name string, position vectors.Vector2D) (Change, error) {
 	ctx, span := startSpan(ctx, "scenes.PlaceCharacter", attrEntityID.String(scenes.CharacterEntityID(characterID)))
 	defer span.End()
 
 	// Checked first, so a refused placement leaves no entity behind
 	if err := scenes.ValidatePosition(position); err != nil {
-		return nil, err
+		return Change{}, err
 	}
 
 	return s.update(ctx, func(sc *scenes.Scene) error {
@@ -338,7 +315,7 @@ func (s *SceneService) PlaceCharacter(ctx context.Context, characterID, ownerID,
 }
 
 // RemoveEntity removes an entity from the active scene (defeated, fled, ...).
-func (s *SceneService) RemoveEntity(ctx context.Context, entityID string) (*scenes.Transition, error) {
+func (s *SceneService) RemoveEntity(ctx context.Context, entityID string) (Change, error) {
 	ctx, span := startSpan(ctx, "scenes.RemoveEntity", attrEntityID.String(entityID))
 	defer span.End()
 
@@ -349,51 +326,69 @@ func (s *SceneService) RemoveEntity(ctx context.Context, entityID string) (*scen
 // showing a battle map of the scene get only the moved token, unless the entity had no position in
 // the state yet: then those screens are re-instructed once, as the battle map may not have drawn it.
 // A hidden entity is moved without telling any screen.
-//
-// An error wrapping [ErrDeviceUpdate] means the entity was moved but some devices could not be told.
-func (s *SceneService) MoveEntity(ctx context.Context, entityID string, position vectors.Vector2D) error {
+func (s *SceneService) MoveEntity(ctx context.Context, entityID string, position vectors.Vector2D) (Change, error) {
 	ctx, span := startSpan(ctx, "scenes.MoveEntity", attrEntityID.String(entityID))
 	defer span.End()
 
-	return s.tellLive(func() (*pending, error) {
-		return s.moveEntity(ctx, entityID, position)
+	return s.tell(func() (*pending, error) {
+		if s.active == nil {
+			return nil, ErrNoActiveScene
+		}
+
+		return s.moveEntity(ctx, nil, entityID, position)
 	})
 }
 
-// MoveControlledEntity is [SceneService.MoveEntity] on behalf of a player: it is refused when the GM
-// locked movement or the user doesn't control the entity.
-func (s *SceneService) MoveControlledEntity(ctx context.Context, userID, entityID string, position vectors.Vector2D) error {
-	ctx, span := startSpan(ctx, "scenes.MoveEntity", attrEntityID.String(entityID))
+// MoveEntityOn is [SceneService.MoveEntity] made on a screen device, [ErrNoBattleMap] when that shows none.
+func (s *SceneService) MoveEntityOn(ctx context.Context, deviceID, entityID string, position vectors.Vector2D) (Change, error) {
+	ctx, span := startSpan(ctx, "scenes.MoveEntity", attrDeviceID.String(deviceID), attrEntityID.String(entityID))
 	defer span.End()
 
-	return s.tellLive(func() (*pending, error) {
-		if s.active == nil {
-			return nil, ErrNoActiveScene
+	return s.tell(func() (*pending, error) {
+		room, _, err := s.battleMapTargetsOf(ctx, deviceID)
+		if err != nil {
+			return nil, err
+		}
+
+		return s.moveEntity(ctx, room, entityID, position)
+	})
+}
+
+// MoveControlledEntity is [SceneService.MoveEntityOn] on behalf of a player: it is refused when the GM
+// locked movement or the user doesn't control the entity.
+func (s *SceneService) MoveControlledEntity(ctx context.Context, deviceID, userID, entityID string, position vectors.Vector2D) (Change, error) {
+	ctx, span := startSpan(ctx, "scenes.MoveEntity", attrDeviceID.String(deviceID), attrEntityID.String(entityID))
+	defer span.End()
+
+	return s.tell(func() (*pending, error) {
+		room, _, err := s.battleMapTargetsOf(ctx, deviceID)
+		if err != nil {
+			return nil, err
 		}
 		if err := s.active.State.CheckControl(userID, entityID); err != nil {
 			return nil, err
 		}
 
-		return s.moveEntity(ctx, entityID, position)
+		return s.moveEntity(ctx, room, entityID, position)
 	})
 }
 
-// moveEntity moves the entity, the caller holds the lock and has done the checks.
-func (s *SceneService) moveEntity(ctx context.Context, entityID string, position vectors.Vector2D) (*pending, error) {
-	if s.active == nil {
-		return nil, ErrNoActiveScene
-	}
+// moveEntity moves an entity of the active scene, the caller holds the lock and has done the checks. The room is read
+// when it is nil and a screen has to know.
+func (s *SceneService) moveEntity(ctx context.Context, room *devices.Room, entityID string, position vectors.Vector2D) (*pending, error) {
 	if s.active.State.Entities[entityID].Hidden {
-		return nil, s.active.State.Move(entityID, position) // No screen has to know
+		return &pending{change: Change{SceneChanged: true}}, s.active.State.Move(entityID, position)
+	}
+	if room == nil {
+		var err error
+		if room, err = s.room(ctx); err != nil {
+			return nil, err
+		}
 	}
 	if _, moved := s.active.Position(entityID); !moved {
-		return s.change(ctx, func(sc *scenes.Scene) error { return sc.State.Move(entityID, position) })
+		return s.changeIn(ctx, room, func(sc *scenes.Scene) error { return sc.State.Move(entityID, position) })
 	}
 
-	room, err := s.room(ctx)
-	if err != nil {
-		return nil, err
-	}
 	if err := s.active.State.Move(entityID, position); err != nil {
 		return nil, err
 	}
@@ -403,24 +398,22 @@ func (s *SceneService) moveEntity(ctx context.Context, entityID string, position
 	}
 	scene := s.active.Ref()
 
-	return s.updateBattleMaps(ctx, room, targets, func(ctx context.Context, driver BattleMapDriver, device *devices.Device) error {
+	return s.changedMaps(ctx, room, targets, func(ctx context.Context, driver BattleMapDriver, device *devices.Device) error {
 		return driver.MoveEntity(ctx, scene, device, entityID, position)
 	}), nil
 }
 
 // SetCamera moves the camera of the battle maps a screen device shows in the active scene. Every
 // device bound to the same targets follows. Returns [ErrNoBattleMap] when the device shows none.
-//
-// An error wrapping [ErrDeviceUpdate] means the camera was moved but some devices could not be told.
-func (s *SceneService) SetCamera(ctx context.Context, deviceID string, camera scenes.Camera) error {
+func (s *SceneService) SetCamera(ctx context.Context, deviceID string, camera scenes.Camera) (Change, error) {
 	ctx, span := startSpan(ctx, "scenes.SetCamera", attrDeviceID.String(deviceID))
 	defer span.End()
 
 	if err := camera.Validate(); err != nil {
-		return err
+		return Change{}, err
 	}
 
-	return s.tellLive(func() (*pending, error) {
+	return s.tell(func() (*pending, error) {
 		room, targets, err := s.battleMapTargetsOf(ctx, deviceID)
 		if err != nil {
 			return nil, err
@@ -435,56 +428,10 @@ func (s *SceneService) SetCamera(ctx context.Context, deviceID string, camera sc
 		}
 		scene := s.active.Ref()
 
-		return s.updateBattleMaps(ctx, room, targets, func(ctx context.Context, driver BattleMapDriver, device *devices.Device) error {
+		return s.changedMaps(ctx, room, targets, func(ctx context.Context, driver BattleMapDriver, device *devices.Device) error {
 			return driver.SetCamera(ctx, scene, device, camera)
 		}), nil
 	})
-}
-
-// ShowsBattleMap reports whether a screen device shows a battle map of the active scene.
-func (s *SceneService) ShowsBattleMap(ctx context.Context, deviceID string) (bool, error) {
-	s.lock.Lock()
-	defer s.lock.Unlock()
-
-	_, _, err := s.battleMapTargetsOf(ctx, deviceID)
-	switch {
-	case errors.Is(err, ErrNoBattleMap), errors.Is(err, ErrNoActiveScene):
-		return false, nil
-	case err != nil:
-		return false, err
-	default:
-		return true, nil
-	}
-}
-
-// ActiveEntities returns the entities present in the active scene, hidden ones included, nil when no
-// scene is active.
-func (s *SceneService) ActiveEntities() []ActiveEntity {
-	s.lock.Lock()
-	defer s.lock.Unlock()
-
-	if s.active == nil {
-		return nil
-	}
-
-	entities := s.active.Entities()
-	result := make([]ActiveEntity, 0, len(entities))
-	for i := range entities {
-		ae := ActiveEntity{Entity: entities[i]}
-		if pos, ok := s.active.Position(ae.ID); ok {
-			ae.Position = &pos
-		}
-		result = append(result, ae)
-	}
-
-	return result
-}
-
-// ActiveEntity is an entity present in the active scene.
-type ActiveEntity struct {
-	scenes.Entity
-
-	Position *vectors.Vector2D // Where it was moved to during play, nil when it stands where the battle map places it
 }
 
 // battleMapTargetsOf returns the targets of the active scene that show a battle map on the device, and the room it
@@ -519,9 +466,9 @@ func (s *SceneService) battleMapTargetsOf(ctx context.Context, deviceID string) 
 	return room, result, nil
 }
 
-// updateBattleMaps queues a live change that was made for the screens bound to the targets.
-func (s *SceneService) updateBattleMaps(ctx context.Context, room *devices.Room, targets []string, update battleMapUpdate) *pending {
-	return &pending{delivery: s.dispatcher.Update(ctx, room, targets, update)}
+// changedMaps queues a live change that was made to the active scene for the screens bound to the targets.
+func (s *SceneService) changedMaps(ctx context.Context, room *devices.Room, targets []string, update battleMapUpdate) *pending {
+	return &pending{change: Change{SceneChanged: true}, delivery: s.dispatcher.Update(ctx, room, targets, update)}
 }
 
 // room reads the room for a change that is about to be made: read it before changing anything, as it can fail. A
@@ -530,31 +477,9 @@ func (s *SceneService) room(ctx context.Context) (*devices.Room, error) {
 	return s.dispatcher.Room(context.WithoutCancel(ctx))
 }
 
-// deviceUpdateError marks err as a device error, of a change that did happen.
-func deviceUpdateError(err error) error {
-	if err == nil {
-		return nil
-	}
-
-	return fmt.Errorf("%w: %w", ErrDeviceUpdate, err)
-}
-
 // Scenes returns the configuration of every scene that can be activated.
 func (s *SceneService) Scenes(ctx context.Context) ([]*scenes.Config, error) {
 	return s.configs.ListSceneConfigs(ctx)
-}
-
-// ActiveConfig returns the configuration and the reference of the active scene, nil when no scene is
-// active. The configuration is shared and must not be modified.
-func (s *SceneService) ActiveConfig() (*scenes.Config, scenes.Ref) {
-	s.lock.Lock()
-	defer s.lock.Unlock()
-
-	if s.active == nil {
-		return nil, scenes.Ref{}
-	}
-
-	return s.active.Config, s.active.Ref()
 }
 
 // BeforeShutdown implements lifecycle.BeforeShutdown: saves the state of the active scene, and gives the devices the
@@ -692,6 +617,12 @@ func (s *SceneService) change(ctx context.Context, mutate func(*scenes.Scene) er
 	if err != nil {
 		return nil, err
 	}
+
+	return s.changeIn(ctx, room, mutate)
+}
+
+// changeIn is [SceneService.change] of a scene that is active, in a room that was read already.
+func (s *SceneService) changeIn(ctx context.Context, room *devices.Room, mutate func(*scenes.Scene) error) (*pending, error) {
 	from := s.active.Ref()
 	if err := mutate(s.active); err != nil {
 		return nil, err
@@ -734,7 +665,10 @@ func (s *SceneService) swap(ctx context.Context, from scenes.Ref, prev scenes.In
 	warnMissingHandouts(ctx, next.scene.ID(), t.Changes)
 
 	// TODO: handle t.Released, e.g. blank screens / stop music for targets the new scene no longer uses.
-	p := &pending{delivery: s.dispatcher.Instruct(ctx, next.room, t.To, t.Changes), transition: t}
+	p := &pending{
+		change:   Change{Transition: t, SceneChanged: true},
+		delivery: s.dispatcher.Instruct(ctx, next.room, t.To, t.Changes),
+	}
 	if t.From != t.To {
 		p.event = s.events.add(ctx, t)
 	}
@@ -742,51 +676,10 @@ func (s *SceneService) swap(ctx context.Context, from scenes.Ref, prev scenes.In
 	return p
 }
 
-// ActiveLayerGroup is a group of layers of the battle map of the active scene, with whether it is drawn now.
-type ActiveLayerGroup struct {
-	Name    string
-	Visible bool
-}
-
 // SetLayerGroup shows or hides a group of layers of the battle maps of the active scene on the screens.
-func (s *SceneService) SetLayerGroup(ctx context.Context, group string, visible bool) (*scenes.Transition, error) {
+func (s *SceneService) SetLayerGroup(ctx context.Context, group string, visible bool) (Change, error) {
 	ctx, span := startSpan(ctx, "scenes.SetLayerGroup")
 	defer span.End()
 
 	return s.update(ctx, func(sc *scenes.Scene) error { return sc.State.SetLayerGroup(group, visible) })
-}
-
-// ActiveLayerGroups returns the layer groups of the battle map of the active scene and whether each is drawn: what
-// the GM chose, or else what the map starts with. Nil when no battle map file is shown, or its groups can't be read.
-func (s *SceneService) ActiveLayerGroups(ctx context.Context) []ActiveLayerGroup {
-	s.lock.Lock()
-	defer s.lock.Unlock()
-
-	if s.active == nil {
-		return nil
-	}
-	ins, err := s.active.Instructions()
-	if err != nil {
-		return nil
-	}
-
-	for _, target := range slices.Sorted(maps.Keys(ins.Screens)) {
-		screen := ins.Screens[target]
-		if screen.View != scenes.ViewBattleMap || !scenes.IsBattleMapFile(screen.Asset) {
-			continue
-		}
-		groups, ok := s.dispatcher.LayerGroups(ctx, s.active.ID(), screen.Asset)
-		if !ok {
-			continue
-		}
-		result := make([]ActiveLayerGroup, 0, len(groups))
-		for _, g := range groups {
-			visible, chosen := s.active.State.LayerGroups[g.Name]
-			result = append(result, ActiveLayerGroup{Name: g.Name, Visible: visible || (!chosen && !g.Hidden)})
-		}
-
-		return result
-	}
-
-	return nil
 }

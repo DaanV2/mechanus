@@ -76,7 +76,7 @@ var _ = Describe("AuthoringServiceHandler", func() {
 		assetStore := assets.NewStore(fstest.MapFS{"scenes/cave/maps/cave.png": {Data: []byte("png")}})
 		screenManager = screens.NewScreenManager()
 		driver := screen.NewDriver(screenManager, assetStore)
-		sceneService = appscenes.NewSceneService(configStore, stateStore, appscenes.NewComposer(nil, nil, nil),
+		sceneService = appscenes.NewSceneService(configStore, stateStore, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(configStore, nil, driver))
 		handler = grpc.NewAuthoringServiceHandler(application.NewAuthoringService(configStore), sceneService, driver)
 		gm = withUser(util_test.CreateGM())
@@ -274,8 +274,7 @@ var _ = Describe("AuthoringServiceHandler", func() {
 		Expect(protojson.Marshal(resp.Msg)).ToNot(BeEmpty())
 		_, exists := screenManager.Get("tv")
 		Expect(exists).To(BeFalse(), "the tv is not instructed")
-		active, _ := sceneService.ActiveConfig()
-		Expect(active).To(BeNil())
+		Expect(sceneService.Snapshot(ctx).Scene).To(BeNil())
 	})
 
 	It("reports a screen that can't be built", func(ctx SpecContext) {

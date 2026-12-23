@@ -115,4 +115,4 @@ Changes that don't belong to a milestone yet.
 - [`unpin-otelhttp`](./changes/unpin-otelhttp/): `otelhttp` is held at 0.72.0, as newer versions record query strings in traces
 - [`move-screens-out-of-engine`](./changes/move-screens-out-of-engine/): the screen connections are transport code in the domain layer, and incoming and outgoing messages run through each other
 - [`move-rules-out-of-handlers`](./changes/move-rules-out-of-handlers/): business rules in gRPC handlers, shared tokens skip `application`
-- [`untangle-server-flow`](./changes/untangle-server-flow/): one form of result for changes, one snapshot of the active scene, package leftovers, layer rules in the linter. A failed change leaving everything as it was is done. Group 2 comes before `save-state-during-play`
+- [`untangle-server-flow`](./changes/untangle-server-flow/): package leftovers and layer rules in the linter. A failed change leaving everything as it was, one form of result for changes and one snapshot of the active scene are done

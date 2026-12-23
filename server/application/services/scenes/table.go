@@ -10,12 +10,12 @@ import (
 )
 
 // Ping shows a ping on every screen showing the battle map the device shows.
-func (s *SceneService) Ping(ctx context.Context, deviceID string, ping scenes.Ping) error {
+func (s *SceneService) Ping(ctx context.Context, deviceID string, ping scenes.Ping) (Change, error) {
 	ctx, span := startSpan(ctx, "scenes.Ping", attrDeviceID.String(deviceID))
 	defer span.End()
 
 	if err := scenes.ValidatePosition(ping.Position); err != nil {
-		return err
+		return Change{}, err
 	}
 
 	return s.showOnMap(ctx, deviceID, func(ctx context.Context, driver BattleMapDriver, device *devices.Device) error {
@@ -24,15 +24,15 @@ func (s *SceneService) Ping(ctx context.Context, deviceID string, ping scenes.Pi
 }
 
 // Measure shows a ruler on every screen showing the battle map the device shows.
-func (s *SceneService) Measure(ctx context.Context, deviceID string, m scenes.Measurement) error {
+func (s *SceneService) Measure(ctx context.Context, deviceID string, m scenes.Measurement) (Change, error) {
 	ctx, span := startSpan(ctx, "scenes.Measure", attrDeviceID.String(deviceID))
 	defer span.End()
 
 	if m.ID == "" || len(m.ID) > scenes.MaxMeasureIDLength {
-		return scenes.ErrInvalidRuler
+		return Change{}, scenes.ErrInvalidRuler
 	}
 	if err := errors.Join(scenes.ValidatePosition(m.Start), scenes.ValidatePosition(m.End)); err != nil {
-		return err
+		return Change{}, err
 	}
 
 	return s.showOnMap(ctx, deviceID, func(ctx context.Context, driver BattleMapDriver, device *devices.Device) error {
@@ -42,8 +42,8 @@ func (s *SceneService) Measure(ctx context.Context, deviceID string, m scenes.Me
 
 // showOnMap runs update for every device showing the same battle map file as the device. A scene can show
 // different maps on different targets, where the same spot means something else.
-func (s *SceneService) showOnMap(ctx context.Context, deviceID string, update battleMapUpdate) error {
-	return s.tellLive(func() (*pending, error) {
+func (s *SceneService) showOnMap(ctx context.Context, deviceID string, update battleMapUpdate) (Change, error) {
+	return s.tell(func() (*pending, error) {
 		room, own, err := s.battleMapTargetsOf(ctx, deviceID)
 		if err != nil {
 			return nil, err
@@ -64,6 +64,7 @@ func (s *SceneService) showOnMap(ctx context.Context, deviceID string, update ba
 			return !slices.Contains(assets, ins.Screens[target].Asset)
 		})
 
-		return s.updateBattleMaps(ctx, room, targets, update), nil
+		// Shown for a moment, the scene stays the same
+		return &pending{delivery: s.dispatcher.Update(ctx, room, targets, update)}, nil
 	})
 }

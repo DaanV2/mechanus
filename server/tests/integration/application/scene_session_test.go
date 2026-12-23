@@ -44,7 +44,7 @@ var _ = Describe("Restarting the server", func() {
 			states, err := scenestore.NewDBStateStore(db)
 			Expect(err).ToNot(HaveOccurred())
 			screen := &instructionRecorder{}
-			service := appscenes.NewSceneService(configs, states, appscenes.NewComposer(nil, nil, nil),
+			service := appscenes.NewSceneService(configs, states, nil, appscenes.NewComposer(nil, nil, nil),
 				appscenes.NewDispatcher(configs, nil, screen))
 			Expect(service.AfterInitialize(ctx)).To(Succeed())
 
@@ -57,7 +57,8 @@ var _ = Describe("Restarting the server", func() {
 		Expect(err).ToNot(HaveOccurred())
 		_, err = before.Activate(ctx, "cave", "dark")
 		Expect(err).ToNot(HaveOccurred())
-		Expect(before.MoveEntity(ctx, "hero", vectors.Vector2D{X: 2, Y: 5})).To(Succeed())
+		_, err = before.MoveEntity(ctx, "hero", vectors.Vector2D{X: 2, Y: 5})
+		Expect(err).ToNot(HaveOccurred())
 		Expect(before.BeforeShutdown(ctx)).To(Succeed())
 
 		By("starting again")
@@ -66,7 +67,7 @@ var _ = Describe("Restarting the server", func() {
 		ref := scenes.Ref{SceneID: "cave", VariantID: "dark"}
 		Expect(after.CurrentCampaign()).To(Equal("a"))
 		Expect(after.Active()).To(Equal(ref))
-		Expect(after.ActiveEntities()).To(ConsistOf(HaveField("Position", Equal(&vectors.Vector2D{X: 2, Y: 5}))))
+		Expect(after.Snapshot(ctx).Scene.Entities).To(ConsistOf(HaveField("Position", Equal(&vectors.Vector2D{X: 2, Y: 5}))))
 		Expect(screen.scenes).To(Equal([]scenes.Ref{ref}))
 	})
 })

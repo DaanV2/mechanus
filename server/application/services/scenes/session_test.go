@@ -1,6 +1,7 @@
 package scenes_test
 
 import (
+	"context"
 	"errors"
 
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
@@ -22,9 +23,9 @@ var _ = Describe("SceneService campaigns", func() {
 		svc     *appscenes.SceneService
 	)
 
-	position := func() *vectors.Vector2D {
+	position := func(ctx context.Context) *vectors.Vector2D {
 		GinkgoHelper()
-		entities := svc.ActiveEntities()
+		entities := svc.Snapshot(ctx).Scene.Entities
 		Expect(entities).To(HaveLen(1))
 
 		return entities[0].Position
@@ -45,7 +46,7 @@ var _ = Describe("SceneService campaigns", func() {
 		room.AddDevice(&devices.Device{ID: "tv", Kind: devices.KindScreen, Integration: devices.IntegrationScreen})
 		Expect(room.Bind("table", "tv")).To(Succeed())
 		screen = &recordingDriver{integration: devices.IntegrationScreen}
-		svc = appscenes.NewSceneService(configs, states, appscenes.NewComposer(nil, nil, nil),
+		svc = appscenes.NewSceneService(configs, states, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, nil, screen))
 	})
 
@@ -61,22 +62,23 @@ var _ = Describe("SceneService campaigns", func() {
 		play(ctx, svc, "a")
 		_, err := svc.Activate(ctx, "tavern", "")
 		Expect(err).ToNot(HaveOccurred())
-		Expect(svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 3, Y: 1})).To(Succeed())
+		Expect(allErrors(svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 3, Y: 1}))).To(Succeed())
 
-		transition, err := svc.SwitchCampaign(ctx, "b")
+		change, err := svc.SwitchCampaign(ctx, "b")
 		Expect(err).ToNot(HaveOccurred())
-		Expect(transition).To(BeNil(), "campaign b has no scene yet")
+		Expect(change.Transition).To(BeNil(), "campaign b has no scene yet")
+		Expect(change.SceneChanged).To(BeTrue(), "the scene of campaign a was left")
 		Expect(svc.Active()).To(Equal(scenes.Ref{}))
 
 		_, err = svc.Activate(ctx, "tavern", "")
 		Expect(err).ToNot(HaveOccurred())
-		Expect(position()).To(BeNil(), "the move of campaign a is not in campaign b")
+		Expect(position(ctx)).To(BeNil(), "the move of campaign a is not in campaign b")
 
 		screen.applied = nil
-		transition, err = svc.SwitchCampaign(ctx, "a")
+		change, err = svc.SwitchCampaign(ctx, "a")
 		Expect(err).ToNot(HaveOccurred())
-		Expect(transition).ToNot(BeNil())
-		Expect(position()).To(Equal(&vectors.Vector2D{X: 3, Y: 1}))
+		Expect(change.Transition).ToNot(BeNil())
+		Expect(position(ctx)).To(Equal(&vectors.Vector2D{X: 3, Y: 1}))
 		Expect(screen.applied).ToNot(BeEmpty(), "the devices are instructed again, although the scene is the same")
 	})
 
@@ -113,11 +115,11 @@ var _ = Describe("SceneService campaigns", func() {
 		play(ctx, svc, "a")
 		_, err := svc.Activate(ctx, "tavern", "")
 		Expect(err).ToNot(HaveOccurred())
-		Expect(svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 3, Y: 1})).To(Succeed())
+		Expect(allErrors(svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 3, Y: 1}))).To(Succeed())
 
 		play(ctx, svc, "a")
 
-		Expect(position()).To(Equal(&vectors.Vector2D{X: 3, Y: 1}))
+		Expect(position(ctx)).To(Equal(&vectors.Vector2D{X: 3, Y: 1}))
 	})
 
 	It("stays in the current campaign when its state can't be saved", func(ctx SpecContext) {

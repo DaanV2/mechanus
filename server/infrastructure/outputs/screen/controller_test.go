@@ -3,6 +3,7 @@ package screen_test
 import (
 	"context"
 	"errors"
+	"sync/atomic"
 	"testing/fstest"
 
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
@@ -55,6 +56,19 @@ type fixedRoom struct{ room *devices.Room }
 
 func (r fixedRoom) CurrentRoom(context.Context) (*devices.Room, error) { return r.room, nil }
 
+// countedRoom counts how often the room is read.
+type countedRoom struct {
+	fixedRoom
+
+	reads atomic.Int32
+}
+
+func (r *countedRoom) CurrentRoom(ctx context.Context) (*devices.Room, error) {
+	r.reads.Add(1)
+
+	return r.fixedRoom.CurrentRoom(ctx)
+}
+
 func refusedCode(err error) screensv1.ActionErrorCode {
 	GinkgoHelper()
 	var refused *screens.RefusedError
@@ -70,7 +84,7 @@ var _ = Describe("Controller", func() {
 		user       *screens.ConnectionInfo
 		device     *screens.ConnectionInfo
 		svc        *appscenes.SceneService
-		roomConfig fixedRoom
+		roomConfig *countedRoom
 	)
 
 	BeforeEach(func(ctx SpecContext) {
@@ -80,22 +94,50 @@ var _ = Describe("Controller", func() {
 		Expect(room.Bind("table", "tv")).To(Succeed())
 		Expect(room.Bind("wall", "wall")).To(Succeed())
 
-		roomConfig = fixedRoom{room}
+		roomConfig = &countedRoom{fixedRoom: fixedRoom{room}}
 		manager = screens.NewScreenManager()
 		driver := screen.NewDriver(manager, assets.NewStore(fstest.MapFS{"scenes/tavern/map.png": {Data: []byte("map")}}))
-		svc = appscenes.NewSceneService(oneScene{&scenes.Config{ID: "tavern", Entities: []scenes.Entity{{ID: "hero", Kind: scenes.EntityPlayer, Name: "Hero"}}, Instructions: scenes.Instructions{Screens: map[string]scenes.ScreenInstruction{"table": {View: scenes.ViewBattleMap, Asset: "map.png"}, "wall": {View: scenes.ViewBlank}}}}}, noStates{}, appscenes.NewComposer(nil, nil, nil),
-			appscenes.NewDispatcher(fixedRoom{room}, []appscenes.BattleMapDriver{driver}, driver))
+		svc = appscenes.NewSceneService(oneScene{&scenes.Config{ID: "tavern", Entities: []scenes.Entity{{ID: "hero", Kind: scenes.EntityPlayer, Name: "Hero"}}, Instructions: scenes.Instructions{Screens: map[string]scenes.ScreenInstruction{"table": {View: scenes.ViewBattleMap, Asset: "map.png"}, "wall": {View: scenes.ViewBlank}}}}}, noStates{}, nil, appscenes.NewComposer(nil, nil, nil),
+			appscenes.NewDispatcher(roomConfig, []appscenes.BattleMapDriver{driver}, driver))
 		_, err := svc.SwitchCampaign(ctx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 		_, err = svc.Activate(ctx, "tavern", "")
 		Expect(err).ToNot(HaveOccurred())
 
-		controller = screen.NewController(svc, fixedRoom{room})
+		controller = screen.NewController(svc, roomConfig)
 		user = &screens.ConnectionInfo{ID: "user-1", Type: devices.DeviceTypeUser, Roles: []string{roles.User.String()}}
 		device = &screens.ConnectionInfo{ID: "tv", DeviceID: "tv", Type: devices.DeviceTypeDevice, Roles: []string{roles.Device.String()}}
 		_, err = svc.SetEntityControllers(ctx, "hero", []string{user.ID})
 		Expect(err).ToNot(HaveOccurred())
 	})
+
+	DescribeTable("reads the room once for",
+		func(ctx SpecContext, action func(ctx context.Context, gm *screens.ConnectionInfo) error) {
+			gm := &screens.ConnectionInfo{ID: "gm-1", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
+			roomConfig.reads.Store(0)
+
+			Expect(action(ctx, gm)).To(Succeed())
+			Expect(roomConfig.reads.Load()).To(Equal(int32(1)))
+		},
+		Entry("a token moved by the GM", func(ctx context.Context, gm *screens.ConnectionInfo) error {
+			return controller.MoveEntity(ctx, gm, "tv", "hero", vectors.Vector2D{X: 2, Y: 3})
+		}),
+		Entry("a token moved by a player", func(ctx context.Context, _ *screens.ConnectionInfo) error {
+			return controller.MoveEntity(ctx, user, "tv", "hero", vectors.Vector2D{X: 2, Y: 3})
+		}),
+		Entry("a camera", func(ctx context.Context, gm *screens.ConnectionInfo) error {
+			return controller.SetCamera(ctx, gm, "tv", state.Camera{Zoom: 2})
+		}),
+		Entry("the fog", func(ctx context.Context, gm *screens.ConnectionInfo) error {
+			return controller.ChangeFog(ctx, gm, "tv", screens.FogChange{Reset: true})
+		}),
+		Entry("a ping", func(ctx context.Context, _ *screens.ConnectionInfo) error {
+			return controller.Ping(ctx, user, "tv", vectors.Vector2D{X: 2, Y: 3})
+		}),
+		Entry("a ruler", func(ctx context.Context, _ *screens.ConnectionInfo) error {
+			return controller.Measure(ctx, user, "tv", scenes.Measurement{ID: "drag-1"})
+		}),
+	)
 
 	Describe("ChangeFog", func() {
 		var gm *screens.ConnectionInfo

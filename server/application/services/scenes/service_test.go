@@ -3,6 +3,7 @@ package scenes_test
 import (
 	"cmp"
 	"context"
+	"errors"
 	"maps"
 	"slices"
 
@@ -37,6 +38,11 @@ func play(ctx context.Context, svc *appscenes.SceneService, campaignID string) {
 	GinkgoHelper()
 	_, err := svc.SwitchCampaign(ctx, campaignID)
 	Expect(err).ToNot(HaveOccurred())
+}
+
+// allErrors joins why a change was not made and the errors of devices, for specs that expect none or look for one.
+func allErrors(change appscenes.Change, err error) error {
+	return errors.Join(err, change.DeviceError())
 }
 
 type stateStore struct {
@@ -150,7 +156,7 @@ var _ = Describe("SceneService", func() {
 		states = &stateStore{saved: map[string]scenes.State{}}
 		screen = &recordingDriver{integration: devices.IntegrationScreen}
 		hue = &recordingDriver{integration: devices.IntegrationHue}
-		svc = appscenes.NewSceneService(configs, states, appscenes.NewComposer(nil, nil, nil),
+		svc = appscenes.NewSceneService(configs, states, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, nil, screen, hue))
 		play(ctx, svc, campaign)
 	})
@@ -238,8 +244,10 @@ var _ = Describe("SceneService", func() {
 		room.AddDevice(&devices.Device{ID: "strip", Kind: devices.KindLight, Integration: devices.IntegrationMatter})
 		Expect(room.Bind("ambient", "strip")).To(Succeed())
 
-		_, err := svc.Activate(ctx, "cave", "")
-		Expect(err).To(MatchError(appscenes.ErrNoDriver))
+		change, err := svc.Activate(ctx, "cave", "")
+		Expect(err).ToNot(HaveOccurred(), "the scene is active regardless")
+		Expect(change.Transition.To.SceneID).To(Equal("cave"))
+		Expect(change.DeviceErrors).To(ConsistOf(MatchError(appscenes.ErrNoDriver)))
 		Expect(hue.applied).To(HaveLen(1), "other devices are still instructed")
 	})
 })

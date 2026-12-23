@@ -43,9 +43,9 @@ var _ = Describe("A scene change that fails", func() {
 		svc      *appscenes.SceneService
 	)
 
-	positionOf := func(id string) *vectors.Vector2D {
+	positionOf := func(ctx context.Context, id string) *vectors.Vector2D {
 		GinkgoHelper()
-		for _, e := range svc.ActiveEntities() {
+		for _, e := range svc.Snapshot(ctx).Scene.Entities {
 			if e.ID == id {
 				return e.Position
 			}
@@ -92,7 +92,7 @@ var _ = Describe("A scene change that fails", func() {
 		states = &stateStore{saved: map[string]scenes.State{}}
 		screen = &recordingDriver{integration: devices.IntegrationScreen}
 		live = &recordingBattleMaps{}
-		svc = appscenes.NewSceneService(configs, states, appscenes.NewComposer(nil, nil, nil),
+		svc = appscenes.NewSceneService(configs, states, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(room, []appscenes.BattleMapDriver{live}, screen))
 
 		play(ctx, svc, other)
@@ -102,7 +102,7 @@ var _ = Describe("A scene change that fails", func() {
 		_, err = svc.Activate(ctx, "cave", "")
 		Expect(err).ToNot(HaveOccurred())
 		// Not the first move, which sends the map
-		Expect(svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 1, Y: 1})).To(Succeed())
+		Expect(allErrors(svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 1, Y: 1}))).To(Succeed())
 		_, err = svc.SetTouchLock(ctx, true)
 		Expect(err).ToNot(HaveOccurred())
 
@@ -118,7 +118,7 @@ var _ = Describe("A scene change that fails", func() {
 		GinkgoHelper()
 		Expect(svc.CurrentCampaign()).To(Equal(campaign))
 		Expect(svc.Active()).To(Equal(scenes.Ref{SceneID: "cave"}))
-		Expect(positionOf("hero")).To(Equal(&vectors.Vector2D{X: 1, Y: 1}))
+		Expect(positionOf(ctx, "hero")).To(Equal(&vectors.Vector2D{X: 1, Y: 1}))
 		Expect(svc.TouchLocked()).To(BeTrue())
 		Expect(states.current).To(Equal(campaign), "resumed after a restart")
 		Expect(states.sessions[campaign].SceneID).To(Equal("cave"), "resumed after a restart")
@@ -136,9 +136,9 @@ var _ = Describe("A scene change that fails", func() {
 			fails[reason]()
 			captured, logs := util_test.CaptureLogs(ctx)
 
-			t, err := svc.Activate(captured, "road", "")
+			change, err := svc.Activate(captured, "road", "")
 			Expect(err).To(Or(MatchError(errRoom), MatchError(errStorage)))
-			Expect(t).To(BeNil())
+			Expect(change).To(BeZero())
 			Expect(logs.Lines()).ToNot(ContainElement(HaveKeyWithValue("msg", ContainSubstring("lifted the touch lock"))))
 			Expect(spanNamed("scenes.Activate").Status.Code).To(Equal(codes.Error))
 			expectUntouched(ctx)
@@ -159,9 +159,9 @@ var _ = Describe("A scene change that fails", func() {
 		func(ctx SpecContext, reason string) {
 			fails[reason]()
 
-			t, err := svc.SwitchCampaign(ctx, other)
+			change, err := svc.SwitchCampaign(ctx, other)
 			Expect(err).To(Or(MatchError(errRoom), MatchError(errStorage)))
-			Expect(t).To(BeNil())
+			Expect(change).To(BeZero())
 			Expect(spanNamed("scenes.SwitchCampaign").Status.Code).To(Equal(codes.Error))
 			expectUntouched(ctx)
 
@@ -209,7 +209,7 @@ var _ = Describe("A scene change that fails", func() {
 		Expect(err).To(MatchError(errRoom))
 
 		expectUntouched(ctx)
-		Expect(svc.ActiveEntities()).To(ContainElement(And(HaveField("ID", "hero"), HaveField("Hidden", false))))
+		Expect(svc.Snapshot(ctx).Scene.Entities).To(ContainElement(And(HaveField("ID", "hero"), HaveField("Hidden", false))))
 	})
 
 	DescribeTable("changes nothing on the battle map",
@@ -217,10 +217,9 @@ var _ = Describe("A scene change that fails", func() {
 			room.err = errRoom
 			err := change(ctx)
 			Expect(err).To(MatchError(errRoom))
-			Expect(err).ToNot(MatchError(appscenes.ErrDeviceUpdate), "that says the change was made")
 			Expect(spanNamed(span).Status.Code).To(Equal(codes.Error))
 			expectUntouched(ctx)
-			Expect(positionOf("scout")).To(BeNil())
+			Expect(positionOf(ctx, "scout")).To(BeNil())
 
 			// The map as it is sent next has none of it
 			_, err = svc.SetTouchLock(ctx, false)
@@ -233,16 +232,16 @@ var _ = Describe("A scene change that fails", func() {
 			Expect(ins.Fog == nil || !ins.Fog.Enabled).To(BeTrue())
 		},
 		Entry("token", "scenes.MoveEntity", func(ctx context.Context) error {
-			return svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 7, Y: 7})
+			return allErrors(svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 7, Y: 7}))
 		}),
 		Entry("token that wasn't moved before", "scenes.MoveEntity", func(ctx context.Context) error {
-			return svc.MoveEntity(ctx, "scout", vectors.Vector2D{X: 7, Y: 7})
+			return allErrors(svc.MoveEntity(ctx, "scout", vectors.Vector2D{X: 7, Y: 7}))
 		}),
 		Entry("camera", "scenes.SetCamera", func(ctx context.Context) error {
-			return svc.SetCamera(ctx, "tv", scenes.Camera{Zoom: 2})
+			return allErrors(svc.SetCamera(ctx, "tv", scenes.Camera{Zoom: 2}))
 		}),
 		Entry("fog", "scenes.SetFogEnabled", func(ctx context.Context) error {
-			return svc.SetFogEnabled(ctx, true)
+			return allErrors(svc.SetFogEnabled(ctx, "tv", true))
 		}),
 	)
 
@@ -273,8 +272,8 @@ var _ = Describe("A scene change that fails", func() {
 		})
 
 		It("moving a hidden entity", func(ctx SpecContext) {
-			Expect(svc.MoveEntity(ctx, "troll", vectors.Vector2D{X: 4, Y: 2})).To(Succeed())
-			Expect(positionOf("troll")).To(Equal(&vectors.Vector2D{X: 4, Y: 2}))
+			Expect(allErrors(svc.MoveEntity(ctx, "troll", vectors.Vector2D{X: 4, Y: 2}))).To(Succeed())
+			Expect(positionOf(ctx, "troll")).To(Equal(&vectors.Vector2D{X: 4, Y: 2}))
 		})
 	})
 })

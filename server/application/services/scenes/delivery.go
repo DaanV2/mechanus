@@ -3,6 +3,7 @@ package scenes
 import (
 	"context"
 	"errors"
+	"slices"
 	"sync"
 
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
@@ -30,10 +31,10 @@ func newDelivery(devices int, span trace.Span) *Delivery {
 }
 
 // Wait returns when every device is done, with the errors of those that failed.
-func (d *Delivery) Wait() error {
+func (d *Delivery) Wait() []error {
 	<-d.done
 
-	return errors.Join(d.errs...)
+	return slices.DeleteFunc(slices.Clone(d.errs), func(err error) bool { return err == nil })
 }
 
 // report stores what came of the device at index i.
@@ -50,7 +51,7 @@ func (d *Delivery) report(i int, err error) {
 
 func (d *Delivery) finish() {
 	if d.span != nil {
-		// Only this span fails, not the one of the change: the change happened, see [ErrDeviceUpdate]
+		// Only this span fails, not the one of the change: the change happened, see [Change]
 		xtrace.Fail(d.span, errors.Join(d.errs...))
 		d.span.End()
 	}

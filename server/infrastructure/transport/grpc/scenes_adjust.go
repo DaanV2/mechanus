@@ -35,17 +35,13 @@ func (s *SceneServiceHandler) Adjust(ctx context.Context, req *connect.Request[s
 func (s *SceneServiceHandler) adjust(ctx context.Context, a adjustment) (*connect.Response[scenesv1.AdjustResponse], error) {
 	logger := SceneLogger.From(ctx, a.fields...)
 
-	t, err := s.scenes.ApplyAdjustment(ctx, a.change)
-	deviceErrs, err := splitDeviceErrors(t, err)
+	change, err := s.scenes.ApplyAdjustment(ctx, a.change)
 	if err != nil {
-		failed := sceneError(err)
-		logger.Log(failureLevel(failed), "could not adjust scene", "error", err)
-
-		return nil, failed
+		return nil, failedChange(logger, "could not adjust scene", err)
 	}
-	logger.Info("adjusted scene", "sceneId", t.To.SceneID, "deviceErrors", len(deviceErrs))
+	logger.Info("adjusted scene", "sceneId", change.Transition.To.SceneID, "deviceErrors", len(change.DeviceErrors))
 
-	return connect.NewResponse(&scenesv1.AdjustResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
+	return connect.NewResponse(&scenesv1.AdjustResponse{Active: s.active(ctx), DeviceErrors: toDeviceErrors(change)}), nil
 }
 
 // ClearAdjustment implements scenesv1connect.SceneServiceHandler.
@@ -66,17 +62,13 @@ func (s *SceneServiceHandler) ClearAdjustment(ctx context.Context, req *connect.
 func (s *SceneServiceHandler) clearAdjustment(ctx context.Context, kind devices.Kind, target string) (*connect.Response[scenesv1.ClearAdjustmentResponse], error) {
 	logger := SceneLogger.From(ctx, "kind", kind, "target", target)
 
-	t, err := s.scenes.ClearAdjustment(ctx, kind, target)
-	deviceErrs, err := splitDeviceErrors(t, err)
+	change, err := s.scenes.ClearAdjustment(ctx, kind, target)
 	if err != nil {
-		failed := sceneError(err)
-		logger.Log(failureLevel(failed), "could not drop adjustment", "error", err)
-
-		return nil, failed
+		return nil, failedChange(logger, "could not drop adjustment", err)
 	}
-	logger.Info("dropped adjustment", "sceneId", t.To.SceneID, "deviceErrors", len(deviceErrs))
+	logger.Info("dropped adjustment", "sceneId", change.Transition.To.SceneID, "deviceErrors", len(change.DeviceErrors))
 
-	return connect.NewResponse(&scenesv1.ClearAdjustmentResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
+	return connect.NewResponse(&scenesv1.ClearAdjustmentResponse{Active: s.active(ctx), DeviceErrors: toDeviceErrors(change)}), nil
 }
 
 // fromAdjustRequest returns the requested change, false when the request holds none.

@@ -22,6 +22,7 @@ import (
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	scenesv1 "github.com/DaanV2/mechanus/server/proto/scenes/v1"
 	"github.com/DaanV2/mechanus/server/proto/scenes/v1/scenesv1connect"
+	"github.com/charmbracelet/log"
 )
 
 var _ scenesv1connect.SceneServiceHandler = &SceneServiceHandler{}
@@ -124,17 +125,13 @@ func (s *SceneServiceHandler) SwitchCampaign(ctx context.Context, req *connect.R
 func (s *SceneServiceHandler) switchCampaign(ctx context.Context, campaignID string) (*connect.Response[scenesv1.SwitchCampaignResponse], error) {
 	logger := SceneLogger.From(ctx, "campaignId", campaignID)
 
-	t, err := s.scenes.SwitchCampaign(ctx, campaignID)
-	deviceErrs, err := splitDeviceErrors(t, err)
+	change, err := s.scenes.SwitchCampaign(ctx, campaignID)
 	if err != nil {
-		failed := sceneError(err)
-		logger.Log(failureLevel(failed), "could not switch campaign", "error", err)
-
-		return nil, failed
+		return nil, failedChange(logger, "could not switch campaign", err)
 	}
-	logger.Info("switched campaign", "deviceErrors", len(deviceErrs))
+	logger.Info("switched campaign", "deviceErrors", len(change.DeviceErrors))
 
-	return connect.NewResponse(&scenesv1.SwitchCampaignResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
+	return connect.NewResponse(&scenesv1.SwitchCampaignResponse{Active: s.active(ctx), DeviceErrors: toDeviceErrors(change)}), nil
 }
 
 // Activate implements scenesv1connect.SceneServiceHandler.
@@ -150,17 +147,13 @@ func (s *SceneServiceHandler) Activate(ctx context.Context, req *connect.Request
 func (s *SceneServiceHandler) activate(ctx context.Context, sceneID, variantID string) (*connect.Response[scenesv1.ActivateSceneResponse], error) {
 	logger := SceneLogger.From(ctx, "sceneId", sceneID, "variantId", variantID)
 
-	t, err := s.scenes.Activate(ctx, sceneID, variantID)
-	deviceErrs, err := splitDeviceErrors(t, err)
+	change, err := s.scenes.Activate(ctx, sceneID, variantID)
 	if err != nil {
-		failed := sceneError(err)
-		logger.Log(failureLevel(failed), "could not activate scene", "error", err)
-
-		return nil, failed
+		return nil, failedChange(logger, "could not activate scene", err)
 	}
-	logger.Info("activated scene", "deviceErrors", len(deviceErrs))
+	logger.Info("activated scene", "deviceErrors", len(change.DeviceErrors))
 
-	return connect.NewResponse(&scenesv1.ActivateSceneResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
+	return connect.NewResponse(&scenesv1.ActivateSceneResponse{Active: s.active(ctx), DeviceErrors: toDeviceErrors(change)}), nil
 }
 
 // SetVariant implements scenesv1connect.SceneServiceHandler.
@@ -176,17 +169,13 @@ func (s *SceneServiceHandler) SetVariant(ctx context.Context, req *connect.Reque
 func (s *SceneServiceHandler) setVariant(ctx context.Context, variantID string) (*connect.Response[scenesv1.SetVariantResponse], error) {
 	logger := SceneLogger.From(ctx, "variantId", variantID)
 
-	t, err := s.scenes.SetVariant(ctx, variantID)
-	deviceErrs, err := splitDeviceErrors(t, err)
+	change, err := s.scenes.SetVariant(ctx, variantID)
 	if err != nil {
-		failed := sceneError(err)
-		logger.Log(failureLevel(failed), "could not switch variant", "error", err)
-
-		return nil, failed
+		return nil, failedChange(logger, "could not switch variant", err)
 	}
-	logger.Info("switched variant", "deviceErrors", len(deviceErrs))
+	logger.Info("switched variant", "deviceErrors", len(change.DeviceErrors))
 
-	return connect.NewResponse(&scenesv1.SetVariantResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
+	return connect.NewResponse(&scenesv1.SetVariantResponse{Active: s.active(ctx), DeviceErrors: toDeviceErrors(change)}), nil
 }
 
 // GetActive implements scenesv1connect.SceneServiceHandler.
@@ -195,49 +184,54 @@ func (s *SceneServiceHandler) GetActive(ctx context.Context, _ *connect.Request[
 		return nil, err
 	}
 
-	return connect.NewResponse(&scenesv1.GetActiveSceneResponse{Active: s.active(ctx), CampaignId: s.scenes.CurrentCampaign()}), nil
+	playing := s.scenes.Snapshot(ctx)
+
+	return connect.NewResponse(&scenesv1.GetActiveSceneResponse{Active: toActiveScene(playing.Scene), CampaignId: playing.CampaignID}), nil
 }
 
 // active returns the active scene as it is now, nil when no scene is active.
 func (s *SceneServiceHandler) active(ctx context.Context) *scenesv1.ActiveScene {
-	cfg, ref := s.scenes.ActiveConfig()
-	if cfg == nil {
+	return toActiveScene(s.scenes.Snapshot(ctx).Scene)
+}
+
+func toActiveScene(scene *appscenes.ActiveScene) *scenesv1.ActiveScene {
+	if scene == nil {
 		return nil
 	}
 
-	active := &scenesv1.ActiveScene{Scene: toScene(cfg), VariantId: ref.VariantID, Entities: toEntities(s.scenes.ActiveEntities()), LayerGroups: toLayerGroups(s.scenes.ActiveLayerGroups(ctx)), MovementLocked: s.scenes.MovementLocked(), TouchLocked: s.scenes.TouchLocked()}
-	if board := s.scenes.ActiveInfoBoard(); board != nil {
+	active := &scenesv1.ActiveScene{
+		Scene:          toScene(scene.Config),
+		VariantId:      scene.Ref.VariantID,
+		Entities:       toEntities(scene.Entities),
+		LayerGroups:    toLayerGroups(scene.LayerGroups),
+		MovementLocked: scene.MovementLocked,
+		TouchLocked:    scene.TouchLocked,
+	}
+	if board := scene.InfoBoard; board != nil {
 		active.InfoBoard = &scenesv1.ActiveInfoBoard{CampaignId: board.CampaignID, HandoutId: board.Handouts}
 	}
-	targets, err := s.scenes.ActiveTargets()
-	if err != nil {
-		SceneLogger.From(ctx, "sceneId", ref.SceneID).Error("could not read the targets of the active scene", "error", err)
-	}
-	addTargets(active, targets)
+	addTargets(active, scene.Targets)
 
 	return active
 }
 
-// splitDeviceErrors separates device errors from failures of the change itself: when a transition is
-// returned the change happened, and any error only means some devices could not be instructed.
-func splitDeviceErrors(t *scenes.Transition, err error) ([]string, error) {
-	if err == nil {
-		return nil, nil
-	}
-	if t == nil {
-		return nil, err
-	}
-
-	var result []string
-	if joined, ok := err.(interface{ Unwrap() []error }); ok {
-		for _, e := range joined.Unwrap() {
-			result = append(result, e.Error())
-		}
-	} else {
+// toDeviceErrors returns the errors of the devices that could not be told about a change that was made.
+func toDeviceErrors(change appscenes.Change) []string {
+	result := make([]string, 0, len(change.DeviceErrors))
+	for _, err := range change.DeviceErrors {
 		result = append(result, err.Error())
 	}
 
-	return result, nil
+	return result
+}
+
+// failedChange logs why a change was not made, and returns the error to answer with.
+func failedChange(logger *log.Logger, message string, err error) error {
+	logger.Helper()
+	failed := sceneError(err)
+	logger.Log(failureLevel(failed), message, "error", err)
+
+	return failed
 }
 
 func sceneError(err error) error {
@@ -290,17 +284,13 @@ func (s *SceneServiceHandler) SetEntityHidden(ctx context.Context, req *connect.
 func (s *SceneServiceHandler) setEntityHidden(ctx context.Context, entityID string, hidden bool) (*connect.Response[scenesv1.SetEntityHiddenResponse], error) {
 	logger := SceneLogger.From(ctx, "entityId", entityID, "hidden", hidden)
 
-	t, err := s.scenes.SetEntityHidden(ctx, entityID, hidden)
-	deviceErrs, err := splitDeviceErrors(t, err)
+	change, err := s.scenes.SetEntityHidden(ctx, entityID, hidden)
 	if err != nil {
-		failed := sceneError(err)
-		logger.Log(failureLevel(failed), "could not hide / reveal entity", "error", err)
-
-		return nil, failed
+		return nil, failedChange(logger, "could not hide / reveal entity", err)
 	}
-	logger.Info("changed entity visibility", "deviceErrors", len(deviceErrs))
+	logger.Info("changed entity visibility", "deviceErrors", len(change.DeviceErrors))
 
-	return connect.NewResponse(&scenesv1.SetEntityHiddenResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
+	return connect.NewResponse(&scenesv1.SetEntityHiddenResponse{Active: s.active(ctx), DeviceErrors: toDeviceErrors(change)}), nil
 }
 
 // SetEntityCharacter implements scenesv1connect.SceneServiceHandler.
@@ -330,17 +320,13 @@ func (s *SceneServiceHandler) SetEntityCharacter(ctx context.Context, req *conne
 func (s *SceneServiceHandler) setEntityCharacter(ctx context.Context, entityID, characterID, ownerID string) (*connect.Response[scenesv1.SetEntityCharacterResponse], error) {
 	logger := SceneLogger.From(ctx, "entityId", entityID, "characterId", characterID)
 
-	t, err := s.scenes.SetEntityCharacter(ctx, entityID, characterID, ownerID)
-	deviceErrs, err := splitDeviceErrors(t, err)
+	change, err := s.scenes.SetEntityCharacter(ctx, entityID, characterID, ownerID)
 	if err != nil {
-		failed := sceneError(err)
-		logger.Log(failureLevel(failed), "could not link entity to character", "error", err)
-
-		return nil, failed
+		return nil, failedChange(logger, "could not link entity to character", err)
 	}
-	logger.Info("linked entity to character", "deviceErrors", len(deviceErrs))
+	logger.Info("linked entity to character", "deviceErrors", len(change.DeviceErrors))
 
-	return connect.NewResponse(&scenesv1.SetEntityCharacterResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
+	return connect.NewResponse(&scenesv1.SetEntityCharacterResponse{Active: s.active(ctx), DeviceErrors: toDeviceErrors(change)}), nil
 }
 
 // SetEntityControllers implements scenesv1connect.SceneServiceHandler.
@@ -370,17 +356,13 @@ func (s *SceneServiceHandler) SetEntityControllers(ctx context.Context, req *con
 func (s *SceneServiceHandler) setEntityControllers(ctx context.Context, entityID string, controllerIDs []string) (*connect.Response[scenesv1.SetEntityControllersResponse], error) {
 	logger := SceneLogger.From(ctx, "entityId", entityID, "controllerIds", controllerIDs)
 
-	t, err := s.scenes.SetEntityControllers(ctx, entityID, controllerIDs)
-	deviceErrs, err := splitDeviceErrors(t, err)
+	change, err := s.scenes.SetEntityControllers(ctx, entityID, controllerIDs)
 	if err != nil {
-		failed := sceneError(err)
-		logger.Log(failureLevel(failed), "could not set entity controllers", "error", err)
-
-		return nil, failed
+		return nil, failedChange(logger, "could not set entity controllers", err)
 	}
-	logger.Info("set entity controllers", "deviceErrors", len(deviceErrs))
+	logger.Info("set entity controllers", "deviceErrors", len(change.DeviceErrors))
 
-	return connect.NewResponse(&scenesv1.SetEntityControllersResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
+	return connect.NewResponse(&scenesv1.SetEntityControllersResponse{Active: s.active(ctx), DeviceErrors: toDeviceErrors(change)}), nil
 }
 
 // SetMovementLock implements scenesv1connect.SceneServiceHandler.
@@ -396,17 +378,13 @@ func (s *SceneServiceHandler) SetMovementLock(ctx context.Context, req *connect.
 func (s *SceneServiceHandler) setMovementLock(ctx context.Context, locked bool) (*connect.Response[scenesv1.SetMovementLockResponse], error) {
 	logger := SceneLogger.From(ctx, "locked", locked)
 
-	t, err := s.scenes.SetMovementLock(ctx, locked)
-	deviceErrs, err := splitDeviceErrors(t, err)
+	change, err := s.scenes.SetMovementLock(ctx, locked)
 	if err != nil {
-		failed := sceneError(err)
-		logger.Log(failureLevel(failed), "could not set movement lock", "error", err)
-
-		return nil, failed
+		return nil, failedChange(logger, "could not set movement lock", err)
 	}
-	logger.Info("set movement lock", "deviceErrors", len(deviceErrs))
+	logger.Info("set movement lock", "deviceErrors", len(change.DeviceErrors))
 
-	return connect.NewResponse(&scenesv1.SetMovementLockResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
+	return connect.NewResponse(&scenesv1.SetMovementLockResponse{Active: s.active(ctx), DeviceErrors: toDeviceErrors(change)}), nil
 }
 
 // SetTouchLock implements scenesv1connect.SceneServiceHandler.
@@ -422,17 +400,13 @@ func (s *SceneServiceHandler) SetTouchLock(ctx context.Context, req *connect.Req
 func (s *SceneServiceHandler) setTouchLock(ctx context.Context, locked bool) (*connect.Response[scenesv1.SetTouchLockResponse], error) {
 	logger := SceneLogger.From(ctx, "locked", locked)
 
-	t, err := s.scenes.SetTouchLock(ctx, locked)
-	deviceErrs, err := splitDeviceErrors(t, err)
+	change, err := s.scenes.SetTouchLock(ctx, locked)
 	if err != nil {
-		failed := sceneError(err)
-		logger.Log(failureLevel(failed), "could not set touch lock", "error", err)
-
-		return nil, failed
+		return nil, failedChange(logger, "could not set touch lock", err)
 	}
-	logger.Info("set touch lock", "deviceErrors", len(deviceErrs))
+	logger.Info("set touch lock", "deviceErrors", len(change.DeviceErrors))
 
-	return connect.NewResponse(&scenesv1.SetTouchLockResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
+	return connect.NewResponse(&scenesv1.SetTouchLockResponse{Active: s.active(ctx), DeviceErrors: toDeviceErrors(change)}), nil
 }
 
 // SpawnEntity implements scenesv1connect.SceneServiceHandler.
@@ -459,17 +433,13 @@ func (s *SceneServiceHandler) SpawnEntity(ctx context.Context, req *connect.Requ
 func (s *SceneServiceHandler) spawnEntity(ctx context.Context, entity *scenes.Entity, position *vectors.Vector2D) (*connect.Response[scenesv1.SpawnEntityResponse], error) {
 	logger := SceneLogger.From(ctx, "entityId", entity.ID)
 
-	t, err := s.scenes.SpawnEntity(ctx, entity, position)
-	deviceErrs, err := splitDeviceErrors(t, err)
+	change, err := s.scenes.SpawnEntity(ctx, entity, position)
 	if err != nil {
-		failed := sceneError(err)
-		logger.Log(failureLevel(failed), "could not spawn entity", "error", err)
-
-		return nil, failed
+		return nil, failedChange(logger, "could not spawn entity", err)
 	}
-	logger.Info("spawned entity", "deviceErrors", len(deviceErrs))
+	logger.Info("spawned entity", "deviceErrors", len(change.DeviceErrors))
 
-	return connect.NewResponse(&scenesv1.SpawnEntityResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
+	return connect.NewResponse(&scenesv1.SpawnEntityResponse{Active: s.active(ctx), DeviceErrors: toDeviceErrors(change)}), nil
 }
 
 // RemoveEntity implements scenesv1connect.SceneServiceHandler.
@@ -485,17 +455,13 @@ func (s *SceneServiceHandler) RemoveEntity(ctx context.Context, req *connect.Req
 func (s *SceneServiceHandler) removeEntity(ctx context.Context, entityID string) (*connect.Response[scenesv1.RemoveEntityResponse], error) {
 	logger := SceneLogger.From(ctx, "entityId", entityID)
 
-	t, err := s.scenes.RemoveEntity(ctx, entityID)
-	deviceErrs, err := splitDeviceErrors(t, err)
+	change, err := s.scenes.RemoveEntity(ctx, entityID)
 	if err != nil {
-		failed := sceneError(err)
-		logger.Log(failureLevel(failed), "could not remove entity", "error", err)
-
-		return nil, failed
+		return nil, failedChange(logger, "could not remove entity", err)
 	}
-	logger.Info("removed entity", "deviceErrors", len(deviceErrs))
+	logger.Info("removed entity", "deviceErrors", len(change.DeviceErrors))
 
-	return connect.NewResponse(&scenesv1.RemoveEntityResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
+	return connect.NewResponse(&scenesv1.RemoveEntityResponse{Active: s.active(ctx), DeviceErrors: toDeviceErrors(change)}), nil
 }
 
 // MoveEntity implements scenesv1connect.SceneServiceHandler.
@@ -516,20 +482,13 @@ func (s *SceneServiceHandler) MoveEntity(ctx context.Context, req *connect.Reque
 func (s *SceneServiceHandler) moveEntity(ctx context.Context, entityID string, position vectors.Vector2D) (*connect.Response[scenesv1.MoveEntityResponse], error) {
 	logger := SceneLogger.From(ctx, "entityId", entityID)
 
-	var deviceErrs []string
-	err := s.scenes.MoveEntity(ctx, entityID, position)
-	if errors.Is(err, appscenes.ErrDeviceUpdate) {
-		deviceErrs, err = []string{err.Error()}, nil
-	}
+	change, err := s.scenes.MoveEntity(ctx, entityID, position)
 	if err != nil {
-		failed := sceneError(err)
-		logger.Log(failureLevel(failed), "could not move entity", "error", err)
-
-		return nil, failed
+		return nil, failedChange(logger, "could not move entity", err)
 	}
-	logger.Debug("moved entity", "x", position.X, "y", position.Y)
+	logger.Debug("moved entity", "x", position.X, "y", position.Y, "deviceErrors", len(change.DeviceErrors))
 
-	return connect.NewResponse(&scenesv1.MoveEntityResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
+	return connect.NewResponse(&scenesv1.MoveEntityResponse{Active: s.active(ctx), DeviceErrors: toDeviceErrors(change)}), nil
 }
 
 // Reset implements scenesv1connect.SceneServiceHandler.
@@ -545,17 +504,13 @@ func (s *SceneServiceHandler) Reset(ctx context.Context, req *connect.Request[sc
 func (s *SceneServiceHandler) reset(ctx context.Context, sceneID string) (*connect.Response[scenesv1.ResetSceneResponse], error) {
 	logger := SceneLogger.From(ctx, "sceneId", sceneID)
 
-	t, err := s.scenes.Reset(ctx, sceneID)
-	deviceErrs, err := splitDeviceErrors(t, err)
+	change, err := s.scenes.Reset(ctx, sceneID)
 	if err != nil {
-		failed := sceneError(err)
-		logger.Log(failureLevel(failed), "could not reset scene", "error", err)
-
-		return nil, failed
+		return nil, failedChange(logger, "could not reset scene", err)
 	}
-	logger.Info("reset scene", "active", t != nil, "deviceErrors", len(deviceErrs))
+	logger.Info("reset scene", "active", change.Transition != nil, "deviceErrors", len(change.DeviceErrors))
 
-	return connect.NewResponse(&scenesv1.ResetSceneResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
+	return connect.NewResponse(&scenesv1.ResetSceneResponse{Active: s.active(ctx), DeviceErrors: toDeviceErrors(change)}), nil
 }
 
 func toEntityKind(kind scenes.EntityKind) scenesv1.EntityKind {
@@ -617,17 +572,13 @@ func (s *SceneServiceHandler) SetLayerGroupVisible(ctx context.Context, req *con
 func (s *SceneServiceHandler) setLayerGroupVisible(ctx context.Context, group string, visible bool) (*connect.Response[scenesv1.SetLayerGroupVisibleResponse], error) {
 	logger := SceneLogger.From(ctx, "group", group, "visible", visible)
 
-	t, err := s.scenes.SetLayerGroup(ctx, group, visible)
-	deviceErrs, err := splitDeviceErrors(t, err)
+	change, err := s.scenes.SetLayerGroup(ctx, group, visible)
 	if err != nil {
-		failed := sceneError(err)
-		logger.Log(failureLevel(failed), "could not show / hide layer group", "error", err)
-
-		return nil, failed
+		return nil, failedChange(logger, "could not show / hide layer group", err)
 	}
-	logger.Info("changed layer group visibility", "deviceErrors", len(deviceErrs))
+	logger.Info("changed layer group visibility", "deviceErrors", len(change.DeviceErrors))
 
-	return connect.NewResponse(&scenesv1.SetLayerGroupVisibleResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
+	return connect.NewResponse(&scenesv1.SetLayerGroupVisibleResponse{Active: s.active(ctx), DeviceErrors: toDeviceErrors(change)}), nil
 }
 
 func toLayerGroups(groups []appscenes.ActiveLayerGroup) []*scenesv1.LayerGroup {
@@ -662,15 +613,11 @@ func (s *SceneServiceHandler) PlaceCharacter(ctx context.Context, req *connect.R
 func (s *SceneServiceHandler) placeCharacter(ctx context.Context, character *models.Character, position vectors.Vector2D) (*connect.Response[scenesv1.PlaceCharacterResponse], error) {
 	logger := SceneLogger.From(ctx, "characterId", character.ID, "ownerId", character.OwnerID)
 
-	t, err := s.scenes.PlaceCharacter(ctx, character.ID, character.OwnerID, character.Name, position)
-	deviceErrs, err := splitDeviceErrors(t, err)
+	change, err := s.scenes.PlaceCharacter(ctx, character.ID, character.OwnerID, character.Name, position)
 	if err != nil {
-		failed := sceneError(err)
-		logger.Log(failureLevel(failed), "could not place character", "error", err)
-
-		return nil, failed
+		return nil, failedChange(logger, "could not place character", err)
 	}
-	logger.Info("placed character", "deviceErrors", len(deviceErrs))
+	logger.Info("placed character", "deviceErrors", len(change.DeviceErrors))
 
-	return connect.NewResponse(&scenesv1.PlaceCharacterResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
+	return connect.NewResponse(&scenesv1.PlaceCharacterResponse{Active: s.active(ctx), DeviceErrors: toDeviceErrors(change)}), nil
 }

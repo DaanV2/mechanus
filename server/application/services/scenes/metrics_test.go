@@ -42,7 +42,7 @@ var _ = Describe("Device metrics", func() {
 		}}
 		driver = &flakyDriver{integration: devices.IntegrationSpotify, blocked: map[string]chan struct{}{}}
 		monitor := application.NewDeviceMonitor(staticRoom{room}, 0)
-		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, appscenes.NewComposer(nil, nil, nil),
+		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, nil, monitor.Track(driver)))
 		play(ctx, svc, campaign)
 	})
@@ -61,8 +61,7 @@ var _ = Describe("Device metrics", func() {
 		driver.setErr(errors.New("speaker is gone"))
 		timed, failed := metrics.Count(ctx, duration, music...), metrics.Sum(ctx, failures, music...)
 
-		_, err := svc.Activate(ctx, "tavern", "")
-		Expect(err).To(HaveOccurred())
+		Expect(allErrors(svc.Activate(ctx, "tavern", ""))).To(MatchError(ContainSubstring("speaker is gone")))
 
 		Expect(metrics.Count(ctx, duration, music...)).To(Equal(timed + 1))
 		Expect(metrics.Sum(ctx, failures, music...)).To(Equal(failed + 1))
@@ -76,14 +75,13 @@ var _ = Describe("Device metrics", func() {
 			ID:           "cave",
 			Instructions: scenes.Instructions{Lights: map[string]scenes.LightInstruction{"lights": {}}},
 		}}
-		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, appscenes.NewComposer(nil, nil, nil),
+		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, nil))
 		play(ctx, svc, campaign)
 		hue := attribute.String("device.integration", devices.IntegrationHue)
 		timed, failed := metrics.Count(ctx, duration, hue), metrics.Sum(ctx, failures, hue)
 
-		_, err := svc.Activate(ctx, "cave", "")
-		Expect(err).To(MatchError(appscenes.ErrNoDriver))
+		Expect(allErrors(svc.Activate(ctx, "cave", ""))).To(MatchError(appscenes.ErrNoDriver))
 
 		Expect(metrics.Count(ctx, duration, hue)).To(Equal(timed))
 		Expect(metrics.Sum(ctx, failures, hue)).To(Equal(failed + 1))
@@ -99,7 +97,7 @@ var _ = Describe("Device metrics", func() {
 				Screens: map[string]scenes.ScreenInstruction{"table": {View: scenes.ViewBattleMap, Asset: "cave-map"}},
 			},
 		}}
-		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, appscenes.NewComposer(nil, nil, nil),
+		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, []appscenes.BattleMapDriver{&recordingBattleMaps{err: errors.New("tv is gone")}}, &recordingDriver{integration: devices.IntegrationScreen}))
 		play(ctx, svc, campaign)
 		_, err := svc.Activate(ctx, "cave", "")
@@ -108,7 +106,7 @@ var _ = Describe("Device metrics", func() {
 		update := attribute.String("operation", "update")
 		timed, failed := metrics.Count(ctx, duration, update), metrics.Sum(ctx, failures, update)
 
-		Expect(svc.SetCamera(ctx, "tv", scenes.Camera{Zoom: 1})).To(MatchError(appscenes.ErrDeviceUpdate))
+		Expect(allErrors(svc.SetCamera(ctx, "tv", scenes.Camera{Zoom: 1}))).To(MatchError(ContainSubstring("tv is gone")))
 
 		Expect(metrics.Count(ctx, duration, update)).To(Equal(timed + 1))
 		Expect(metrics.Sum(ctx, failures, update)).To(Equal(failed + 1))

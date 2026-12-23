@@ -11,15 +11,15 @@
 
 ## 2. One result
 
-- [ ] 2.1 Return the transition and the device errors in one result, `error` only when nothing changed; remove `ErrDeviceUpdate`, `tellLive` and `splitDeviceErrors`. `outputs/screen/controller.go` checks `ErrDeviceUpdate` too
-- [ ] 2.2 Let the result say whether the scene changed, also when no device had to be told; verify with a hidden entity that is moved and a switch to a campaign without a scene
-- [ ] 2.3 Share the logging, error mapping and answer of the scene handlers; verify the handler specs and `failed_calls_test.go` still pass
+- [x] 2.1 Return the transition and the device errors in one result, `error` only when nothing changed; remove `ErrDeviceUpdate`, `tellLive` and `splitDeviceErrors`. `outputs/screen/controller.go` checks `ErrDeviceUpdate` too
+- [x] 2.2 Let the result say whether the scene changed, also when no device had to be told; verify with a hidden entity that is moved and a switch to a campaign without a scene
+- [x] 2.3 Share the logging, error mapping and answer of the scene handlers; verify the handler specs and `failed_calls_test.go` still pass
 
 ## 3. One snapshot, one room read
 
-- [ ] 3.1 Return the active scene from one snapshot; verify with a spec that switches scenes while it is read
-- [ ] 3.2 Read layer groups outside the lock through a port of their own, and remove `LayerGrouper` from the battle map driver
-- [ ] 3.3 Check that a screen shows a battle map under the lock of the move or fog change itself, so a move, camera move, fog change, ping and ruler read the room once. Within `SceneService` they do, `ShowsBattleMap` is the second read; verify by counting the reads
+- [x] 3.1 Return the active scene from one snapshot; verify with a spec that switches scenes while it is read
+- [x] 3.2 Read layer groups outside the lock through a port of their own, and remove `LayerGrouper` from the battle map driver
+- [x] 3.3 Check that a screen shows a battle map under the lock of the move or fog change itself, so a move, camera move, fog change, ping and ruler read the room once. Within `SceneService` they do, `ShowsBattleMap` is the second read; verify by counting the reads. The touch settings of a paired device are still read on their own, see `move-screens-out-of-engine`
 
 ## 4. Package leftovers
 

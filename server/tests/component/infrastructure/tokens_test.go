@@ -73,7 +73,7 @@ var _ = Describe("tokens", func() {
 		driver := screen.NewDriver(screenManager, assets.NewStore(os.DirFS(dir)))
 		stateStore, err := scenestore.NewDBStateStore(db)
 		Expect(err).ToNot(HaveOccurred())
-		service = appscenes.NewSceneService(store, stateStore, appscenes.NewComposer(nil, nil, characters),
+		service = appscenes.NewSceneService(store, stateStore, nil, appscenes.NewComposer(nil, nil, characters),
 			appscenes.NewDispatcher(store, nil, driver))
 		characters.OnTokenChange(service.CharacterTokenChanged)
 		_, err = service.SwitchCampaign(ctx, "campaign")
@@ -110,7 +110,8 @@ var _ = Describe("tokens", func() {
 		_, err := service.Activate(ctx, sceneID, "")
 		Expect(err).ToNot(HaveOccurred())
 		for _, id := range ids {
-			Expect(service.MoveEntity(ctx, id, position)).To(Succeed())
+			_, err := service.MoveEntity(ctx, id, position)
+			Expect(err).ToNot(HaveOccurred())
 		}
 		// Leaving and returning draws the whole map again
 		_, err = service.SwitchCampaign(ctx, "elsewhere")
@@ -249,10 +250,11 @@ var _ = Describe("tokens", func() {
 
 		Expect(place()).To(Succeed())
 		Expect(images()).To(Equal(map[string]string{id: "/assets/shared/druid.png"}))
-		Expect(service.MoveControlledEntity(ctx, "alice", id, vectors.Vector2D{X: 3, Y: 3})).To(Succeed())
+		_, err := service.MoveControlledEntity(ctx, "tv", "alice", id, vectors.Vector2D{X: 3, Y: 3})
+		Expect(err).ToNot(HaveOccurred())
 		Expect(place()).To(MatchError(scenes.ErrCharacterPlaced))
 
-		_, err := service.RemoveEntity(ctx, id)
+		_, err = service.RemoveEntity(ctx, id)
 		Expect(err).ToNot(HaveOccurred())
 		Expect(images()).To(BeEmpty())
 		Expect(place()).To(Succeed())
