@@ -10,6 +10,7 @@ import (
 	. "github.com/onsi/gomega"
 
 	"github.com/DaanV2/mechanus/server/application"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -18,7 +19,7 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/screen"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
-	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	campaignsv1 "github.com/DaanV2/mechanus/server/proto/campaigns/v1"
@@ -31,7 +32,7 @@ var _ = Describe("tokens", func() {
 	var (
 		store         *scenestore.ConfigStore
 		dir           string
-		service       *application.SceneService
+		service       *appscenes.SceneService
 		characters    *application.CharacterService
 		screenManager *screens.ScreenManager
 		druid         *models.Character
@@ -72,9 +73,9 @@ var _ = Describe("tokens", func() {
 		driver := screen.NewDriver(screenManager, assets.NewStore(os.DirFS(dir)))
 		stateStore, err := scenestore.NewDBStateStore(db)
 		Expect(err).ToNot(HaveOccurred())
-		service = application.NewSceneService(store, stateStore, store, driver)
-		service.SetCharacters(characters)
-		characters.SetListener(service)
+		service = appscenes.NewSceneService(store, stateStore, appscenes.NewComposer(nil, nil, characters),
+			appscenes.NewDispatcher(store, nil, driver))
+		characters.OnTokenChange(service.CharacterTokenChanged)
 		_, err = service.SwitchCampaign(ctx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 	})

@@ -6,21 +6,25 @@ import (
 
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	"github.com/DaanV2/mechanus/server/application/services/journals"
+	"github.com/DaanV2/mechanus/server/application/services/scenes"
+	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/lifecycle"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/screen"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
-	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
-	"github.com/DaanV2/mechanus/server/infrastructure/servers"
-	"github.com/DaanV2/mechanus/server/infrastructure/storage"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/keyvalue"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
 	"github.com/DaanV2/mechanus/server/infrastructure/telemetry"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/cors"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/http"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/http/servers"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/http/web"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/websocket"
-	"github.com/DaanV2/mechanus/server/infrastructure/webclient"
 )
 
 // BuildServer setup all the necessary components for an api server
@@ -57,7 +61,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	userRepo := repositories.NewUserRepository(db)
 	campaignRepo := repositories.NewCampaignRepository(db)
 	jtiService := authentication.NewJTIService(db)
-	storageProvider := storage.DBStorage[*authentication.KeyData](db)
+	storageProvider := keyvalue.DBStorage[*authentication.KeyData](db)
 
 	// Service and Managers
 	keyManager, keyErr := authentication.NewKeyManager(storageProvider)
@@ -66,10 +70,10 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	}
 	jwtService := authentication.NewJWTService(jtiService, keyManager).WithOptions(authCfg.JWT)
 	keyManager.WithRotation(authCfg.KeyRotation, jwtService.MaxTokenLifetime())
-	userService := application.NewUserService(userRepo)
-	campaignService := application.NewCampaignService(campaignRepo)
+	userService := users.NewService(userRepo)
+	campaignService := campaigns.NewService(campaignRepo)
 	characterService := application.NewCharacterService(repositories.NewCharacterRepository(db))
-	journalService := application.NewJournalService(repositories.NewJournalRepository(db))
+	journalService := journals.NewService(repositories.NewJournalRepository(db), userRepo)
 	inviteService := application.NewInviteService(repositories.NewInviteRepository(db), userService, campaignService, authCfg.InviteDuration)
 	screenManager := screens.NewScreenManager()
 	deviceService := application.NewDeviceService(repositories.NewDeviceRepository(db), jwtService, jtiService, screenManager)
@@ -92,25 +96,22 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		return nil, err
 	}
 	screenDriver := screen.NewDriver(screenManager, assetStore)
-	sceneService, deviceMonitor, err := createSceneService(lfManager, sceneConfigs, sceneStates, deviceService.Room(sceneConfigs),
-		screenDriver,
-	)
+	rooms := deviceService.Room(sceneConfigs)
+	dispatcher, deviceMonitor, onSceneChange, err := createDispatcher(lfManager, rooms, screenDriver)
 	if err != nil {
 		return nil, err
 	}
-	// Token and camera moves reach the screens without re-sending the whole battle map
-	sceneService.AddBattleMapDriver(screenDriver)
+	sceneService := scenes.NewSceneService(sceneConfigs, sceneStates,
+		scenes.NewComposer(journalService, campaignService, characterService), dispatcher)
+	for _, f := range onSceneChange {
+		sceneService.OnSceneChange(f)
+	}
+	screenManager.SetController(screen.NewController(sceneService, rooms))
+	// The devices follow what the scene shows of the campaign
 	campaignService.OnDelete(sceneService.CampaignDeleted)
-	// Rulers count distance as the campaign says
-	sceneService.SetRuler(campaignService)
-	campaignService.OnUpdate(sceneService.CampaignUpdated)
-	screenManager.SetController(screen.NewController(sceneService, deviceService.Room(sceneConfigs)))
-	// Info boards show the journal of the campaign, and follow its changes
-	sceneService.SetJournal(journalService)
-	journalService.SetListener(sceneService)
-	sceneService.SetCharacters(characterService)
-	characterService.SetListener(sceneService)
-	campaignService.SetJournalListener(sceneService)
+	campaignService.OnUpdate(sceneService.Refresh)
+	journalService.OnChange(sceneService.Refresh)
+	characterService.OnTokenChange(sceneService.CharacterTokenChanged)
 
 	// Servers
 	websocketHandler := websocket.NewWebsocketHandler(screenManager, jwtService, deviceService.Room(sceneConfigs), websocketCfg)
@@ -169,12 +170,12 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 }
 
 // installWebClient makes sure the static folder holds the web client built into the binary, see
-// [webclient.Install].
+// [web.Install].
 func installWebClient(ctx context.Context, folder string) gohttp.FileSystem {
-	client, ok := webclient.Embedded()
+	client, ok := web.Embedded()
 	if !ok {
-		return webclient.Install(ctx, folder, nil)
+		return web.Install(ctx, folder, nil)
 	}
 
-	return webclient.Install(ctx, folder, client)
+	return web.Install(ctx, folder, client)
 }

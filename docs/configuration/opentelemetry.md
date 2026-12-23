@@ -133,12 +133,13 @@ Spans worth searching for:
 | Span | What it covers |
 | --- | --- |
 | `scenes.Activate`, `scenes.SetVariant`, `scenes.Reset`, `scenes.Adjust`, `scenes.ApplyAdjustment`, `scenes.ClearAdjustment`, `scenes.Exit` | A change of the active scene, including waiting for another change |
-| `scenes.SwitchCampaign`, `scenes.CampaignDeleted`, `scenes.Restore`, `scenes.RefreshRuler` | Playing another campaign (`campaign.id`), restoring the active scene on startup |
+| `scenes.SwitchCampaign`, `scenes.CampaignDeleted`, `scenes.Restore` | Playing another campaign (`campaign.id`), restoring the active scene on startup |
 | `scenes.MoveEntity`, `scenes.SpawnEntity`, `scenes.PlaceCharacter`, `scenes.RemoveEntity`, `scenes.SetEntityHidden`, `scenes.SetEntityCharacter`, `scenes.SetEntityControllers`, `scenes.SetMovementLock`, `scenes.SetTouchLock`, `scenes.SetLayerGroup`, `scenes.SetCamera`, `scenes.SetFogEnabled`, `scenes.AddFogShape`, `scenes.ResetFog`, `scenes.Ping`, `scenes.Measure` | Play on the battle map |
-| `scenes.ShowHandout`, `scenes.RefreshInfoBoards` | The GM picking a handout, info boards following a change of the journal |
-| `scenes.RefreshCharacterToken` | Battle maps following a change of a character's token |
+| `scenes.ShowHandout` | The GM picking a handout |
+| `scenes.Refresh` | Devices following a change of the journal, the campaign's distance settings or a character's token (`campaign.id`, `scene.id`) |
+| `scenes.Compose` | Building the instructions of a scene, with what is read for it. Failed when the journal, campaign or a character couldn't be read |
 | `authoring.SaveScene`, `authoring.SaveRoom`, `scenes.Preview` | The GM writing a scene (`scene.id`) or room file, and previewing a scene |
-| `scenes.Dispatch` | Instructing the devices of a change |
+| `scenes.Dispatch` | Instructing the devices of a change, including the wait for earlier work of those devices |
 | `devices.Apply` | One instruction to one device: `device.id`, `device.integration`, `scene.id`, `scene.target` |
 | `devices.Update` | A moved token or camera sent to one device: `device.id`, `device.integration` |
 | `screen.InitialSetup`, `screen.MoveEntity`, `screen.SetCamera`, `screen.ChangeFog` | A message of a screen, a trace of its own linked to the connection. A refused action has `screen.action.refused` |

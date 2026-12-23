@@ -8,6 +8,7 @@ import (
 
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
@@ -175,8 +176,8 @@ func (h *InviteServiceHandler) accept(ctx context.Context, inviteID, username, p
 		switch {
 		case errors.Is(err, application.ErrInviteInvalid):
 			return nil, connect.NewError(connect.CodeFailedPrecondition, err)
-		case errors.Is(err, application.ErrUserAlreadyExists):
-			return nil, connect.NewError(connect.CodeAlreadyExists, application.ErrUserAlreadyExists)
+		case errors.Is(err, users.ErrUserAlreadyExists):
+			return nil, connect.NewError(connect.CodeAlreadyExists, users.ErrUserAlreadyExists)
 		case user != nil:
 			// The account exists, only recording who used the invite or joining its campaign failed
 			InviteLogger.From(ctx).Warn("account created, but not everything of the invite was applied", "accountId", user.ID, "error", err)

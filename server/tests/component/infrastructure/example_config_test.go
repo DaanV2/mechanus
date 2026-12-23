@@ -4,7 +4,7 @@ import (
 	"os"
 
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
-	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 )

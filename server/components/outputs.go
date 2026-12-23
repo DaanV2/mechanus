@@ -2,42 +2,36 @@ package components
 
 import (
 	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/scenes"
+	enginescenes "github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/events"
 	"github.com/DaanV2/mechanus/server/infrastructure/lifecycle"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/mqtt"
+	"github.com/DaanV2/mechanus/server/infrastructure/outputs/screen"
 )
 
-// createSceneService wires the output drivers of the configured integrations into a scene service.
-// New integrations are added here. The caller still has to add the service to the lifecycle manager.
-func createSceneService(
+// createDispatcher wires the output drivers of the configured integrations into a dispatcher. New integrations are
+// added here. Returned with it are the functions of drivers that want to know about scene changes.
+func createDispatcher(
 	lfManager *lifecycle.Manager,
-	configs application.SceneConfigStore,
-	states application.SceneStateStore,
-	rooms application.RoomConfigStore,
-	builtin ...application.OutputDriver,
-) (*application.SceneService, *application.DeviceMonitor, error) {
+	rooms scenes.RoomConfigStore,
+	screens *screen.Driver,
+) (*scenes.Dispatcher, *application.DeviceMonitor, []events.Hookfn[*enginescenes.Transition], error) {
 	monitor := application.NewDeviceMonitor(rooms, outputs.GetConfig().ApplyTimeout)
+	drivers := []scenes.OutputDriver{monitor.Track(screens)}
+	var onSceneChange []events.Hookfn[*enginescenes.Transition]
 
-	drivers := make([]application.OutputDriver, 0, len(builtin)+1)
-	for _, d := range builtin {
-		drivers = append(drivers, monitor.Track(d))
-	}
-
-	var listeners []application.SceneListener
 	if cfg := mqtt.GetConfig(); cfg.Enabled() {
 		driver, err := mqtt.NewDriver(&cfg)
 		if err != nil {
-			return nil, nil, err
+			return nil, nil, nil, err
 		}
 		lfManager.Add(driver)
 		drivers = append(drivers, monitor.Track(driver))
-		listeners = append(listeners, driver)
+		onSceneChange = append(onSceneChange, driver.SceneChanged)
 	}
 
-	service := application.NewSceneService(configs, states, rooms, drivers...)
-	for _, l := range listeners {
-		service.AddListener(l)
-	}
-
-	return service, monitor, nil
+	// Token and camera moves reach the screens without re-sending the whole battle map
+	return scenes.NewDispatcher(rooms, []scenes.BattleMapDriver{screens}, drivers...), monitor, onSceneChange, nil
 }

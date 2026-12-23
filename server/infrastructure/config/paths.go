@@ -3,7 +3,7 @@ package config
 import (
 	"path/filepath"
 
-	"github.com/DaanV2/mechanus/server/pkg/paths"
+	"github.com/DaanV2/mechanus/server/infrastructure/config/paths"
 )
 
 func ConfigPaths() []string {

@@ -4,7 +4,15 @@ How the server implements [scenes and outputs](./scenes.md): the service that ow
 
 ## SceneService
 
-`application.SceneService` owns the active scene and talks to the stores through ports:
+Three types in `server/application/services/scenes` share the work:
+
+| Type           | Does |
+| -------------- | --- |
+| `SceneService` | Keeps the session: the campaign being played, the active scene and its state, and what the devices were last told |
+| `Composer`     | Builds the instructions of a scene from the journal, distance settings and characters |
+| `Dispatcher`   | Brings instructions and live battle map changes to the devices of the room, through their drivers |
+
+They reach the rest of the server through ports:
 
 | Port               | Backed by    | Used for                                          |
 | ------------------ | ------------ | ------------------------------------------------- |
@@ -12,7 +20,8 @@ How the server implements [scenes and outputs](./scenes.md): the service that ow
 | `RoomConfigStore`  | file storage, plus the bindings of paired devices (`DeviceService.Room`) | `CurrentRoom()` — devices and target bindings     |
 | `SceneStateStore`  | database     | `LoadSceneState` / `SaveSceneState` per campaign and scene, and the `SessionStore`: current campaign and `LoadSession` / `SaveSession` |
 | `OutputDriver`     | integrations | `Apply(scene, target, device, instruction)`, one per integration |
-| `SceneListener`    | integrations | `SceneChanged(transition)`, told about scene and variant switches (optional) |
+| `BattleMapDriver`  | integrations | Live battle map changes: moved tokens, camera, fog, pings and rulers (optional) |
+| `journals.Reader`, `RulerReader`, `CharacterLookReader` | journal, campaign and character services | What info boards show, how distance is measured, the tokens of characters. Read by the `Composer` |
 
 | Method                         | Effect                                                                  |
 | ------------------------------ | ----------------------------------------------------------------------- |
@@ -37,9 +46,25 @@ How the server implements [scenes and outputs](./scenes.md): the service that ow
 | `ActiveEntities()`             | Entities present in the active scene, hidden ones included, with their state position. |
 | `Reset(sceneID)`               | Replace a scene's state with a fresh one from its config and save it. The active scene is reset in place and every device re-instructed, like a fresh activation; another scene picks it up on its next activation. |
 
-Token and camera moves skip the full transition: an optional `BattleMapDriver` per integration (`SceneService.AddBattleMapDriver`, the screen driver for `screen`) applies them to a device in place, so dragging a token doesn't reload the map. Errors from devices that could not be told wrap `ErrDeviceUpdate`; the change happened regardless.
+The `Composer` builds the instructions of a scene: `Scene.Instructions()`, filled in with the journal, ruler and character tokens as they are at that moment. It keeps no copies, reads only what a screen shows, and leaves out what can't be read. When such data changes, a hook of the service that owns it (see [server.md](./server.md#how-services-work-together)) runs `Refresh`, which composes again and sends what differs.
 
-Each change computes a transition and dispatches `Changes`: for every changed instruction, find the devices bound to its target with the matching kind and hand each to the driver registered for `device.Integration`. Devices are instructed concurrently, each device getting its instructions in order, so a slow or unreachable device does not hold up the others. Device errors (including `ErrNoDriver`) are joined and returned; the scene is active regardless.
+What differs is found by comparing with `sent`: what the devices were last told. Live changes (tokens, cameras, fog) are copied into it, so the next change doesn't send the map again.
+
+Token and camera moves skip the full transition: an optional `BattleMapDriver` per integration (given to `NewDispatcher`, the screen driver for `screen`) applies them to a device in place, so dragging a token doesn't reload the map. Errors from devices that could not be told wrap `ErrDeviceUpdate`; the change happened regardless.
+
+Each change computes a transition and dispatches `Changes`: for every changed instruction, find the devices bound to its target with the matching kind and hand each to the driver registered for `device.Integration`. Device errors (including `ErrNoDriver`) are joined and returned; the scene is active regardless.
+
+### Order and waiting
+
+Every device has a queue in the `Dispatcher`, shared by instructions and live changes. A device gets its work one by one, in the order the changes were made, and a slow or unreachable device only holds up itself.
+
+1. While holding its lock, `SceneService` changes the scene, composes the instructions, updates `sent` and adds the work to the queues. This gives the order.
+2. It releases the lock, and waits for the devices of this change only, to return their errors. Other changes go on meanwhile.
+3. When the scene or variant changed, the `OnSceneChange` hooks are called, in the order of the changes. If an earlier change still waits for its devices, its caller calls the hooks of the later one as well. A hook must not change the scene.
+
+Queued work doesn't stop when the request is cancelled: `sent` already counts it as done. The time limit per instruction still applies. On shutdown the scene is saved first, and then `BeforeShutdown` waits for the queues to empty, until its deadline.
+
+In code: a method that changes the scene goes through `update`, `tell` or `tellLive` (`pending.go`), which take the lock, release it, and then wait. Nothing called while holding the lock may wait for a device.
 
 ## Driver framework
 
@@ -47,13 +72,13 @@ Everything an integration needs is the same for screens, lights, music and custo
 
 | Need                        | How                                                                                                                                                  | Code                                        |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| Deliver an instruction      | `OutputDriver.Apply`: type-switch on the instruction, must be safe for concurrent use and return when `ctx` is done                                   | `application.OutputDriver`                  |
+| Deliver an instruction      | `OutputDriver.Apply`: type-switch on the instruction, must be safe for concurrent use and return when `ctx` is done                                   | `services/scenes.OutputDriver`              |
 | Per-device settings         | `Device.Config` from the room file (light ID, entity ID, topic, speaker, ...)                                                                        | `devices.Device`                            |
 | Global settings and secrets | A Viper config set `integrations.<integration>` next to the driver, an empty address / credential disables the integration                          | `infrastructure/outputs/<integration>`      |
 | A shared connection         | Optional `lifecycle` hooks on the driver: connect in `AfterInitialize` without waiting for it, close in `AfterShutDown`                              | `infrastructure/lifecycle`                  |
 | Health per device           | `DeviceMonitor.Track` records the outcome of every instruction. A driver that knows better implements `DeviceChecker`, whose answer is authoritative | `application.DeviceMonitor`, `devices.Status` |
 | A time limit                | `DeviceMonitor.Track` gives every instruction at most `integrations.apply-timeout`                                                                   | `application.DeviceMonitor`                 |
-| Reacting to scene changes   | Optional `SceneListener`, added with `SceneService.AddListener`                                                                                      | `application.SceneListener`                 |
+| Reacting to scene changes   | A function registered with `SceneService.OnSceneChange`, returned by `createDispatcher`                                                              | `components/outputs.go`                     |
 
 `DeviceMonitor.Statuses` returns `unknown`, `online` or `offline` with a reason for every device in the room. A device whose integration is not configured is `offline` with `ErrNoDriver`. Status is runtime information and is not stored. Each status also carries the device's name, kind and the targets it is bound to. The screen driver checks a screen device by its connection: `online` while the device itself has its screen open (a user looking at the same screen doesn't count), otherwise `offline` with `screen.ErrNotConnected`. The GM reads the statuses through `SceneService.ListDeviceStatuses` (`scenes/v1`), shown in the GM view's Devices table, refreshed after every scene change and every 10 seconds.
 
@@ -69,7 +94,7 @@ Not covered by the framework: the Spotify OAuth flow on a LAN-only server is sti
 
 ## Storage layout
 
-`infrastructure/scenestore` reads configuration with `infrastructure/configfile` and keeps state with the generic `infrastructure/storage` providers:
+`infrastructure/persistence/stores/scenestore` reads configuration with `infrastructure/config/configfile` and keeps state with the generic `infrastructure/persistence/stores/keyvalue` providers:
 
 | Data          | Provider                                     | Location                                  |
 | ------------- | -------------------------------------------- | ----------------------------------------- |
@@ -85,7 +110,7 @@ Config files are YAML or JSON (by extension) with a `version` field; older versi
 
 ### Content packs
 
-A [content pack](../configuration/content-packs.md) is a folder `packs/<pack id>/` with its own `scenes/`, `shared/` and `tokens/`. Its scenes have the ID `<pack id>:<scene id>` (`scenes.JoinID` / `SplitID`), which their saved state is keyed by (within a campaign, like any scene) and what the API and drivers see. It is never used as a file name: `ConfigStore` and `infrastructure/assets` split it and map it to the pack's folder. A pack is third party content, so links inside it are not followed, its scenes have no campaign, and its references can't leave the folder they start in. `shared:/` in a pack's files means the pack's shared folder, falling back to the GM's.
+A [content pack](../configuration/content-packs.md) is a folder `packs/<pack id>/` with its own `scenes/`, `shared/` and `tokens/`. Its scenes have the ID `<pack id>:<scene id>` (`resources.JoinID` / `SplitID`), which their saved state is keyed by (within a campaign, like any scene) and what the API and drivers see. It is never used as a file name: `ConfigStore` and `infrastructure/assets` split it and map it to the pack's folder. A pack is third party content, so links inside it are not followed, its scenes have no campaign, and its references can't leave the folder they start in. `shared:/` in a pack's files means the pack's shared folder, falling back to the GM's.
 
 ## Code map
 
@@ -93,6 +118,7 @@ A [content pack](../configuration/content-packs.md) is a folder `packs/<pack id>
 server/
 ├── engine/
 │   ├── devices/            Device, Kind, Room (target → device bindings), integration identifiers   [config]
+│   ├── resources/          Content pack IDs, references to shared assets                                 [config]
 │   ├── scenes/
 │   │   ├── config.go       Config, Entity, Variant                                                    [config]
 │   │   ├── battlemap.go    BattleMap: grid + ordered image / entity layers, parsing, validation       [config]
@@ -104,9 +130,21 @@ server/
 │   │   └── transition.go   Ref, Transition, NewTransition
 │   └── screens/            Screen WebSocket fan-out — the transport for the "screen" integration; play.go: SceneController port for token / camera moves
 ├── application/
-│   ├── scene_service.go    SceneService + ports: SceneConfigStore, RoomConfigStore, SceneStateStore, OutputDriver, SceneListener, JournalReader
-│   ├── scene_session.go    Campaign switching and restoring the active scene on startup + port: SessionStore
-│   ├── scene_preview.go    What the targets of a scene would be instructed with, without instructing them
+│   ├── services/scenes/
+│   │   ├── service.go      SceneService: activating and changing the scene
+│   │   ├── interfaces.go   Ports: SceneConfigStore, RoomConfigStore, SceneStateStore, SessionStore, OutputDriver, BattleMapDriver, LayerGrouper
+│   │   ├── dispatcher.go   Dispatcher: sending to the devices of the room through their drivers
+│   │   ├── delivery.go     The queue per device, and waiting for what was queued
+│   │   ├── pending.go      Changing the scene under the lock, waiting for the devices without it
+│   │   ├── scene_events.go Calling the OnSceneChange hooks in order
+│   │   ├── session.go      Campaign switching and restoring the active scene on startup
+│   │   ├── composer.go     Composer: the instructions of a scene with the journal, ruler and tokens + ports: RulerReader, CharacterLookReader
+│   │   ├── refresh.go      Refresh, and keeping track of what the devices were told
+│   │   ├── infoboard.go    Handouts on the info boards
+│   │   ├── tokens.go       Following the tokens of characters
+│   │   ├── table.go        Pings and rulers
+│   │   ├── fog.go          Fog of war
+│   │   └── preview.go      What the targets of a scene would be instructed with, without instructing them
 │   ├── authoring_service.go  Editing the scene and room files + port: ConfigAuthor
 │   └── device_monitor.go   DeviceMonitor (status per device, instruction timeout) + port: DeviceChecker
 └── infrastructure/
@@ -114,8 +152,8 @@ server/
     ├── outputs/            Settings shared by all integrations
     ├── outputs/screen/     Screen driver: ScreenInstruction → ScreenState on the device's screen, live token / camera moves; Controller for screen play actions
     ├── outputs/mqtt/       MQTT driver: CustomInstruction → retained envelope on the device's topic
-    ├── scenestore/         ConfigStore (file storage, written only by the editor), StateStore (database)
-    └── storage/            Generic file / database storage providers
+    ├── persistence/stores/scenestore/  ConfigStore (file storage, written only by the editor), StateStore (database)
+    └── persistence/stores/keyvalue/    Generic key-value storage in the database
 ```
 
 ## Extending
@@ -124,10 +162,10 @@ server/
 
 **Adding an integration driver**
 
-1. Implement `application.OutputDriver` in `server/infrastructure/outputs/<integration>/` (type-switch on the `scenes.Instruction`; ignore kinds you do not handle). See [Driver framework](#driver-framework) for the optional parts, `infrastructure/outputs/mqtt` is the example.
+1. Implement `OutputDriver` (`application/services/scenes`) in `server/infrastructure/outputs/<integration>/` (type-switch on the `scenes.Instruction`; ignore kinds you do not handle). See [Driver framework](#driver-framework) for the optional parts, `infrastructure/outputs/mqtt` is the example.
 2. Read device specific settings from `Device.Config` (light ID, entity ID, MQTT topic, ...). Global settings (credentials, bridge / broker address) go in a Viper config set named `integrations.<integration>`, registered in `cmd/server.go`.
 3. Add an identifier constant in `engine/devices/kind.go` if it is new.
-4. Register the driver in `createSceneService` in `components/outputs.go`, wrapped by `DeviceMonitor.Track`.
+4. Register the driver in `createDispatcher` in `components/outputs.go`, wrapped by `DeviceMonitor.Track`.
 5. Document the settings in `docs/configuration/integrations.md` and run `just server documentation`.
 
 **Adding a view kind**: add a `ViewKind` constant in `engine/scenes/instructions.go`, then teach the screen driver and the client renderer about it. Prefer `ViewCustom` + `Component` for one-off views.

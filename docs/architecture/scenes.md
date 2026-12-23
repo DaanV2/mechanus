@@ -22,7 +22,7 @@ Everything in this model is either **configuration** or **state**, and the two a
 | Types      | `scenes.Config`, `scenes.Variant`, `scenes.Entity`, `scenes.BattleMap`, `devices.Room`, `devices.Device` | `scenes.State`, `scenes.EntityState`                                                          |
 | Stored in  | **File storage** (app config folder)                                                 | **Database** (key-value table)                                                                |
 | Written by | The GM, outside of play, by hand or with the editor in the app                       | The server, when a scene is loaded and when it is exited                                      |
-| Adapter    | `infrastructure/scenestore.ConfigStore`                                              | `infrastructure/scenestore.StateStore`                                                        |
+| Adapter    | `infrastructure/persistence/stores/scenestore.ConfigStore`                                              | `infrastructure/persistence/stores/scenestore.StateStore`                                                        |
 
 A **loaded scene** (`scenes.Scene`) is a `Config` plus its `State`. It computes the effective instructions and entities from both and never modifies the `Config`.
 
@@ -102,7 +102,7 @@ State is saved when a scene is loaded and exited, not on every change: a server 
 | **Token**        | both   | How an entity looks on a battle map: looks with art and size. See [Tokens](#tokens). | `engine/scenes.Token` |
 | **Scene**        | both   | A loaded scene: config + state. Computes effective instructions and present entities.                                                             | `engine/scenes.Scene`             |
 | **Transition**   | —      | What changes for the devices between two sets of instructions: full instructions, changes to send, released targets.                              | `engine/scenes.Transition`        |
-| **Driver**       | —      | Infrastructure adapter that delivers an instruction to one device of its integration.                                                             | `application.OutputDriver` (port) |
+| **Driver**       | —      | Infrastructure adapter that delivers an instruction to one device of its integration.                                                             | `services/scenes.OutputDriver` (port) |
 
 ### Why targets instead of devices
 
@@ -186,7 +186,7 @@ A `ScreenInstruction` selects a view; the client renders it. Screens are browser
 
 A map is its own file in the scene's folder, named by the instruction's `Asset` (`maps/cave.map.json`) and described in [battle-maps.md](../configuration/battle-maps.md). Any other `Asset` is shown as one image under a default grid. Entity layers place the scene's entities by ID: `Scene.Instructions()` fills `ScreenInstruction.Entities` with the visible entities of a battle map view, and the screen driver only sends placements of those, so hidden entities never reach a screen. This makes revealing an entity an ordinary transition that re-instructs only the battle map screens. `Entities` is derived and never stored.
 
-**Info boards** show the [journal](../journal.md) of the [campaign being played](#campaigns-and-sessions): the titles of the entries that are not hidden, and one handout (title, text, image), never notes. The handout is the entry the instruction names with `Handout`, or the one the GM picked during play (`State.Handout`, dropped on a variant switch). `SceneService` reads the journal through the `JournalReader` port and fills `ScreenInstruction.InfoBoard`, derived and never stored like a battle map's `Entities`. `JournalService` tells it about changed entries, and `CampaignService` about a deleted campaign (`JournalListener`), which re-instructs only the info boards. When the journal can't be read the boards are emptied, as what they showed may have been hidden since. Nothing scrolls: text that doesn't fit the screen is cut off.
+**Info boards** show the [journal](../journal.md) of the [campaign being played](#campaigns-and-sessions): the titles of the entries that are not hidden, and one handout (title, text, image), never notes. The handout is the entry the instruction names with `Handout`, or the one the GM picked during play (`State.Handout`, dropped on a variant switch). The `Composer` reads the journal through the `journals.Reader` port and fills `ScreenInstruction.InfoBoard`, derived and never stored like a battle map's `Entities`. A change of the journal (`journals.Service.OnChange`) runs `SceneService.Refresh`, which re-instructs only the info boards. Deleting the campaign empties them. When the journal can't be read the boards are emptied, as what they showed may have been hidden since. Nothing scrolls: text that doesn't fit the screen is cut off.
 
 #### Overlays
 

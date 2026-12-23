@@ -17,6 +17,10 @@
 - [x] 3.1 Let the authenticator add the user once, as `userId` / `userName`, without handlers repeating it; verify with a component test on a failed call
 - [x] 3.2 Go through the handlers that log and return a failed call: drop the lines the interceptor's line already covers, and give the rest the level of their code; verify with a component test per handler changed
 
+## 4. Span attribute keys
+
+- [ ] 4.1 Move the span attribute keys that `application` and `services/scenes` both define to one shared package, and remove the TODO in `services/scenes/tracing.go`; verify the tracing and metrics tests pass and the names stay the same
+
 ## Workflow follow-up
 
 - Record anything deferred in an open change, then archive this one and update the milestone list in docs/openspec/README.md.

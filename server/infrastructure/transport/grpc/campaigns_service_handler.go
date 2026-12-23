@@ -7,7 +7,8 @@ import (
 	"strings"
 
 	"connectrpc.com/connect"
-	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/engine/screens/state"
@@ -34,15 +35,15 @@ const (
 
 // CampaignServiceHandler implements the campaigns gRPC service.
 type CampaignServiceHandler struct {
-	campaigns *application.CampaignService
-	users     *application.UserService
+	campaigns *campaigns.Service
+	users     *users.Service
 }
 
 // NewCampaignServiceHandler creates a new CampaignServiceHandler.
-func NewCampaignServiceHandler(campaigns *application.CampaignService, users *application.UserService) *CampaignServiceHandler {
+func NewCampaignServiceHandler(camps *campaigns.Service, userService *users.Service) *CampaignServiceHandler {
 	return &CampaignServiceHandler{
-		campaigns: campaigns,
-		users:     users,
+		campaigns: camps,
+		users:     userService,
 	}
 }
 
@@ -112,20 +113,20 @@ func (c *CampaignServiceHandler) List(ctx context.Context, _ *connect.Request[ca
 // list returns the campaigns the caller can see, the caller has done the checks.
 func (c *CampaignServiceHandler) list(ctx context.Context, jwt authentication.JWTContext) (*connect.Response[campaignsv1.ListCampaignsResponse], error) {
 	var (
-		campaigns []*models.Campaign
-		err       error
+		camps []*models.Campaign
+		err   error
 	)
 	if jwt.IsAuthenicatedWithRole(roles.GM) {
-		campaigns, err = c.campaigns.List(ctx)
+		camps, err = c.campaigns.List(ctx)
 	} else {
-		campaigns, err = c.campaigns.ListForUser(ctx, jwt.Claims.User.ID)
+		camps, err = c.campaigns.ListForUser(ctx, jwt.Claims.User.ID)
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 
-	result := make([]*campaignsv1.Campaign, 0, len(campaigns))
-	for _, campaign := range campaigns {
+	result := make([]*campaignsv1.Campaign, 0, len(camps))
+	for _, campaign := range camps {
 		result = append(result, toCampaign(jwt, campaign))
 	}
 
@@ -145,9 +146,9 @@ func toMember(user *models.User) *campaignsv1.CampaignMember {
 	}
 }
 
-func toMembers(users []*models.User) []*campaignsv1.CampaignMember {
-	members := make([]*campaignsv1.CampaignMember, 0, len(users))
-	for _, user := range users {
+func toMembers(list []*models.User) []*campaignsv1.CampaignMember {
+	members := make([]*campaignsv1.CampaignMember, 0, len(list))
+	for _, user := range list {
 		members = append(members, toMember(user))
 	}
 

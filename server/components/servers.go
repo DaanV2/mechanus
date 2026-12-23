@@ -8,17 +8,18 @@ import (
 	"connectrpc.com/grpchealth"
 	"connectrpc.com/grpcreflect"
 	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/health"
 	"github.com/DaanV2/mechanus/server/infrastructure/lifecycle"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
-	"github.com/DaanV2/mechanus/server/infrastructure/servers"
 	"github.com/DaanV2/mechanus/server/infrastructure/telemetry"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/cors"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/http"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/http/routers"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/http/servers"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/mdns"
-	"github.com/DaanV2/mechanus/server/infrastructure/transport/routers"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/websocket"
 	"github.com/DaanV2/mechanus/server/mechanus"
 	"github.com/DaanV2/mechanus/server/proto/assets/v1/assetsv1connect"
@@ -32,7 +33,7 @@ import (
 // ServerComponents holds the main server and its core components.
 type ServerComponents struct {
 	Server     *servers.Server
-	Users      *application.UserService
+	Users      *users.Service
 	Devices    *application.DeviceMonitor
 	DB         *persistence.DB
 	Components *lifecycle.Manager

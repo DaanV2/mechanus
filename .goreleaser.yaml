@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://goreleaser.com/static/schema.json
 # Release binaries for Linux, Windows and macOS (amd64 + arm64).
-# The compiled web client is embedded in the binary (server/infrastructure/webclient); on start the
+# The compiled web client is embedded in the binary (server/infrastructure/transport/http/web); on start the
 # server writes it to `web/` and serves it, see docs/getting-started/binaries.md.
 #
 # Local / PR check:  goreleaser release --snapshot --clean   (output in dist/)

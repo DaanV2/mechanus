@@ -1,0 +1,39 @@
+package scenes
+
+import (
+	"context"
+
+	"github.com/DaanV2/mechanus/server/engine/scenes"
+)
+
+// Preview returns what every target would be instructed with when the scene was played for the first time with the
+// variant (empty for the default). The configuration doesn't have to be saved. Nothing is instructed, and no state is
+// read or written: the active scene is not touched. It shows the journal, distances and characters of the campaign
+// being played.
+func (s *SceneService) Preview(ctx context.Context, cfg *scenes.Config, variantID string) (scenes.Ref, scenes.Instructions, error) {
+	ctx, span := startSpan(ctx, "scenes.Preview", attrSceneID.String(cfg.ID), attrVariantID.String(variantID))
+	defer span.End()
+
+	var none scenes.Instructions
+	if err := cfg.Validate(); err != nil {
+		return scenes.Ref{}, none, err
+	}
+	// The configuration may come from the editor, which has no shared tokens with it
+	s.configs.ResolveSharedTokens(ctx, cfg)
+	scene, err := scenes.Load(cfg, nil)
+	if err != nil {
+		return scenes.Ref{}, none, err
+	}
+	if variantID != "" {
+		if err := scene.SetVariant(variantID); err != nil {
+			return scenes.Ref{}, none, err
+		}
+	}
+
+	ins, err := s.composer.Compose(ctx, s.CurrentCampaign(), scene)
+	if err != nil {
+		return scenes.Ref{}, none, err
+	}
+
+	return scene.Ref(), ins, nil
+}

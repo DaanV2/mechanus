@@ -10,12 +10,13 @@ import (
 
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/application"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/screen"
-	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	scenesv1 "github.com/DaanV2/mechanus/server/proto/scenes/v1"
@@ -29,7 +30,7 @@ import (
 var _ = Describe("AuthoringServiceHandler", func() {
 	var (
 		handler       *grpc.AuthoringServiceHandler
-		sceneService  *application.SceneService
+		sceneService  *appscenes.SceneService
 		screenManager *screens.ScreenManager
 		configStore   *scenestore.ConfigStore
 		configDir     string
@@ -75,7 +76,8 @@ var _ = Describe("AuthoringServiceHandler", func() {
 		assetStore := assets.NewStore(fstest.MapFS{"scenes/cave/maps/cave.png": {Data: []byte("png")}})
 		screenManager = screens.NewScreenManager()
 		driver := screen.NewDriver(screenManager, assetStore)
-		sceneService = application.NewSceneService(configStore, stateStore, configStore, driver)
+		sceneService = appscenes.NewSceneService(configStore, stateStore, appscenes.NewComposer(nil, nil, nil),
+			appscenes.NewDispatcher(configStore, nil, driver))
 		handler = grpc.NewAuthoringServiceHandler(application.NewAuthoringService(configStore), sceneService, driver)
 		gm = withUser(util_test.CreateGM())
 	})

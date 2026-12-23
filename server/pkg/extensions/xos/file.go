@@ -5,7 +5,6 @@ import (
 	"os"
 	"reflect"
 
-	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xio"
 	"github.com/charmbracelet/log"
 )
@@ -33,7 +32,7 @@ func CloseOrReport(c io.Closer, logger *log.Logger) {
 	}
 
 	if logger == nil {
-		logger = logging.Default()
+		logger = log.Default()
 	}
 
 	if named, ok := c.(interface{ Name() string }); ok {

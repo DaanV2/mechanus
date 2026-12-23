@@ -3,7 +3,9 @@ package application
 import (
 	"context"
 
+	scenes0 "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/events"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
@@ -11,20 +13,16 @@ import (
 
 // CharacterService manages the characters of the campaigns.
 type CharacterService struct {
-	repo     *repositories.CharacterRepository
-	listener CharacterListener
+	repo          *repositories.CharacterRepository
+	onTokenChange events.Hooks[string] // Called with the character ID
 }
 
-var _ CharacterLookReader = &CharacterService{}
+var _ scenes0.CharacterLookReader = &CharacterService{}
 
-// CharacterListener is told when the token of a character changed.
-type CharacterListener interface {
-	CharacterTokenChanged(ctx context.Context, characterID string)
-}
-
-// SetListener registers who is told about changed tokens, to call before the service is used.
-func (s *CharacterService) SetListener(listener CharacterListener) {
-	s.listener = listener
+// OnTokenChange registers a function called with the character ID after the token of a character changed, or the
+// character was deleted. Register while wiring the application, before it serves requests.
+func (s *CharacterService) OnTokenChange(f events.Hookfn[string]) events.Subscription {
+	return s.onTokenChange.Register(f)
 }
 
 // CharacterLooks implements [CharacterLookReader].
@@ -45,10 +43,10 @@ func (s *CharacterService) SetLooks(ctx context.Context, id string, looks []scen
 	return s.changed(ctx, id, s.repo.SetLooks(ctx, id, looks))
 }
 
-// changed tells the listener when a change of a token succeeded, and returns its error.
+// changed calls the [CharacterService.OnTokenChange] hooks when a change of a token succeeded, and returns its error.
 func (s *CharacterService) changed(ctx context.Context, id string, err error) error {
-	if err == nil && s.listener != nil {
-		s.listener.CharacterTokenChanged(ctx, id)
+	if err == nil {
+		s.onTokenChange.Call(ctx, id)
 	}
 
 	return err

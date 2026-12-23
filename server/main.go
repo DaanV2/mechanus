@@ -6,7 +6,6 @@ import (
 	"github.com/DaanV2/mechanus/server/cmd"
 	"github.com/DaanV2/mechanus/server/infrastructure/config"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
-	"github.com/DaanV2/mechanus/server/infrastructure/storage"
 	"github.com/charmbracelet/log"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
@@ -15,7 +14,7 @@ import (
 func main() {
 	config.SetupViper()
 	logging.SetupLogger()
-	storage.SetupFolders()
+	config.SetupFolders()
 	config.SetupConfig()
 
 	cobra.OnFinalize(func() {

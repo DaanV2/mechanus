@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/DaanV2/mechanus/server/infrastructure/config"
-	"github.com/DaanV2/mechanus/server/pkg/paths"
+	"github.com/DaanV2/mechanus/server/infrastructure/config/paths"
 	"gorm.io/gorm/logger"
 )
 

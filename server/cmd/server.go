@@ -6,16 +6,16 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/DaanV2/mechanus/server/application/checks"
+	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/components"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/mqtt"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
-	"github.com/DaanV2/mechanus/server/infrastructure/servers"
 	"github.com/DaanV2/mechanus/server/infrastructure/telemetry"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/cors"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/http/servers"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/websocket"
 	"github.com/charmbracelet/log"
 	"github.com/spf13/cobra"
@@ -49,7 +49,7 @@ func init() {
 	// flags := serverCmd.Flags()
 	servers.ServerConfigSet.AddToSet(serverCmd.Flags())
 	persistence.DatabaseConfigSet.AddToSet(serverCmd.Flags())
-	checks.InitializeConfig.AddToSet(serverCmd.Flags())
+	application.InitializeConfig.AddToSet(serverCmd.Flags())
 	telemetry.OtelConfigSet.AddToSet(serverCmd.Flags())
 	cors.CorsConfig.AddToSet(serverCmd.Flags())
 	websocket.WebsocketConfigSet.AddToSet(serverCmd.Flags())
@@ -75,7 +75,7 @@ func ServerWorkload(cmd *cobra.Command, args []string) error {
 		log.Fatal("errors while performing initialization calls", "error", err)
 	}
 
-	checks.InitializeServer(startCtx, cmpts)
+	application.InitializeServer(startCtx, cmpts.Users)
 	spanStart.End()
 	server := cmpts.Server
 

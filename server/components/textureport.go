@@ -6,8 +6,8 @@ import (
 
 	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
+	"github.com/DaanV2/mechanus/server/infrastructure/config/paths"
 	"github.com/DaanV2/mechanus/server/infrastructure/vttrpg/dungeondraft"
-	"github.com/DaanV2/mechanus/server/pkg/paths"
 )
 
 // BuildTexturePortService wires the port of textures into the shared assets of the app config folder.

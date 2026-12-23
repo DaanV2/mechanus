@@ -8,6 +8,7 @@ import (
 	"sync"
 	"time"
 
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
@@ -31,27 +32,27 @@ type applyResult struct {
 // DeviceMonitor tracks the health / connection status of every device in the room. Drivers are
 // registered through [DeviceMonitor.Track], which also limits how long a single instruction can take.
 type DeviceMonitor struct {
-	rooms   RoomConfigStore
+	rooms   appscenes.RoomConfigStore
 	timeout time.Duration
 
 	lock    sync.Mutex
-	drivers map[string]OutputDriver
+	drivers map[string]appscenes.OutputDriver
 	results map[string]applyResult
 }
 
 // NewDeviceMonitor creates a monitor for the devices in the room. Every instruction gets at most
 // timeout to complete, 0 means no limit.
-func NewDeviceMonitor(rooms RoomConfigStore, timeout time.Duration) *DeviceMonitor {
+func NewDeviceMonitor(rooms appscenes.RoomConfigStore, timeout time.Duration) *DeviceMonitor {
 	return &DeviceMonitor{
 		rooms:   rooms,
 		timeout: timeout,
-		drivers: map[string]OutputDriver{},
+		drivers: map[string]appscenes.OutputDriver{},
 		results: map[string]applyResult{},
 	}
 }
 
 // Track registers a driver and returns it wrapped, pass the result to [NewSceneService].
-func (m *DeviceMonitor) Track(driver OutputDriver) OutputDriver {
+func (m *DeviceMonitor) Track(driver appscenes.OutputDriver) appscenes.OutputDriver {
 	m.lock.Lock()
 	defer m.lock.Unlock()
 
@@ -113,7 +114,7 @@ func (m *DeviceMonitor) status(ctx context.Context, device *devices.Device) devi
 
 	if !hasDriver {
 		status.State = devices.StateOffline
-		status.Error = ErrNoDriver.Error()
+		status.Error = appscenes.ErrNoDriver.Error()
 
 		return status
 	}
@@ -153,7 +154,7 @@ func (m *DeviceMonitor) withTimeout(ctx context.Context) (context.Context, conte
 
 // trackedDriver limits how long an instruction can take and records its outcome.
 type trackedDriver struct {
-	OutputDriver
+	appscenes.OutputDriver
 
 	monitor *DeviceMonitor
 }

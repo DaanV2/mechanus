@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
-	"github.com/DaanV2/mechanus/server/pkg/extensions/xgorm"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/xgorm"
 )
 
 // ApplyMigrations applies database migrations

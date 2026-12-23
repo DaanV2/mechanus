@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/DaanV2/mechanus/server/application"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	. "github.com/onsi/ginkgo/v2"
@@ -60,14 +61,6 @@ func (d *flakyDriver) setErr(err error) {
 	d.err = err
 }
 
-type recordingListener struct {
-	transitions []*scenes.Transition
-}
-
-func (l *recordingListener) SceneChanged(_ context.Context, t *scenes.Transition) {
-	l.transitions = append(l.transitions, t)
-}
-
 func statusOf(ctx context.Context, m *application.DeviceMonitor, id string) devices.Status {
 	GinkgoHelper()
 
@@ -91,12 +84,13 @@ var _ = Describe("DeviceMonitor", func() {
 		lights  *bridgeDriver
 		music   *flakyDriver
 		monitor *application.DeviceMonitor
-		svc     *application.SceneService
+		svc     *appscenes.SceneService
 	)
 
 	create := func(ctx context.Context, timeout time.Duration) {
 		monitor = application.NewDeviceMonitor(staticRoom{room}, timeout)
-		svc = application.NewSceneService(configs, states, staticRoom{room}, monitor.Track(lights), monitor.Track(music))
+		svc = appscenes.NewSceneService(configs, states, appscenes.NewComposer(nil, nil, nil),
+			appscenes.NewDispatcher(staticRoom{room}, nil, monitor.Track(lights), monitor.Track(music)))
 		play(ctx, svc, campaign)
 	}
 
@@ -219,7 +213,7 @@ var _ = Describe("DeviceMonitor", func() {
 		It("says so when a device's integration has no driver", func(ctx SpecContext) {
 			status := statusOf(ctx, monitor, "fog")
 			Expect(status.State).To(Equal(devices.StateOffline))
-			Expect(status.Error).To(Equal(application.ErrNoDriver.Error()))
+			Expect(status.Error).To(Equal(appscenes.ErrNoDriver.Error()))
 		})
 	})
 
@@ -256,50 +250,5 @@ var _ = Describe("DeviceMonitor", func() {
 			Expect(lights.applied).To(HaveLen(2))
 			Expect(statusOf(ctx, monitor, "speaker").State).To(Equal(devices.StateOffline))
 		})
-	})
-})
-
-var _ = Describe("SceneService listeners", func() {
-	var (
-		svc      *application.SceneService
-		listener *recordingListener
-	)
-
-	BeforeEach(func(ctx SpecContext) {
-		configs := configStore{
-			"tavern": {ID: "tavern", Variants: []scenes.Variant{{ID: "night"}}},
-			"road":   {ID: "road"},
-		}
-		room := devices.NewRoom("room", "Living room")
-		svc = application.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, staticRoom{room})
-		play(ctx, svc, campaign)
-		listener = &recordingListener{}
-		svc.AddListener(listener)
-	})
-
-	It("are told about scene and variant switches", func(ctx SpecContext) {
-		_, err := svc.Activate(ctx, "tavern", "")
-		Expect(err).ToNot(HaveOccurred())
-		_, err = svc.SetVariant(ctx, "night")
-		Expect(err).ToNot(HaveOccurred())
-		_, err = svc.Activate(ctx, "road", "")
-		Expect(err).ToNot(HaveOccurred())
-
-		Expect(listener.transitions).To(HaveLen(3))
-		Expect(listener.transitions[0].From.IsZero()).To(BeTrue())
-		Expect(listener.transitions[1].To).To(Equal(scenes.Ref{SceneID: "tavern", VariantID: "night"}))
-		Expect(listener.transitions[2].From).To(Equal(scenes.Ref{SceneID: "tavern", VariantID: "night"}))
-		Expect(listener.transitions[2].To).To(Equal(scenes.Ref{SceneID: "road"}))
-	})
-
-	It("are not told about changes within a variant", func(ctx SpecContext) {
-		_, err := svc.Activate(ctx, "tavern", "")
-		Expect(err).ToNot(HaveOccurred())
-		_, err = svc.Adjust(ctx, scenes.Instructions{Lights: map[string]scenes.LightInstruction{"ambient": {On: false}}})
-		Expect(err).ToNot(HaveOccurred())
-		_, err = svc.Activate(ctx, "tavern", "")
-		Expect(err).ToNot(HaveOccurred())
-
-		Expect(listener.transitions).To(HaveLen(1))
 	})
 })

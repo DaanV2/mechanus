@@ -7,12 +7,12 @@ import (
 	"sync"
 
 	"connectrpc.com/connect"
-	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/users"
+	passwords "github.com/DaanV2/mechanus/server/engine/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
-	"github.com/DaanV2/mechanus/server/pkg/extensions/xcrypto"
 	usersv1 "github.com/DaanV2/mechanus/server/proto/users/v1"
 	"github.com/DaanV2/mechanus/server/proto/users/v1/usersv1connect"
 )
@@ -30,15 +30,15 @@ const (
 )
 
 type LoginServiceHandler struct {
-	users   *application.UserService
+	users   *users.Service
 	jwts    *authentication.JWTService
 	jtis    *authentication.JTIService
 	limiter *loginLimiter
 }
 
-func NewLoginServiceHandler(users *application.UserService, jwts *authentication.JWTService, jtis *authentication.JTIService) *LoginServiceHandler {
+func NewLoginServiceHandler(userService *users.Service, jwts *authentication.JWTService, jtis *authentication.JTIService) *LoginServiceHandler {
 	return &LoginServiceHandler{
-		users:   users,
+		users:   userService,
 		jwts:    jwts,
 		jtis:    jtis,
 		limiter: newLoginLimiter(),
@@ -48,7 +48,7 @@ func NewLoginServiceHandler(users *application.UserService, jwts *authentication
 // dummyPasswordHash is compared against when the username doesn't exist,
 // so an unknown username takes as long as a wrong password and doesn't reveal which usernames exist.
 var dummyPasswordHash = sync.OnceValue(func() []byte {
-	hash, _ := xcrypto.HashPassword([]byte("mechanus-dummy-password"))
+	hash, _ := passwords.HashPassword([]byte("mechanus-dummy-password"))
 
 	return hash
 })
@@ -79,7 +79,7 @@ func (l *LoginServiceHandler) Login(ctx context.Context, req *connect.Request[us
 		LoginLogger.From(ctx).Error("could not look up the user", "username", username, "error", err)
 	}
 
-	ok, cerr := xcrypto.ComparePassword(hash, []byte(password))
+	ok, cerr := passwords.ComparePassword(hash, []byte(password))
 	if err != nil || cerr != nil || !ok {
 		l.limiter.Failed(username)
 		LoginLogger.From(ctx).Warn("login failed", "username", username)

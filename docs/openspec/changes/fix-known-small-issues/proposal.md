@@ -40,5 +40,5 @@ None.
 
 - docker-compose.yaml, client/eslint.config.js, client nav bar
 - server screen and file storage, client storage wrappers, docs on stored state
-- server/infrastructure/servers, server/cmd/server.go
+- server/infrastructure/transport/http/servers, server/cmd/server.go
 - server/infrastructure/persistence, client/src/lib/config

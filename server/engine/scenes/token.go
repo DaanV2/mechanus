@@ -3,16 +3,12 @@ package scenes
 import (
 	"errors"
 	"fmt"
-	"io/fs"
 	"path"
 	"strings"
 
+	"github.com/DaanV2/mechanus/server/engine/resources"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 )
-
-// SharedAssetPrefix starts an asset reference into a shared folder. After a pack ID and [PackSeparator] it points
-// into the shared folder of that pack.
-const SharedAssetPrefix = "shared:/"
 
 // MaxLookSize is the largest width and height of a look, in grid units.
 const MaxLookSize = 20
@@ -40,7 +36,7 @@ type TokenArt struct {
 	Asset string
 	Size  *vectors.Vector2D
 	// Location is what Asset is relative to: the ID of the scene that defines the token, the pack of a shared
-	// token with an empty scene (see [JoinID]), or empty for the GM's own shared folder.
+	// token with an empty scene (see [resources.JoinID]), or empty for the GM's own shared folder.
 	Location string
 }
 
@@ -53,11 +49,11 @@ func Art(looks []Look, location string) *TokenArt {
 	return &TokenArt{Asset: looks[0].Asset, Size: looks[0].Size, Location: location}
 }
 
-// ValidTokenID reports whether id can be the ID of a token, without its pack: one or more IDs (see [ValidID])
+// ValidTokenID reports whether id can be the ID of a token, without its pack: one or more IDs (see [resources.ValidID])
 // separated by /, the folders of a shared token and its file name.
 func ValidTokenID(id string) bool {
 	for part := range strings.SplitSeq(id, "/") {
-		if !ValidID(part) {
+		if !resources.ValidID(part) {
 			return false
 		}
 	}
@@ -120,23 +116,6 @@ func CharacterImageFolder(ownerID, characterID string) string {
 	return path.Join("characters", ownerID, characterID)
 }
 
-// IsSharedAsset reports whether ref points into a shared folder, the only art a token outside a scene can use.
-// A pack ID limits it to the shared folder of that pack.
-func IsSharedAsset(ref string) bool {
-	if pack, rest, ok := strings.Cut(ref, PackSeparator+SharedAssetPrefix); ok {
-		return ValidID(pack) && below(rest)
-	}
-
-	rest, ok := strings.CutPrefix(ref, SharedAssetPrefix)
-
-	return ok && below(rest)
-}
-
-// below reports whether a path stays inside the folder it starts in.
-func below(p string) bool {
-	return p != "." && fs.ValidPath(p)
-}
-
 // ValidateTokens checks the scene's own tokens and the way its entities refer to tokens.
 func (c *Config) ValidateTokens() error {
 	ids := map[string]bool{}
@@ -145,7 +124,7 @@ func (c *Config) ValidateTokens() error {
 		if err := t.Validate(); err != nil {
 			return err
 		}
-		if !ValidID(t.ID) {
+		if !resources.ValidID(t.ID) {
 			return fmt.Errorf("%w: %q: a token of a scene has no folders", ErrInvalidToken, t.ID)
 		}
 		if ids[t.ID] {
@@ -183,13 +162,13 @@ func (c *Config) TokenArt(ref string) *TokenArt {
 	if !ok {
 		return nil
 	}
-	pack, _ := SplitID(ref)
+	pack, _ := resources.SplitID(ref)
 	if pack == "" {
-		pack, _ = SplitID(c.ID)
+		pack, _ = resources.SplitID(c.ID)
 	}
 	location := ""
 	if pack != "" {
-		location = JoinID(pack, "")
+		location = resources.JoinID(pack, "")
 	}
 
 	return Art(t.Looks, location)

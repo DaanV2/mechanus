@@ -136,6 +136,6 @@ in [`docker/grafana/dashboards/`](../../docker/grafana/dashboards).
 ## Checking it
 
 - Test what matters: record spans with `tracetest.NewInMemoryExporter`, see
-  [`application/tracing_test.go`](../../server/application/tracing_test.go). A package-level tracer keeps the first
+  [`engine/screens/screens_tracing_test.go`](../../server/engine/screens/screens_tracing_test.go). A package-level tracer keeps the first
   provider set, so set it once for the suite and reset the exporter per spec.
 - Look at it: `just dev` starts Grafana on http://localhost:3000, with traces in Tempo and logs in Loki.

@@ -6,13 +6,13 @@ import (
 	"slices"
 
 	"connectrpc.com/connect"
-	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/users"
+	passwords "github.com/DaanV2/mechanus/server/engine/authentication"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
-	"github.com/DaanV2/mechanus/server/pkg/extensions/xcrypto"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xerrors"
 	usersv1 "github.com/DaanV2/mechanus/server/proto/users/v1"
 	"github.com/DaanV2/mechanus/server/proto/users/v1/usersv1connect"
@@ -42,14 +42,14 @@ type UserServiceOptions struct {
 }
 
 type UserServiceHandler struct {
-	users   *application.UserService
+	users   *users.Service
 	jtis    *authentication.JTIService
 	options UserServiceOptions
 }
 
-func NewUserServiceHandler(users *application.UserService, jtis *authentication.JTIService, options UserServiceOptions) *UserServiceHandler {
+func NewUserServiceHandler(userService *users.Service, jtis *authentication.JTIService, options UserServiceOptions) *UserServiceHandler {
 	return &UserServiceHandler{
-		users:   users,
+		users:   userService,
 		jtis:    jtis,
 		options: options,
 	}
@@ -82,7 +82,7 @@ func (u *UserServiceHandler) create(ctx context.Context, username, password stri
 
 	err := u.users.Create(ctx, &user)
 	if err != nil {
-		if errors.Is(err, application.ErrUserAlreadyExists) {
+		if errors.Is(err, users.ErrUserAlreadyExists) {
 			return nil, connect.NewError(connect.CodeAlreadyExists, err)
 		}
 
@@ -153,13 +153,13 @@ func (u *UserServiceHandler) List(ctx context.Context, _ *connect.Request[usersv
 
 // list returns every user, the caller has done the checks.
 func (u *UserServiceHandler) list(ctx context.Context) (*connect.Response[usersv1.ListUsersResponse], error) {
-	users, err := u.users.Find(ctx, &models.User{})
+	found, err := u.users.Find(ctx, &models.User{})
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 
-	result := make([]*usersv1.User, 0, len(users))
-	for _, user := range users {
+	result := make([]*usersv1.User, 0, len(found))
+	for _, user := range found {
 		result = append(result, toFullUser(user))
 	}
 
@@ -177,7 +177,7 @@ func (u *UserServiceHandler) ResetPassword(ctx context.Context, req *connect.Req
 		return nil, connect.NewError(connect.CodeInvalidArgument, xerrors.ErrNotExist)
 	}
 	if password == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, application.ErrEmptyPassword)
+		return nil, connect.NewError(connect.CodeInvalidArgument, users.ErrEmptyPassword)
 	}
 
 	return u.resetPassword(ctx, id, password)
@@ -219,7 +219,7 @@ func (u *UserServiceHandler) ChangePassword(ctx context.Context, req *connect.Re
 
 	current, password := req.Msg.GetCurrentPassword(), req.Msg.GetNewPassword()
 	if password == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, application.ErrEmptyPassword)
+		return nil, connect.NewError(connect.CodeInvalidArgument, users.ErrEmptyPassword)
 	}
 
 	id := jwt.Claims.User.ID
@@ -234,7 +234,7 @@ func (u *UserServiceHandler) ChangePassword(ctx context.Context, req *connect.Re
 		return nil, connect.NewError(connect.CodeNotFound, xerrors.ErrNotExist)
 	}
 
-	ok, err := xcrypto.ComparePassword(user.PasswordHash, []byte(current))
+	ok, err := passwords.ComparePassword(user.PasswordHash, []byte(current))
 	if err != nil || !ok {
 		return nil, connect.NewError(connect.CodePermissionDenied, ErrWrongPassword)
 	}

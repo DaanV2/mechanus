@@ -8,8 +8,9 @@ import (
 	"unicode/utf8"
 
 	"connectrpc.com/connect"
-	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/journals"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
+	"github.com/DaanV2/mechanus/server/engine/resources"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
@@ -52,14 +53,14 @@ type AssetReferences interface {
 // JournalServiceHandler implements the journal gRPC service. What a caller may see:
 // GMs everything, members of the campaign the entries that aren't hidden with the shared notes and their own.
 type JournalServiceHandler struct {
-	journal *application.JournalService
+	journal *journals.Service
 	// campaigns decides who can see a campaign
 	campaigns *CampaignServiceHandler
 	assets    AssetReferences
 }
 
 // NewJournalServiceHandler creates a new JournalServiceHandler.
-func NewJournalServiceHandler(journal *application.JournalService, campaigns *CampaignServiceHandler, assetReferences AssetReferences) *JournalServiceHandler {
+func NewJournalServiceHandler(journal *journals.Service, campaigns *CampaignServiceHandler, assetReferences AssetReferences) *JournalServiceHandler {
 	return &JournalServiceHandler{journal: journal, campaigns: campaigns, assets: assetReferences}
 }
 
@@ -382,7 +383,7 @@ func (h *JournalServiceHandler) checkImage(ref string) error {
 	if ref == "" {
 		return nil
 	}
-	if !strings.HasPrefix(ref, assets.SharedPrefix) {
+	if !strings.HasPrefix(ref, resources.SharedAssetPrefix) {
 		return connect.NewError(connect.CodeInvalidArgument, ErrInvalidJournalImage)
 	}
 	resolved, err := h.assets.Resolve("", ref)

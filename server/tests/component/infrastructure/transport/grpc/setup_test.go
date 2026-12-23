@@ -7,38 +7,39 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
-	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
-	"github.com/DaanV2/mechanus/server/infrastructure/storage"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/keyvalue"
 	util_test "github.com/DaanV2/mechanus/server/tests/util"
 )
 
 // authEnv holds the services needed to test the authenticated gRPC handlers against a test database.
 type authEnv struct {
 	db        *persistence.DB
-	users     *application.UserService
+	users     *users.Service
 	jtis      *authentication.JTIService
 	jwts      *authentication.JWTService
-	campaigns *application.CampaignService
+	campaigns *campaigns.Service
 }
 
 func newAuthEnv(ctx context.Context) *authEnv {
 	GinkgoHelper()
 
 	db := util_test.CreateDatabase(ctx)
-	keys, err := authentication.NewKeyManager(storage.DBStorage[*authentication.KeyData](db))
+	keys, err := authentication.NewKeyManager(keyvalue.DBStorage[*authentication.KeyData](db))
 	Expect(err).ShouldNot(HaveOccurred())
 	jtis := authentication.NewJTIService(db)
 
 	return &authEnv{
 		db:        db,
-		users:     application.NewUserService(repositories.NewUserRepository(db)),
+		users:     users.NewService(repositories.NewUserRepository(db)),
 		jtis:      jtis,
 		jwts:      authentication.NewJWTService(jtis, keys),
-		campaigns: application.NewCampaignService(repositories.NewCampaignRepository(db)),
+		campaigns: campaigns.NewService(repositories.NewCampaignRepository(db)),
 	}
 }
 

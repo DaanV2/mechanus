@@ -19,7 +19,7 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
-	"github.com/DaanV2/mechanus/server/infrastructure/storage"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/keyvalue"
 	mhttp "github.com/DaanV2/mechanus/server/infrastructure/transport/http"
 	assetsv1 "github.com/DaanV2/mechanus/server/proto/assets/v1"
 	util_test "github.com/DaanV2/mechanus/server/tests/util"
@@ -38,7 +38,7 @@ var _ = Describe("AssetUploadHandler", func() {
 
 	BeforeEach(func(setupCtx SpecContext) {
 		db := util_test.CreateDatabase(setupCtx)
-		keys, err := authentication.NewKeyManager(storage.DBStorage[*authentication.KeyData](db))
+		keys, err := authentication.NewKeyManager(keyvalue.DBStorage[*authentication.KeyData](db))
 		Expect(err).ShouldNot(HaveOccurred())
 		jwts = authentication.NewJWTService(authentication.NewJTIService(db), keys)
 

@@ -8,7 +8,8 @@
 - [ ] 1.4 Pass released targets to drivers and implement the behaviour; verify with tests
 - [ ] 1.5 Release every target when a campaign switch (or deleting the current campaign) leaves no active scene; verify with tests
 - [ ] 1.6 Update docs/architecture/scenes.md and the room file documentation
-- [ ] 1.7 Run `just server lint` and `just server test` and fix every reported issue
+- [ ] 1.7 Stop emptying the info boards separately when the campaign being played is deleted (`SceneService.emptyInfoBoards`), as releasing them blanks the screens; verify with the existing test
+- [ ] 1.8 Run `just server lint` and `just server test` and fix every reported issue
 
 ## Workflow follow-up
 

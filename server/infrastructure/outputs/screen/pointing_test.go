@@ -5,7 +5,7 @@ import (
 	"sync"
 	"testing/fstest"
 
-	"github.com/DaanV2/mechanus/server/application"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -53,7 +53,7 @@ var _ = Describe("Pointing at the map", func() {
 	var (
 		manager    *screens.ScreenManager
 		controller *screen.Controller
-		svc        *application.SceneService
+		svc        *appscenes.SceneService
 		shown      *shownMaps
 		rulers     *campaignRuler
 		room       *devices.Room
@@ -75,18 +75,10 @@ var _ = Describe("Pointing at the map", func() {
 			"scenes/tavern/map.png":   {Data: []byte("map")},
 			"scenes/tavern/other.png": {Data: []byte("other")},
 		}))
-		svc = application.NewSceneService(oneScene{&scenes.Config{
-			ID: "tavern",
-			Instructions: scenes.Instructions{Screens: map[string]scenes.ScreenInstruction{
-				"table":   {View: scenes.ViewBattleMap, Asset: "map.png"},
-				"players": {View: scenes.ViewBattleMap, Asset: "map.png"},
-				"wall":    {View: scenes.ViewBattleMap, Asset: "other.png"},
-			}},
-		}}, noStates{}, fixedRoom{room}, driver)
 		rulers = &campaignRuler{scenes.NewRuler("", 0)}
-		svc.SetRuler(rulers)
 		shown = &shownMaps{Driver: driver, pings: map[string]scenes.Ping{}, rulers: map[string]scenes.Measurement{}}
-		svc.AddBattleMapDriver(shown)
+		svc = appscenes.NewSceneService(oneScene{&scenes.Config{ID: "tavern", Instructions: scenes.Instructions{Screens: map[string]scenes.ScreenInstruction{"table": {View: scenes.ViewBattleMap, Asset: "map.png"}, "players": {View: scenes.ViewBattleMap, Asset: "map.png"}, "wall": {View: scenes.ViewBattleMap, Asset: "other.png"}}}}}, noStates{}, appscenes.NewComposer(nil, rulers, nil),
+			appscenes.NewDispatcher(fixedRoom{room}, []appscenes.BattleMapDriver{shown}, driver))
 		_, err := svc.SwitchCampaign(ctx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 		_, err = svc.Activate(ctx, "tavern", "")
@@ -151,7 +143,7 @@ var _ = Describe("Pointing at the map", func() {
 		Expect(ruler().GetDiagonalRule()).To(Equal(screensv1.DiagonalRule_DIAGONAL_RULE_ONE_SQUARE))
 
 		rulers.ruler = scenes.NewRuler(scenes.DiagonalAlternating, 10)
-		svc.CampaignUpdated(ctx, "campaign")
+		svc.Refresh(ctx, "campaign")
 
 		Expect(ruler().GetDiagonalRule()).To(Equal(screensv1.DiagonalRule_DIAGONAL_RULE_ALTERNATING))
 		Expect(ruler().GetFeetPerSquare()).To(Equal(10.0))

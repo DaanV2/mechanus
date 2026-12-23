@@ -10,7 +10,7 @@ Dependabot has open alerts on `main` that `govulncheck` doesn't report, so the s
 - `server/go.mod`: update `github.com/go-chi/chi/v5` to 5.3.0 or later. It is indirect, through the `buf` tool.
 - `github.com/docker/docker` (medium, also through `buf`) has no patched version under that module path:
   wait for `buf` to move off it, or dismiss the alert.
-- Commit the `go fix` rewrites of embedded struct literals in `server/infrastructure/servers/config.go`
+- Commit the `go fix` rewrites of embedded struct literals in `server/infrastructure/transport/http/servers/config.go`
   and `server/tests/component/infrastructure/authentication/jwt_service_test.go`.
 
 ## Impact

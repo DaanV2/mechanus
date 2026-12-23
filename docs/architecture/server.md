@@ -18,20 +18,63 @@ server/
 
 Pure domain logic. Zero imports from infrastructure. Current domains:
 
-- `engine/authentication` — JWT claims shape, JTI (token ID) revocation logic
+- `engine/authentication/roles` — the roles, which role includes which, and role checks
 - `engine/devices` — devices, device kinds, integration identifiers, and the room (target → device bindings)
+- `engine/resources` — IDs of resources in a content pack, references to shared assets
 - `engine/scenes` — scene model: `Config` (authored, from file storage), `State` (runtime, saved in the database), `Scene` (both), per-target instructions, transitions (see [scenes.md](./scenes.md))
 - `engine/screens` — `ScreenHandler` and `ScreenManager`; manages WebSocket listeners per screen, broadcasts state updates
 
 ### application — use cases
 
-Orchestrates flows by combining engine rules with infrastructure ports:
+Orchestrates flows by combining engine rules with what `infrastructure` offers. The database is used directly, through the repositories and models of `infrastructure/persistence`. Devices, files and other outside systems go through ports: interfaces defined here and implemented in `infrastructure`.
 
-- `UserService` — user CRUD, password handling
-- `CampaignService` — campaign CRUD
-- `SceneService` — loads / exits scenes (restoring and saving their state), switches variants, and dispatches instructions to `OutputDriver`s
+The larger services have a package of their own in `application/services/`, the others are in `application` itself:
+
+- `services/users` — user CRUD, password handling
+- `services/campaigns` — campaign CRUD, who is in a campaign, its distance settings
+- `services/journals` — the journal of a campaign: entries and notes
+- `services/scenes` (`SceneService`) — loads / exits scenes (restoring and saving their state), switches variants, and dispatches instructions to `OutputDriver`s
 - `DeviceMonitor` — tracks the health / connection status of every device, limits how long an instruction can take
-- `Manager` — top-level coordinator _(stub)_
+- `CharacterService` — characters and their tokens
+- `DeviceService` — pairing devices, and the room with the paired devices bound in it
+- `InviteService` — single use invites to create an account
+- `AuthoringService`, `MapImportService`, `TexturePortService` — editing scene and room files, importing maps and textures
+
+#### How services work together
+
+A service calls another one when it needs the answer. When something happened that others may want to react to, it calls its hooks (`events.Hooks`) and doesn't know who listens. The rules are in [CLAUDE.md](../../CLAUDE.md#key-conventions), "Between services".
+
+```ascii
+ calls (needs the answer)
+
+   InviteService ──► users, campaigns
+
+   SceneService ───► journals     entries for info boards
+                ───► campaigns    how distance is measured
+                ───► characters   tokens
+                ───► OutputDriver, BattleMapDriver ──► devices
+
+ hooks (something happened)
+
+   journals     OnChange        ──┐
+   campaigns    OnUpdate        ──┤
+                OnDelete        ──┼──► SceneService: instruct the devices again
+   characters   OnTokenChange   ──┘
+
+   SceneService OnSceneChange   ─────► MQTT driver: publish the scene event
+```
+
+| Hook | Called | Value |
+| --- | --- | --- |
+| `journals.Service.OnChange` | after an entry was created, changed, hidden or deleted | campaign ID |
+| `campaigns.Service.OnUpdate` | after a campaign was changed | campaign ID |
+| `campaigns.Service.OnDelete` | after a campaign was deleted | campaign ID |
+| `CharacterService.OnTokenChange` | after a character's token changed or the character was deleted | character ID |
+| `SceneService.OnSceneChange` | after the active scene or variant changed and the devices were instructed | the transition |
+
+Hooks are registered in `components.BuildServer`, before the server handles requests. They run one by one in the goroutine of the change, after it was saved, so a slow one holds up the caller. They return no error: whoever reacts logs its own failures. The names say what happened, and it must not matter in which order they are registered.
+
+`SceneService` calls its hooks after the devices of the change are done, see [order and waiting](./scene-service.md#order-and-waiting).
 
 ### infrastructure — adapters
 
@@ -41,19 +84,23 @@ All technical adapters. See dedicated sub-docs for detail:
 | --------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | `authentication`      | JWT issuance & validation, RSA key management, JTI service     | [authentication.md](./authentication.md)                                  |
 | `config`              | Viper-based config loading                                     | [../../configuration/config-file.md](../configuration/config-file.md)     |
+| `config/configfile`   | Decodes authored YAML / JSON files (version, migrations)       | [scene-service.md](./scene-service.md#storage-layout)                     |
+| `config/paths`        | Config, state and user data folders per platform               | —                                                                         |
+| `events`              | Hooks a service calls to tell others that something happened   | —                                                                         |
 | `health`              | `/health` and `/ready` HTTP endpoints                          | —                                                                         |
 | `lifecycle`           | Ordered AfterInitialize / BeforeShutdown / AfterShutDown hooks | —                                                                         |
 | `logging`             | Charm.sh structured logger + HTTP middleware                   | —                                                                         |
 | `persistence`         | GORM + SQLite/Postgres/MySQL; auto-migrations; repositories    | [database.md](./database.md)                                              |
-| `scenestore`          | Scene config (file storage) and scene state (database) stores  | [scene-service.md](./scene-service.md#storage-layout)                                   |
-| `servers`             | `net/http` server wrapper with graceful shutdown               | —                                                                         |
-| `storage`             | Generic file / database key-value storage providers            | —                                                                         |
+| `persistence/stores/keyvalue` | Generic key-value storage in the database                      | —                                                                         |
+| `persistence/stores/scenestore` | Scene config (file storage) and scene state (database) stores  | [scene-service.md](./scene-service.md#storage-layout)                     |
 | `telemetry`           | OpenTelemetry setup (traces, logs, metrics); HTTP middleware   | [../../configuration/opentelemetry.md](../configuration/opentelemetry.md) |
 | `transport/cors`      | CORS middleware                                                | —                                                                         |
 | `transport/grpc`      | gRPC interceptors                                              | [communication.md](./communication/README.md)                                    |
 | `transport/http`      | WebSocket splitter                                             | [communication.md](./communication/README.md)                                    |
+| `transport/http/routers` | Options to build the HTTP router with                          | [communication.md](./communication/README.md)                             |
+| `transport/http/servers` | `net/http` server wrapper with graceful shutdown               | —                                                                         |
+| `transport/http/web`  | Embedded web client, installed into the static folder          | [communication.md](./communication/README.md)                             |
 | `transport/mdns`      | mDNS LAN discovery                                             | [mdns.md](./mdns.md)                                                      |
-| `transport/routers`   | Assembles all HTTP routes                                      | [communication.md](./communication/README.md)                                    |
 | `transport/websocket` | WebSocket upgrade + screen state streaming                     | [communication.md](./communication/README.md)                                    |
 | `vttrpg`              | Reads Universal VTT and Dungeondraft maps, and ports Dungeondraft textures       | [../../configuration/battle-maps.md](../configuration/battle-maps.md)     |
 

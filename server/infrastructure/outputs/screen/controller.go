@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/DaanV2/mechanus/server/application"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -34,12 +34,12 @@ var (
 // user or role. The GM can lock the touch screens of all devices.
 // Every action needs the screen to show a battle map of the active scene.
 type Controller struct {
-	scenes *application.SceneService
-	rooms  application.RoomConfigStore
+	scenes *appscenes.SceneService
+	rooms  appscenes.RoomConfigStore
 }
 
 // NewController creates a controller acting on the given scene service, with the touch settings of the room.
-func NewController(sceneService *application.SceneService, rooms application.RoomConfigStore) *Controller {
+func NewController(sceneService *appscenes.SceneService, rooms appscenes.RoomConfigStore) *Controller {
 	return &Controller{scenes: sceneService, rooms: rooms}
 }
 
@@ -54,7 +54,7 @@ func (c *Controller) MoveEntity(ctx context.Context, conn *screens.ConnectionInf
 	}
 
 	err = move(ctx, entityID, position)
-	if err == nil || errors.Is(err, application.ErrDeviceUpdate) {
+	if err == nil || errors.Is(err, appscenes.ErrDeviceUpdate) {
 		ControllerLogger.From(ctx, "userId", actor, "entityId", entityID).
 			Debug("moved entity", "x", position.X, "y", position.Y, "screenId", screenID, "deviceErrors", err)
 
@@ -169,7 +169,7 @@ func (c *Controller) pointer(ctx context.Context, conn *screens.ConnectionInfo) 
 
 // shown is the result of showing something on the screens: a screen that could not be told is only logged.
 func (c *Controller) shown(ctx context.Context, screenID string, err error) error {
-	if err == nil || errors.Is(err, application.ErrDeviceUpdate) {
+	if err == nil || errors.Is(err, appscenes.ErrDeviceUpdate) {
 		if err != nil {
 			ControllerLogger.From(ctx, "screenId", screenID).Warn("not shown on every screen", "error", err)
 		}
@@ -193,7 +193,7 @@ func (c *Controller) SetCamera(ctx context.Context, conn *screens.ConnectionInfo
 	}
 
 	err := c.scenes.SetCamera(ctx, screenID, scenes.Camera{Center: camera.Center, Zoom: camera.Zoom})
-	if err == nil || errors.Is(err, application.ErrDeviceUpdate) {
+	if err == nil || errors.Is(err, appscenes.ErrDeviceUpdate) {
 		if err != nil {
 			ControllerLogger.From(ctx, "screenId", screenID).Warn("camera not sent to every device", "error", err)
 		}
@@ -235,7 +235,7 @@ func (c *Controller) changeFog(ctx context.Context, conn *screens.ConnectionInfo
 	default:
 		what, err = "reset", c.scenes.ResetFog(ctx)
 	}
-	if err != nil && !errors.Is(err, application.ErrDeviceUpdate) {
+	if err != nil && !errors.Is(err, appscenes.ErrDeviceUpdate) {
 		return refusal(err)
 	}
 
@@ -255,7 +255,7 @@ func (c *Controller) requireBattleMap(ctx context.Context, screenID string) erro
 	}
 	if !ok {
 		return screens.Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_FAILED_PRECONDITION,
-			fmt.Errorf("screen %q: %w", screenID, application.ErrNoBattleMap))
+			fmt.Errorf("screen %q: %w", screenID, appscenes.ErrNoBattleMap))
 	}
 
 	return nil
@@ -272,7 +272,7 @@ func refusal(err error) error {
 		return screens.Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_FAILED_PRECONDITION, err)
 	case errors.Is(err, scenes.ErrEntityNotFound):
 		return screens.Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_NOT_FOUND, err)
-	case errors.Is(err, application.ErrNoBattleMap), errors.Is(err, application.ErrNoActiveScene):
+	case errors.Is(err, appscenes.ErrNoBattleMap), errors.Is(err, appscenes.ErrNoActiveScene):
 		return screens.Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_FAILED_PRECONDITION, err)
 	default:
 		return err

@@ -27,6 +27,10 @@ rules:
     - >-
       For server work, name the new spans, the changes logged at Info and the failures that can
       happen, and any secret that must stay out of them (docs/architecture/observability.md).
+    - >-
+      For a new dependency between services, or data of one service used by another, name who owns
+      the data, whether it is a call or a hook and why, and what happens when it fails. Justify any
+      copy of another service's data and say what refreshes it (CLAUDE.md, Between services).
   tasks:
     - Each task group lands its own tests (Ginkgo for server, Playwright for browser flows) and docs.
     - >-

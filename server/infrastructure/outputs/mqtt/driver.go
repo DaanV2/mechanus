@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/DaanV2/mechanus/server/application"
+	scenes0 "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
@@ -58,9 +59,8 @@ var (
 )
 
 var (
-	_ application.OutputDriver  = &Driver{}
+	_ scenes0.OutputDriver      = &Driver{}
 	_ application.DeviceChecker = &Driver{}
-	_ application.SceneListener = &Driver{}
 )
 
 // Envelope is what a device receives on its topic.
@@ -200,7 +200,7 @@ func (d *Driver) CheckDevice(_ context.Context, device *devices.Device) error {
 	return nil
 }
 
-// SceneChanged implements application.SceneListener. Events are about the moment they happen, so they
+// SceneChanged publishes that the active scene or variant changed. Events are about the moment they happen, so they
 // are not retained and not kept for later when the broker is down.
 func (d *Driver) SceneChanged(ctx context.Context, transition *scenes.Transition) {
 	event := SceneEvent{Scene: transition.To.SceneID, Variant: transition.To.VariantID}

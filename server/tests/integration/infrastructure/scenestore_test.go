@@ -1,16 +1,16 @@
 package infrastructure_test
 
 import (
-	"github.com/DaanV2/mechanus/server/application"
+	scenes0 "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	util_test "github.com/DaanV2/mechanus/server/tests/util"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 )
 
-var _ application.SceneStateStore = (*scenestore.StateStore)(nil)
+var _ scenes0.SceneStateStore = (*scenestore.StateStore)(nil)
 
 var _ = Describe("scenestore StateStore", func() {
 	It("round trips scene state through the database", func(ctx SpecContext) {

@@ -5,11 +5,14 @@ import (
 
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
+	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
-	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
 	scenesv1 "github.com/DaanV2/mechanus/server/proto/scenes/v1"
 	util_test "github.com/DaanV2/mechanus/server/tests/util"
@@ -20,7 +23,7 @@ import (
 var _ = Describe("SceneServiceHandler campaigns", func() {
 	var (
 		handler     *grpc.SceneServiceHandler
-		campaigns   *application.CampaignService
+		camps       *campaigns.Service
 		userContext func(context.Context) context.Context
 		campaign    *models.Campaign
 	)
@@ -30,15 +33,16 @@ var _ = Describe("SceneServiceHandler campaigns", func() {
 		stateStore, err := scenestore.NewDBStateStore(db)
 		Expect(err).ToNot(HaveOccurred())
 		configStore, _ := util_test.CreateConfigStore(setupCtx, devices.NewRoom(scenestore.RoomID, "Living room"), &scenes.Config{ID: "cave"})
-		sceneService := application.NewSceneService(configStore, stateStore, configStore)
-		campaigns = application.NewCampaignService(repositories.NewCampaignRepository(db))
-		campaigns.OnDelete(sceneService.CampaignDeleted)
+		sceneService := appscenes.NewSceneService(configStore, stateStore, appscenes.NewComposer(nil, nil, nil),
+			appscenes.NewDispatcher(configStore, nil))
+		camps = campaigns.NewService(repositories.NewCampaignRepository(db))
+		camps.OnDelete(sceneService.CampaignDeleted)
 		handler = grpc.NewSceneServiceHandler(sceneService, application.NewDeviceMonitor(configStore, 0), configStore,
 			application.NewCharacterService(repositories.NewCharacterRepository(db)),
-			application.NewUserService(repositories.NewUserRepository(db)), campaigns)
+			users.NewService(repositories.NewUserRepository(db)), camps)
 		userContext = withUser(util_test.CreateGM())
 		campaign = &models.Campaign{Name: "Fellowship"}
-		Expect(campaigns.Create(setupCtx, campaign)).To(Succeed())
+		Expect(camps.Create(setupCtx, campaign)).To(Succeed())
 	})
 
 	switchTo := func(ctx context.Context, id string) (*connect.Response[scenesv1.SwitchCampaignResponse], error) {
@@ -89,7 +93,7 @@ var _ = Describe("SceneServiceHandler campaigns", func() {
 		_, err := switchTo(ctx, campaign.ID)
 		Expect(err).ToNot(HaveOccurred())
 
-		Expect(campaigns.Delete(ctx, campaign.ID)).To(Succeed())
+		Expect(camps.Delete(ctx, campaign.ID)).To(Succeed())
 
 		Expect(current(ctx)).To(BeEmpty())
 		Expect(connect.CodeOf(activate(ctx))).To(Equal(connect.CodeFailedPrecondition))

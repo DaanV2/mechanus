@@ -9,12 +9,14 @@ import (
 
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/application"
+	scenes0 "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
+	"github.com/DaanV2/mechanus/server/engine/resources"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/engine/screens/state"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
-	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
 	scenesv1 "github.com/DaanV2/mechanus/server/proto/scenes/v1"
 	"github.com/DaanV2/mechanus/server/proto/scenes/v1/scenesv1connect"
 )
@@ -32,12 +34,12 @@ type ScreenPreviewer interface {
 // AuthoringServiceHandler implements the authoring gRPC service: the GM's editor of the scene and room files.
 type AuthoringServiceHandler struct {
 	authoring *application.AuthoringService
-	scenes    *application.SceneService
+	scenes    *scenes0.SceneService
 	screens   ScreenPreviewer
 }
 
 // NewAuthoringServiceHandler creates a new AuthoringServiceHandler.
-func NewAuthoringServiceHandler(authoring *application.AuthoringService, sceneService *application.SceneService, screenPreviewer ScreenPreviewer) *AuthoringServiceHandler {
+func NewAuthoringServiceHandler(authoring *application.AuthoringService, sceneService *scenes0.SceneService, screenPreviewer ScreenPreviewer) *AuthoringServiceHandler {
 	return &AuthoringServiceHandler{authoring: authoring, scenes: sceneService, screens: screenPreviewer}
 }
 
@@ -56,7 +58,7 @@ func (h *AuthoringServiceHandler) getSceneConfig(ctx context.Context, sceneID st
 	if err != nil {
 		return nil, h.fail(ctx, "could not read the scene file", err, "sceneId", sceneID)
 	}
-	pack, _ := scenes.SplitID(cfg.ID)
+	pack, _ := resources.SplitID(cfg.ID)
 
 	return connect.NewResponse(&scenesv1.GetSceneConfigResponse{Config: toSceneConfig(cfg), Revision: revision, ReadOnly: pack != ""}), nil
 }
@@ -142,7 +144,7 @@ func (h *AuthoringServiceHandler) PreviewScene(ctx context.Context, req *connect
 // previewScene builds what every target would get, the caller has done the checks.
 func (h *AuthoringServiceHandler) previewScene(ctx context.Context, cfg *scenes.Config, variantID string) (*connect.Response[scenesv1.PreviewSceneResponse], error) {
 	// The ID names the folder assets are looked up in
-	if pack, id := scenes.SplitID(cfg.ID); !scenes.ValidID(id) || (pack != "" && !scenes.ValidID(pack)) {
+	if pack, id := resources.SplitID(cfg.ID); !resources.ValidID(id) || (pack != "" && !resources.ValidID(pack)) {
 		return nil, connect.NewError(connect.CodeInvalidArgument, scenestore.ErrInvalidID)
 	}
 

@@ -9,10 +9,13 @@ import (
 	. "github.com/onsi/gomega"
 
 	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
+	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
-	"github.com/DaanV2/mechanus/server/infrastructure/scenestore"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
 	campaignsv1 "github.com/DaanV2/mechanus/server/proto/campaigns/v1"
 	scenesv1 "github.com/DaanV2/mechanus/server/proto/scenes/v1"
@@ -38,11 +41,12 @@ var _ = Describe("Logging a failed scene call", func() {
 		stateStore, err := scenestore.NewDBStateStore(db)
 		Expect(err).ToNot(HaveOccurred())
 		configStore, _ := util_test.CreateConfigStore(setupCtx, devices.NewRoom(scenestore.RoomID, "Living room"))
-		service := application.NewSceneService(configStore, stateStore, configStore)
+		service := appscenes.NewSceneService(configStore, stateStore, appscenes.NewComposer(nil, nil, nil),
+			appscenes.NewDispatcher(configStore, nil))
 		_, err = service.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 		handler = grpc.NewSceneServiceHandler(service, brokenStatuses{}, configStore,
-			application.NewCharacterService(repositories.NewCharacterRepository(db)), application.NewUserService(repositories.NewUserRepository(db)), application.NewCampaignService(repositories.NewCampaignRepository(db)))
+			application.NewCharacterService(repositories.NewCharacterRepository(db)), users.NewService(repositories.NewUserRepository(db)), campaigns.NewService(repositories.NewCampaignRepository(db)))
 		asUser = withUser(util_test.CreateGM())
 	})
 
@@ -111,13 +115,13 @@ var _ = Describe("Logging a failed campaign call", func() {
 
 	BeforeEach(func(setupCtx SpecContext) {
 		db := util_test.CreateDatabase(setupCtx)
-		users := repositories.NewUserRepository(db)
+		userRepo := repositories.NewUserRepository(db)
 		handler = grpc.NewCampaignServiceHandler(
-			application.NewCampaignService(repositories.NewCampaignRepository(db)),
-			application.NewUserService(users),
+			campaigns.NewService(repositories.NewCampaignRepository(db)),
+			users.NewService(userRepo),
 		)
 		user := util_test.CreateUser()
-		Expect(users.Create(setupCtx, user)).To(Succeed())
+		Expect(userRepo.Create(setupCtx, user)).To(Succeed())
 		asUser = withUser(user)
 		drop = func(ctx context.Context, model any) {
 			Expect(db.WithContext(ctx).Migrator().DropTable(model)).To(Succeed())
