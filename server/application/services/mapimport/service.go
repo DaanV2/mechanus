@@ -8,10 +8,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/DaanV2/mechanus/server/application/observability"
 	"github.com/DaanV2/mechanus/server/engine/resources"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
+	"github.com/DaanV2/mechanus/server/infrastructure/telemetry/semconv"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
@@ -115,7 +115,7 @@ func (s *Service) Import(ctx context.Context, in MapImport) (*ImportedMap, error
 	result, err := s.importMap(ctx, in)
 	xtrace.Fail(span, err)
 	if result != nil {
-		span.SetAttributes(observability.AttrSceneID.String(result.SceneID), attribute.Int("map.missing", len(result.Missing)))
+		span.SetAttributes(semconv.SceneID.String(result.SceneID), attribute.Int("map.missing", len(result.Missing)))
 		if len(result.Missing) > 0 {
 			// Everything needed to fix it: where each missing asset has to be put, below the shared folder of the app config folder
 			MapImportLogger.Warn(ctx, "Map needs textures that are not in the shared assets, upload them there or run maps import-assets",

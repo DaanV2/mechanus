@@ -9,6 +9,7 @@ import (
 	"github.com/DaanV2/mechanus/server/application/observability"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/telemetry/semconv"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 	"go.opentelemetry.io/otel/trace"
 )
@@ -67,7 +68,7 @@ func (d *Dispatcher) Instruct(ctx context.Context, room *devices.Room, scene sce
 
 	// Ended by the delivery, so it includes the wait for earlier work of the devices
 	ctx, span := startSpan(context.WithoutCancel(ctx), "scenes.Dispatch",
-		observability.AttrSceneID.String(scene.SceneID), observability.AttrVariantID.String(scene.VariantID), observability.AttrDeviceCount.Int(len(queues)))
+		semconv.SceneID.String(scene.SceneID), semconv.VariantID.String(scene.VariantID), semconv.DeviceCount.Int(len(queues)))
 	delivery := newDelivery(len(queues), span)
 	for i, queue := range queues {
 		d.work.add(queue.device.ID, func() { delivery.report(i, d.applyQueue(ctx, scene, queue)) })
@@ -166,8 +167,8 @@ type battleMapUpdate func(ctx context.Context, driver BattleMapDriver, device *d
 // be told fails its own span, not the one of the change.
 func updateDevice(ctx context.Context, driver BattleMapDriver, device *devices.Device, update battleMapUpdate) error {
 	ctx, span := startSpan(ctx, "devices.Update",
-		observability.AttrDeviceID.String(device.ID),
-		observability.AttrDeviceIntegration.String(device.Integration),
+		semconv.DeviceID.String(device.ID),
+		semconv.DeviceIntegration.String(device.Integration),
 	)
 	defer span.End()
 

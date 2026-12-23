@@ -47,6 +47,10 @@
 
 - [ ] 9.1 Replace `{@const}`, the legacy `export let` in `error-message.svelte` and the `class:` directive in the docs layout; verify `npm run check` reports no warnings in client/ and docs/site/
 
+## 10. Found while testing the admin account check
+
+- [x] 10.1 Create the admin account when there are users but none is an admin: `UserRepository.Find` passes its query to GORM's `Model`, which ignores the roles. An admin with other roles too must still count, and a taken username must not stop the server from starting; verify with the specs in server/tests/component/application/initialization/admin_test.go
+
 ## Workflow follow-up
 
 - Record anything deferred in an open change, then archive this one and update the milestone list in docs/openspec/README.md.

@@ -4,8 +4,8 @@ import (
 	"context"
 	"maps"
 
-	"github.com/DaanV2/mechanus/server/application/observability"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/telemetry/semconv"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 	"go.opentelemetry.io/otel/trace"
 )
@@ -29,7 +29,7 @@ func (s *SceneService) refreshIf(ctx context.Context, applies func() bool) {
 		logger = logger.With("sceneId", s.active.ID(), "campaignId", s.campaignID)
 		// The devices are brought up to date also when whoever made the change went away
 		refreshCtx, started := startSpan(context.WithoutCancel(ctx), "scenes.Refresh",
-			observability.AttrCampaignID.String(s.campaignID), observability.AttrSceneID.String(s.active.ID()))
+			semconv.CampaignID.String(s.campaignID), semconv.SceneID.String(s.active.ID()))
 		span = started
 
 		p, err := s.change(refreshCtx, func(*scenes.Scene) error { return nil })

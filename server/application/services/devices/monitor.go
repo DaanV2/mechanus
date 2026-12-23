@@ -12,6 +12,7 @@ import (
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/telemetry/semconv"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/trace"
@@ -167,12 +168,12 @@ type trackedDriver struct {
 // Apply implements [appscenes.OutputDriver].
 func (t *trackedDriver) Apply(ctx context.Context, scene scenes.Ref, target string, device *devices.Device, instruction scenes.Instruction) error {
 	ctx, span := tracer.Start(ctx, "devices.Apply", trace.WithAttributes(
-		observability.AttrDeviceID.String(device.ID),
-		observability.AttrDeviceKind.String(string(instruction.Kind())),
-		observability.AttrDeviceIntegration.String(device.Integration),
-		observability.AttrSceneID.String(scene.SceneID),
-		observability.AttrVariantID.String(scene.VariantID),
-		observability.AttrSceneTarget.String(target),
+		semconv.DeviceID.String(device.ID),
+		semconv.DeviceKind.String(string(instruction.Kind())),
+		semconv.DeviceIntegration.String(device.Integration),
+		semconv.SceneID.String(scene.SceneID),
+		semconv.VariantID.String(scene.VariantID),
+		semconv.SceneTarget.String(target),
 	))
 	defer span.End()
 

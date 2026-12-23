@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/DaanV2/mechanus/server/engine/devices"
+	"github.com/DaanV2/mechanus/server/infrastructure/telemetry/semconv"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
@@ -49,7 +50,7 @@ func RecordUnsent(ctx context.Context, operation string, kind devices.Kind, inte
 func deviceAttributes(operation string, kind devices.Kind, integration string) metric.MeasurementOption {
 	return metric.WithAttributes(
 		attribute.String("operation", operation),
-		AttrDeviceKind.String(string(kind)),
-		AttrDeviceIntegration.String(integration),
+		semconv.DeviceKind.String(string(kind)),
+		semconv.DeviceIntegration.String(integration),
 	)
 }

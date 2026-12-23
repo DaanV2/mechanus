@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/DaanV2/mechanus/server/application/observability"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/telemetry/semconv"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/trace"
@@ -46,7 +46,7 @@ func (s *Service) Room(ctx context.Context) (*devices.Room, string, error) {
 // SaveScene validates the configuration and writes it to its file, returning the new revision. The active scene keeps
 // what it was activated with.
 func (s *Service) SaveScene(ctx context.Context, cfg *scenes.Config, revision string) (string, error) {
-	ctx, span := tracer.Start(ctx, "authoring.SaveScene", trace.WithAttributes(observability.AttrSceneID.String(cfg.ID)))
+	ctx, span := tracer.Start(ctx, "authoring.SaveScene", trace.WithAttributes(semconv.SceneID.String(cfg.ID)))
 	defer span.End()
 
 	if err := cfg.Validate(); err != nil {

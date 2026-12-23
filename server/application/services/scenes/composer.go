@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/DaanV2/mechanus/server/application/observability"
 	"github.com/DaanV2/mechanus/server/application/services/journals"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/telemetry/semconv"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 	"go.opentelemetry.io/otel/trace"
 )
@@ -42,7 +42,7 @@ func NewComposer(journal journals.Reader, rulers RulerReader, characters Charact
 func (c *Composer) Compose(ctx context.Context, campaignID string, scene *scenes.Scene) (scenes.Instructions, error) {
 	// Not stopped with the request: a browser that went away would look like a journal that can't be read
 	ctx, span := startSpan(context.WithoutCancel(ctx), "scenes.Compose",
-		observability.AttrCampaignID.String(campaignID), observability.AttrSceneID.String(scene.ID()))
+		semconv.CampaignID.String(campaignID), semconv.SceneID.String(scene.ID()))
 	defer span.End()
 
 	ins, err := scene.Instructions()

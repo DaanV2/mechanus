@@ -3,8 +3,8 @@ package scenes
 import (
 	"context"
 
-	"github.com/DaanV2/mechanus/server/application/observability"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/telemetry/semconv"
 )
 
 // Preview returns what every target would be instructed with when the scene was played for the first time with the
@@ -12,7 +12,7 @@ import (
 // read or written: the active scene is not touched. It shows the journal, distances and characters of the campaign
 // being played.
 func (s *SceneService) Preview(ctx context.Context, cfg *scenes.Config, variantID string) (scenes.Ref, scenes.Instructions, error) {
-	ctx, span := startSpan(ctx, "scenes.Preview", observability.AttrSceneID.String(cfg.ID), observability.AttrVariantID.String(variantID))
+	ctx, span := startSpan(ctx, "scenes.Preview", semconv.SceneID.String(cfg.ID), semconv.VariantID.String(variantID))
 	defer span.End()
 
 	var none scenes.Instructions
