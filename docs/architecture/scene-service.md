@@ -4,7 +4,7 @@ How the server implements [scenes and outputs](./scenes.md): the service that ow
 
 ## SceneService
 
-`application.SceneService` owns the active scene and talks to the stores through ports:
+`SceneService` (`server/application/services/scenes`) owns the active scene and talks to the stores through ports:
 
 | Port               | Backed by    | Used for                                          |
 | ------------------ | ------------ | ------------------------------------------------- |
@@ -13,6 +13,7 @@ How the server implements [scenes and outputs](./scenes.md): the service that ow
 | `SceneStateStore`  | database     | `LoadSceneState` / `SaveSceneState` per campaign and scene, and the `SessionStore`: current campaign and `LoadSession` / `SaveSession` |
 | `OutputDriver`     | integrations | `Apply(scene, target, device, instruction)`, one per integration |
 | `SceneListener`    | integrations | `SceneChanged(transition)`, told about scene and variant switches (optional) |
+| `journals.Reader`, `RulerReader`, `CharacterLookReader` | journal, campaign and character services | What info boards show, how distance is measured, the tokens of characters. How changes reach the scene: [server.md](./server.md#how-services-work-together) |
 
 | Method                         | Effect                                                                  |
 | ------------------------------ | ----------------------------------------------------------------------- |
@@ -47,13 +48,13 @@ Everything an integration needs is the same for screens, lights, music and custo
 
 | Need                        | How                                                                                                                                                  | Code                                        |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| Deliver an instruction      | `OutputDriver.Apply`: type-switch on the instruction, must be safe for concurrent use and return when `ctx` is done                                   | `application.OutputDriver`                  |
+| Deliver an instruction      | `OutputDriver.Apply`: type-switch on the instruction, must be safe for concurrent use and return when `ctx` is done                                   | `services/scenes.OutputDriver`              |
 | Per-device settings         | `Device.Config` from the room file (light ID, entity ID, topic, speaker, ...)                                                                        | `devices.Device`                            |
 | Global settings and secrets | A Viper config set `integrations.<integration>` next to the driver, an empty address / credential disables the integration                          | `infrastructure/outputs/<integration>`      |
 | A shared connection         | Optional `lifecycle` hooks on the driver: connect in `AfterInitialize` without waiting for it, close in `AfterShutDown`                              | `infrastructure/lifecycle`                  |
 | Health per device           | `DeviceMonitor.Track` records the outcome of every instruction. A driver that knows better implements `DeviceChecker`, whose answer is authoritative | `application.DeviceMonitor`, `devices.Status` |
 | A time limit                | `DeviceMonitor.Track` gives every instruction at most `integrations.apply-timeout`                                                                   | `application.DeviceMonitor`                 |
-| Reacting to scene changes   | Optional `SceneListener`, added with `SceneService.AddListener`                                                                                      | `application.SceneListener`                 |
+| Reacting to scene changes   | Optional `SceneListener`, added with `SceneService.AddListener`                                                                                      | `services/scenes.SceneListener`             |
 
 `DeviceMonitor.Statuses` returns `unknown`, `online` or `offline` with a reason for every device in the room. A device whose integration is not configured is `offline` with `ErrNoDriver`. Status is runtime information and is not stored. Each status also carries the device's name, kind and the targets it is bound to. The screen driver checks a screen device by its connection: `online` while the device itself has its screen open (a user looking at the same screen doesn't count), otherwise `offline` with `screen.ErrNotConnected`. The GM reads the statuses through `SceneService.ListDeviceStatuses` (`scenes/v1`), shown in the GM view's Devices table, refreshed after every scene change and every 10 seconds.
 
@@ -105,9 +106,15 @@ server/
 │   │   └── transition.go   Ref, Transition, NewTransition
 │   └── screens/            Screen WebSocket fan-out — the transport for the "screen" integration; play.go: SceneController port for token / camera moves
 ├── application/
-│   ├── scene_service.go    SceneService + ports: SceneConfigStore, RoomConfigStore, SceneStateStore, OutputDriver, SceneListener, JournalReader
-│   ├── scene_session.go    Campaign switching and restoring the active scene on startup + port: SessionStore
-│   ├── scene_preview.go    What the targets of a scene would be instructed with, without instructing them
+│   ├── services/scenes/
+│   │   ├── service.go      SceneService: activating and changing the scene, sending instructions to devices
+│   │   ├── interfaces.go   Ports: SceneConfigStore, RoomConfigStore, SceneStateStore, SessionStore, OutputDriver, BattleMapDriver, SceneListener
+│   │   ├── session.go      Campaign switching and restoring the active scene on startup
+│   │   ├── infoboard.go    Info boards and handouts, following the journal
+│   │   ├── tokens.go       Tokens of characters + port: CharacterLookReader
+│   │   ├── table.go        Rulers and pings + port: RulerReader
+│   │   ├── fog.go          Fog of war
+│   │   └── preview.go      What the targets of a scene would be instructed with, without instructing them
 │   ├── authoring_service.go  Editing the scene and room files + port: ConfigAuthor
 │   └── device_monitor.go   DeviceMonitor (status per device, instruction timeout) + port: DeviceChecker
 └── infrastructure/
@@ -125,7 +132,7 @@ server/
 
 **Adding an integration driver**
 
-1. Implement `application.OutputDriver` in `server/infrastructure/outputs/<integration>/` (type-switch on the `scenes.Instruction`; ignore kinds you do not handle). See [Driver framework](#driver-framework) for the optional parts, `infrastructure/outputs/mqtt` is the example.
+1. Implement `OutputDriver` (`application/services/scenes`) in `server/infrastructure/outputs/<integration>/` (type-switch on the `scenes.Instruction`; ignore kinds you do not handle). See [Driver framework](#driver-framework) for the optional parts, `infrastructure/outputs/mqtt` is the example.
 2. Read device specific settings from `Device.Config` (light ID, entity ID, MQTT topic, ...). Global settings (credentials, bridge / broker address) go in a Viper config set named `integrations.<integration>`, registered in `cmd/server.go`.
 3. Add an identifier constant in `engine/devices/kind.go` if it is new.
 4. Register the driver in `createSceneService` in `components/outputs.go`, wrapped by `DeviceMonitor.Track`.

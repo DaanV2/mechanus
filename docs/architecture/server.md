@@ -26,12 +26,54 @@ Pure domain logic. Zero imports from infrastructure. Current domains:
 
 ### application — use cases
 
-Orchestrates flows by combining engine rules with infrastructure ports:
+Orchestrates flows by combining engine rules with what `infrastructure` offers. The database is used directly, through the repositories and models of `infrastructure/persistence`. Devices, files and other outside systems go through ports: interfaces defined here and implemented in `infrastructure`.
 
-- `UserService` — user CRUD, password handling
-- `CampaignService` — campaign CRUD
-- `SceneService` — loads / exits scenes (restoring and saving their state), switches variants, and dispatches instructions to `OutputDriver`s
+The larger services have a package of their own in `application/services/`, the others are in `application` itself:
+
+- `services/users` — user CRUD, password handling
+- `services/campaigns` — campaign CRUD, who is in a campaign, its distance settings
+- `services/journals` — the journal of a campaign: entries and notes
+- `services/scenes` (`SceneService`) — loads / exits scenes (restoring and saving their state), switches variants, and dispatches instructions to `OutputDriver`s
 - `DeviceMonitor` — tracks the health / connection status of every device, limits how long an instruction can take
+- `CharacterService` — characters and their tokens
+- `DeviceService` — pairing devices, and the room with the paired devices bound in it
+- `InviteService` — single use invites to create an account
+- `AuthoringService`, `MapImportService`, `TexturePortService` — editing scene and room files, importing maps and textures
+
+#### How services work together
+
+A service calls another one when it needs the answer. When something happened that others may want to react to, it calls its hooks (`events.Hooks`) and doesn't know who listens. The rules are in [CLAUDE.md](../../CLAUDE.md#key-conventions), "Between services".
+
+```ascii
+ calls (needs the answer)
+
+   InviteService ──► users, campaigns
+
+   SceneService ───► journals     entries for info boards
+                ───► campaigns    how distance is measured
+                ───► characters   tokens
+                ───► OutputDriver, BattleMapDriver ──► devices
+
+ hooks (something happened)
+
+   journals     OnChange        ──┐
+   campaigns    OnUpdate        ──┤
+                OnJournalGone   ──┼──► SceneService: instruct the devices again
+                OnDelete        ──┤
+   characters   OnTokenChange   ──┘
+```
+
+| Hook | Called | Value |
+| --- | --- | --- |
+| `journals.Service.OnChange` | after an entry was created, changed, hidden or deleted | campaign ID |
+| `campaigns.Service.OnUpdate` | after a campaign was changed | campaign ID |
+| `campaigns.Service.OnJournalGone` | after a campaign was deleted, before `OnDelete` | campaign ID |
+| `campaigns.Service.OnDelete` | after a campaign was deleted | campaign ID |
+| `CharacterService.OnTokenChange` | after a character's token changed or the character was deleted | character ID |
+
+Hooks are registered in `components.BuildServer`, before the server handles requests. They run one by one in the goroutine of the change, after it was saved, so a slow one holds up the caller. They return no error: whoever reacts logs its own failures. The names say what happened, and it must not matter in which order they are registered.
+
+[`split-scene-service`](../openspec/changes/split-scene-service/) simplifies this: `SceneService` still keeps copies of what it reads, gets its readers through setters, has a listener interface for scene changes (`SceneListener`), and needs `OnJournalGone` only for the order.
 
 ### infrastructure — adapters
 
