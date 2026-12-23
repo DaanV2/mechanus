@@ -6,14 +6,10 @@ import (
 	"slices"
 
 	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/events"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
 )
-
-// Listener is told when the entries of a campaign's journal changed.
-type Listener interface {
-	JournalChanged(ctx context.Context, campaignID string)
-}
 
 // Reader reads what info boards may show of a campaign's journal.
 type Reader interface {
@@ -26,7 +22,7 @@ type Reader interface {
 type Service struct {
 	repo     *repositories.JournalRepository
 	users    *repositories.UserRepository
-	listener Listener
+	onChange events.Hooks[string] // Called with the campaign ID
 }
 
 // Journal is the content of a campaign's journal.
@@ -43,10 +39,10 @@ func NewService(repo *repositories.JournalRepository, users *repositories.UserRe
 	return &Service{repo: repo, users: users}
 }
 
-// SetListener registers who is told about changed entries, to call before the service is used.
-// Deprecated
-func (s *Service) SetListener(listener Listener) {
-	s.listener = listener
+// OnChange registers a function called with the campaign ID after the entries of its journal changed. Register while
+// wiring the application, before it serves requests.
+func (s *Service) OnChange(f events.Hookfn[string]) events.Subscription {
+	return s.onChange.Register(f)
 }
 
 // VisibleEntries implements [Reader].
@@ -64,10 +60,10 @@ func (s *Service) VisibleEntries(ctx context.Context, campaignID string) ([]scen
 	return result, nil
 }
 
-// changed tells the listener when a change of an entry succeeded, and returns its error.
+// changed calls the [Service.OnChange] hooks when a change of an entry succeeded, and returns its error.
 func (s *Service) changed(ctx context.Context, campaignID string, err error) error {
-	if err == nil && s.listener != nil {
-		s.listener.JournalChanged(ctx, campaignID)
+	if err == nil {
+		s.onChange.Call(ctx, campaignID)
 	}
 
 	return err

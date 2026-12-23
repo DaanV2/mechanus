@@ -31,8 +31,9 @@ func (s *SceneService) SetJournal(journal journals.Reader) {
 	s.journal = journal
 }
 
-// JournalChanged implements [JournalListener]: the info boards of the active scene are re-instructed when they
-// show the journal of that campaign. The change of the journal did happen, so failures are only logged.
+// JournalChanged is called when a campaign's journal changed or is gone: the info boards of the active scene are
+// re-instructed when they show the journal of that campaign. The change of the journal did happen, so failures are
+// only logged.
 func (s *SceneService) JournalChanged(ctx context.Context, campaignID string) {
 	// The screens are brought up to date also when whoever made the change went away
 	ctx, span := startSpan(context.WithoutCancel(ctx), "scenes.RefreshInfoBoards")

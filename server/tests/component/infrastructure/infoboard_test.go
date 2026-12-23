@@ -110,8 +110,8 @@ var _ = Describe("Info board", func() {
 		journalService := journals.NewService(repositories.NewJournalRepository(db), repositories.NewUserRepository(db))
 		journal = &flakyJournal{Reader: journalService}
 		sceneService.SetJournal(journal)
-		journalService.SetListener(sceneService)
-		camps.SetJournalListener(sceneService)
+		journalService.OnChange(sceneService.JournalChanged)
+		camps.OnJournalGone(sceneService.JournalChanged)
 		camps.OnDelete(sceneService.CampaignDeleted)
 		_, err = sceneService.SwitchCampaign(ctx, campaign.ID)
 		Expect(err).ToNot(HaveOccurred())

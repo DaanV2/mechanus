@@ -76,7 +76,7 @@ var _ = Describe("tokens", func() {
 		Expect(err).ToNot(HaveOccurred())
 		service = appscenes.NewSceneService(store, stateStore, store, driver)
 		service.SetCharacters(characters)
-		characters.SetListener(service)
+		characters.OnTokenChange(service.CharacterTokenChanged)
 		_, err = service.SwitchCampaign(ctx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 	})

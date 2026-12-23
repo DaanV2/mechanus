@@ -27,8 +27,9 @@ func (s *SceneService) SetCharacters(characters CharacterLookReader) {
 	s.characters = characters
 }
 
-// CharacterTokenChanged implements [CharacterListener]: the battle maps of the active scene are re-instructed when
-// one of its entities looks like that character. The change did happen, so failures are only logged.
+// CharacterTokenChanged is called when the token of a character changed: the battle maps of the active scene are
+// re-instructed when one of its entities looks like that character. The change did happen, so failures are only
+// logged.
 func (s *SceneService) CharacterTokenChanged(ctx context.Context, characterID string) {
 	// The screens are brought up to date also when whoever made the change went away
 	ctx, span := startSpan(context.WithoutCancel(ctx), "scenes.RefreshCharacterToken")

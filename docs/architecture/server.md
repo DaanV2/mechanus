@@ -43,6 +43,7 @@ All technical adapters. See dedicated sub-docs for detail:
 | `config`              | Viper-based config loading                                     | [../../configuration/config-file.md](../configuration/config-file.md)     |
 | `config/configfile`   | Decodes authored YAML / JSON files (version, migrations)       | [scene-service.md](./scene-service.md#storage-layout)                     |
 | `config/paths`        | Config, state and user data folders per platform               | —                                                                         |
+| `events`              | Hooks a service calls to tell others that something happened   | —                                                                         |
 | `health`              | `/health` and `/ready` HTTP endpoints                          | —                                                                         |
 | `lifecycle`           | Ordered AfterInitialize / BeforeShutdown / AfterShutDown hooks | —                                                                         |
 | `logging`             | Charm.sh structured logger + HTTP middleware                   | —                                                                         |

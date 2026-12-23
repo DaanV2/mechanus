@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/DaanV2/mechanus/server/application/services/journals"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/events"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xslices"
@@ -19,16 +19,18 @@ var (
 
 // Service provides operations for managing campaigns in the application.
 type Service struct {
-	repo     *repositories.CampaignRepository
-	onDelete []func(ctx context.Context, campaignId string)
-	listener journals.Listener
-	onUpdate []func(ctx context.Context, campaignId string)
+	repo *repositories.CampaignRepository
+
+	// Called with the campaign ID
+	onUpdate      events.Hooks[string]
+	onJournalGone events.Hooks[string]
+	onDelete      events.Hooks[string]
 }
 
-// OnUpdate registers a function called after a campaign was updated. Register while wiring the application, before
-// it serves requests.
-func (s *Service) OnUpdate(f func(ctx context.Context, campaignId string)) {
-	s.onUpdate = append(s.onUpdate, f)
+// OnUpdate registers a function called with the campaign ID after a campaign was updated. Register while wiring the
+// application, before it serves requests.
+func (s *Service) OnUpdate(f events.Hookfn[string]) events.Subscription {
+	return s.onUpdate.Register(f)
 }
 
 // Ruler implements [RulerReader].
@@ -41,9 +43,10 @@ func (s *Service) Ruler(ctx context.Context, campaignId string) (scenes.Ruler, e
 	return scenes.NewRuler(scenes.DiagonalRule(campaign.DiagonalRule), campaign.FeetPerSquare), nil
 }
 
-// SetJournalListener registers who is told that a campaign's journal is gone, to call before the service is used.
-func (s *Service) SetJournalListener(listener journals.Listener) {
-	s.listener = listener
+// OnJournalGone registers a function called with the campaign ID when its journal is gone because the campaign was
+// deleted, before the [Service.OnDelete] ones. Register while wiring the application, before it serves requests.
+func (s *Service) OnJournalGone(f events.Hookfn[string]) events.Subscription {
+	return s.onJournalGone.Register(f)
 }
 
 // NewService creates a new Service with the provided repository.
@@ -92,17 +95,15 @@ func (s *Service) Update(ctx context.Context, campaign *models.Campaign) error {
 	if err := s.repo.Update(ctx, campaign); err != nil {
 		return err
 	}
-	for _, f := range s.onUpdate {
-		f(ctx, campaign.ID)
-	}
+	s.onUpdate.Call(ctx, campaign.ID)
 
 	return nil
 }
 
-// OnDelete registers a function called after a campaign was deleted, so it can let go of it. Register while
-// wiring the application, before it serves requests.
-func (s *Service) OnDelete(f func(ctx context.Context, campaignId string)) {
-	s.onDelete = append(s.onDelete, f)
+// OnDelete registers a function called with the campaign ID after a campaign was deleted, so it can let go of it.
+// Register while wiring the application, before it serves requests.
+func (s *Service) OnDelete(f events.Hookfn[string]) events.Subscription {
+	return s.onDelete.Register(f)
 }
 
 // Delete soft deletes the campaign: it disappears from lookups and lists, but stays in the database.
@@ -110,13 +111,9 @@ func (s *Service) Delete(ctx context.Context, campaignId string) error {
 	if err := s.repo.Delete(ctx, campaignId); err != nil {
 		return err
 	}
-	// The journal listener first: info boards are emptied while the campaign is still the one being played
-	if s.listener != nil {
-		s.listener.JournalChanged(ctx, campaignId)
-	}
-	for _, f := range s.onDelete {
-		f(ctx, campaignId)
-	}
+	// The journal first: info boards are emptied while the campaign is still the one being played
+	s.onJournalGone.Call(ctx, campaignId)
+	s.onDelete.Call(ctx, campaignId)
 
 	return nil
 }
