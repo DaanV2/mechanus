@@ -5,6 +5,7 @@ import (
 	gohttp "net/http"
 
 	"connectrpc.com/connect"
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/application/services/authoring"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/application/services/characters"
@@ -110,6 +111,8 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	for _, f := range onSceneChange {
 		sceneService.OnSceneChange(f)
 	}
+	eventBus := appevents.NewEventBus()
+	sessionHandler := appscenes.NewSessionHandler(sceneService, eventBus.Sessions)
 	screenManager.SetController(screen.NewController(sceneService, rooms))
 	// The open pages follow the scene and the journals. Before the devices below: a change waits for those, and the pages
 	// shouldn't
@@ -120,7 +123,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	campaignService.OnMembersChange(updateService.JournalReadersChanged)
 	campaignService.OnDelete(updateService.JournalReadersChanged)
 	// The devices follow what the scene shows of the campaign
-	campaignService.OnDelete(sceneService.CampaignDeleted)
+	campaignService.OnDelete(sessionHandler.CampaignDeleted)
 	campaignService.OnUpdate(sceneService.Refresh)
 	journalService.OnChange(sceneService.Refresh)
 	characterService.OnTokenChange(sceneService.CharacterTokenChanged)
@@ -158,7 +161,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		Token:     grpc.NewTokenServiceHandler(sceneConfigs, assetStore),
 		Journal:   grpc.NewJournalServiceHandler(journalService, campaignHandler, assetStore),
 		Login:     grpc.NewLoginServiceHandler(userService, jwtService, jtiService),
-		Scene:     grpc.NewSceneServiceHandler(sceneService, deviceMonitor, sceneConfigs, characterService, userService, campaignService),
+		Scene:     grpc.NewSceneServiceHandler(sceneService, sessionHandler, deviceMonitor, sceneConfigs, characterService, userService, campaignService),
 		Authoring: grpc.NewAuthoringServiceHandler(authoring.NewService(sceneConfigs), sceneService, screenDriver),
 		User:      grpc.NewUserServiceHandler(userService, jtiService, grpc.UserServiceOptions{SignupEnabled: authCfg.SignupEnabled}),
 		Invite:    grpc.NewInviteServiceHandler(inviteService),
@@ -178,7 +181,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		Components: lfManager,
 	}
 	// sceneService before screenManager: the active scene is saved while screens are still connected
-	lfManager.Add(updateService, sceneService, deviceService, screenManager, keyManager, jwtService, db, otelmanager, server.Server)
+	lfManager.Add(updateService, sceneService, deviceService, screenManager, keyManager, jwtService, db, otelmanager, server.Server, eventBus)
 
 	return server, nil
 }

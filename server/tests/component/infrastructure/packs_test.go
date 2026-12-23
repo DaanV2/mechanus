@@ -38,9 +38,9 @@ var _ = Describe("content packs", func() {
 		monitor := appdevices.NewMonitor(store, 0)
 		sceneService := appscenes.NewSceneService(store, stateStore, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(store, nil))
-		_, err = sceneService.SwitchCampaign(setupCtx, "campaign")
+		_, err = util_test.Sessions(sceneService).SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
-		handler = grpc.NewSceneServiceHandler(sceneService, monitor, store,
+		handler = grpc.NewSceneServiceHandler(sceneService, util_test.Sessions(sceneService), monitor, store,
 			characters.NewService(repositories.NewCharacterRepository(db)),
 			users.NewService(repositories.NewUserRepository(db)),
 			campaigns.NewService(repositories.NewCampaignRepository(db)))

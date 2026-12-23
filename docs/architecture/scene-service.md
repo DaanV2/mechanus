@@ -4,11 +4,12 @@ How the server implements [scenes and outputs](./scenes.md): the service that ow
 
 ## SceneService
 
-Three types in `server/application/services/scenes` share the work:
+Four types in `server/application/services/scenes` share the work:
 
 | Type           | Does |
 | -------------- | --- |
 | `SceneService` | Keeps the session: the campaign being played, the active scene and its state, and what the devices were last told |
+| `SessionHandler` | Switches which campaign is being played, stops playing one that is deleted, and tells the `SessionEvents` of the event bus. Keeps nothing itself: the campaign changes together with the scene, under the lock of `SceneService` |
 | `Composer`     | Builds the instructions of a scene from the journal, distance settings and characters |
 | `Dispatcher`   | Brings instructions and live battle map changes to the devices of the room, through their drivers |
 
@@ -26,7 +27,7 @@ They reach the rest of the server through ports:
 
 | Method                         | Effect                                                                  |
 | ------------------------------ | ----------------------------------------------------------------------- |
-| `SwitchCampaign(campaignID)`   | Save and leave the active scene, resume the campaign's scene (see [Campaigns and sessions](./scenes.md#campaigns-and-sessions)). |
+| `SessionHandler.SwitchCampaign(campaignID)` | Save and leave the active scene, resume the campaign's scene (see [Campaigns and sessions](./scenes.md#campaigns-and-sessions)). |
 | `Activate(sceneID, variantID)` | Load (see [Lifecycle](./scenes.md#lifecycle)). Same scene → only switches variant. |
 | `SetVariant(variantID)`        | Switch variant of the active scene, clears live overrides.              |
 | `Adjust(overrides)`            | Apply whole instructions as live overrides to the active scene.                               |
@@ -68,7 +69,7 @@ A change within the scene mutates its state in place, so it reads the room first
 
 Then it:
 
-3. Releases the lock, and calls the `OnLiveChange` hooks when the scene changed, also when no device has to be told. It doesn't wait for the devices first: a slow light must not hold up the [pages that follow the scene](./communication/updates.md). A refused change, a ping, a ruler and a refresh that changes nothing raise none.
+3. Releases the lock, and calls the `OnLiveChange` hooks when the scene changed, also when no device has to be told. It doesn't wait for the devices first: a slow light must not hold up the [pages that follow the scene](./communication/updates.md). A refused change, a ping, a ruler and a refresh that changes nothing raise none. When another campaign is being played, `SessionHandler` calls `AfterSwitch` just before that.
 4. Waits for the devices of this change only, to return their errors. The change was made, also when a device fails. Other changes go on meanwhile.
 5. When the scene or variant changed, calls the `OnSceneChange` hooks, in the order of the changes. If an earlier change still waits for its devices, its caller calls the hooks of the later one as well. A hook must not change the scene.
 

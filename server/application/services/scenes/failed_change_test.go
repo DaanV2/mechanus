@@ -119,7 +119,7 @@ var _ = Describe("A scene change that fails", func() {
 	// devices show.
 	expectUntouched := func(ctx context.Context) {
 		GinkgoHelper()
-		Expect(svc.CurrentCampaign()).To(Equal(campaign))
+		Expect(sessions(svc).CurrentCampaign()).To(Equal(campaign))
 		Expect(svc.Active()).To(Equal(scenes.Ref{SceneID: "cave"}))
 		Expect(positionOf(ctx, "hero")).To(Equal(&vectors.Vector2D{X: 1, Y: 1}))
 		Expect(svc.TouchLocked()).To(BeTrue())
@@ -163,7 +163,7 @@ var _ = Describe("A scene change that fails", func() {
 		func(ctx SpecContext, reason string) {
 			fails[reason]()
 
-			change, err := svc.SwitchCampaign(ctx, other)
+			change, err := sessions(svc).SwitchCampaign(ctx, other)
 			Expect(err).To(Or(MatchError(errRoom), MatchError(errStorage)))
 			Expect(change).To(BeZero())
 			Expect(spanNamed("scenes.SwitchCampaign").Status.Code).To(Equal(codes.Error))
@@ -253,9 +253,9 @@ var _ = Describe("A scene change that fails", func() {
 		BeforeEach(func() { room.err = errRoom })
 
 		It("deleting the campaign being played", func(ctx SpecContext) {
-			svc.CampaignDeleted(ctx, campaign)
+			sessions(svc).CampaignDeleted(ctx, campaign)
 
-			Expect(svc.CurrentCampaign()).To(BeEmpty())
+			Expect(sessions(svc).CurrentCampaign()).To(BeEmpty())
 			Expect(states.current).To(BeEmpty())
 			Expect(svc.Active()).To(BeZero())
 		})
@@ -263,7 +263,7 @@ var _ = Describe("A scene change that fails", func() {
 		It("switching to a campaign without a scene", func(ctx SpecContext) {
 			play(ctx, svc, "new")
 
-			Expect(svc.CurrentCampaign()).To(Equal("new"))
+			Expect(sessions(svc).CurrentCampaign()).To(Equal("new"))
 			Expect(svc.Active()).To(BeZero())
 		})
 

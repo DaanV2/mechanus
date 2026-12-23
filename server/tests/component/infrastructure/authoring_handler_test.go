@@ -158,7 +158,7 @@ var _ = Describe("AuthoringServiceHandler", func() {
 		Expect(err).ToNot(HaveOccurred())
 		Expect(next.GetRevision()).ToNot(Equal(got.GetRevision()))
 
-		_, err = sceneService.SwitchCampaign(ctx, "campaign")
+		_, err = util_test.Sessions(sceneService).SwitchCampaign(ctx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 		_, err = sceneService.Activate(ctx, "cave", "night")
 		Expect(err).ToNot(HaveOccurred())

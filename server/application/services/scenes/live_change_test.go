@@ -144,10 +144,10 @@ var _ = Describe("SceneService.OnLiveChange", func() {
 			return svc.ShowHandout(ctx, "map")
 		})),
 		Entry("a campaign without a scene", appscenes.LiveChange{CampaignID: "new"}, played(func(ctx context.Context) (appscenes.Change, error) {
-			return svc.SwitchCampaign(ctx, "new")
+			return sessions(svc).SwitchCampaign(ctx, "new")
 		})),
 		Entry("the campaign deleted", appscenes.LiveChange{}, func(ctx context.Context) error {
-			svc.CampaignDeleted(ctx, campaign)
+			sessions(svc).CampaignDeleted(ctx, campaign)
 
 			return nil
 		}),
@@ -208,10 +208,12 @@ var _ = Describe("SceneService.OnLiveChange", func() {
 		Entry("a ruler", played(func(ctx context.Context) (appscenes.Change, error) {
 			return svc.Measure(ctx, "tv", scenes.Measurement{ID: "alice"})
 		})),
-		Entry("the campaign already being played", played(func(ctx context.Context) (appscenes.Change, error) { return svc.SwitchCampaign(ctx, campaign) })),
+		Entry("the campaign already being played", played(func(ctx context.Context) (appscenes.Change, error) {
+			return sessions(svc).SwitchCampaign(ctx, campaign)
+		})),
 		Entry("a reset of another scene", played(func(ctx context.Context) (appscenes.Change, error) { return svc.Reset(ctx, "road") })),
 		Entry("another campaign deleted", func(ctx context.Context) error {
-			svc.CampaignDeleted(ctx, "other")
+			sessions(svc).CampaignDeleted(ctx, "other")
 
 			return nil
 		}),

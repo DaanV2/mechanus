@@ -37,8 +37,8 @@ var _ = Describe("SceneServiceHandler campaigns", func() {
 		sceneService := appscenes.NewSceneService(configStore, stateStore, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(configStore, nil))
 		camps = campaigns.NewService(repositories.NewCampaignRepository(db))
-		camps.OnDelete(sceneService.CampaignDeleted)
-		handler = grpc.NewSceneServiceHandler(sceneService, appdevices.NewMonitor(configStore, 0), configStore,
+		camps.OnDelete(util_test.Sessions(sceneService).CampaignDeleted)
+		handler = grpc.NewSceneServiceHandler(sceneService, util_test.Sessions(sceneService), appdevices.NewMonitor(configStore, 0), configStore,
 			characters.NewService(repositories.NewCharacterRepository(db)),
 			users.NewService(repositories.NewUserRepository(db)), camps)
 		userContext = withUser(util_test.CreateGM())

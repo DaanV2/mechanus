@@ -53,7 +53,7 @@ var _ = Describe("Restarting the server", func() {
 
 		By("playing a campaign and shutting down")
 		before, _ := start()
-		_, err := before.SwitchCampaign(ctx, "a")
+		_, err := util_test.Sessions(before).SwitchCampaign(ctx, "a")
 		Expect(err).ToNot(HaveOccurred())
 		_, err = before.Activate(ctx, "cave", "dark")
 		Expect(err).ToNot(HaveOccurred())
@@ -65,7 +65,7 @@ var _ = Describe("Restarting the server", func() {
 		after, screen := start()
 
 		ref := scenes.Ref{SceneID: "cave", VariantID: "dark"}
-		Expect(after.CurrentCampaign()).To(Equal("a"))
+		Expect(util_test.Sessions(after).CurrentCampaign()).To(Equal("a"))
 		Expect(after.Active()).To(Equal(ref))
 		Expect(after.Snapshot(ctx).Scene.Entities).To(ConsistOf(HaveField("Position", Equal(&vectors.Vector2D{X: 2, Y: 5}))))
 		Expect(screen.scenes).To(Equal([]scenes.Ref{ref}))

@@ -49,6 +49,7 @@ type ConfigErrors interface {
 // SceneServiceHandler implements the scenes gRPC service, the GM's control over the active scene.
 type SceneServiceHandler struct {
 	scenes       *appscenes.SceneService
+	sessions     *appscenes.SessionHandler
 	devices      DeviceStatuses
 	configErrors ConfigErrors
 	characters   *characters.Service
@@ -57,9 +58,10 @@ type SceneServiceHandler struct {
 }
 
 // NewSceneServiceHandler creates a new SceneServiceHandler.
-func NewSceneServiceHandler(sceneService *appscenes.SceneService, deviceStatuses DeviceStatuses, configErrors ConfigErrors, characterService *characters.Service, userService *users.Service, camps *campaigns.Service) *SceneServiceHandler {
+func NewSceneServiceHandler(sceneService *appscenes.SceneService, sessions *appscenes.SessionHandler, deviceStatuses DeviceStatuses, configErrors ConfigErrors, characterService *characters.Service, userService *users.Service, camps *campaigns.Service) *SceneServiceHandler {
 	return &SceneServiceHandler{
 		scenes:       sceneService,
+		sessions:     sessions,
 		devices:      deviceStatuses,
 		configErrors: configErrors,
 		characters:   characterService,
@@ -125,7 +127,7 @@ func (s *SceneServiceHandler) SwitchCampaign(ctx context.Context, req *connect.R
 func (s *SceneServiceHandler) switchCampaign(ctx context.Context, campaignID string) (*connect.Response[scenesv1.SwitchCampaignResponse], error) {
 	logger := SceneLogger.From(ctx, "campaignId", campaignID)
 
-	change, err := s.scenes.SwitchCampaign(ctx, campaignID)
+	change, err := s.sessions.SwitchCampaign(ctx, campaignID)
 	if err != nil {
 		return nil, failedChange(logger, "could not switch campaign", err)
 	}

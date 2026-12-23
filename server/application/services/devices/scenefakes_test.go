@@ -6,6 +6,7 @@ import (
 	"maps"
 	"slices"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -35,7 +36,7 @@ const campaign = "campaign"
 // play selects the campaign, scenes can only be activated in one.
 func play(ctx context.Context, svc *appscenes.SceneService, campaignID string) {
 	GinkgoHelper()
-	_, err := svc.SwitchCampaign(ctx, campaignID)
+	_, err := appscenes.NewSessionHandler(svc, &appevents.SessionEvents{}).SwitchCampaign(ctx, campaignID)
 	Expect(err).ToNot(HaveOccurred())
 }
 

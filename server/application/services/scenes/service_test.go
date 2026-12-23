@@ -7,6 +7,7 @@ import (
 	"maps"
 	"slices"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -33,10 +34,15 @@ func (configStore) ResolveSharedTokens(context.Context, *scenes.Config) {}
 // campaign is the campaign the specs play.
 const campaign = "campaign"
 
+// sessions returns a session handler for the scene service, that nobody listens to.
+func sessions(svc *appscenes.SceneService) *appscenes.SessionHandler {
+	return appscenes.NewSessionHandler(svc, &appevents.SessionEvents{})
+}
+
 // play selects the campaign, scenes can only be activated in one.
 func play(ctx context.Context, svc *appscenes.SceneService, campaignID string) {
 	GinkgoHelper()
-	_, err := svc.SwitchCampaign(ctx, campaignID)
+	_, err := sessions(svc).SwitchCampaign(ctx, campaignID)
 	Expect(err).ToNot(HaveOccurred())
 }
 

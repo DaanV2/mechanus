@@ -61,6 +61,14 @@ The touch settings of a paired device are checked before that, in the screen con
 
 Every service gets its own package in `application/services/`. Pairing, the paired devices and the monitor share `devices`: they are about the same thing, and the split of the device service stays inside it. Creating the admin account on the first start is no service and stays in `application`. What services share for traces and metrics is in `application/observability`, which knows no service.
 
+### The session handler and the event bus
+
+`SessionHandler` switches campaign and handles a deleted one. It keeps no campaign or lock of its own: the campaign has to change together with the active scene and `sent`, or a failed switch leaves half a change. So it works on `SceneService`, in the same package and under its lock.
+
+It tells about it through `SessionEvents`, part of the `EventBus` in `application/events`. The bus only groups `events.Hooks` by subject: no queue, nothing kept for later. It isn't in `engine`, which can't import `infrastructure`. `AfterSwitch` is called after the lock is released and before waiting for the devices, like `OnLiveChange`.
+
+Alternative: let `SceneService` react to `AfterSwitch`. A hook returns nothing, so a switch could no longer be refused, nor return the devices that failed.
+
 ### Layer rules in the linter
 
 `depguard` already runs. Written rules alone didn't hold: `engine/screens` imports `infrastructure`, and `ScreenManager.SetController` is a setter. Known violations are listed as exceptions with the change that removes them.
@@ -85,3 +93,7 @@ No new spans. Failing before the swap fails the span of the method, as now. Devi
 - [A scene whose state was saved but that never became active] → harmless: it is the fresh or resumed state, which the next activation loads. When a variant was asked for, the saved state is already on it, without the live adjustments of the variant before
 - [A switch that fails after the scene being left was saved] → its saved state has the touch lock lifted, the one being played keeps it. Only shows when the server then stops without shutting down
 - [The snapshot reads layer groups of a scene that was just left] → they belong to the map in the same snapshot, so the answer still fits together
+
+## Open Questions
+
+- Do the hooks of the other services (`campaigns`, `journals`, `characters`, `SceneService`) move to the event bus too, or does it only hold events that no single service owns? Until that is decided they stay where they are, and nobody listens to `AfterSwitch` and `AfterDelete`

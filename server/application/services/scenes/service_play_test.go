@@ -368,13 +368,13 @@ var _ = Describe("SceneService during play", func() {
 			return svc.MoveEntity(ctx, "troll", vectors.Vector2D{X: 1, Y: 1})
 		}),
 		Entry("another campaign has no scene", true, func(ctx context.Context) (appscenes.Change, error) {
-			return svc.SwitchCampaign(ctx, "new")
+			return sessions(svc).SwitchCampaign(ctx, "new")
 		}),
 		Entry("the camera is moved", true, func(ctx context.Context) (appscenes.Change, error) {
 			return svc.SetCamera(ctx, "tv", scenes.Camera{Zoom: 2})
 		}),
 		Entry("the campaign is played already", false, func(ctx context.Context) (appscenes.Change, error) {
-			return svc.SwitchCampaign(ctx, campaign)
+			return sessions(svc).SwitchCampaign(ctx, campaign)
 		}),
 		Entry("a scene that isn't active is reset", false, func(ctx context.Context) (appscenes.Change, error) {
 			return svc.Reset(ctx, "road")

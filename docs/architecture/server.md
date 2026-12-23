@@ -33,7 +33,7 @@ Every service has a package of its own in `application/services/`. Where the nam
 - `services/users` — user CRUD, password handling
 - `services/campaigns` — campaign CRUD, who is in a campaign, its distance settings
 - `services/journals` — the journal of a campaign: entries and notes
-- `services/scenes` (`SceneService`) — loads / exits scenes (restoring and saving their state), switches variants, and dispatches instructions to `OutputDriver`s
+- `services/scenes` — `SessionHandler`: switches which campaign is being played. `SceneService`: loads / exits scenes (restoring and saving their state), switches variants, and dispatches instructions to `OutputDriver`s
 - `services/devices` — `Service`: pairing devices, and the room with the paired devices bound in it. `Monitor`: tracks the health / connection status of every device, limits how long an instruction can take
 - `services/characters` — characters and their tokens
 - `services/invites` — single use invites to create an account
@@ -41,7 +41,7 @@ Every service has a package of its own in `application/services/`. Where the nam
 - `services/mapimport`, `services/textureport` — importing maps and textures
 - `services/updates` — tells open pages what to read again
 
-Next to them, `application/observability` holds the span attributes and device metrics that services share, and `application` itself creates the admin account on the first start.
+Next to them, `application/observability` holds the span attributes and device metrics that services share, `application/events` the event bus, and `application/initialization` creates the admin account on the first start.
 
 #### How services work together
 
@@ -61,8 +61,12 @@ A service calls another one when it needs the answer. When something happened th
 
    journals     OnChange        ──┐
    campaigns    OnUpdate        ──┤
-                OnDelete        ──┼──► SceneService: instruct the devices again
+                                  ├──► SceneService: instruct the devices again
    characters   OnTokenChange   ──┘
+
+   campaigns    OnDelete        ─────► SessionHandler: stop playing the campaign
+
+   SessionHandler               ─────► event bus: AfterSwitch, AfterDelete (nobody listens)
 
    SceneService OnSceneChange   ─────► MQTT driver: publish the scene event
 
@@ -81,8 +85,12 @@ A service calls another one when it needs the answer. When something happened th
 | `campaigns.Service.OnDelete` | after a campaign was deleted | campaign ID |
 | `campaigns.Service.OnMembersChange` | after a player was added to or removed from a campaign | campaign ID |
 | `characters.Service.OnTokenChange` | after a character's token changed or the character was deleted | character ID |
+| `EventBus.Sessions.AfterSwitch` | after another campaign is being played, or none anymore because it was deleted. Not when the server resumes one on startup | the old and new campaign ID |
+| `EventBus.Sessions.AfterDelete` | after a campaign was deleted, also when it was not being played | campaign ID |
 | `SceneService.OnLiveChange` | after anything of the scene being played changed, before waiting for the devices | `LiveChange`: campaign ID, and whether only the battle map changed |
 | `SceneService.OnSceneChange` | after the active scene or variant changed and the devices were instructed | the transition |
+
+The `EventBus` (`application/events`) holds the hooks of events that don't belong to one service, grouped by subject. It adds no queue: its hooks work like the others. The lifecycle disposes them after the server has stopped.
 
 Hooks are registered in `components.BuildServer`, before the server handles requests. They run one by one in the goroutine of the change, after it was saved, so a slow one holds up the caller. They return no error: whoever reacts logs its own failures. The names say what happened, and it must not matter in which order they are registered.
 

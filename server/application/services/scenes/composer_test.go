@@ -197,7 +197,7 @@ var _ = Describe("Refresh", func() {
 		svc.Refresh(ctx, campaign)
 		screen.applied = nil
 
-		svc.CampaignDeleted(ctx, campaign)
+		sessions(svc).CampaignDeleted(ctx, campaign)
 		Expect(screen.applied).To(HaveLen(1))
 		ins, _ := screen.applied[0].instruction.(scenes.ScreenInstruction)
 		Expect(ins.InfoBoard.Entries).To(BeEmpty())

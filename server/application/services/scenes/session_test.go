@@ -64,7 +64,7 @@ var _ = Describe("SceneService campaigns", func() {
 		Expect(err).ToNot(HaveOccurred())
 		Expect(allErrors(svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 3, Y: 1}))).To(Succeed())
 
-		change, err := svc.SwitchCampaign(ctx, "b")
+		change, err := sessions(svc).SwitchCampaign(ctx, "b")
 		Expect(err).ToNot(HaveOccurred())
 		Expect(change.Transition).To(BeNil(), "campaign b has no scene yet")
 		Expect(change.SceneChanged).To(BeTrue(), "the scene of campaign a was left")
@@ -75,7 +75,7 @@ var _ = Describe("SceneService campaigns", func() {
 		Expect(position(ctx)).To(BeNil(), "the move of campaign a is not in campaign b")
 
 		screen.applied = nil
-		change, err = svc.SwitchCampaign(ctx, "a")
+		change, err = sessions(svc).SwitchCampaign(ctx, "a")
 		Expect(err).ToNot(HaveOccurred())
 		Expect(change.Transition).ToNot(BeNil())
 		Expect(position(ctx)).To(Equal(&vectors.Vector2D{X: 3, Y: 1}))
@@ -128,10 +128,10 @@ var _ = Describe("SceneService campaigns", func() {
 		Expect(err).ToNot(HaveOccurred())
 		states.err = errStorage
 
-		_, err = svc.SwitchCampaign(ctx, "b")
+		_, err = sessions(svc).SwitchCampaign(ctx, "b")
 
 		Expect(err).To(MatchError(errStorage))
-		Expect(svc.CurrentCampaign()).To(Equal("a"))
+		Expect(sessions(svc).CurrentCampaign()).To(Equal("a"))
 		Expect(svc.Active().SceneID).To(Equal("tavern"))
 	})
 
@@ -144,7 +144,7 @@ var _ = Describe("SceneService campaigns", func() {
 
 		play(ctx, svc, "a")
 
-		Expect(svc.CurrentCampaign()).To(Equal("a"))
+		Expect(sessions(svc).CurrentCampaign()).To(Equal("a"))
 		Expect(svc.Active()).To(Equal(scenes.Ref{}))
 		Expect(states.sessions["a"].SceneID).To(Equal("road"), "kept for when the scene is back")
 	})
@@ -158,7 +158,7 @@ var _ = Describe("SceneService campaigns", func() {
 
 		play(ctx, svc, "a")
 
-		Expect(svc.CurrentCampaign()).To(Equal("a"))
+		Expect(sessions(svc).CurrentCampaign()).To(Equal("a"))
 		Expect(svc.Active()).To(Equal(scenes.Ref{}))
 	})
 
@@ -167,11 +167,11 @@ var _ = Describe("SceneService campaigns", func() {
 		_, err := svc.Activate(ctx, "tavern", "")
 		Expect(err).ToNot(HaveOccurred())
 
-		svc.CampaignDeleted(ctx, "b")
-		Expect(svc.CurrentCampaign()).To(Equal("a"))
+		sessions(svc).CampaignDeleted(ctx, "b")
+		Expect(sessions(svc).CurrentCampaign()).To(Equal("a"))
 
-		svc.CampaignDeleted(ctx, "a")
-		Expect(svc.CurrentCampaign()).To(BeEmpty())
+		sessions(svc).CampaignDeleted(ctx, "a")
+		Expect(sessions(svc).CurrentCampaign()).To(BeEmpty())
 		Expect(states.current).To(BeEmpty())
 		Expect(svc.Active()).To(Equal(scenes.Ref{}))
 	})
@@ -179,7 +179,7 @@ var _ = Describe("SceneService campaigns", func() {
 	It("restores nothing when no campaign was played", func(ctx SpecContext) {
 		Expect(svc.AfterInitialize(ctx)).To(Succeed())
 
-		Expect(svc.CurrentCampaign()).To(BeEmpty())
+		Expect(sessions(svc).CurrentCampaign()).To(BeEmpty())
 		Expect(screen.applied).To(BeEmpty())
 	})
 })

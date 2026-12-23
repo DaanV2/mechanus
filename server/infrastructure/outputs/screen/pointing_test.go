@@ -5,6 +5,7 @@ import (
 	"sync"
 	"testing/fstest"
 
+	appevents "github.com/DaanV2/mechanus/server/application/events"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
@@ -79,7 +80,7 @@ var _ = Describe("Pointing at the map", func() {
 		shown = &shownMaps{Driver: driver, pings: map[string]scenes.Ping{}, rulers: map[string]scenes.Measurement{}}
 		svc = appscenes.NewSceneService(oneScene{&scenes.Config{ID: "tavern", Instructions: scenes.Instructions{Screens: map[string]scenes.ScreenInstruction{"table": {View: scenes.ViewBattleMap, Asset: "map.png"}, "players": {View: scenes.ViewBattleMap, Asset: "map.png"}, "wall": {View: scenes.ViewBattleMap, Asset: "other.png"}}}}}, noStates{}, nil, appscenes.NewComposer(nil, rulers, nil),
 			appscenes.NewDispatcher(fixedRoom{room}, []appscenes.BattleMapDriver{shown}, driver))
-		_, err := svc.SwitchCampaign(ctx, "campaign")
+		_, err := appscenes.NewSessionHandler(svc, &appevents.SessionEvents{}).SwitchCampaign(ctx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 		_, err = svc.Activate(ctx, "tavern", "")
 		Expect(err).ToNot(HaveOccurred())

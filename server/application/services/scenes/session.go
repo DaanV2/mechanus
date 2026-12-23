@@ -11,68 +11,12 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
-// CurrentCampaign returns the campaign being played, empty when none is selected.
-func (s *SceneService) CurrentCampaign() string {
+// currentCampaign returns the campaign being played, empty when none is selected.
+func (s *SceneService) currentCampaign() string {
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
 	return s.campaignID
-}
-
-// SwitchCampaign makes the campaign the one being played: the active scene is saved and left, and the scene
-// the campaign was playing is resumed with its state. There is no transition when the campaign has no
-// scene to resume, or was already the current one. The caller has checked that the campaign exists.
-func (s *SceneService) SwitchCampaign(ctx context.Context, campaignID string) (Change, error) {
-	ctx, span := startSpan(ctx, "scenes.SwitchCampaign", semconv.CampaignID.String(campaignID))
-	defer span.End()
-
-	return s.tell(ctx, func() (*pending, error) {
-		return s.switchCampaign(ctx, campaignID)
-	})
-}
-
-// CampaignDeleted stops playing the campaign when it is the current one, no campaign is selected afterwards. The info
-// boards are emptied first, as nothing instructs them once no scene is active.
-func (s *SceneService) CampaignDeleted(ctx context.Context, campaignID string) {
-	// The campaign is gone, also when whoever deleted it went away
-	ctx, span := startSpan(context.WithoutCancel(ctx), "scenes.CampaignDeleted", semconv.CampaignID.String(campaignID))
-	defer span.End()
-
-	logger := SceneLogger.From(ctx, "campaignId", campaignID)
-	var playing bool
-	p, err := s.locked(func() (*pending, error) {
-		playing = s.campaignID == campaignID
-		if !playing {
-			return nil, nil //nolint:nilnil // Nothing to stop
-		}
-		boards, err := s.emptyInfoBoards(ctx)
-		if err != nil {
-			logger.Warn("the info boards could not be emptied", "error", err)
-		}
-		left, err := s.switchCampaign(ctx, "")
-		if err != nil {
-			return boards, err
-		}
-		if boards != nil {
-			left.delivery = boards.delivery
-		}
-
-		return left, nil
-	})
-	if p != nil {
-		if err := s.await(ctx, p).DeviceError(); err != nil {
-			logger.Warn("not every info board could be emptied", "error", err)
-		}
-	}
-	if err != nil {
-		xtrace.Fail(span, err)
-		logger.Error("could not stop playing the deleted campaign", "error", err)
-
-		return
-	}
-	if playing {
-		logger.Info("stopped playing the deleted campaign")
-	}
 }
 
 // AfterInitialize implements [lifecycle.AfterInitialize]: resumes the campaign that was being played, and
@@ -82,7 +26,7 @@ func (s *SceneService) AfterInitialize(ctx context.Context) error {
 	defer span.End()
 
 	p, err := s.locked(func() (*pending, error) { return s.restore(ctx) })
-	logger := SceneLogger.From(ctx, "campaignId", s.CurrentCampaign())
+	logger := SceneLogger.From(ctx, "campaignId", s.currentCampaign())
 	if err != nil {
 		xtrace.Fail(span, err)
 		logger.Error("could not restore the active scene", "error", err)
@@ -137,7 +81,7 @@ func (s *SceneService) restore(ctx context.Context) (*pending, error) {
 	return s.swap(ctx, scenes.Ref{}, scenes.Instructions{}, staged), nil
 }
 
-// switchCampaign is [SceneService.SwitchCampaign], the caller holds the lock. An empty ID selects no campaign.
+// switchCampaign is what [SessionHandler.SwitchCampaign] does to the scene, the caller holds the lock. An empty ID selects no campaign.
 func (s *SceneService) switchCampaign(ctx context.Context, campaignID string) (*pending, error) {
 	if campaignID == s.campaignID {
 		return &pending{}, nil // Already there
