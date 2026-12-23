@@ -77,7 +77,7 @@ Queued work doesn't stop when the request is cancelled: `sent` already counts it
 
 Every method that changes something returns a `Change`: the transition, whether the scene changed (also when no device had to be told, as for a hidden entity), and the errors of devices. An `error` next to it only means that nothing was changed.
 
-In code: a method that changes the scene goes through `update` or `tell` (`pending.go`), which take the lock, release it, and then wait. Nothing called while holding the lock may wait for a device, and nothing that can fail comes after the change.
+In code: a method that changes the scene goes through `update` or `tell` (`pending.go`), which take the lock, release it, and then wait. `SessionHandler` does the same steps itself (`locked`, `await`), to tell the event bus in between. Nothing called while holding the lock may wait for a device, and nothing that can fail comes after the change.
 
 ## Driver framework
 

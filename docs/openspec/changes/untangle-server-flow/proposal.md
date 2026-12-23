@@ -11,6 +11,7 @@ Parking lot (no milestone). A review of how a change flows through the server fo
 - The active scene is returned from one snapshot, and reading map files for it doesn't hold up play
 - A play action of a user reads the room once. For a touch device, that comes with `move-screens-out-of-engine`
 - Leftovers of the new package layout: duplicate metrics and tracing code, services in two places, `DeviceService` doing three jobs
+- Switching campaign moves from `SceneService` to a `SessionHandler`, which tells about it through an event bus
 - CLAUDE.md gets the rules this follows from, and the linter checks the layer boundaries
 
 ## Capabilities
