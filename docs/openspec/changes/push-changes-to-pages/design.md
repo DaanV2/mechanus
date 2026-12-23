@@ -103,7 +103,7 @@ The hook for connections belongs to the screen connections, which are in `engine
 
 ### Observability
 
-- One trace per signal sent, `updates.Signal`, linked to the stream and with the topics: a trace of the stream itself would grow for as long as it lasts, see `websocket.CheckSession`
+- One trace per signal sent, `updates.Signal`, linked to the stream and with the topics: a trace of the stream itself would grow for as long as it lasts, like `authentication.CheckSession`, the periodic check of a session
 - A metric for the open streams, `mechanus.update.streams`, next to the one for screen connections
 - Opening and ending a stream is logged at `Debug`, a session that ended it at `Info`, a refused topic as every other refused call
 - No secrets are involved: signals hold topics and campaign IDs

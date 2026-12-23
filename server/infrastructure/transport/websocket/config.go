@@ -8,11 +8,11 @@ import (
 
 var (
 	WebsocketConfigSet       = config.New("server.websocket")
-	SessionCheckIntervalFlag = WebsocketConfigSet.Duration("server.websocket.session-check-interval", time.Minute, "How often the session of a logged in user on a websocket is checked for revocation, connections are always closed once their token expires")
+	SessionCheckIntervalFlag = WebsocketConfigSet.Duration("server.websocket.session-check-interval", time.Minute, "How often the session behind an open connection is checked for revocation: a screen, or a page that follows changes. Connections are always closed once their token expires")
 )
 
 type WebsocketConfig struct {
-	// How often the JTI of a user connection is checked for revocation.
+	// How often the JTI of an open connection is checked for revocation, also that of an update stream.
 	SessionCheckInterval time.Duration
 }
 

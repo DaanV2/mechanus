@@ -9,6 +9,7 @@ import (
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/application/services/journals"
 	"github.com/DaanV2/mechanus/server/application/services/scenes"
+	"github.com/DaanV2/mechanus/server/application/services/updates"
 	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
@@ -107,6 +108,14 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		sceneService.OnSceneChange(f)
 	}
 	screenManager.SetController(screen.NewController(sceneService, rooms))
+	// The open pages follow the scene and the journals. Before the devices below: a change waits for those, and the pages
+	// shouldn't
+	updateService := updates.NewService(updates.DefaultInterval)
+	sceneService.OnLiveChange(updateService.SceneChanged)
+	journalService.OnChange(updateService.JournalChanged)
+	journalService.OnNotesChange(updateService.JournalChanged)
+	campaignService.OnMembersChange(updateService.JournalReadersChanged)
+	campaignService.OnDelete(updateService.JournalReadersChanged)
 	// The devices follow what the scene shows of the campaign
 	campaignService.OnDelete(sceneService.CampaignDeleted)
 	campaignService.OnUpdate(sceneService.Refresh)
@@ -114,9 +123,10 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	characterService.OnTokenChange(sceneService.CharacterTokenChanged)
 
 	// Servers
-	websocketHandler := websocket.NewWebsocketHandler(screenManager, jwtService, deviceService.Room(sceneConfigs), websocketCfg)
-
 	identities := authentication.NewIdentityResolver(jwtService)
+	sessions := authentication.NewSessionWatcher(jwtService, websocketCfg.SessionCheckInterval)
+	websocketHandler := websocket.NewWebsocketHandler(screenManager, identities, sessions, deviceService.Room(sceneConfigs))
+
 	routerConfig := RouterConfig{
 		CORS:    corsCfg,
 		Server:  serverCfg,
@@ -149,6 +159,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		User:      grpc.NewUserServiceHandler(userService, jtiService, grpc.UserServiceOptions{SignupEnabled: authCfg.SignupEnabled}),
 		Invite:    grpc.NewInviteServiceHandler(inviteService),
 		Device:    grpc.NewDeviceServiceHandler(identities, deviceService),
+		Update:    grpc.NewUpdateServiceHandler(updateService, sessions, campaignHandler, grpc.DefaultKeepAlive),
 	}
 
 	router, err := CreateRouter(routerSetup, routerRpcs, routerConfig)
@@ -164,7 +175,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		Components: lfManager,
 	}
 	// sceneService before screenManager: the active scene is saved while screens are still connected
-	lfManager.Add(sceneService, deviceService, screenManager, keyManager, jwtService, db, otelmanager, server.Server)
+	lfManager.Add(updateService, sceneService, deviceService, screenManager, keyManager, jwtService, db, otelmanager, server.Server)
 
 	return server, nil
 }

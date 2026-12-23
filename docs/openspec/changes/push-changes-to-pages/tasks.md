@@ -11,12 +11,12 @@ Start after task groups 1 to 3 of `untangle-server-flow`: a failed change must n
 
 ## 2. The stream
 
-- [ ] 2.1 Add `shared/proto/updates/v1` and run `just proto`
-- [ ] 2.2 Add `application/services/updates`: topics per subscriber, bundling, `BeforeShutdown`; verify that a slow subscriber holds nothing up, that a hundred quick changes give a few signals, and that the last change always gets one
-- [ ] 2.3 Add the handler with the checks per topic; verify with component tests for a GM, a member, an outsider and nobody
-- [ ] 2.4 Share the session check of the screen WebSocket, and end the streams that follow a campaign's journal when a member is removed or it is deleted; verify that a stream ends then, when its token expires, its session is revoked, and on shutdown
-- [ ] 2.5 Send the empty message that keeps the stream alive
-- [ ] 2.6 Wire the hooks in `components`
+- [x] 2.1 Add `shared/proto/updates/v1` and run `just proto`
+- [x] 2.2 Add `application/services/updates`: topics per subscriber, bundling, `BeforeShutdown`; verify that a slow subscriber holds nothing up, that a hundred quick changes give a few signals, and that the last change always gets one
+- [x] 2.3 Add the handler with the checks per topic; verify with component tests for a GM, a member, an outsider and nobody
+- [x] 2.4 Share the session check of the screen WebSocket, and end the streams that follow a campaign's journal when a member is removed or it is deleted; verify that a stream ends then, when its token expires, its session is revoked, and on shutdown
+- [x] 2.5 Send the empty message that keeps the stream alive
+- [x] 2.6 Wire the hooks in `components`
 
 ## 3. The pages
 
@@ -36,7 +36,7 @@ Start after task groups 1 to 3 of `untangle-server-flow`: a failed change must n
 
 - [ ] 5.1 Logs, `updates.Signal` spans and the metric from design.md; verify with a tracing spec, and list them in docs/configuration/opentelemetry.md
 - [ ] 5.2 Update docs/architecture/communication/ (a page for the stream), server.md, scenes.md ("Device statuses are polled"), scene-service.md, client.md, and authentication.md on when streams end
-- [ ] 5.3 Update the description of `session-check-interval` and run `just server documentation`
+- [x] 5.3 Update the description of `session-check-interval` and run `just server documentation`
 
 ## 6. Checks
 

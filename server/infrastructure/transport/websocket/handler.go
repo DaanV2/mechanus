@@ -4,10 +4,8 @@ import (
 	"context"
 	"errors"
 	"net/http"
-	"time"
 
 	cwebsocket "github.com/coder/websocket"
-	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/trace"
 
@@ -18,8 +16,6 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	mhttp "github.com/DaanV2/mechanus/server/infrastructure/transport/http"
 )
-
-var tracer = otel.Tracer("github.com/DaanV2/mechanus/server/infrastructure/transport/websocket")
 
 var (
 	// ErrWebsocketNotFound is returned when a websocket connection could not be found.
@@ -35,12 +31,10 @@ const (
 )
 
 type WebsocketHandler struct {
-	config WebsocketConfig
-
-	screenManager     *screens.ScreenManager
-	jwt_authenticator *authentication.JWTService
-	identities        *authentication.IdentityResolver
-	rooms             RoomStore
+	screenManager *screens.ScreenManager
+	identities    *authentication.IdentityResolver
+	sessions      *authentication.SessionWatcher
+	rooms         RoomStore
 }
 
 // RoomStore reads the room, which says what screens are open to players.
@@ -48,13 +42,12 @@ type RoomStore interface {
 	CurrentRoom(ctx context.Context) (*devices.Room, error)
 }
 
-func NewWebsocketHandler(handler *screens.ScreenManager, jwt_authenticator *authentication.JWTService, rooms RoomStore, config WebsocketConfig) *WebsocketHandler {
+func NewWebsocketHandler(handler *screens.ScreenManager, identities *authentication.IdentityResolver, sessions *authentication.SessionWatcher, rooms RoomStore) *WebsocketHandler {
 	return &WebsocketHandler{
-		config:            config,
-		screenManager:     handler,
-		jwt_authenticator: jwt_authenticator,
-		identities:        authentication.NewIdentityResolver(jwt_authenticator),
-		rooms:             rooms,
+		screenManager: handler,
+		identities:    identities,
+		sessions:      sessions,
+		rooms:         rooms,
 	}
 }
 
@@ -152,54 +145,9 @@ func (handler *WebsocketHandler) ServeHTTP(w http.ResponseWriter, r *http.Reques
 // watchSession closes a connection once its token expires, or its session (JTI) gets revoked,
 // so a long lived connection doesn't outlive the credential it was opened with.
 func (handler *WebsocketHandler) watchSession(h *screens.ScreenConn, auth *screens.ConnectionInfo) {
-	ctx := h.Context()
-
-	var expired <-chan time.Time
-	if !auth.ExpiresAt.IsZero() {
-		timer := time.NewTimer(time.Until(auth.ExpiresAt))
-		defer timer.Stop()
-		expired = timer.C
+	if err := handler.sessions.Watch(h.Context(), auth.Token, auth.ExpiresAt); err != nil {
+		h.CloseWith(cwebsocket.StatusPolicyViolation, err.Error())
 	}
-
-	var check <-chan time.Time
-	if handler.config.SessionCheckInterval > 0 {
-		ticker := time.NewTicker(handler.config.SessionCheckInterval)
-		defer ticker.Stop()
-		check = ticker.C
-	}
-
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-expired:
-			h.CloseWith(cwebsocket.StatusPolicyViolation, "token expired")
-
-			return
-		case <-check:
-			if err := handler.checkSession(ctx, auth.Token); err != nil {
-				h.CloseWith(cwebsocket.StatusPolicyViolation, "session no longer valid")
-
-				return
-			}
-		}
-	}
-}
-
-// checkSession validates the token of a connection again. A trace of its own, linked to the connection: the
-// connection's trace would otherwise grow for as long as it lasts.
-// A session that expired or was revoked is how a connection is meant to end, so the span doesn't fail over it.
-func (handler *WebsocketHandler) checkSession(ctx context.Context, token string) error {
-	ctx, span := tracer.Start(ctx, "websocket.CheckSession", trace.WithNewRoot(), trace.WithLinks(trace.LinkFromContext(ctx)))
-	defer span.End()
-
-	_, err := handler.jwt_authenticator.Validate(ctx, token)
-	if err != nil {
-		span.SetAttributes(attribute.Bool("session.valid", false))
-		WebsocketLogger.From(ctx).Info("closing websocket, session no longer valid", "error", err)
-	}
-
-	return err
 }
 
 // connectionInfo describes the connection of the identity.

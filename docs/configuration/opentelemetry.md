@@ -144,7 +144,8 @@ Spans worth searching for:
 | `devices.Update` | A moved token or camera sent to one device: `device.id`, `device.integration` |
 | `screen.InitialSetup`, `screen.MoveEntity`, `screen.SetCamera`, `screen.ChangeFog` | A message of a screen, a trace of its own linked to the connection. A refused action has `screen.action.refused` |
 | `map_import.Import`, `texture_port.Port` | Importing a map into a scene, copying textures to the shared assets (`scene.id`, `texture.count`, `texture.failed`, `map.missing`) |
-| `websocket.CheckSession` | The periodic check of a screen connection's token |
+| `authentication.CheckSession` | The periodic check of the token of a screen connection or update stream |
+| `updates.Signal` | Telling an open page what changed (`update.topics`), a trace of its own linked to the stream |
 | `mqtt.Connected`, `mqtt.PublishSceneEvent` | (Re)connecting to the broker, announcing a scene change |
 | `server.build`, `server.start`, `lifecycle.*` | Startup and shutdown |
 
@@ -176,6 +177,7 @@ And of Mechanus itself, shown on the **Mechanus devices and screens** dashboard:
 | `mechanus.device.instruction.duration` | `mechanus_device_instruction_duration_seconds` | `operation`, `device.kind`, `device.integration` | How long instructing a device took |
 | `mechanus.device.instruction.failures` | `mechanus_device_instruction_failures_total` | `operation`, `device.kind`, `device.integration` | Instructions that did not reach their device |
 | `mechanus.screen.connections` | `mechanus_screen_connections` | `connection.type` (`user`, `device`, `unknown`) | Open screen connections |
+| `mechanus.update.streams` | `mechanus_update_streams` | | Open pages that follow changes |
 | `mechanus.login.failures` | `mechanus_login_failures_total` | `reason` (`invalid_credentials`, `locked_out`, `error`) | Refused logins |
 
 `operation` is `apply` for a scene instruction and `update` for a live battle map change (a moved token or camera).

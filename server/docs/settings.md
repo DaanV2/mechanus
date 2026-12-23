@@ -131,4 +131,4 @@
 
 | Name | Type | Description | Default | Env |
 |------|------|-------------|---------|-----|
-| session-check-interval | duration | How often the session of a logged in user on a websocket is checked for revocation, connections are always closed once their token expires | 1m0s | SERVER_WEBSOCKET_SESSION_CHECK_INTERVAL |
+| session-check-interval | duration | How often the session behind an open connection is checked for revocation: a screen, or a page that follows changes. Connections are always closed once their token expires | 1m0s | SERVER_WEBSOCKET_SESSION_CHECK_INTERVAL |
