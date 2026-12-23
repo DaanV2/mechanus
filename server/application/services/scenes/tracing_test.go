@@ -59,7 +59,7 @@ var _ = Describe("Tracing", func() {
 		driver = &flakyDriver{integration: devices.IntegrationSpotify, blocked: map[string]chan struct{}{}}
 		monitor := application.NewDeviceMonitor(staticRoom{room}, 0)
 		states = &stateStore{saved: map[string]scenes.State{}}
-		svc = appscenes.NewSceneService(configs, states, appscenes.NewComposer(nil, nil, nil),
+		svc = appscenes.NewSceneService(configs, states, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, nil, monitor.Track(driver)))
 		play(ctx, svc, campaign)
 		exporter.Reset()
@@ -83,8 +83,9 @@ var _ = Describe("Tracing", func() {
 	It("fails the spans of an instruction, not the one of the change that did happen", func(ctx SpecContext) {
 		driver.setErr(errors.New("speaker is gone"))
 
-		_, err := svc.Activate(ctx, "tavern", "")
-		Expect(err).To(HaveOccurred())
+		change, err := svc.Activate(ctx, "tavern", "")
+		Expect(err).ToNot(HaveOccurred())
+		Expect(change.DeviceErrors).To(HaveLen(1))
 
 		Expect(spanNamed("devices.Apply").Status.Code).To(Equal(codes.Error))
 		Expect(spanNamed("scenes.Dispatch").Status.Code).To(Equal(codes.Error))
@@ -101,13 +102,15 @@ var _ = Describe("Tracing", func() {
 				Screens: map[string]scenes.ScreenInstruction{"table": {View: scenes.ViewBattleMap, Asset: "cave-map"}},
 			},
 		}}
-		svc = appscenes.NewSceneService(configs, states, appscenes.NewComposer(nil, nil, nil),
+		svc = appscenes.NewSceneService(configs, states, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, []appscenes.BattleMapDriver{&recordingBattleMaps{err: errors.New("tv is gone")}}, &recordingDriver{integration: devices.IntegrationScreen}))
 		play(ctx, svc, campaign)
 		_, err := svc.Activate(ctx, "cave", "")
 		Expect(err).ToNot(HaveOccurred())
 
-		Expect(svc.SetCamera(ctx, "tv", scenes.Camera{Zoom: 1})).To(MatchError(appscenes.ErrDeviceUpdate))
+		moved, err := svc.SetCamera(ctx, "tv", scenes.Camera{Zoom: 1})
+		Expect(err).ToNot(HaveOccurred())
+		Expect(moved.DeviceErrors).To(ConsistOf(MatchError(ContainSubstring("tv is gone"))))
 
 		update, change := spanNamed("devices.Update"), spanNamed("scenes.SetCamera")
 		Expect(update.Parent.SpanID()).To(Equal(change.SpanContext.SpanID()))

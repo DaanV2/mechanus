@@ -107,7 +107,7 @@ var _ = Describe("Info board", func() {
 		driver = &countingDriver{Driver: screen.NewDriver(screenManager, assetStore)}
 		journalService := journals.NewService(repositories.NewJournalRepository(db), repositories.NewUserRepository(db))
 		journal = &flakyJournal{Reader: journalService}
-		sceneService := appscenes.NewSceneService(configStore, stateStore, appscenes.NewComposer(journal, nil, nil),
+		sceneService := appscenes.NewSceneService(configStore, stateStore, nil, appscenes.NewComposer(journal, nil, nil),
 			appscenes.NewDispatcher(configStore, nil, driver))
 
 		journalService.OnChange(sceneService.Refresh)

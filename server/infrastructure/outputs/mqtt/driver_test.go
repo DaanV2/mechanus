@@ -229,17 +229,16 @@ var _ = Describe("Driver", func() {
 			Expect(room.Bind("smoke", "fog")).To(Succeed())
 
 			monitor := application.NewDeviceMonitor(staticRoom{room}, time.Second)
-			service := appscenes.NewSceneService(staticScene{&scenes.Config{ID: "tavern", Instructions: scenes.Instructions{Custom: map[string]scenes.CustomInstruction{"smoke": {Payload: json.RawMessage(`{"burst":1}`)}}}}}, noState{}, appscenes.NewComposer(nil, nil, nil),
+			service := appscenes.NewSceneService(staticScene{&scenes.Config{ID: "tavern", Instructions: scenes.Instructions{Custom: map[string]scenes.CustomInstruction{"smoke": {Payload: json.RawMessage(`{"burst":1}`)}}}}}, noState{}, nil, appscenes.NewComposer(nil, nil, nil),
 				appscenes.NewDispatcher(staticRoom{room}, nil, monitor.Track(driver)))
 			_, err := service.SwitchCampaign(ctx, "campaign")
 			Expect(err).ToNot(HaveOccurred())
 
 			device := subscribe(address, "device", "mechanus/devices/fog/set")
-			transition, err := service.Activate(ctx, "tavern", "")
+			change, err := service.Activate(ctx, "tavern", "")
 
-			Expect(err).To(MatchError(mqtt.ErrInvalidTopic))
-			Expect(err).To(MatchError(ContainSubstring(`device "a-broken"`)))
-			Expect(transition).ToNot(BeNil(), "the scene is active regardless")
+			Expect(err).ToNot(HaveOccurred(), "the scene is active regardless")
+			Expect(change.DeviceErrors).To(ConsistOf(And(MatchError(mqtt.ErrInvalidTopic), MatchError(ContainSubstring(`device "a-broken"`)))))
 			Eventually(device.live).Should(HaveLen(1))
 
 			statuses, err := monitor.Statuses(ctx)

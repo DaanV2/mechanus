@@ -29,6 +29,7 @@ See [communication.md](./communication/README.md) for the full protocol details.
 - `lib/api/` — ConnectRPC transport and generated service clients (login, user management)
 - `lib/networking/websocket.ts` — WebSocket connection lifecycle
 - `lib/networking/server-events.ts` — handles incoming `ServerMessage` batches
+- `lib/updates/follow.ts` — reads what a page shows again when somebody changed it, see [updates](./communication/updates.md)
 
 Proto-generated TypeScript types in `src/proto/` are shared between both channels.
 

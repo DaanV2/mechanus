@@ -52,26 +52,6 @@ func (d *Dispatcher) Room(ctx context.Context) (*devices.Room, error) {
 	return room, nil
 }
 
-// LayerGroups returns the layer groups of a battle map file, false when no driver can read them.
-func (d *Dispatcher) LayerGroups(ctx context.Context, sceneID, ref string) ([]scenes.LayerGroup, bool) {
-	for _, driver := range d.battleMaps {
-		grouper, ok := driver.(LayerGrouper)
-		if !ok {
-			continue
-		}
-		groups, err := grouper.LayerGroups(sceneID, ref)
-		if err != nil {
-			SceneLogger.From(ctx, "sceneId", sceneID).Warn("could not read the layer groups of the battle map", "asset", ref, "error", err)
-
-			continue
-		}
-
-		return groups, true
-	}
-
-	return nil, false
-}
-
 // Instruct queues the instructions for the devices bound to their targets. Each device gets its own in order, after
 // what was queued for it before, so a slow device only holds up itself. Calls made one after the other reach every
 // device in that order.

@@ -6,7 +6,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"io/fs"
 	"maps"
 
 	"github.com/DaanV2/mechanus/server/application"
@@ -29,11 +28,11 @@ var (
 // ErrNotConnected is the reason a screen device is offline: it has no connection to its screen.
 var ErrNotConnected = errors.New("screen not connected")
 
-// AssetResolver turns asset references from a scene config into URLs screens can load, and opens the
-// ones the server reads itself.
+// AssetResolver turns asset references from a scene config into URLs screens can load, and reads the battle maps, which
+// are for the server itself.
 type AssetResolver interface {
 	Resolve(sceneID, ref string) (*assets.Resolved, error)
-	Open(sceneID, ref string) (fs.File, error)
+	LoadBattleMap(sceneID, ref string) (*scenes.BattleMap, error)
 }
 
 // Driver delivers screen instructions to screen devices. Each screen device has its own screen,
@@ -184,7 +183,7 @@ func (d *Driver) applyBattleMap(st *state.ScreenState, sceneID string, ins *scen
 	m := scenes.ImageBattleMap(ins.Asset)
 	if scenes.IsBattleMapFile(ins.Asset) {
 		var err error
-		if m, err = d.loadBattleMap(sceneID, ins.Asset); err != nil {
+		if m, err = d.assets.LoadBattleMap(sceneID, ins.Asset); err != nil {
 			return fmt.Errorf("battle map: %w", err)
 		}
 	} else {
@@ -351,21 +350,6 @@ func (d *Driver) SetCamera(ctx context.Context, _ scenes.Ref, device *devices.De
 	return nil
 }
 
-func (d *Driver) loadBattleMap(sceneID, ref string) (*scenes.BattleMap, error) {
-	f, err := d.assets.Open(sceneID, ref)
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = f.Close() }()
-
-	m, err := scenes.ParseBattleMap(f)
-	if err != nil {
-		return nil, fmt.Errorf("%q: %w", ref, err)
-	}
-
-	return m, nil
-}
-
 func (d *Driver) layer(sceneID string, l *scenes.MapLayer, present map[string]*scenes.Entity, positions map[string]vectors.Vector2D) (*state.Layer, error) {
 	result := &state.Layer{ID: l.ID, Kind: l.Kind}
 
@@ -445,14 +429,4 @@ func cellsOrOne(size *vectors.Vector2D) vectors.Vector2D {
 	}
 
 	return *size
-}
-
-// LayerGroups implements application.LayerGrouper.
-func (d *Driver) LayerGroups(sceneID, ref string) ([]scenes.LayerGroup, error) {
-	m, err := d.loadBattleMap(sceneID, ref)
-	if err != nil {
-		return nil, err
-	}
-
-	return m.Groups(), nil
 }

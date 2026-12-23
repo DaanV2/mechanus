@@ -262,6 +262,13 @@ func (c *CampaignServiceHandler) visibleCampaign(ctx context.Context, jwt authen
 	return campaign, nil
 }
 
+// CheckVisible returns the error of [CampaignServiceHandler.visibleCampaign], for what isn't an RPC.
+func (c *CampaignServiceHandler) CheckVisible(ctx context.Context, jwt authentication.JWTContext, id string) error {
+	_, err := c.visibleCampaign(ctx, jwt, id)
+
+	return err
+}
+
 // manageableCampaign is [CampaignServiceHandler.visibleCampaign], but also requires the caller to be able to manage the campaign.
 func (c *CampaignServiceHandler) manageableCampaign(ctx context.Context, jwt authentication.JWTContext, id string) (*models.Campaign, error) {
 	campaign, err := c.visibleCampaign(ctx, jwt, id)

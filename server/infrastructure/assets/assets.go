@@ -138,6 +138,22 @@ func (s *Store) Open(sceneID, ref string) (fs.File, error) {
 	return f, nil
 }
 
+// LoadBattleMap reads the battle map file an asset reference of the given scene points to.
+func (s *Store) LoadBattleMap(sceneID, ref string) (*scenes.BattleMap, error) {
+	f, err := s.Open(sceneID, ref)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = f.Close() }()
+
+	m, err := scenes.ParseBattleMap(f)
+	if err != nil {
+		return nil, fmt.Errorf("%q: %w", ref, err)
+	}
+
+	return m, nil
+}
+
 // servable reports whether a file path may be served: only files inside a scene's folder or the
 // shared folder, of the GM or of a content pack. This keeps scene configs (scenes/<id>.dat) and everything
 // else private.

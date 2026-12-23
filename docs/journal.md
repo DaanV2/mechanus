@@ -19,7 +19,7 @@ The image file itself is served like every asset: whoever knows its address can 
 Members of the campaign write notes under the entries they can see. A note is **private** (the author and GMs) unless its
 author ticks **Share with the party**. Only the author can change a note; the author and GMs can delete it.
 
-The page reads the journal again every 10 seconds, so what a GM reveals shows up without reloading.
+An open page follows what others change: an entry the GM reveals shows up without reloading, and one that is hidden goes away.
 
 ## Info board
 

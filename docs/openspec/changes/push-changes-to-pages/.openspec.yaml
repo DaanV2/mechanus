@@ -4,4 +4,3 @@ goal: Parking lot
 affected_areas:
   - server
   - client
-skip_specs: true

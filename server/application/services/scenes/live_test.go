@@ -31,13 +31,13 @@ var _ = Describe("A change after a live change", func() {
 			},
 		}}
 		screen = &recordingDriver{integration: devices.IntegrationScreen}
-		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, appscenes.NewComposer(nil, nil, nil),
+		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, []appscenes.BattleMapDriver{&recordingBattleMaps{}}, screen))
 		play(ctx, svc, campaign)
 		_, err := svc.Activate(ctx, "cave", "")
 		Expect(err).ToNot(HaveOccurred())
 		// The first move does instruct the screens
-		Expect(svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 1, Y: 1})).To(Succeed())
+		Expect(allErrors(svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 1, Y: 1}))).To(Succeed())
 		screen.applied = nil
 	})
 
@@ -50,19 +50,19 @@ var _ = Describe("A change after a live change", func() {
 			Expect(screen.applied).To(BeEmpty())
 		},
 		Entry("token", func(ctx context.Context) error {
-			return svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 2, Y: 5})
+			return allErrors(svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 2, Y: 5}))
 		}),
 		Entry("camera", func(ctx context.Context) error {
-			return svc.SetCamera(ctx, "tv", scenes.Camera{Zoom: 2})
+			return allErrors(svc.SetCamera(ctx, "tv", scenes.Camera{Zoom: 2}))
 		}),
 		Entry("fog", func(ctx context.Context) error {
-			return svc.SetFogEnabled(ctx, true)
+			return allErrors(svc.SetFogEnabled(ctx, "tv", true))
 		}),
 	)
 
 	It("sends the map with the live changes when it did change", func(ctx SpecContext) {
-		Expect(svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 2, Y: 5})).To(Succeed())
-		Expect(svc.SetCamera(ctx, "tv", scenes.Camera{Zoom: 2})).To(Succeed())
+		Expect(allErrors(svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 2, Y: 5}))).To(Succeed())
+		Expect(allErrors(svc.SetCamera(ctx, "tv", scenes.Camera{Zoom: 2}))).To(Succeed())
 
 		_, err := svc.SetTouchLock(ctx, true)
 		Expect(err).ToNot(HaveOccurred())

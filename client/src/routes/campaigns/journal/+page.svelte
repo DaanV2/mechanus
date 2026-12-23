@@ -18,14 +18,12 @@
     createJournalClient,
     createSceneClient
   } from '#lib/stores/clients.ts';
+  import { follow } from '#lib/updates/follow.ts';
   import { Badge, Button, Heading, Modal } from 'flowbite-svelte';
   import { Code, ConnectError } from '@connectrpc/connect';
   import { onDestroy, onMount } from 'svelte';
   import type { JournalEntry } from '../../../proto/campaigns/v1/journal_pb';
   import type { ActiveInfoBoard } from '../../../proto/scenes/v1/scenes_pb';
-
-  /** How often the journal is read again, so what the GM reveals shows up */
-  const REFRESH_MS = 10_000;
 
   let campaignId = $state('');
   let campaignName = $state('');
@@ -50,7 +48,7 @@
   // A read that was overtaken by a later one is dropped, it may be from before a change
   let latestRead = 0;
   let latestBoardRead = 0;
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  let unfollow: (() => void) | undefined;
   let gone = false;
 
   async function load() {
@@ -102,11 +100,6 @@
     });
     if (done && failed.length > 0)
       actionError = `Not every screen was updated: ${failed.join(', ')}`;
-  }
-
-  async function refresh() {
-    await Promise.all([load(), loadBoard()]);
-    if (!gone) timer = setTimeout(refresh, REFRESH_MS);
   }
 
   async function run(action: () => Promise<unknown>): Promise<boolean> {
@@ -174,12 +167,19 @@
       loadError = journalError(err);
       return;
     }
-    await refresh();
+    await Promise.all([load(), loadBoard()]);
+    if (gone) return;
+
+    // Only GMs may follow the scene, which says what is on the info board
+    unfollow = follow([
+      { topic: 'journal', campaignId, read: load },
+      ...(isGM ? [{ topic: 'scene' as const, read: loadBoard }] : [])
+    ]);
   });
 
   onDestroy(() => {
     gone = true;
-    clearTimeout(timer);
+    unfollow?.();
   });
 </script>
 

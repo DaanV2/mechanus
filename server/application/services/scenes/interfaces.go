@@ -71,8 +71,8 @@ type BattleMapDriver interface {
 	Measure(ctx context.Context, device *devices.Device, measurement scenes.Measurement) error
 }
 
-// LayerGrouper is implemented by a [BattleMapDriver] that can read the layer groups of a battle map file.
-type LayerGrouper interface {
-	// LayerGroups returns the groups of the battle map file ref of a scene.
-	LayerGroups(sceneID, ref string) ([]scenes.LayerGroup, error)
+// BattleMapReader reads the battle map files scenes refer to. Backed by file storage.
+type BattleMapReader interface {
+	// LoadBattleMap returns the battle map file ref of a scene.
+	LoadBattleMap(sceneID, ref string) (*scenes.BattleMap, error)
 }

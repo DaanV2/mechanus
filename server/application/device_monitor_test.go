@@ -89,7 +89,7 @@ var _ = Describe("DeviceMonitor", func() {
 
 	create := func(ctx context.Context, timeout time.Duration) {
 		monitor = application.NewDeviceMonitor(staticRoom{room}, timeout)
-		svc = appscenes.NewSceneService(configs, states, appscenes.NewComposer(nil, nil, nil),
+		svc = appscenes.NewSceneService(configs, states, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, nil, monitor.Track(lights), monitor.Track(music)))
 		play(ctx, svc, campaign)
 	}
@@ -183,8 +183,9 @@ var _ = Describe("DeviceMonitor", func() {
 			Expect(online.LastApply).ToNot(BeZero())
 
 			music.setErr(errors.New("speaker is gone"))
-			_, err = svc.Adjust(ctx, scenes.Instructions{Music: map[string]scenes.MusicInstruction{"music": {Action: scenes.MusicPause}}})
-			Expect(err).To(MatchError(ContainSubstring("speaker is gone")))
+			change, err := svc.Adjust(ctx, scenes.Instructions{Music: map[string]scenes.MusicInstruction{"music": {Action: scenes.MusicPause}}})
+			Expect(err).ToNot(HaveOccurred())
+			Expect(change.DeviceErrors).To(ConsistOf(MatchError(ContainSubstring("speaker is gone"))))
 
 			offline := statusOf(ctx, monitor, "speaker")
 			Expect(offline.State).To(Equal(devices.StateOffline))
@@ -224,8 +225,8 @@ var _ = Describe("DeviceMonitor", func() {
 
 			done := make(chan error, 1)
 			go func() {
-				_, err := svc.Activate(ctx, "tavern", "")
-				done <- err
+				change, err := svc.Activate(ctx, "tavern", "")
+				done <- errors.Join(err, change.DeviceError())
 			}()
 
 			Eventually(func(g Gomega) {
@@ -244,9 +245,11 @@ var _ = Describe("DeviceMonitor", func() {
 			create(ctx, time.Millisecond*20)
 			music.blocked["speaker"] = make(chan struct{})
 
-			_, err := svc.Activate(ctx, "tavern", "")
-			Expect(err).To(MatchError(context.DeadlineExceeded))
-			Expect(err).To(MatchError(ContainSubstring(`device "speaker"`)))
+			change, err := svc.Activate(ctx, "tavern", "")
+			Expect(err).ToNot(HaveOccurred())
+			Expect(change.DeviceErrors).To(ConsistOf(And(
+				MatchError(context.DeadlineExceeded), MatchError(ContainSubstring(`device "speaker"`)),
+			)))
 			Expect(lights.applied).To(HaveLen(2))
 			Expect(statusOf(ctx, monitor, "speaker").State).To(Equal(devices.StateOffline))
 		})

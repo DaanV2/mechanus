@@ -1,0 +1,21 @@
+syntax = "proto3";
+package pages.v1;
+
+option go_package = "github.com/DaanV2/mechanus/server/proto/pages/v1;pagesv1";
+
+// Something a page can follow
+message Topic {
+  oneof topic {
+    SceneTopic scene = 1;
+    JournalTopic journal = 2;
+  }
+}
+
+// What SceneService.GetActive tells about the scene being played, requires the gm role. Not what only moves on the battle
+// map: tokens, cameras and fog
+message SceneTopic {}
+
+// The journal of a campaign with its notes, for who may read it with JournalService.List
+message JournalTopic {
+  string campaign_id = 1;
+}

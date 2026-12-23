@@ -50,6 +50,7 @@ type RouterSetup struct {
 	Interceptors     []connect.Interceptor
 	ReadyChecker     health.ReadyCheck
 	WebsocketHandler *websocket.WebsocketHandler
+	PagesHandler     *websocket.PagesHandler
 	Assets           gohttp.Handler    // Serves scene and shared assets under assets.RoutePrefix
 	AssetUpload      gohttp.Handler    // Receives asset uploads on http.AssetUploadRoute
 	WebClient        gohttp.FileSystem // The web client served under /, falls back to the static folder when nil
@@ -106,7 +107,7 @@ func CreateRouter(setup *RouterSetup, rpcs *RouterRPCS, cfgs RouterConfig) (goht
 		webClient = gohttp.Dir(cfgs.Server.StaticFolder)
 	}
 
-	wrouter := websocket.NewWebsocketRouter(setup.WebsocketHandler)
+	wrouter := websocket.NewWebsocketRouter(setup.WebsocketHandler, setup.PagesHandler)
 	router := routers.CreateRouter(
 		// gRPC
 		routers.WithGrpcRoute(assetsv1connect.NewAssetServiceHandler, rpcs.Asset, grpcOpts),

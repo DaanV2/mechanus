@@ -134,7 +134,7 @@ var _ = Describe("While a device is slow", func() {
 		driver := screen.NewDriver(screenManager, assetStore)
 		lights = &slowLights{asked: make(chan string, 10), answer: make(chan struct{})}
 		journalService := journals.NewService(repositories.NewJournalRepository(db), userRepo)
-		sceneService = appscenes.NewSceneService(configStore, stateStore, appscenes.NewComposer(journalService, nil, nil),
+		sceneService = appscenes.NewSceneService(configStore, stateStore, nil, appscenes.NewComposer(journalService, nil, nil),
 			appscenes.NewDispatcher(configStore, []appscenes.BattleMapDriver{driver}, driver, lights))
 		journalService.OnChange(sceneService.Refresh)
 		_, err = sceneService.SwitchCampaign(ctx, campaign.ID)
@@ -161,7 +161,8 @@ var _ = Describe("While a device is slow", func() {
 	It("shows a moved token", func(ctx SpecContext) {
 		// The first move draws the map again, the second one only moves the token
 		for _, x := range []float64{1, 2} {
-			Expect(sceneService.MoveEntity(ctx, "hero", vectorAt(x))).To(Succeed())
+			_, err := sceneService.MoveEntity(ctx, "hero", vectorAt(x))
+			Expect(err).ToNot(HaveOccurred())
 			Expect(tokenX(screenManager, "tv", "hero")).To(Equal(x))
 		}
 		Expect(lights.carriedOut()).To(BeEmpty())

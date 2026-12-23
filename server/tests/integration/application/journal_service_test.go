@@ -71,10 +71,10 @@ var _ = Describe("Journal Service", func() {
 		Expect(stored.Image).To(BeEmpty())
 		Expect(stored.Hidden).To(BeFalse())
 
-		note := &models.JournalNote{EntryID: entry.ID, AuthorID: "author", Text: "note", Shared: true}
-		Expect(service.CreateNote(ctx, note)).To(Succeed())
+		note := &models.JournalNote{AuthorID: "author", Text: "note", Shared: true}
+		Expect(service.CreateNote(ctx, entry, note)).To(Succeed())
 		note.Shared = false
-		Expect(service.UpdateNote(ctx, note)).To(Succeed())
+		Expect(service.UpdateNote(ctx, entry, note)).To(Succeed())
 		storedNote, err := service.Note(ctx, note.ID)
 		Expect(err).ToNot(HaveOccurred())
 		Expect(storedNote.Shared).To(BeFalse())
@@ -82,8 +82,8 @@ var _ = Describe("Journal Service", func() {
 
 	It("lists a campaign's entries oldest first, and deletes an entry with its notes", func(ctx SpecContext) {
 		second, first := create(ctx, "Second", time.Minute), create(ctx, "First", time.Hour)
-		note := &models.JournalNote{EntryID: first.ID, AuthorID: "author", Text: "note"}
-		Expect(service.CreateNote(ctx, note)).To(Succeed())
+		note := &models.JournalNote{AuthorID: "author", Text: "note"}
+		Expect(service.CreateNote(ctx, first, note)).To(Succeed())
 
 		journal, err := service.Get(ctx, "campaign")
 		Expect(err).ToNot(HaveOccurred())

@@ -49,29 +49,25 @@ func (c *Controller) MoveEntity(ctx context.Context, conn *screens.ConnectionInf
 	if err != nil {
 		return err
 	}
-	if err := c.requireBattleMap(ctx, screenID); err != nil {
-		return err
+
+	change, err := move(ctx, screenID, entityID, position)
+	if err != nil {
+		return refusal(err)
 	}
+	ControllerLogger.From(ctx, "userId", actor, "entityId", entityID).
+		Debug("moved entity", "x", position.X, "y", position.Y, "screenId", screenID, "deviceErrors", change.DeviceError())
 
-	err = move(ctx, entityID, position)
-	if err == nil || errors.Is(err, appscenes.ErrDeviceUpdate) {
-		ControllerLogger.From(ctx, "userId", actor, "entityId", entityID).
-			Debug("moved entity", "x", position.X, "y", position.Y, "screenId", screenID, "deviceErrors", err)
-
-		return nil
-	}
-
-	return refusal(err)
+	return nil
 }
 
-// moveFunc moves a token with the rights of whoever it was made for.
-type moveFunc func(ctx context.Context, entityID string, position vectors.Vector2D) error
+// moveFunc moves a token on a screen, with the rights of whoever it was made for.
+type moveFunc func(ctx context.Context, screenID, entityID string, position vectors.Vector2D) (appscenes.Change, error)
 
 // mover returns how the connection may move tokens, and the user or role it acts as.
 func (c *Controller) mover(ctx context.Context, conn *screens.ConnectionInfo) (moveFunc, string, error) {
 	switch {
 	case isUser(conn) && conn.IsGM():
-		return c.moveAsGM, conn.ID, nil
+		return c.scenes.MoveEntityOn, conn.ID, nil
 	case isUser(conn):
 		return c.moveAs(conn.ID), conn.ID, nil
 	case conn == nil || conn.Type != devices.DeviceTypeDevice:
@@ -89,19 +85,15 @@ func (c *Controller) mover(ctx context.Context, conn *screens.ConnectionInfo) (m
 	}
 	// The rights stay inside this move: the connection itself stays a device, which sees no more than before
 	if device.TouchRole == roles.GM {
-		return c.moveAsGM, device.TouchRole.String(), nil
+		return c.scenes.MoveEntityOn, device.TouchRole.String(), nil
 	}
 
 	return c.moveAs(device.TouchUser), device.TouchUser, nil
 }
 
-func (c *Controller) moveAsGM(ctx context.Context, entityID string, position vectors.Vector2D) error {
-	return c.scenes.MoveEntity(ctx, entityID, position)
-}
-
 func (c *Controller) moveAs(userID string) moveFunc {
-	return func(ctx context.Context, entityID string, position vectors.Vector2D) error {
-		return c.scenes.MoveControlledEntity(ctx, userID, entityID, position)
+	return func(ctx context.Context, screenID, entityID string, position vectors.Vector2D) (appscenes.Change, error) {
+		return c.scenes.MoveControlledEntity(ctx, screenID, userID, entityID, position)
 	}
 }
 
@@ -135,7 +127,9 @@ func (c *Controller) Ping(ctx context.Context, conn *screens.ConnectionInfo, scr
 		return err
 	}
 
-	return c.shown(ctx, screenID, c.scenes.Ping(ctx, screenID, scenes.Ping{Position: position, InitiatorID: conn.ID, Name: name}))
+	change, err := c.scenes.Ping(ctx, screenID, scenes.Ping{Position: position, InitiatorID: conn.ID, Name: name})
+
+	return c.shown(ctx, screenID, change, err)
 }
 
 // Measure implements screens.SceneController.
@@ -146,7 +140,9 @@ func (c *Controller) Measure(ctx context.Context, conn *screens.ConnectionInfo, 
 	}
 	measurement.Name = name
 
-	return c.shown(ctx, screenID, c.scenes.Measure(ctx, screenID, measurement))
+	change, err := c.scenes.Measure(ctx, screenID, measurement)
+
+	return c.shown(ctx, screenID, change, err)
 }
 
 // pointer returns the name under which the connection may point things out to others: logged in users, and paired
@@ -168,16 +164,15 @@ func (c *Controller) pointer(ctx context.Context, conn *screens.ConnectionInfo) 
 }
 
 // shown is the result of showing something on the screens: a screen that could not be told is only logged.
-func (c *Controller) shown(ctx context.Context, screenID string, err error) error {
-	if err == nil || errors.Is(err, appscenes.ErrDeviceUpdate) {
-		if err != nil {
-			ControllerLogger.From(ctx, "screenId", screenID).Warn("not shown on every screen", "error", err)
-		}
-
-		return nil
+func (c *Controller) shown(ctx context.Context, screenID string, change appscenes.Change, err error) error {
+	if err != nil {
+		return refusal(err)
+	}
+	if err := change.DeviceError(); err != nil {
+		ControllerLogger.From(ctx, "screenId", screenID).Warn("not shown on every screen", "error", err)
 	}
 
-	return refusal(err)
+	return nil
 }
 
 // SetCamera implements screens.SceneController. A paired screen moves its camera, and so may the GM. Other users
@@ -192,16 +187,15 @@ func (c *Controller) SetCamera(ctx context.Context, conn *screens.ConnectionInfo
 			fmt.Errorf("moving the camera: %w, only the GM can", ErrNotAllowed))
 	}
 
-	err := c.scenes.SetCamera(ctx, screenID, scenes.Camera{Center: camera.Center, Zoom: camera.Zoom})
-	if err == nil || errors.Is(err, appscenes.ErrDeviceUpdate) {
-		if err != nil {
-			ControllerLogger.From(ctx, "screenId", screenID).Warn("camera not sent to every device", "error", err)
-		}
-
-		return nil
+	moved, err := c.scenes.SetCamera(ctx, screenID, scenes.Camera{Center: camera.Center, Zoom: camera.Zoom})
+	if err != nil {
+		return refusal(err)
+	}
+	if err := moved.DeviceError(); err != nil {
+		ControllerLogger.From(ctx, "screenId", screenID).Warn("camera not sent to every device", "error", err)
 	}
 
-	return refusal(err)
+	return nil
 }
 
 // ChangeFog implements screens.SceneController. Only GMs change the fog of war.
@@ -210,53 +204,41 @@ func (c *Controller) ChangeFog(ctx context.Context, conn *screens.ConnectionInfo
 		return screens.Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED,
 			fmt.Errorf("changing the fog: %w, only the GM can", ErrNotAllowed))
 	}
-	if err := c.requireBattleMap(ctx, screenID); err != nil {
-		return err
-	}
 
-	return c.changeFog(ctx, conn, change)
+	return c.changeFog(ctx, conn, screenID, change)
 }
 
 // changeFog carries out the change, the caller has done the checks.
-func (c *Controller) changeFog(ctx context.Context, conn *screens.ConnectionInfo, change screens.FogChange) error {
+func (c *Controller) changeFog(ctx context.Context, conn *screens.ConnectionInfo, screenID string, change screens.FogChange) error {
+	var made appscenes.Change
 	var err error
 	var what string
 	switch {
 	case change.Enabled != nil:
-		what, err = "disabled", c.scenes.SetFogEnabled(ctx, *change.Enabled)
+		what = "disabled"
+		made, err = c.scenes.SetFogEnabled(ctx, screenID, *change.Enabled)
 		if *change.Enabled {
 			what = "enabled"
 		}
 	case change.Shape != nil:
-		what, err = "hid an area", c.scenes.AddFogShape(ctx, *change.Shape)
+		what = "hid an area"
+		made, err = c.scenes.AddFogShape(ctx, screenID, *change.Shape)
 		if change.Shape.Reveal {
 			what = "revealed an area"
 		}
 	default:
-		what, err = "reset", c.scenes.ResetFog(ctx)
+		what = "reset"
+		made, err = c.scenes.ResetFog(ctx, screenID)
 	}
-	if err != nil && !errors.Is(err, appscenes.ErrDeviceUpdate) {
+	if err != nil {
 		return refusal(err)
 	}
 
 	logger := ControllerLogger.From(ctx, "userId", conn.ID, "sceneId", c.scenes.Active().SceneID)
-	if err != nil {
+	if err := made.DeviceError(); err != nil {
 		logger.Warn("fog not sent to every device", "error", err)
 	}
 	logger.Info("changed the fog of war", "change", what)
-
-	return nil
-}
-
-func (c *Controller) requireBattleMap(ctx context.Context, screenID string) error {
-	ok, err := c.scenes.ShowsBattleMap(ctx, screenID)
-	if err != nil {
-		return err
-	}
-	if !ok {
-		return screens.Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_FAILED_PRECONDITION,
-			fmt.Errorf("screen %q: %w", screenID, appscenes.ErrNoBattleMap))
-	}
 
 	return nil
 }

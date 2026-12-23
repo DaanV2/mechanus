@@ -41,7 +41,7 @@ var _ = Describe("Logging a failed scene call", func() {
 		stateStore, err := scenestore.NewDBStateStore(db)
 		Expect(err).ToNot(HaveOccurred())
 		configStore, _ := util_test.CreateConfigStore(setupCtx, devices.NewRoom(scenestore.RoomID, "Living room"))
-		service := appscenes.NewSceneService(configStore, stateStore, appscenes.NewComposer(nil, nil, nil),
+		service := appscenes.NewSceneService(configStore, stateStore, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(configStore, nil))
 		_, err = service.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())

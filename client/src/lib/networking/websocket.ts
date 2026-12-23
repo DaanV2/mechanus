@@ -9,11 +9,7 @@ import {
 } from '../../proto/screens/v1/client_pb';
 import { ServerMessagesSchema, type ServerMessage } from '../../proto/screens/v1/server_pb';
 import { ServerEventHandler } from './server-events';
-
-// Subprotocols negotiated with the screen WebSocket, must match the server's authentication package.
-const SUBPROTOCOL = 'mechanus.v1';
-const BEARER_SUBPROTOCOL_PREFIX = 'mechanus.bearer.';
-const DEVICE_SUBPROTOCOL_PREFIX = 'mechanus.device.';
+import { subprotocols } from './subprotocols';
 
 export class WebsocketHandler {
   readonly screenid: string;
@@ -43,7 +39,10 @@ export class WebsocketHandler {
       server_websocket_url() +
       `/api/v1/screen/${encodeURIComponent(this.screenid)}/${encodeURIComponent(this.id)}`;
     if (query && Object.keys(query).length > 0) url += '?' + new URLSearchParams(query).toString();
-    this.socket = new WebSocket(url, this.subprotocols());
+    this.socket = new WebSocket(
+      url,
+      subprotocols({ user: this.getToken(), device: this.deviceToken })
+    );
     // Reading a Blob is async, which could apply a small message before a larger one that arrived earlier
     this.socket.binaryType = 'arraybuffer';
     console.log('opening websocket on', url);
@@ -87,19 +86,6 @@ export class WebsocketHandler {
 
   getToken() {
     return this.token ?? Session.accessToken();
-  }
-
-  /**
-   * Browsers can't set an Authorization header on `new WebSocket(...)`, so the bearer or device token is passed as a
-   * subprotocol instead. The server always selects {@link SUBPROTOCOL}, never echoing the token back.
-   */
-  private subprotocols(): string[] | undefined {
-    if (this.deviceToken) return [SUBPROTOCOL, DEVICE_SUBPROTOCOL_PREFIX + this.deviceToken];
-
-    const token = this.getToken()?.replace(/^Bearer /, '');
-    if (!token) return undefined;
-
-    return [SUBPROTOCOL, BEARER_SUBPROTOCOL_PREFIX + token];
   }
 
   addEventListener<K extends keyof WebSocketEventMap>(

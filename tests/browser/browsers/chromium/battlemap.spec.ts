@@ -2,6 +2,7 @@ import { type APIRequestContext, type Browser, type Page } from "@playwright/tes
 import { expect, test } from "../../../lib/fixtures";
 import { Campaign } from "../../../lib/api/campaigns";
 import { callRPC, createUserAndLogin, login as apiLogin } from "../../../lib/api/client";
+import { followed } from "../../../lib/api/pages";
 import { watchFrames } from "../../../lib/devices/frames";
 import { pairTouchScreen } from "../../../lib/devices/pair";
 import { fingers } from "../../../lib/devices/touch";
@@ -576,6 +577,93 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
 });
 
 // The screens of the touch tests are in tests/test-data/config/rooms/room.yaml
+test.describe("the GM page while others change the scene", { tag: ["@scenes"] }, () => {
+  let token = "";
+
+  test.beforeEach(async ({ page, request }) => {
+    token = await apiLogin(request, User.createAdmin());
+    await callRPC(request, "scenes.v1.SceneService/Activate", { sceneId: SCENE }, token);
+    await callRPC(request, "scenes.v1.SceneService/Reset", { sceneId: SCENE }, token);
+    await login(page, User.createAdmin());
+  });
+
+  test.afterEach(async ({ request }) => {
+    await callRPC(request, "scenes.v1.SceneService/Activate", { sceneId: SCENE }, token);
+    await callRPC(request, "scenes.v1.SceneService/Reset", { sceneId: SCENE }, token);
+  });
+
+  async function openGM(page: Page) {
+    const follows = followed(page);
+    await page.goto("/views/game-master/");
+    await follows;
+    await expect(page.getByTestId("entity-spy")).toContainText("Hidden");
+  }
+
+  const variant = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+
+  test("follows what is done in another tab, and keeps what is being typed", async ({ page }) => {
+    await openGM(page);
+    const other = await page.context().newPage();
+    await openGM(other);
+    const form = page.getByLabel("Name", { exact: true });
+    await form.fill("Goblin");
+
+    await variant(other, "Night").click();
+    await expect(variant(page, "Night")).toHaveAttribute("aria-pressed", "true");
+    await expect(variant(page, "Base")).toHaveAttribute("aria-pressed", "false");
+
+    await other.getByTestId("entity-spy").getByRole("button", { name: "Reveal" }).click();
+    await expect(page.getByTestId("entity-spy")).toContainText("Visible");
+
+    await expect(form).toHaveValue("Goblin");
+  });
+
+  test("follows to a campaign that was made after it was opened, and back", async ({ page, request }) => {
+    await openGM(page);
+    const switcher = page.getByTestId("campaign-switcher");
+    const before = await switcher.inputValue();
+
+    const campaign = await Campaign.play(request, token);
+    await expect(switcher).toHaveValue(campaign.id);
+    await expect(page.getByTestId("entity-spy")).toHaveCount(0);
+
+    await callRPC(request, "scenes.v1.SceneService/SwitchCampaign", { campaignId: before }, token);
+    await expect(switcher).toHaveValue(before);
+    await expect(page.getByTestId("entity-spy")).toBeVisible();
+  });
+
+  test("a slow read doesn't undo what the GM does meanwhile", async ({ page, request }) => {
+    await openGM(page);
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    let answered = () => {};
+    const old = new Promise<void>((resolve) => (answered = resolve)); // The server answered the slow read
+    let slow = true;
+    await page.route("**/scenes.v1.SceneService/GetActive", async (route) => {
+      const response = await route.fetch();
+      if (slow) {
+        slow = false;
+        answered();
+        await held;
+      }
+      await route.fulfill({ response });
+    });
+
+    await callRPC(request, "scenes.v1.SceneService/SetMovementLock", { locked: true }, token);
+    await old;
+    await variant(page, "Night").click();
+    await expect(variant(page, "Night")).toHaveAttribute("aria-pressed", "true");
+
+    const arrived = page.waitForResponse((response) => response.url().endsWith("SceneService/GetActive"));
+    release();
+    await arrived;
+    await page.waitForTimeout(500);
+    await expect(variant(page, "Night")).toHaveAttribute("aria-pressed", "true");
+    // What the dropped read was for shows as well
+    await expect(page.getByRole("button", { name: "Unlock player movement" })).toBeVisible();
+  });
+});
+
 test.describe("touch screens and map tools", { tag: ["@scenes", "@battlemap", "@touch"] }, () => {
   let token = "";
   const screens: Page[] = [];

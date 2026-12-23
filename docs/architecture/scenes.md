@@ -47,7 +47,7 @@ State only records what differs from or adds to the configuration. That keeps th
 
 1. **Load** (`SceneService.Activate`): read the `Config` from file storage, restore its `State` from the database (or create a fresh one from the config), save it, instruct the devices.
 2. **Play**: switching variants, live adjustments and entity changes only mutate the `State`.
-3. **Exit** (activating another scene, switching campaign, or `SceneService.Exit` on shutdown): save the `State` to the database. If saving fails, the switch is aborted so no state is lost.
+3. **Exit** (activating another scene, switching campaign, or `SceneService.Exit` on shutdown): save the `State` to the database. If anything fails before the devices are told, the switch is refused and the scene stays active as it was.
 
 ### Campaigns and sessions
 

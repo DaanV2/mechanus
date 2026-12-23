@@ -24,19 +24,15 @@ func (s *SceneServiceHandler) SetHandout(ctx context.Context, req *connect.Reque
 func (s *SceneServiceHandler) setHandout(ctx context.Context, jwt authentication.JWTContext, entryID string) (*connect.Response[scenesv1.SetHandoutResponse], error) {
 	logger := SceneLogger.From(ctx, "userId", jwt.Claims.User.ID, "entryId", entryID)
 
-	t, err := s.scenes.ShowHandout(ctx, entryID)
-	deviceErrs, err := splitDeviceErrors(t, err)
+	change, err := s.scenes.ShowHandout(ctx, entryID)
 	if err != nil {
-		failed := sceneError(err)
-		logger.Log(failureLevel(failed), "could not set the handout", "error", err)
-
-		return nil, failed
+		return nil, failedChange(logger, "could not set the handout", err)
 	}
 	what := "showing handout"
 	if entryID == "" {
 		what = "cleared handout"
 	}
-	logger.Info(what, "sceneId", t.To.SceneID, "deviceErrors", len(deviceErrs))
+	logger.Info(what, "sceneId", change.Transition.To.SceneID, "deviceErrors", len(change.DeviceErrors))
 
-	return connect.NewResponse(&scenesv1.SetHandoutResponse{Active: s.active(ctx), DeviceErrors: deviceErrs}), nil
+	return connect.NewResponse(&scenesv1.SetHandoutResponse{Active: s.active(ctx), DeviceErrors: toDeviceErrors(change)}), nil
 }

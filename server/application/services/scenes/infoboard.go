@@ -23,11 +23,11 @@ type ActiveInfoBoard struct {
 
 // ShowHandout shows the journal entry on the info boards of the active scene, or none with an empty ID. It
 // replaces the handout of the scene file until the variant is switched.
-func (s *SceneService) ShowHandout(ctx context.Context, entryID string) (*scenes.Transition, error) {
+func (s *SceneService) ShowHandout(ctx context.Context, entryID string) (Change, error) {
 	ctx, span := startSpan(ctx, "scenes.ShowHandout")
 	defer span.End()
 
-	return s.tell(func() (*pending, error) {
+	return s.tell(ctx, func() (*pending, error) {
 		if s.active == nil {
 			return nil, ErrNoActiveScene
 		}
@@ -51,15 +51,8 @@ func (s *SceneService) ShowHandout(ctx context.Context, entryID string) (*scenes
 	})
 }
 
-// ActiveInfoBoard returns what the info boards of the active scene show, nil when it has none.
-func (s *SceneService) ActiveInfoBoard() *ActiveInfoBoard {
-	s.lock.Lock()
-	defer s.lock.Unlock()
-
-	if s.active == nil {
-		return nil
-	}
-
+// infoBoard returns what the info boards of the active scene show, nil when it has none. The caller holds the lock.
+func (s *SceneService) infoBoard() *ActiveInfoBoard {
 	var result *ActiveInfoBoard
 	for _, target := range slices.Sorted(maps.Keys(s.sent.Screens)) {
 		board := s.sent.Screens[target].InfoBoard

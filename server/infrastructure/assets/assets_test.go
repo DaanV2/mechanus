@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"testing/fstest"
 
+	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -92,6 +93,25 @@ var _ = Describe("Store", func() {
 
 		It("fails on a missing file", func() {
 			_, err := store.Open("cave", "maps/gone.map.json")
+			Expect(err).To(MatchError(fs.ErrNotExist))
+		})
+	})
+
+	Describe("LoadBattleMap", func() {
+		It("reads the map file of a scene", func() {
+			files["scenes/cave/maps/cave.map.json"] = &fstest.MapFile{Data: []byte(`{"grid":{"cell_size":70,"columns":4,"rows":4},"layers":[{"id":"roof","kind":"entities","group":"roofs","hidden":true}]}`)}
+
+			m, err := store.LoadBattleMap("cave", "maps/cave.map.json")
+			Expect(err).ToNot(HaveOccurred())
+			Expect(m.Groups()).To(Equal([]scenes.LayerGroup{{Name: "roofs", Hidden: true}}))
+		})
+
+		It("says which file can't be read", func() {
+			files["scenes/cave/maps/broken.map.json"] = &fstest.MapFile{Data: []byte("{")}
+
+			_, err := store.LoadBattleMap("cave", "maps/broken.map.json")
+			Expect(err).To(MatchError(ContainSubstring("maps/broken.map.json")))
+			_, err = store.LoadBattleMap("cave", "maps/gone.map.json")
 			Expect(err).To(MatchError(fs.ErrNotExist))
 		})
 	})

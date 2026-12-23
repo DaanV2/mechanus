@@ -57,7 +57,7 @@ var _ = Describe("SceneServiceHandler entity controls", func() {
 		screenManager = screens.NewScreenManager()
 		driver := screen.NewDriver(screenManager, assets.NewStore(fstest.MapFS{"scenes/cave/maps/cave.png": {Data: []byte("png")}}))
 
-		sceneService = appscenes.NewSceneService(configStore, stateStore, appscenes.NewComposer(nil, nil, nil),
+		sceneService = appscenes.NewSceneService(configStore, stateStore, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(configStore, []appscenes.BattleMapDriver{driver}, driver))
 		characters = application.NewCharacterService(repositories.NewCharacterRepository(db))
 		_, err = sceneService.SwitchCampaign(setupCtx, "campaign")
@@ -114,7 +114,7 @@ var _ = Describe("SceneServiceHandler entity controls", func() {
 
 		_, err = handler.SetEntityHidden(userContext(ctx), connect.NewRequest(&scenesv1.SetEntityHiddenRequest{EntityId: "hero", Hidden: true}))
 		Expect(err).ToNot(HaveOccurred())
-		Expect(sceneService.ActiveEntities()).To(ContainElement(HaveField("Entity.Hidden", BeTrue())))
+		Expect(sceneService.Snapshot(ctx).Scene.Entities).To(ContainElement(HaveField("Entity.Hidden", BeTrue())))
 	})
 
 	It("spawns entities, drawn on the battle map at their position", func(ctx SpecContext) {

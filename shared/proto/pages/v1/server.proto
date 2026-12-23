@@ -1,0 +1,43 @@
+syntax = "proto3";
+package pages.v1;
+
+import "pages/v1/topics.proto";
+
+option go_package = "github.com/DaanV2/mechanus/server/proto/pages/v1;pagesv1";
+
+// What the server sends to a page. It says that something the page shows was changed, never what it changed into: the page
+// reads that again
+message ServerMessage {
+  oneof action {
+    Following following = 1;
+    Refused refused = 2;
+    Changed changed = 3;
+    StillThere still_there = 4;
+  }
+}
+
+// The page follows its topics from now on. What changed before that isn't told: read everything. Comes again when who may
+// read a topic changed and the page still may
+message Following {}
+
+// The page may not read one of the topics, or not anymore, and follows none
+message Refused {
+  RefusalCode code = 1;
+  string message = 2;
+}
+
+// Why a page may not follow its topics
+enum RefusalCode {
+  REFUSAL_CODE_UNSPECIFIED = 0;
+  REFUSAL_CODE_INVALID_ARGUMENT = 1; // No topics, too many, or one the server doesn't know
+  REFUSAL_CODE_NOT_FOUND = 2; // It doesn't exist, or not for this user
+  REFUSAL_CODE_PERMISSION_DENIED = 3; // This user may not read it
+}
+
+// These topics changed: read them again. Quick changes are bundled
+message Changed {
+  repeated Topic topics = 1;
+}
+
+// Nothing changed for a while. Sent every 30 seconds then, a page that hears nothing for longer lost its connection
+message StillThere {}
