@@ -5,13 +5,14 @@ import (
 	"errors"
 	"slices"
 
+	"github.com/DaanV2/mechanus/server/application/observability"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 )
 
 // Ping shows a ping on every screen showing the battle map the device shows.
 func (s *SceneService) Ping(ctx context.Context, deviceID string, ping scenes.Ping) (Change, error) {
-	ctx, span := startSpan(ctx, "scenes.Ping", attrDeviceID.String(deviceID))
+	ctx, span := startSpan(ctx, "scenes.Ping", observability.AttrDeviceID.String(deviceID))
 	defer span.End()
 
 	if err := scenes.ValidatePosition(ping.Position); err != nil {
@@ -25,7 +26,7 @@ func (s *SceneService) Ping(ctx context.Context, deviceID string, ping scenes.Pi
 
 // Measure shows a ruler on every screen showing the battle map the device shows.
 func (s *SceneService) Measure(ctx context.Context, deviceID string, m scenes.Measurement) (Change, error) {
-	ctx, span := startSpan(ctx, "scenes.Measure", attrDeviceID.String(deviceID))
+	ctx, span := startSpan(ctx, "scenes.Measure", observability.AttrDeviceID.String(deviceID))
 	defer span.End()
 
 	if m.ID == "" || len(m.ID) > scenes.MaxMeasureIDLength {

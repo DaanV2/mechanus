@@ -3,6 +3,7 @@ package scenes
 import (
 	"context"
 
+	"github.com/DaanV2/mechanus/server/application/observability"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 )
 
@@ -11,7 +12,7 @@ import (
 // read or written: the active scene is not touched. It shows the journal, distances and characters of the campaign
 // being played.
 func (s *SceneService) Preview(ctx context.Context, cfg *scenes.Config, variantID string) (scenes.Ref, scenes.Instructions, error) {
-	ctx, span := startSpan(ctx, "scenes.Preview", attrSceneID.String(cfg.ID), attrVariantID.String(variantID))
+	ctx, span := startSpan(ctx, "scenes.Preview", observability.AttrSceneID.String(cfg.ID), observability.AttrVariantID.String(variantID))
 	defer span.End()
 
 	var none scenes.Instructions

@@ -9,7 +9,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
-	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/characters"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
@@ -30,12 +30,12 @@ import (
 
 var _ = Describe("tokens", func() {
 	var (
-		store         *scenestore.ConfigStore
-		dir           string
-		service       *appscenes.SceneService
-		characters    *application.CharacterService
-		screenManager *screens.ScreenManager
-		druid         *models.Character
+		store            *scenestore.ConfigStore
+		dir              string
+		service          *appscenes.SceneService
+		characterService *characters.Service
+		screenManager    *screens.ScreenManager
+		druid            *models.Character
 	)
 
 	table := scenes.Instructions{
@@ -55,9 +55,9 @@ var _ = Describe("tokens", func() {
 
 	BeforeEach(func(ctx SpecContext) {
 		db := util_test.CreateDatabase(ctx)
-		characters = application.NewCharacterService(repositories.NewCharacterRepository(db))
+		characterService = characters.NewService(repositories.NewCharacterRepository(db))
 		druid = &models.Character{Name: "Robin", CampaignID: "campaign"}
-		Expect(characters.Create(ctx, druid)).To(Succeed())
+		Expect(characterService.Create(ctx, druid)).To(Succeed())
 
 		room := devices.NewRoom(scenestore.RoomID, "Living room")
 		room.AddDevice(&devices.Device{ID: "tv", Kind: devices.KindScreen, Integration: devices.IntegrationScreen})
@@ -73,9 +73,9 @@ var _ = Describe("tokens", func() {
 		driver := screen.NewDriver(screenManager, assets.NewStore(os.DirFS(dir)))
 		stateStore, err := scenestore.NewDBStateStore(db)
 		Expect(err).ToNot(HaveOccurred())
-		service = appscenes.NewSceneService(store, stateStore, nil, appscenes.NewComposer(nil, nil, characters),
+		service = appscenes.NewSceneService(store, stateStore, nil, appscenes.NewComposer(nil, nil, characterService),
 			appscenes.NewDispatcher(store, nil, driver))
-		characters.OnTokenChange(service.CharacterTokenChanged)
+		characterService.OnTokenChange(service.CharacterTokenChanged)
 		_, err = service.SwitchCampaign(ctx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 	})
@@ -124,7 +124,7 @@ var _ = Describe("tokens", func() {
 
 	It("previews an unsaved scene with shared and character tokens", func(ctx SpecContext) {
 		tokenFile("tokens/goblin.yaml", "Goblin", "shared:/goblin.png")
-		Expect(characters.SetLooks(ctx, druid.ID, []scenes.Look{{Name: "normal", Asset: "shared:/druid.png"}})).To(Succeed())
+		Expect(characterService.SetLooks(ctx, druid.ID, []scenes.Look{{Name: "normal", Asset: "shared:/druid.png"}})).To(Succeed())
 		cfg := &scenes.Config{ID: "new", Name: "New", Instructions: table, Entities: []scenes.Entity{
 			enemy("a", "goblin"), {ID: "b", Kind: scenes.EntityPlayer, CharacterToken: druid.ID},
 		}}
@@ -224,21 +224,21 @@ var _ = Describe("tokens", func() {
 	})
 
 	It("draws a character's token and follows changes of it", func(ctx SpecContext) {
-		Expect(characters.SetLooks(ctx, druid.ID, []scenes.Look{{Name: "normal", Asset: "shared:/druid.png"}})).To(Succeed())
+		Expect(characterService.SetLooks(ctx, druid.ID, []scenes.Look{{Name: "normal", Asset: "shared:/druid.png"}})).To(Succeed())
 		writeScene("scenes/inn.yaml", &scenes.Config{ID: "inn", Name: "Inn", Entities: []scenes.Entity{
 			{ID: "robin", Kind: scenes.EntityPlayer, CharacterToken: druid.ID},
 		}})
 		Expect(drawn(ctx, "inn", "robin")).To(Equal(map[string]string{"robin": "/assets/shared/druid.png"}))
 
-		Expect(characters.SetLooks(ctx, druid.ID, []scenes.Look{{Name: "bear", Asset: "shared:/bear.png"}})).To(Succeed())
+		Expect(characterService.SetLooks(ctx, druid.ID, []scenes.Look{{Name: "bear", Asset: "shared:/bear.png"}})).To(Succeed())
 		Expect(images()).To(Equal(map[string]string{"robin": "/assets/shared/bear.png"}))
 
-		Expect(characters.Delete(ctx, druid.ID)).To(Succeed())
+		Expect(characterService.Delete(ctx, druid.ID)).To(Succeed())
 		Expect(images()).To(Equal(map[string]string{"robin": ""}))
 	})
 
 	It("places a character once, with its token and controlled by its player", func(ctx SpecContext) {
-		Expect(characters.SetLooks(ctx, druid.ID, []scenes.Look{{Name: "normal", Asset: "shared:/druid.png"}})).To(Succeed())
+		Expect(characterService.SetLooks(ctx, druid.ID, []scenes.Look{{Name: "normal", Asset: "shared:/druid.png"}})).To(Succeed())
 		writeScene("scenes/inn.yaml", &scenes.Config{ID: "inn", Name: "Inn"})
 		drawn(ctx, "inn")
 		id := scenes.CharacterEntityID(druid.ID)
@@ -270,7 +270,7 @@ var _ = Describe("tokens", func() {
 		Expect(images()).To(HaveKeyWithValue(scenes.CharacterEntityID(druid.ID), ""))
 
 		other := &models.Character{Name: "Sam", CampaignID: "campaign"}
-		Expect(characters.Create(ctx, other)).To(Succeed())
+		Expect(characterService.Create(ctx, other)).To(Succeed())
 		_, err = service.SetEntityCharacter(ctx, "guard", other.ID, "bob")
 		Expect(err).ToNot(HaveOccurred())
 		_, err = service.PlaceCharacter(ctx, other.ID, "bob", other.Name, position)
@@ -278,7 +278,7 @@ var _ = Describe("tokens", func() {
 	})
 
 	It("keeps the look of an entity that is linked to a character", func(ctx SpecContext) {
-		Expect(characters.SetLooks(ctx, druid.ID, []scenes.Look{{Name: "normal", Asset: "shared:/druid.png"}})).To(Succeed())
+		Expect(characterService.SetLooks(ctx, druid.ID, []scenes.Look{{Name: "normal", Asset: "shared:/druid.png"}})).To(Succeed())
 		tokenFile("tokens/goblin.yaml", "Goblin", "shared:/goblin.png")
 		writeScene("scenes/inn.yaml", &scenes.Config{ID: "inn", Name: "Inn", Entities: []scenes.Entity{enemy("guard", "goblin")}})
 		Expect(drawn(ctx, "inn", "guard")).To(HaveKeyWithValue("guard", "/assets/shared/goblin.png"))

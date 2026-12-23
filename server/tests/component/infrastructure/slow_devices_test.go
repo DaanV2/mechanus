@@ -10,8 +10,9 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
-	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	"github.com/DaanV2/mechanus/server/application/services/characters"
+	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
 	"github.com/DaanV2/mechanus/server/application/services/journals"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/application/services/users"
@@ -140,8 +141,8 @@ var _ = Describe("While a device is slow", func() {
 		_, err = sceneService.SwitchCampaign(ctx, campaign.ID)
 		Expect(err).ToNot(HaveOccurred())
 
-		sceneHandler = grpc.NewSceneServiceHandler(sceneService, application.NewDeviceMonitor(configStore, 0), configStore,
-			application.NewCharacterService(repositories.NewCharacterRepository(db)), users.NewService(userRepo), camps)
+		sceneHandler = grpc.NewSceneServiceHandler(sceneService, appdevices.NewMonitor(configStore, 0), configStore,
+			characters.NewService(repositories.NewCharacterRepository(db)), users.NewService(userRepo), camps)
 		journalHandler = grpc.NewJournalServiceHandler(journalService,
 			grpc.NewCampaignServiceHandler(camps, users.NewService(userRepo)), assetStore)
 

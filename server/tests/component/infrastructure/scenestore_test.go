@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	scenes0 "github.com/DaanV2/mechanus/server/application/services/scenes"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/config/configfile"
@@ -16,8 +16,8 @@ import (
 )
 
 var (
-	_ scenes0.SceneConfigStore = (*scenestore.ConfigStore)(nil)
-	_ scenes0.RoomConfigStore  = (*scenestore.ConfigStore)(nil)
+	_ appscenes.SceneConfigStore = (*scenestore.ConfigStore)(nil)
+	_ appscenes.RoomConfigStore  = (*scenestore.ConfigStore)(nil)
 )
 
 var _ = Describe("scenestore ConfigStore", func() {

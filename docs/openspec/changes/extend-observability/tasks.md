@@ -19,7 +19,7 @@
 
 ## 4. Span attribute keys
 
-- [ ] 4.1 Move the span attribute keys that `application` and `services/scenes` both define to one shared package, and remove the TODO in `services/scenes/tracing.go`; verify the tracing and metrics tests pass and the names stay the same
+- [x] 4.1 Move the span attribute keys that `application` and `services/scenes` both define to one shared package, and remove the TODO in `services/scenes/tracing.go`; verify the tracing and metrics tests pass and the names stay the same
 
 ## Workflow follow-up
 

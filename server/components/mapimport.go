@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/mapimport"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/config/paths"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
@@ -16,7 +16,7 @@ import (
 )
 
 // BuildMapImportService wires the import of maps into the scenes of the app config folder.
-func BuildMapImportService() (*application.MapImportService, error) {
+func BuildMapImportService() (*mapimport.Service, error) {
 	dir, err := paths.GetAppConfigDir()
 	if err != nil {
 		return nil, fmt.Errorf("app config dir: %w", err)
@@ -25,16 +25,16 @@ func BuildMapImportService() (*application.MapImportService, error) {
 	configs := scenestore.NewConfigStore(dir, scenestore.RoomID)
 	folders := assets.NewManager(dir, assets.NewStore(os.DirFS(dir)), configs, assets.MaxUploadSize())
 
-	return application.NewMapImportService(configs, folders, application.MapReaders{
+	return mapimport.NewService(configs, folders, mapimport.MapReaders{
 		// New formats are added here
 		Default: readUniversalVTT,
-		ByExtension: map[string]application.MapReader{
+		ByExtension: map[string]mapimport.MapReader{
 			dungeondraft.Extension: readDungeondraft(dir),
 		},
 	}), nil
 }
 
-func readUniversalVTT(file string) (application.SourceMap, error) {
+func readUniversalVTT(file string) (mapimport.SourceMap, error) {
 	data, err := uvtt.Open(file, uvtt.MaxFileSize)
 	if err != nil {
 		return nil, err
@@ -44,8 +44,8 @@ func readUniversalVTT(file string) (application.SourceMap, error) {
 }
 
 // readDungeondraft reads Dungeondraft maps, drawing them with the textures ported to the shared folder of dir.
-func readDungeondraft(dir string) application.MapReader {
-	return func(file string) (application.SourceMap, error) {
+func readDungeondraft(dir string) mapimport.MapReader {
+	return func(file string) (mapimport.SourceMap, error) {
 		m, err := dungeondraft.Open(file, dungeondraft.MaxFileSize, portedTextures(dir))
 		if err != nil {
 			return nil, err

@@ -28,17 +28,20 @@ Pure domain logic. Zero imports from infrastructure. Current domains:
 
 Orchestrates flows by combining engine rules with what `infrastructure` offers. The database is used directly, through the repositories and models of `infrastructure/persistence`. Devices, files and other outside systems go through ports: interfaces defined here and implemented in `infrastructure`.
 
-The larger services have a package of their own in `application/services/`, the others are in `application` itself:
+Every service has a package of its own in `application/services/`. Where the name of one collides with a package of `engine`, it is imported as `appscenes` or `appdevices`:
 
 - `services/users` — user CRUD, password handling
 - `services/campaigns` — campaign CRUD, who is in a campaign, its distance settings
 - `services/journals` — the journal of a campaign: entries and notes
 - `services/scenes` (`SceneService`) — loads / exits scenes (restoring and saving their state), switches variants, and dispatches instructions to `OutputDriver`s
-- `DeviceMonitor` — tracks the health / connection status of every device, limits how long an instruction can take
-- `CharacterService` — characters and their tokens
-- `DeviceService` — pairing devices, and the room with the paired devices bound in it
-- `InviteService` — single use invites to create an account
-- `AuthoringService`, `MapImportService`, `TexturePortService` — editing scene and room files, importing maps and textures
+- `services/devices` — `Service`: pairing devices, and the room with the paired devices bound in it. `Monitor`: tracks the health / connection status of every device, limits how long an instruction can take
+- `services/characters` — characters and their tokens
+- `services/invites` — single use invites to create an account
+- `services/authoring` — editing scene and room files
+- `services/mapimport`, `services/textureport` — importing maps and textures
+- `services/updates` — tells open pages what to read again
+
+Next to them, `application/observability` holds the span attributes and device metrics that services share, and `application` itself creates the admin account on the first start.
 
 #### How services work together
 
@@ -47,7 +50,7 @@ A service calls another one when it needs the answer. When something happened th
 ```ascii
  calls (needs the answer)
 
-   InviteService ──► users, campaigns
+   invites ────────► users, campaigns
 
    SceneService ───► journals     entries for info boards
                 ───► campaigns    how distance is measured
@@ -77,7 +80,7 @@ A service calls another one when it needs the answer. When something happened th
 | `campaigns.Service.OnUpdate` | after a campaign was changed | campaign ID |
 | `campaigns.Service.OnDelete` | after a campaign was deleted | campaign ID |
 | `campaigns.Service.OnMembersChange` | after a player was added to or removed from a campaign | campaign ID |
-| `CharacterService.OnTokenChange` | after a character's token changed or the character was deleted | character ID |
+| `characters.Service.OnTokenChange` | after a character's token changed or the character was deleted | character ID |
 | `SceneService.OnLiveChange` | after anything of the scene being played changed, before waiting for the devices | `LiveChange`: campaign ID, and whether only the battle map changed |
 | `SceneService.OnSceneChange` | after the active scene or variant changed and the devices were instructed | the transition |
 

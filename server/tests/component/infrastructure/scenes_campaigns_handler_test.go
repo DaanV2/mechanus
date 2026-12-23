@@ -4,8 +4,9 @@ import (
 	"context"
 
 	"connectrpc.com/connect"
-	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	"github.com/DaanV2/mechanus/server/application/services/characters"
+	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/devices"
@@ -37,8 +38,8 @@ var _ = Describe("SceneServiceHandler campaigns", func() {
 			appscenes.NewDispatcher(configStore, nil))
 		camps = campaigns.NewService(repositories.NewCampaignRepository(db))
 		camps.OnDelete(sceneService.CampaignDeleted)
-		handler = grpc.NewSceneServiceHandler(sceneService, application.NewDeviceMonitor(configStore, 0), configStore,
-			application.NewCharacterService(repositories.NewCharacterRepository(db)),
+		handler = grpc.NewSceneServiceHandler(sceneService, appdevices.NewMonitor(configStore, 0), configStore,
+			characters.NewService(repositories.NewCharacterRepository(db)),
 			users.NewService(repositories.NewUserRepository(db)), camps)
 		userContext = withUser(util_test.CreateGM())
 		campaign = &models.Campaign{Name: "Fellowship"}

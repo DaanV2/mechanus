@@ -23,9 +23,9 @@
 
 ## 4. Package leftovers
 
-- [ ] 4.1 One place for the span attributes and device metrics that `application` and `services/scenes` both define, and name the tracer after its package; update docs/configuration/opentelemetry.md
-- [ ] 4.2 Split `DeviceService`: pairing sessions and codes, paired devices and their tokens, and the room with their bindings, which is created once
-- [ ] 4.3 Move the services in `application` to `application/services/`, see Open Questions, with one import alias per package (`appscenes`, not `scenes0`)
+- [x] 4.1 One place for the span attributes and device metrics that `application` and `services/scenes` both define, and name the tracer after its package; update docs/configuration/opentelemetry.md
+- [ ] 4.2 Split `devices.Service`: pairing sessions and codes, paired devices and their tokens, and the room with their bindings, which is created once
+- [x] 4.3 Move the services in `application` to `application/services/`, see "A package per service" in design.md, with one import alias per package (`appscenes`, not `scenes0`)
 - [ ] 4.4 Move `journals.Reader` to its consumer, next to `RulerReader`
 - [ ] 4.5 Give `KeyManager` its rotation in the constructor, instead of `WithRotation` after the `JWTService` exists
 

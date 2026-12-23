@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/DaanV2/mechanus/server/application/observability"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 	"go.opentelemetry.io/otel/trace"
@@ -22,7 +23,7 @@ func (s *SceneService) CurrentCampaign() string {
 // the campaign was playing is resumed with its state. There is no transition when the campaign has no
 // scene to resume, or was already the current one. The caller has checked that the campaign exists.
 func (s *SceneService) SwitchCampaign(ctx context.Context, campaignID string) (Change, error) {
-	ctx, span := startSpan(ctx, "scenes.SwitchCampaign", attrCampaignID.String(campaignID))
+	ctx, span := startSpan(ctx, "scenes.SwitchCampaign", observability.AttrCampaignID.String(campaignID))
 	defer span.End()
 
 	return s.tell(ctx, func() (*pending, error) {
@@ -34,7 +35,7 @@ func (s *SceneService) SwitchCampaign(ctx context.Context, campaignID string) (C
 // boards are emptied first, as nothing instructs them once no scene is active.
 func (s *SceneService) CampaignDeleted(ctx context.Context, campaignID string) {
 	// The campaign is gone, also when whoever deleted it went away
-	ctx, span := startSpan(context.WithoutCancel(ctx), "scenes.CampaignDeleted", attrCampaignID.String(campaignID))
+	ctx, span := startSpan(context.WithoutCancel(ctx), "scenes.CampaignDeleted", observability.AttrCampaignID.String(campaignID))
 	defer span.End()
 
 	logger := SceneLogger.From(ctx, "campaignId", campaignID)
@@ -121,7 +122,7 @@ func (s *SceneService) restore(ctx context.Context) (*pending, error) {
 		return nil, fmt.Errorf("reading the campaign being played: %w", err)
 	}
 	s.campaignID = campaignID
-	trace.SpanFromContext(ctx).SetAttributes(attrCampaignID.String(campaignID))
+	trace.SpanFromContext(ctx).SetAttributes(observability.AttrCampaignID.String(campaignID))
 
 	next, err := s.resume(ctx, campaignID)
 	if next == nil || err != nil {

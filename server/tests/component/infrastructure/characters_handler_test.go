@@ -10,8 +10,8 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
-	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	"github.com/DaanV2/mechanus/server/application/services/characters"
 	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
@@ -43,7 +43,7 @@ var _ = Describe("CharacterServiceHandler", func() {
 		store := assets.NewStore(os.DirFS(dir))
 		images = assets.NewManager(dir, store, nil, 1024)
 		handler = grpc.NewCharacterServiceHandler(
-			application.NewCharacterService(repositories.NewCharacterRepository(db)),
+			characters.NewService(repositories.NewCharacterRepository(db)),
 			grpc.NewCampaignServiceHandler(camps, users.NewService(userRepo)),
 			store,
 			images,

@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/DaanV2/mechanus/server/application"
-	scenes0 "github.com/DaanV2/mechanus/server/application/services/scenes"
+	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
@@ -59,8 +59,8 @@ var (
 )
 
 var (
-	_ scenes0.OutputDriver      = &Driver{}
-	_ application.DeviceChecker = &Driver{}
+	_ appscenes.OutputDriver = &Driver{}
+	_ appdevices.Checker     = &Driver{}
 )
 
 // Envelope is what a device receives on its topic.
@@ -143,12 +143,12 @@ func (d *Driver) AfterShutDown(ctx context.Context) error {
 	return err
 }
 
-// Integration implements application.OutputDriver.
+// Integration implements appscenes.OutputDriver.
 func (d *Driver) Integration() string {
 	return devices.IntegrationMQTT
 }
 
-// Apply implements application.OutputDriver. Instructions of other kinds are ignored.
+// Apply implements appscenes.OutputDriver. Instructions of other kinds are ignored.
 func (d *Driver) Apply(ctx context.Context, scene scenes.Ref, target string, device *devices.Device, instruction scenes.Instruction) error {
 	ins, ok := instruction.(scenes.CustomInstruction)
 	if !ok {
@@ -176,7 +176,7 @@ func (d *Driver) Apply(ctx context.Context, scene scenes.Ref, target string, dev
 	return nil
 }
 
-// CheckDevice implements application.DeviceChecker.
+// CheckDevice implements appdevices.Checker.
 func (d *Driver) CheckDevice(_ context.Context, device *devices.Device) error {
 	topic, err := Topic(device)
 	if err != nil {

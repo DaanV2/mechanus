@@ -15,7 +15,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
-	"github.com/DaanV2/mechanus/server/application/services/scenes"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/application/services/updates"
 	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
@@ -180,7 +180,7 @@ var _ = Describe("PagesHandler", func() {
 		asGM := following(ctx, gm(ctx), sceneTopic, journal, others)
 		asMember := following(ctx, tokenOf(ctx, member), journal)
 
-		service.SceneChanged(ctx, scenes.LiveChange{CampaignID: campaign.ID})
+		service.SceneChanged(ctx, appscenes.LiveChange{CampaignID: campaign.ID})
 		Eventually(asGM.messages).Should(Receive(Equal("scene")))
 		service.JournalChanged(ctx, campaign.ID)
 		Eventually(asGM.messages).Should(Receive(Equal(changedInCampaign)))
@@ -191,7 +191,7 @@ var _ = Describe("PagesHandler", func() {
 	It("says nothing to a page that follows nothing", func(ctx SpecContext) {
 		p := open(ctx, gm(ctx))
 
-		service.SceneChanged(ctx, scenes.LiveChange{})
+		service.SceneChanged(ctx, appscenes.LiveChange{})
 		Consistently(p.messages, "50ms").ShouldNot(Receive())
 	})
 
@@ -200,7 +200,7 @@ var _ = Describe("PagesHandler", func() {
 		ask(ctx, p, journal)
 		Eventually(p.messages).Should(Receive(Equal("following")))
 
-		service.SceneChanged(ctx, scenes.LiveChange{})
+		service.SceneChanged(ctx, appscenes.LiveChange{})
 		service.JournalChanged(ctx, campaign.ID)
 		Eventually(p.messages).Should(Receive(Equal(changedInCampaign)))
 		Consistently(p.messages, "50ms").ShouldNot(Receive())

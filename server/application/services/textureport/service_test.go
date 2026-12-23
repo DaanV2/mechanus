@@ -1,19 +1,19 @@
-package application_test
+package textureport_test
 
 import (
 	"errors"
 
-	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/textureport"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 )
 
 type textureSource struct {
-	textures []application.SourceTexture
+	textures []textureport.SourceTexture
 	skipped  []string
 }
 
-func (s textureSource) Textures() (textures []application.SourceTexture, skipped []string) {
+func (s textureSource) Textures() (textures []textureport.SourceTexture, skipped []string) {
 	return s.textures, s.skipped
 }
 
@@ -28,15 +28,15 @@ func (s sharedFiles) WriteShared(name string, content []byte) error {
 	return nil
 }
 
-func texture(name string, err error) application.SourceTexture {
-	return application.SourceTexture{Name: name, PNG: func() ([]byte, error) { return []byte(name), err }}
+func texture(name string, err error) textureport.SourceTexture {
+	return textureport.SourceTexture{Name: name, PNG: func() ([]byte, error) { return []byte(name), err }}
 }
 
-var _ = Describe("TexturePortService", func() {
+var _ = Describe("Service", func() {
 	It("writes every texture and reports what it skipped and what failed", func(ctx SpecContext) {
 		files := sharedFiles{}
-		result, err := application.NewTexturePortService(files).Port(ctx, textureSource{
-			textures: []application.SourceTexture{
+		result, err := textureport.NewService(files).Port(ctx, textureSource{
+			textures: []textureport.SourceTexture{
 				texture("a.png", nil), texture("b.png", nil), texture("broken.png", errors.New("bad data")), texture("unwritable.png", nil),
 			},
 			skipped: []string{"c: compressed"},
@@ -50,11 +50,11 @@ var _ = Describe("TexturePortService", func() {
 	})
 
 	It("fails when there is nothing to port", func(ctx SpecContext) {
-		_, err := application.NewTexturePortService(sharedFiles{}).Port(ctx, textureSource{})
-		Expect(err).To(MatchError(application.ErrNoTextures))
+		_, err := textureport.NewService(sharedFiles{}).Port(ctx, textureSource{})
+		Expect(err).To(MatchError(textureport.ErrNoTextures))
 
-		_, err = application.NewTexturePortService(sharedFiles{}).Port(ctx,
-			textureSource{textures: []application.SourceTexture{texture("x.png", errors.New("bad"))}})
-		Expect(err).To(MatchError(application.ErrNoTextures))
+		_, err = textureport.NewService(sharedFiles{}).Port(ctx,
+			textureSource{textures: []textureport.SourceTexture{texture("x.png", errors.New("bad"))}})
+		Expect(err).To(MatchError(textureport.ErrNoTextures))
 	})
 })

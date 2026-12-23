@@ -106,7 +106,7 @@ npm run check       # svelte-check + tsc
 
 1. Add `.proto` file in `shared/proto/<domain>/v1/`
 2. Run `just proto` from the repo root to generate Go + TypeScript stubs
-3. Implement the service interface in `server/application/` or `server/infrastructure/`
+3. Implement the service interface in `server/application/services/<name>/` or `server/infrastructure/`
 4. Register the handler in `server/components/servers.go` (`CreateRouter`)
 5. Add client wrapper in `client/src/lib/api/`
 

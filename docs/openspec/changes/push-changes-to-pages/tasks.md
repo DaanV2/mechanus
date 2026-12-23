@@ -28,7 +28,7 @@ Start after task groups 1 to 3 of `untangle-server-flow`: a failed change must n
 ## 4. Devices, after `move-screens-out-of-engine`
 
 - [ ] 4.1 Raise a hook when a screen connected or disconnected, after the list of connections changed
-- [ ] 4.2 Let `DeviceMonitor` signal differences: on connections, on the outcome of an instruction, and every 10 seconds while somebody is subscribed; verify with specs, also that it doesn't check without subscribers
+- [ ] 4.2 Let `devices.Monitor` signal differences: on connections, on the outcome of an instruction, and every 10 seconds while somebody is subscribed; verify with specs, also that it doesn't check without subscribers
 - [ ] 4.3 Signal the devices topic when a device is paired, bound, revoked, connected or disconnected
 - [ ] 4.4 GM page: replace the polling of statuses; verify with Playwright that a closed screen shows without a reload
 - [ ] 4.5 Devices page: replace the polling

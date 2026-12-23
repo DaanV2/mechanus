@@ -3,7 +3,7 @@ package scenes_test
 import (
 	"errors"
 
-	"github.com/DaanV2/mechanus/server/application"
+	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -41,7 +41,7 @@ var _ = Describe("Device metrics", func() {
 			},
 		}}
 		driver = &flakyDriver{integration: devices.IntegrationSpotify, blocked: map[string]chan struct{}{}}
-		monitor := application.NewDeviceMonitor(staticRoom{room}, 0)
+		monitor := appdevices.NewMonitor(staticRoom{room}, 0)
 		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, nil, monitor.Track(driver)))
 		play(ctx, svc, campaign)

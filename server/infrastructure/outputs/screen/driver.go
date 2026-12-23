@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"maps"
 
-	"github.com/DaanV2/mechanus/server/application"
-	scenes0 "github.com/DaanV2/mechanus/server/application/services/scenes"
+	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/engine/screens"
@@ -20,9 +20,9 @@ import (
 )
 
 var (
-	_ scenes0.OutputDriver      = &Driver{}
-	_ scenes0.BattleMapDriver   = &Driver{}
-	_ application.DeviceChecker = &Driver{}
+	_ appscenes.OutputDriver    = &Driver{}
+	_ appscenes.BattleMapDriver = &Driver{}
+	_ appdevices.Checker        = &Driver{}
 )
 
 // ErrNotConnected is the reason a screen device is offline: it has no connection to its screen.
@@ -47,12 +47,12 @@ func NewDriver(screenManager *screens.ScreenManager, resolver AssetResolver) *Dr
 	return &Driver{screens: screenManager, assets: resolver}
 }
 
-// Integration implements application.OutputDriver.
+// Integration implements appscenes.OutputDriver.
 func (d *Driver) Integration() string {
 	return devices.IntegrationScreen
 }
 
-// Apply implements application.OutputDriver. Instructions of other kinds are ignored.
+// Apply implements appscenes.OutputDriver. Instructions of other kinds are ignored.
 func (d *Driver) Apply(ctx context.Context, scene scenes.Ref, _ string, device *devices.Device, instruction scenes.Instruction) error {
 	ins, ok := instruction.(scenes.ScreenInstruction)
 	if !ok {
@@ -94,7 +94,7 @@ func warnMissingArt(ctx context.Context, sceneID, deviceID string, st *state.Scr
 	}
 }
 
-// CheckDevice implements application.DeviceChecker: a screen device can be reached while it has
+// CheckDevice implements appdevices.Checker: a screen device can be reached while it has
 // its screen open. Users looking at the device's screen don't count, only the device itself.
 func (d *Driver) CheckDevice(_ context.Context, device *devices.Device) error {
 	if h, ok := d.screens.Get(device.ID); ok {
@@ -303,7 +303,7 @@ func (d *Driver) unplacedTokens(m *scenes.BattleMap, ins *scenes.ScreenInstructi
 	return result
 }
 
-// MoveEntity implements application.BattleMapDriver: the device's screen gets only the moved token.
+// MoveEntity implements appscenes.BattleMapDriver: the device's screen gets only the moved token.
 func (d *Driver) MoveEntity(ctx context.Context, _ scenes.Ref, device *devices.Device, entityID string, position vectors.Vector2D) error {
 	if screen, ok := d.screens.Get(device.ID); ok {
 		screen.MoveEntity(ctx, entityID, position)
@@ -312,7 +312,7 @@ func (d *Driver) MoveEntity(ctx context.Context, _ scenes.Ref, device *devices.D
 	return nil
 }
 
-// SetFog implements application.BattleMapDriver: the device's screen gets only the fog, and the tokens it changes.
+// SetFog implements appscenes.BattleMapDriver: the device's screen gets only the fog, and the tokens it changes.
 func (d *Driver) SetFog(ctx context.Context, _ scenes.Ref, device *devices.Device, fog scenes.Fog) error {
 	if screen, ok := d.screens.Get(device.ID); ok {
 		screen.SetFog(ctx, fog)
@@ -321,7 +321,7 @@ func (d *Driver) SetFog(ctx context.Context, _ scenes.Ref, device *devices.Devic
 	return nil
 }
 
-// Ping implements application.BattleMapDriver.
+// Ping implements appscenes.BattleMapDriver.
 func (d *Driver) Ping(ctx context.Context, device *devices.Device, ping scenes.Ping) error {
 	if screen, ok := d.screens.Get(device.ID); ok {
 		screen.Broadcast(ctx, &screensv1.ServerMessage{Action: &screensv1.ServerMessage_Ping{Ping: &screensv1.Ping{
@@ -332,7 +332,7 @@ func (d *Driver) Ping(ctx context.Context, device *devices.Device, ping scenes.P
 	return nil
 }
 
-// Measure implements application.BattleMapDriver.
+// Measure implements appscenes.BattleMapDriver.
 func (d *Driver) Measure(ctx context.Context, device *devices.Device, m scenes.Measurement) error {
 	if screen, ok := d.screens.Get(device.ID); ok {
 		screen.Broadcast(ctx, &screensv1.ServerMessage{Action: &screensv1.ServerMessage_MeasureUpdate{MeasureUpdate: &screensv1.Measure{
@@ -343,7 +343,7 @@ func (d *Driver) Measure(ctx context.Context, device *devices.Device, m scenes.M
 	return nil
 }
 
-// SetCamera implements application.BattleMapDriver: the device's screen gets only the camera.
+// SetCamera implements appscenes.BattleMapDriver: the device's screen gets only the camera.
 func (d *Driver) SetCamera(ctx context.Context, _ scenes.Ref, device *devices.Device, camera scenes.Camera) error {
 	d.screens.GetOrCreate(device.ID).SetCamera(ctx, state.Camera{Center: camera.Center, Zoom: camera.Zoom})
 

@@ -56,7 +56,7 @@ func (manager *KeyManager) WithRotation(rotation, maxTokenLifetime time.Duration
 	return manager
 }
 
-// AfterInitialize implements application.AfterInitialize.
+// AfterInitialize implements lifecycle.AfterInitialize.
 func (manager *KeyManager) AfterInitialize(ctx context.Context) error {
 	for k := range manager.storage.Keys(ctx) {
 		key, err := manager.Get(ctx, k)

@@ -1,4 +1,4 @@
-package application
+package invites
 
 import (
 	"context"
@@ -23,23 +23,23 @@ var (
 // MaxInviteDuration is the longest an invite can stay valid.
 const MaxInviteDuration = 30 * 24 * time.Hour
 
-// InviteService manages single use invites that let someone create their own account.
-type InviteService struct {
+// Service manages single use invites that let someone create their own account.
+type Service struct {
 	repo            *repositories.InviteRepository
 	users           *users.Service
 	campaigns       *campaigns.Service
 	defaultDuration time.Duration
 }
 
-// NewInviteService creates a new InviteService, invites created without a duration stay valid for defaultDuration.
-func NewInviteService(repo *repositories.InviteRepository, userService *users.Service, camps *campaigns.Service, defaultDuration time.Duration) *InviteService {
-	return &InviteService{repo, userService, camps, min(defaultDuration, MaxInviteDuration)}
+// NewService creates a new Service, invites created without a duration stay valid for defaultDuration.
+func NewService(repo *repositories.InviteRepository, userService *users.Service, camps *campaigns.Service, defaultDuration time.Duration) *Service {
+	return &Service{repo, userService, camps, min(defaultDuration, MaxInviteDuration)}
 }
 
 // Create makes a new invite on behalf of createdBy, valid for the given duration. A non-empty campaignID
 // names the campaign the new account joins, the error of an unknown one is the not found of the database.
 // A duration of 0 or less uses the default, durations above [MaxInviteDuration] are capped.
-func (s *InviteService) Create(ctx context.Context, createdBy string, validFor time.Duration, campaignID string) (*models.Invite, error) {
+func (s *Service) Create(ctx context.Context, createdBy string, validFor time.Duration, campaignID string) (*models.Invite, error) {
 	if campaignID != "" {
 		if _, err := s.campaigns.Get(ctx, campaignID); err != nil {
 			return nil, fmt.Errorf("getting campaign %q: %w", campaignID, err)
@@ -63,12 +63,12 @@ func (s *InviteService) Create(ctx context.Context, createdBy string, validFor t
 }
 
 // ListUsable returns the invites that can still be used.
-func (s *InviteService) ListUsable(ctx context.Context) ([]*models.Invite, error) {
+func (s *Service) ListUsable(ctx context.Context) ([]*models.Invite, error) {
 	return s.repo.ListUsable(ctx, time.Now())
 }
 
 // Get returns the invite when it can still be used, [ErrInviteInvalid] otherwise.
-func (s *InviteService) Get(ctx context.Context, id string) (*models.Invite, error) {
+func (s *Service) Get(ctx context.Context, id string) (*models.Invite, error) {
 	if id == "" {
 		return nil, ErrInviteInvalid
 	}
@@ -89,7 +89,7 @@ func (s *InviteService) Get(ctx context.Context, id string) (*models.Invite, err
 }
 
 // Lookup returns the invite whether or not it can still be used, [ErrInviteInvalid] when there is none.
-func (s *InviteService) Lookup(ctx context.Context, id string) (*models.Invite, error) {
+func (s *Service) Lookup(ctx context.Context, id string) (*models.Invite, error) {
 	invite, err := s.repo.Get(ctx, id)
 	if persistence.IsNotExist(err) {
 		return nil, ErrInviteInvalid
@@ -102,7 +102,7 @@ func (s *InviteService) Lookup(ctx context.Context, id string) (*models.Invite, 
 }
 
 // Revoke makes the invite unusable, returns [ErrInviteInvalid] when there is no such invite.
-func (s *InviteService) Revoke(ctx context.Context, id string) error {
+func (s *Service) Revoke(ctx context.Context, id string) error {
 	ok, err := s.repo.Revoke(ctx, id)
 	if err != nil {
 		return fmt.Errorf("revoking invite: %w", err)
@@ -118,7 +118,7 @@ func (s *InviteService) Revoke(ctx context.Context, id string) error {
 // campaign of the invite; when it can't, the account is returned together with the error.
 // The invite is claimed first, so two people can't use the same invite at once;
 // when the account can't be created (eg: the username is taken) the invite can be used again.
-func (s *InviteService) Accept(ctx context.Context, id, username string, password []byte) (*models.User, error) {
+func (s *Service) Accept(ctx context.Context, id, username string, password []byte) (*models.User, error) {
 	if id == "" {
 		return nil, ErrInviteInvalid
 	}
@@ -157,7 +157,7 @@ func (s *InviteService) Accept(ctx context.Context, id, username string, passwor
 }
 
 // join adds the user to the campaign the invite names, if it names one.
-func (s *InviteService) join(ctx context.Context, inviteID string, user *models.User) error {
+func (s *Service) join(ctx context.Context, inviteID string, user *models.User) error {
 	invite, err := s.repo.Get(ctx, inviteID)
 	if err != nil {
 		return fmt.Errorf("getting invite: %w", err)

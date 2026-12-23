@@ -6,8 +6,9 @@ import (
 	"path/filepath"
 
 	"connectrpc.com/connect"
-	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	"github.com/DaanV2/mechanus/server/application/services/characters"
+	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -34,13 +35,13 @@ var _ = Describe("content packs", func() {
 		stateStore, err := scenestore.NewDBStateStore(db)
 		Expect(err).ToNot(HaveOccurred())
 
-		monitor := application.NewDeviceMonitor(store, 0)
+		monitor := appdevices.NewMonitor(store, 0)
 		sceneService := appscenes.NewSceneService(store, stateStore, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(store, nil))
 		_, err = sceneService.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 		handler = grpc.NewSceneServiceHandler(sceneService, monitor, store,
-			application.NewCharacterService(repositories.NewCharacterRepository(db)),
+			characters.NewService(repositories.NewCharacterRepository(db)),
 			users.NewService(repositories.NewUserRepository(db)),
 			campaigns.NewService(repositories.NewCampaignRepository(db)))
 		userContext = withUser(util_test.CreateGM())

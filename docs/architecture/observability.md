@@ -14,7 +14,7 @@ These need no code, as long as the context is passed along:
 | A span and metrics per HTTP request, health probes aside | `telemetry.TraceHttpMiddleware` | nothing |
 | A span and metrics per RPC | `telemetry.TraceGRPCMiddleware` | registering the service with the shared interceptors |
 | A log line per failed RPC | `grpc.LoggingInterceptor` | the right connect code on the error |
-| A span per device instruction, and a warning when it fails | `application.DeviceMonitor` | registering the driver through it |
+| A span per device instruction, and a warning when it fails | `services/devices.Monitor` | registering the driver through it |
 | A span per database query | GORM tracing plugin | `db.WithContext(ctx)` |
 | A span per lifecycle call (startup, shutdown) | `lifecycle.Manager` | adding the component to the manager |
 | Trace and span ids on log lines | `logging.From(ctx)` | the context of the active span |
@@ -71,11 +71,12 @@ Add a span when the code:
 - runs without a request around it: a goroutine, a timer, a callback,
 - handles one message of a long-lived connection (a stream or WebSocket).
 
-Use one tracer per package, named after its import path. `engine` and `application` use the OpenTelemetry API
+Use one tracer per package, named after its import path. Attribute keys and metrics that several services use are in
+`application/observability`. `engine` and `application` use the OpenTelemetry API
 directly, which keeps them free of infrastructure.
 
 ```go
-var tracer = otel.Tracer("github.com/DaanV2/mechanus/server/application")
+var tracer = otel.Tracer("github.com/DaanV2/mechanus/server/application/services/scenes")
 
 func (s *Service) Save(ctx context.Context, sceneID string) error {
 	ctx, span := tracer.Start(ctx, "scenes.Save", trace.WithAttributes(attribute.String("scene.id", sceneID)))

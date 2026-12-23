@@ -1,7 +1,7 @@
 package application_test
 
 import (
-	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/characters"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
@@ -14,7 +14,7 @@ import (
 var _ = Describe("CharacterService", func() {
 	It("stores the looks of a character's token, and removes them again", func(ctx SpecContext) {
 		db := util_test.CreateIntegrationDatabase(ctx)
-		service := application.NewCharacterService(repositories.NewCharacterRepository(db))
+		service := characters.NewService(repositories.NewCharacterRepository(db))
 		character := &models.Character{Name: "Robin", CampaignID: "campaign"}
 		Expect(service.Create(ctx, character)).To(Succeed())
 

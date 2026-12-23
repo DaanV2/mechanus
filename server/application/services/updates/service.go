@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/DaanV2/mechanus/server/application/services/scenes"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/lifecycle"
 )
 
@@ -53,7 +53,7 @@ func (s *Service) Subscribe(topics ...Topic) (*Subscription, error) {
 }
 
 // SceneChanged signals who follows the scene being played. They show nothing of what only moves on the battle map.
-func (s *Service) SceneChanged(_ context.Context, change scenes.LiveChange) {
+func (s *Service) SceneChanged(_ context.Context, change appscenes.LiveChange) {
 	if !change.BattleMapOnly {
 		s.changed(Scene())
 	}

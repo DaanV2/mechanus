@@ -5,10 +5,13 @@ import (
 	gohttp "net/http"
 
 	"connectrpc.com/connect"
-	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/authoring"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	"github.com/DaanV2/mechanus/server/application/services/characters"
+	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
+	"github.com/DaanV2/mechanus/server/application/services/invites"
 	"github.com/DaanV2/mechanus/server/application/services/journals"
-	"github.com/DaanV2/mechanus/server/application/services/scenes"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/application/services/updates"
 	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/screens"
@@ -73,11 +76,11 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	keyManager.WithRotation(authCfg.KeyRotation, jwtService.MaxTokenLifetime())
 	userService := users.NewService(userRepo)
 	campaignService := campaigns.NewService(campaignRepo)
-	characterService := application.NewCharacterService(repositories.NewCharacterRepository(db))
+	characterService := characters.NewService(repositories.NewCharacterRepository(db))
 	journalService := journals.NewService(repositories.NewJournalRepository(db), userRepo)
-	inviteService := application.NewInviteService(repositories.NewInviteRepository(db), userService, campaignService, authCfg.InviteDuration)
+	inviteService := invites.NewService(repositories.NewInviteRepository(db), userService, campaignService, authCfg.InviteDuration)
 	screenManager := screens.NewScreenManager()
-	deviceService := application.NewDeviceService(repositories.NewDeviceRepository(db), jwtService, jtiService, screenManager)
+	deviceService := appdevices.NewService(repositories.NewDeviceRepository(db), jwtService, jtiService, screenManager)
 
 	// Scenes: configuration from files, state in the database, devices instructed through drivers
 	assetStore, err := assets.NewAppStore()
@@ -102,8 +105,8 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	if err != nil {
 		return nil, err
 	}
-	sceneService := scenes.NewSceneService(sceneConfigs, sceneStates, assetStore,
-		scenes.NewComposer(journalService, campaignService, characterService), dispatcher)
+	sceneService := appscenes.NewSceneService(sceneConfigs, sceneStates, assetStore,
+		appscenes.NewComposer(journalService, campaignService, characterService), dispatcher)
 	for _, f := range onSceneChange {
 		sceneService.OnSceneChange(f)
 	}
@@ -156,7 +159,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		Journal:   grpc.NewJournalServiceHandler(journalService, campaignHandler, assetStore),
 		Login:     grpc.NewLoginServiceHandler(userService, jwtService, jtiService),
 		Scene:     grpc.NewSceneServiceHandler(sceneService, deviceMonitor, sceneConfigs, characterService, userService, campaignService),
-		Authoring: grpc.NewAuthoringServiceHandler(application.NewAuthoringService(sceneConfigs), sceneService, screenDriver),
+		Authoring: grpc.NewAuthoringServiceHandler(authoring.NewService(sceneConfigs), sceneService, screenDriver),
 		User:      grpc.NewUserServiceHandler(userService, jtiService, grpc.UserServiceOptions{SignupEnabled: authCfg.SignupEnabled}),
 		Invite:    grpc.NewInviteServiceHandler(inviteService),
 		Device:    grpc.NewDeviceServiceHandler(identities, deviceService),

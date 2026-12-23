@@ -5,8 +5,9 @@ import (
 	"testing/fstest"
 
 	"connectrpc.com/connect"
-	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	"github.com/DaanV2/mechanus/server/application/services/characters"
+	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/devices"
@@ -26,11 +27,11 @@ import (
 
 var _ = Describe("SceneServiceHandler entity controls", func() {
 	var (
-		handler       *grpc.SceneServiceHandler
-		sceneService  *appscenes.SceneService
-		screenManager *screens.ScreenManager
-		userContext   func(context.Context) context.Context
-		characters    *application.CharacterService
+		handler          *grpc.SceneServiceHandler
+		sceneService     *appscenes.SceneService
+		screenManager    *screens.ScreenManager
+		userContext      func(context.Context) context.Context
+		characterService *characters.Service
 	)
 
 	BeforeEach(func(setupCtx SpecContext) {
@@ -59,10 +60,10 @@ var _ = Describe("SceneServiceHandler entity controls", func() {
 
 		sceneService = appscenes.NewSceneService(configStore, stateStore, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(configStore, []appscenes.BattleMapDriver{driver}, driver))
-		characters = application.NewCharacterService(repositories.NewCharacterRepository(db))
+		characterService = characters.NewService(repositories.NewCharacterRepository(db))
 		_, err = sceneService.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
-		handler = grpc.NewSceneServiceHandler(sceneService, application.NewDeviceMonitor(configStore, 0), configStore, characters, users.NewService(repositories.NewUserRepository(db)), campaigns.NewService(repositories.NewCampaignRepository(db)))
+		handler = grpc.NewSceneServiceHandler(sceneService, appdevices.NewMonitor(configStore, 0), configStore, characterService, users.NewService(repositories.NewUserRepository(db)), campaigns.NewService(repositories.NewCampaignRepository(db)))
 		userContext = withUser(util_test.CreateGM())
 
 		_, err = handler.Activate(userContext(setupCtx), connect.NewRequest(&scenesv1.ActivateSceneRequest{SceneId: "cave"}))
@@ -250,7 +251,7 @@ var _ = Describe("SceneServiceHandler entity controls", func() {
 	})
 	It("links an entity to a character and unlinks it", func(ctx SpecContext) {
 		character := &models.Character{Name: "Frodo", CampaignID: "campaign", OwnerID: "player"}
-		Expect(characters.Create(ctx, character)).To(Succeed())
+		Expect(characterService.Create(ctx, character)).To(Succeed())
 
 		link := func(characterID string) (string, error) {
 			resp, err := handler.SetEntityCharacter(userContext(ctx), connect.NewRequest(&scenesv1.SetEntityCharacterRequest{EntityId: "hero", CharacterId: characterID}))

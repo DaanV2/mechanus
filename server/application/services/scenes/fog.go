@@ -3,6 +3,7 @@ package scenes
 import (
 	"context"
 
+	"github.com/DaanV2/mechanus/server/application/observability"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 )
@@ -10,7 +11,7 @@ import (
 // SetFogEnabled switches the fog of war of the active scene on or off. Like the other fog changes it is made on a screen
 // device, [ErrNoBattleMap] when that shows none.
 func (s *SceneService) SetFogEnabled(ctx context.Context, deviceID string, enabled bool) (Change, error) {
-	ctx, span := startSpan(ctx, "scenes.SetFogEnabled", attrDeviceID.String(deviceID))
+	ctx, span := startSpan(ctx, "scenes.SetFogEnabled", observability.AttrDeviceID.String(deviceID))
 	defer span.End()
 
 	return s.changeFog(ctx, deviceID, func(state *scenes.State) error {
@@ -22,7 +23,7 @@ func (s *SceneService) SetFogEnabled(ctx context.Context, deviceID string, enabl
 
 // AddFogShape reveals or fogs an area of the active scene.
 func (s *SceneService) AddFogShape(ctx context.Context, deviceID string, shape scenes.FogShape) (Change, error) {
-	ctx, span := startSpan(ctx, "scenes.AddFogShape", attrDeviceID.String(deviceID))
+	ctx, span := startSpan(ctx, "scenes.AddFogShape", observability.AttrDeviceID.String(deviceID))
 	defer span.End()
 
 	return s.changeFog(ctx, deviceID, func(state *scenes.State) error { return state.AddFogShape(shape) })
@@ -30,7 +31,7 @@ func (s *SceneService) AddFogShape(ctx context.Context, deviceID string, shape s
 
 // ResetFog fogs the whole battle map of the active scene again.
 func (s *SceneService) ResetFog(ctx context.Context, deviceID string) (Change, error) {
-	ctx, span := startSpan(ctx, "scenes.ResetFog", attrDeviceID.String(deviceID))
+	ctx, span := startSpan(ctx, "scenes.ResetFog", observability.AttrDeviceID.String(deviceID))
 	defer span.End()
 
 	return s.changeFog(ctx, deviceID, func(state *scenes.State) error {

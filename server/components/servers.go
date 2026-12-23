@@ -7,7 +7,7 @@ import (
 	"connectrpc.com/connect"
 	"connectrpc.com/grpchealth"
 	"connectrpc.com/grpcreflect"
-	"github.com/DaanV2/mechanus/server/application"
+	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
 	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/health"
@@ -34,7 +34,7 @@ import (
 type ServerComponents struct {
 	Server     *servers.Server
 	Users      *users.Service
-	Devices    *application.DeviceMonitor
+	Devices    *appdevices.Monitor
 	DB         *persistence.DB
 	Components *lifecycle.Manager
 }

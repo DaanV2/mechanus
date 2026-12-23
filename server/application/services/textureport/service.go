@@ -1,4 +1,4 @@
-package application
+package textureport
 
 import (
 	"context"
@@ -7,8 +7,11 @@ import (
 
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
+	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 )
+
+var tracer = otel.Tracer("github.com/DaanV2/mechanus/server/application/services/textureport")
 
 // ErrNoTextures is returned when a source holds no textures to port.
 var ErrNoTextures = errors.New("no textures found")
@@ -40,21 +43,21 @@ type PortedTextures struct {
 	Failed  []string // Textures that failed to decode or write, with the reason
 }
 
-// TexturePortService copies textures of other programs into the shared assets folder, so maps imported from them
+// Service copies textures of other programs into the shared assets folder, so maps imported from them
 // can show them.
-type TexturePortService struct {
+type Service struct {
 	shared SharedWriter
 }
 
-// NewTexturePortService creates a new TexturePortService.
-func NewTexturePortService(shared SharedWriter) *TexturePortService {
-	return &TexturePortService{shared: shared}
+// NewService creates a new Service.
+func NewService(shared SharedWriter) *Service {
+	return &Service{shared: shared}
 }
 
 // Port writes every texture of the source to the shared folder, replacing the ones that are there. A texture that
 // fails is reported and doesn't stop the others.
-func (s *TexturePortService) Port(ctx context.Context, source TextureSource) (*PortedTextures, error) {
-	ctx, span := startSpan(ctx, "texture_port.Port")
+func (s *Service) Port(ctx context.Context, source TextureSource) (*PortedTextures, error) {
+	ctx, span := tracer.Start(ctx, "texture_port.Port")
 	defer span.End()
 	textures, skipped := source.Textures()
 	if len(textures) == 0 {

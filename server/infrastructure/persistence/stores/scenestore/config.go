@@ -141,7 +141,7 @@ func (c *ConfigStore) Errors() []FileError {
 	return result
 }
 
-// GetSceneConfig implements application.SceneConfigStore. It reads the scene's file, so the
+// GetSceneConfig implements appscenes.SceneConfigStore. It reads the scene's file, so the
 // configuration is as the file is now. A file that cannot be loaded is reported as
 // [scenes.ErrSceneNotFound], wrapping the reason.
 func (c *ConfigStore) GetSceneConfig(ctx context.Context, sceneID string) (*scenes.Config, error) {
@@ -169,7 +169,7 @@ func (c *ConfigStore) GetSceneConfig(ctx context.Context, sceneID string) (*scen
 	return cfg, nil
 }
 
-// ListSceneConfigs implements application.SceneConfigStore. It scans the scenes folder on every call,
+// ListSceneConfigs implements appscenes.SceneConfigStore. It scans the scenes folder on every call,
 // and checks the room file too, so [ConfigStore.Errors] is up to date for both afterwards. Scene files
 // that cannot be loaded are not listed.
 func (c *ConfigStore) ListSceneConfigs(ctx context.Context) ([]*scenes.Config, error) {
@@ -233,7 +233,7 @@ type fileStamp struct {
 	modTime time.Time
 }
 
-// CurrentRoom implements application.RoomConfigStore. It checks the room file on every call and parses
+// CurrentRoom implements appscenes.RoomConfigStore. It checks the room file on every call and parses
 // it again when its name, size or modification time changed. A room that is not set up yet, or whose
 // file cannot be loaded (see [ConfigStore.Errors]), has no devices: scenes can still be activated,
 // nothing is instructed.

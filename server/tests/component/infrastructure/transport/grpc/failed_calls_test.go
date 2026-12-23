@@ -9,8 +9,9 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
-	"github.com/DaanV2/mechanus/server/application"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
+	"github.com/DaanV2/mechanus/server/application/services/invites"
 	"github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
@@ -118,7 +119,7 @@ var _ = Describe("Logging a failed call", func() {
 	})
 
 	It("logs a failed invite call once", func(ctx SpecContext) {
-		handler := grpc.NewInviteServiceHandler(application.NewInviteService(repositories.NewInviteRepository(env.db), env.users,
+		handler := grpc.NewInviteServiceHandler(invites.NewService(repositories.NewInviteRepository(env.db), env.users,
 			campaigns.NewService(repositories.NewCampaignRepository(env.db)), time.Hour))
 		adminCtx, _ := env.loginAs(ctx, admin)
 		dropTable(ctx, &models.Invite{})
@@ -147,7 +148,7 @@ var _ = Describe("Logging a failed call", func() {
 	})
 
 	It("logs a failed device call once", func(ctx SpecContext) {
-		service := application.NewDeviceService(repositories.NewDeviceRepository(env.db), env.jwts, env.jtis, screens.NewScreenManager())
+		service := appdevices.NewService(repositories.NewDeviceRepository(env.db), env.jwts, env.jtis, screens.NewScreenManager())
 		handler := grpc.NewDeviceServiceHandler(authentication.NewIdentityResolver(env.jwts), service)
 		req := connect.NewRequest(&devicesv1.ListDevicesRequest{})
 		bearer(ctx, req, authentication.ScopeAll)

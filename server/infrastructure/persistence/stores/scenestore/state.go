@@ -75,7 +75,7 @@ func NewDBStateStore(db *persistence.DB) (*StateStore, error) {
 	return &StateStore{states: states, sessions: sessions, current: current}, nil
 }
 
-// LoadSceneState implements application.SceneStateStore.
+// LoadSceneState implements appscenes.SceneStateStore.
 func (s *StateStore) LoadSceneState(ctx context.Context, campaignID, sceneID string) (*scenes.State, error) {
 	record, err := s.states.Get(ctx, stateID(campaignID, sceneID))
 	if isNotFound(err) {
@@ -88,12 +88,12 @@ func (s *StateStore) LoadSceneState(ctx context.Context, campaignID, sceneID str
 	return record.State, nil
 }
 
-// SaveSceneState implements application.SceneStateStore.
+// SaveSceneState implements appscenes.SceneStateStore.
 func (s *StateStore) SaveSceneState(ctx context.Context, campaignID string, state *scenes.State) error {
 	return s.states.Set(ctx, &stateRecord{CampaignID: campaignID, State: state})
 }
 
-// CurrentCampaign implements application.SessionStore.
+// CurrentCampaign implements appscenes.SessionStore.
 func (s *StateStore) CurrentCampaign(ctx context.Context) (string, error) {
 	record, err := s.current.Get(ctx, currentCampaignID)
 	if isNotFound(err) {
@@ -106,12 +106,12 @@ func (s *StateStore) CurrentCampaign(ctx context.Context) (string, error) {
 	return record.CampaignID, nil
 }
 
-// SetCurrentCampaign implements application.SessionStore.
+// SetCurrentCampaign implements appscenes.SessionStore.
 func (s *StateStore) SetCurrentCampaign(ctx context.Context, campaignID string) error {
 	return s.current.Set(ctx, &currentCampaign{CampaignID: campaignID})
 }
 
-// LoadSession implements application.SessionStore.
+// LoadSession implements appscenes.SessionStore.
 func (s *StateStore) LoadSession(ctx context.Context, campaignID string) (scenes.Session, error) {
 	record, err := s.sessions.Get(ctx, campaignID)
 	if isNotFound(err) {
@@ -124,7 +124,7 @@ func (s *StateStore) LoadSession(ctx context.Context, campaignID string) (scenes
 	return record.Session, nil
 }
 
-// SaveSession implements application.SessionStore.
+// SaveSession implements appscenes.SessionStore.
 func (s *StateStore) SaveSession(ctx context.Context, session scenes.Session) error {
 	return s.sessions.Set(ctx, &sessionRecord{Session: session})
 }

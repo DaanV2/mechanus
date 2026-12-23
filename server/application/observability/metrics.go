@@ -1,4 +1,4 @@
-package scenes
+package observability
 
 import (
 	"context"
@@ -12,12 +12,12 @@ import (
 
 // Operations on a device, the values of the "operation" metric attribute.
 const (
-	operationApply  = "apply"  // A scene instruction
-	operationUpdate = "update" // A live battle map change: a moved token or camera
+	OperationApply  = "apply"  // A scene instruction
+	OperationUpdate = "update" // A live battle map change: a moved token or camera
 )
 
 var (
-	meter = otel.Meter("github.com/DaanV2/mechanus/server/application/services/scenes")
+	meter = otel.Meter("github.com/DaanV2/mechanus/server/application/observability")
 
 	// The instruments record nothing until a meter provider is set. Creating them only fails for an invalid
 	// name, which the tests would catch.
@@ -32,20 +32,24 @@ var (
 	)
 )
 
+// RecordInstruction measures one instruction sent to a device, err is what it failed with.
+func RecordInstruction(ctx context.Context, operation string, kind devices.Kind, integration string, started time.Time, err error) {
+	instructionDuration.Record(ctx, time.Since(started).Seconds(), deviceAttributes(operation, kind, integration))
+	if err != nil {
+		RecordUnsent(ctx, operation, kind, integration)
+	}
+}
+
+// RecordUnsent counts an instruction that failed, without a duration: for one that was never sent.
+func RecordUnsent(ctx context.Context, operation string, kind devices.Kind, integration string) {
+	instructionFailures.Add(ctx, 1, deviceAttributes(operation, kind, integration))
+}
+
 // deviceAttributes are the attributes of the device metrics. All of them are bounded: no device or scene ids.
 func deviceAttributes(operation string, kind devices.Kind, integration string) metric.MeasurementOption {
 	return metric.WithAttributes(
 		attribute.String("operation", operation),
-		attrDeviceKind.String(string(kind)),
-		attrDeviceIntegration.String(integration),
+		AttrDeviceKind.String(string(kind)),
+		AttrDeviceIntegration.String(integration),
 	)
-}
-
-// recordInstruction measures one instruction sent to a device, err is what it failed with.
-func recordInstruction(ctx context.Context, operation string, kind devices.Kind, integration string, started time.Time, err error) {
-	attributes := deviceAttributes(operation, kind, integration)
-	instructionDuration.Record(ctx, time.Since(started).Seconds(), attributes)
-	if err != nil {
-		instructionFailures.Add(ctx, 1, attributes)
-	}
 }

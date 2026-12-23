@@ -1,4 +1,4 @@
-package application
+package mapimport
 
 import (
 	"context"
@@ -8,12 +8,16 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/DaanV2/mechanus/server/application/observability"
 	"github.com/DaanV2/mechanus/server/engine/resources"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
+	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 )
+
+var tracer = otel.Tracer("github.com/DaanV2/mechanus/server/application/services/mapimport")
 
 // MapImportLogger is the logger prefix of the map import.
 const MapImportLogger logging.Prefixed = "map-import"
@@ -91,27 +95,27 @@ type ImportedMap struct {
 	SceneProblem   error    // Why the scene's configuration can't be loaded, nil when it can
 }
 
-// MapImportService imports maps made elsewhere into the folders of scenes.
-type MapImportService struct {
+// Service imports maps made elsewhere into the folders of scenes.
+type Service struct {
 	scenes  MapSceneLookup
 	folders MapSceneFolders
 	readers MapReaders
 }
 
-// NewMapImportService creates a new MapImportService.
-func NewMapImportService(sceneLookup MapSceneLookup, folders MapSceneFolders, readers MapReaders) *MapImportService {
-	return &MapImportService{scenes: sceneLookup, folders: folders, readers: readers}
+// NewService creates a new Service.
+func NewService(sceneLookup MapSceneLookup, folders MapSceneFolders, readers MapReaders) *Service {
+	return &Service{scenes: sceneLookup, folders: folders, readers: readers}
 }
 
 // Import converts a map file into a battle map and writes it, with its image, into the folder of a scene.
-func (s *MapImportService) Import(ctx context.Context, in MapImport) (*ImportedMap, error) {
-	ctx, span := startSpan(ctx, "map_import.Import")
+func (s *Service) Import(ctx context.Context, in MapImport) (*ImportedMap, error) {
+	ctx, span := tracer.Start(ctx, "map_import.Import")
 	defer span.End()
 
 	result, err := s.importMap(ctx, in)
 	xtrace.Fail(span, err)
 	if result != nil {
-		span.SetAttributes(attrSceneID.String(result.SceneID), attribute.Int("map.missing", len(result.Missing)))
+		span.SetAttributes(observability.AttrSceneID.String(result.SceneID), attribute.Int("map.missing", len(result.Missing)))
 		if len(result.Missing) > 0 {
 			// Everything needed to fix it: where each missing asset has to be put, below the shared folder of the app config folder
 			MapImportLogger.Warn(ctx, "Map needs textures that are not in the shared assets, upload them there or run maps import-assets",
@@ -124,7 +128,7 @@ func (s *MapImportService) Import(ctx context.Context, in MapImport) (*ImportedM
 	return result, err
 }
 
-func (s *MapImportService) importMap(ctx context.Context, in MapImport) (*ImportedMap, error) {
+func (s *Service) importMap(ctx context.Context, in MapImport) (*ImportedMap, error) {
 	result, name, err := importTarget(in)
 	if err != nil {
 		return nil, err
@@ -163,7 +167,7 @@ func (s *MapImportService) importMap(ctx context.Context, in MapImport) (*Import
 }
 
 // read converts the map file, and notes in result what the conversion makes of it.
-func (s *MapImportService) read(file, name string, result *ImportedMap) (*scenes.BattleMapFiles, error) {
+func (s *Service) read(file, name string, result *ImportedMap) (*scenes.BattleMapFiles, error) {
 	reader, ok := s.readers.ByExtension[strings.ToLower(filepath.Ext(file))]
 	if !ok {
 		reader = s.readers.Default

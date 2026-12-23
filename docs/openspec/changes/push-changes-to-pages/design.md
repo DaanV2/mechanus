@@ -17,7 +17,7 @@ What gets in the way:
 - `SceneService` has no single sign that the scene changed. A nil `pending` means "no device to tell", which is also the answer after moving a hidden entity, or switching to a campaign without a scene
 - Adding or removing a member of a campaign calls no hook
 - Neither does a note in a journal, the journal page only shows those of others by reading every 10 seconds
-- `DeviceMonitor` works out a status when it is asked. Nothing notices a broker or light that drops out
+- `devices.Monitor` works out a status when it is asked. Nothing notices a broker or light that drops out
 - `SceneServiceHandler.active` takes 7 locks and reads the map file under one of them. Pages will ask for it more often
 
 ## Goals / Non-Goals
@@ -72,7 +72,7 @@ Alternative: a connect stream (`UpdateService.Subscribe`), which was built first
 | --- | --- | --- |
 | scene | `SceneService.OnLiveChange` | GM (`SceneService.GetActive`) |
 | journal of a campaign | `journals.OnChange` and `OnNotesChange`, campaign deleted, members changed | Members and GMs (`JournalService.List`) |
-| device statuses | `DeviceMonitor` | GM (`SceneService.ListDeviceStatuses`) |
+| device statuses | `devices.Monitor` | GM (`SceneService.ListDeviceStatuses`) |
 | devices | `DeviceService`, the screen connections | Admin (`DeviceService.List`) |
 
 A topic the caller may not read refuses them all. The checks are in the handler of the message, as for every handler.
@@ -102,7 +102,7 @@ Taking a member off a campaign needs a hook, `campaigns.OnMembersChange`.
 
 ### Dropped devices
 
-`DeviceMonitor` compares the statuses with the last ones and signals when they differ. It does so:
+`devices.Monitor` compares the statuses with the last ones and signals when they differ. It does so:
 
 - when a screen connects or disconnects, once the connection is off the list
 - when an instruction succeeds or fails

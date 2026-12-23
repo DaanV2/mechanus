@@ -1,4 +1,4 @@
-package application_test
+package devices_test
 
 import (
 	"context"
@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/DaanV2/mechanus/server/application"
+	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -61,7 +61,7 @@ func (d *flakyDriver) setErr(err error) {
 	d.err = err
 }
 
-func statusOf(ctx context.Context, m *application.DeviceMonitor, id string) devices.Status {
+func statusOf(ctx context.Context, m *appdevices.Monitor, id string) devices.Status {
 	GinkgoHelper()
 
 	all, err := m.Statuses(ctx)
@@ -76,19 +76,19 @@ func statusOf(ctx context.Context, m *application.DeviceMonitor, id string) devi
 	return devices.Status{}
 }
 
-var _ = Describe("DeviceMonitor", func() {
+var _ = Describe("Monitor", func() {
 	var (
 		room    *devices.Room
 		configs configStore
 		states  *stateStore
 		lights  *bridgeDriver
 		music   *flakyDriver
-		monitor *application.DeviceMonitor
+		monitor *appdevices.Monitor
 		svc     *appscenes.SceneService
 	)
 
 	create := func(ctx context.Context, timeout time.Duration) {
-		monitor = application.NewDeviceMonitor(staticRoom{room}, timeout)
+		monitor = appdevices.NewMonitor(staticRoom{room}, timeout)
 		svc = appscenes.NewSceneService(configs, states, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, nil, monitor.Track(lights), monitor.Track(music)))
 		play(ctx, svc, campaign)

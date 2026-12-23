@@ -1,9 +1,9 @@
 package components
 
 import (
-	"github.com/DaanV2/mechanus/server/application"
-	"github.com/DaanV2/mechanus/server/application/services/scenes"
-	enginescenes "github.com/DaanV2/mechanus/server/engine/scenes"
+	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
+	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/events"
 	"github.com/DaanV2/mechanus/server/infrastructure/lifecycle"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs"
@@ -15,12 +15,12 @@ import (
 // added here. Returned with it are the functions of drivers that want to know about scene changes.
 func createDispatcher(
 	lfManager *lifecycle.Manager,
-	rooms scenes.RoomConfigStore,
+	rooms appscenes.RoomConfigStore,
 	screens *screen.Driver,
-) (*scenes.Dispatcher, *application.DeviceMonitor, []events.Hookfn[*enginescenes.Transition], error) {
-	monitor := application.NewDeviceMonitor(rooms, outputs.GetConfig().ApplyTimeout)
-	drivers := []scenes.OutputDriver{monitor.Track(screens)}
-	var onSceneChange []events.Hookfn[*enginescenes.Transition]
+) (*appscenes.Dispatcher, *appdevices.Monitor, []events.Hookfn[*scenes.Transition], error) {
+	monitor := appdevices.NewMonitor(rooms, outputs.GetConfig().ApplyTimeout)
+	drivers := []appscenes.OutputDriver{monitor.Track(screens)}
+	var onSceneChange []events.Hookfn[*scenes.Transition]
 
 	if cfg := mqtt.GetConfig(); cfg.Enabled() {
 		driver, err := mqtt.NewDriver(&cfg)
@@ -33,5 +33,5 @@ func createDispatcher(
 	}
 
 	// Token and camera moves reach the screens without re-sending the whole battle map
-	return scenes.NewDispatcher(rooms, []scenes.BattleMapDriver{screens}, drivers...), monitor, onSceneChange, nil
+	return appscenes.NewDispatcher(rooms, []appscenes.BattleMapDriver{screens}, drivers...), monitor, onSceneChange, nil
 }

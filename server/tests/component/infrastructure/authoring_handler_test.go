@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"connectrpc.com/connect"
-	"github.com/DaanV2/mechanus/server/application"
+	"github.com/DaanV2/mechanus/server/application/services/authoring"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -78,7 +78,7 @@ var _ = Describe("AuthoringServiceHandler", func() {
 		driver := screen.NewDriver(screenManager, assetStore)
 		sceneService = appscenes.NewSceneService(configStore, stateStore, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(configStore, nil, driver))
-		handler = grpc.NewAuthoringServiceHandler(application.NewAuthoringService(configStore), sceneService, driver)
+		handler = grpc.NewAuthoringServiceHandler(authoring.NewService(configStore), sceneService, driver)
 		gm = withUser(util_test.CreateGM())
 	})
 

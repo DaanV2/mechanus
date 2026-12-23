@@ -17,7 +17,7 @@ They reach the rest of the server through ports:
 | Port               | Backed by    | Used for                                          |
 | ------------------ | ------------ | ------------------------------------------------- |
 | `SceneConfigStore` | file storage | `GetSceneConfig(sceneID)`                         |
-| `RoomConfigStore`  | file storage, plus the bindings of paired devices (`DeviceService.Room`) | `CurrentRoom()` — devices and target bindings     |
+| `RoomConfigStore`  | file storage, plus the bindings of paired devices (`devices.Service.Room`) | `CurrentRoom()` — devices and target bindings     |
 | `SceneStateStore`  | database     | `LoadSceneState` / `SaveSceneState` per campaign and scene, and the `SessionStore`: current campaign and `LoadSession` / `SaveSession` |
 | `OutputDriver`     | integrations | `Apply(scene, target, device, instruction)`, one per integration |
 | `BattleMapReader`  | file storage | `LoadBattleMap(sceneID, ref)`: the battle map files scenes refer to (`assets.Store`) |
@@ -88,13 +88,13 @@ Everything an integration needs is the same for screens, lights, music and custo
 | Per-device settings         | `Device.Config` from the room file (light ID, entity ID, topic, speaker, ...)                                                                        | `devices.Device`                            |
 | Global settings and secrets | A Viper config set `integrations.<integration>` next to the driver, an empty address / credential disables the integration                          | `infrastructure/outputs/<integration>`      |
 | A shared connection         | Optional `lifecycle` hooks on the driver: connect in `AfterInitialize` without waiting for it, close in `AfterShutDown`                              | `infrastructure/lifecycle`                  |
-| Health per device           | `DeviceMonitor.Track` records the outcome of every instruction. A driver that knows better implements `DeviceChecker`, whose answer is authoritative | `application.DeviceMonitor`, `devices.Status` |
-| A time limit                | `DeviceMonitor.Track` gives every instruction at most `integrations.apply-timeout`                                                                   | `application.DeviceMonitor`                 |
+| Health per device           | `devices.Monitor.Track` records the outcome of every instruction. A driver that knows better implements `devices.Checker`, whose answer is authoritative | `services/devices.Monitor`, `devices.Status` |
+| A time limit                | `devices.Monitor.Track` gives every instruction at most `integrations.apply-timeout`                                                                   | `services/devices.Monitor`                 |
 | Reacting to scene changes   | A function registered with `SceneService.OnSceneChange`, returned by `createDispatcher`                                                              | `components/outputs.go`                     |
 
-`DeviceMonitor.Statuses` returns `unknown`, `online` or `offline` with a reason for every device in the room. A device whose integration is not configured is `offline` with `ErrNoDriver`. Status is runtime information and is not stored. Each status also carries the device's name, kind and the targets it is bound to. The screen driver checks a screen device by its connection: `online` while the device itself has its screen open (a user looking at the same screen doesn't count), otherwise `offline` with `screen.ErrNotConnected`. The GM reads the statuses through `SceneService.ListDeviceStatuses` (`scenes/v1`), shown in the GM view's Devices table, refreshed after every action of that GM and every 10 seconds.
+`devices.Monitor.Statuses` returns `unknown`, `online` or `offline` with a reason for every device in the room. A device whose integration is not configured is `offline` with `ErrNoDriver`. Status is runtime information and is not stored. Each status also carries the device's name, kind and the targets it is bound to. The screen driver checks a screen device by its connection: `online` while the device itself has its screen open (a user looking at the same screen doesn't count), otherwise `offline` with `screen.ErrNotConnected`. The GM reads the statuses through `SceneService.ListDeviceStatuses` (`scenes/v1`), shown in the GM view's Devices table, refreshed after every action of that GM and every 10 seconds.
 
-How the planned integrations fit, none of them built yet (`DeviceMonitor`'s tests run fake light and music drivers through the real `SceneService` to prove this):
+How the planned integrations fit, none of them built yet (the tests of `devices.Monitor` run fake light and music drivers through the real `SceneService` to prove this):
 
 | Integration    | Instruction        | `Device.Config`    | Config set                 | `CheckDevice`                  |
 | -------------- | ------------------ | ------------------ | -------------------------- | ------------------------------ |
@@ -158,8 +158,11 @@ server/
 │   │   ├── table.go        Pings and rulers
 │   │   ├── fog.go          Fog of war
 │   │   └── preview.go      What the targets of a scene would be instructed with, without instructing them
-│   ├── authoring_service.go  Editing the scene and room files + port: ConfigAuthor
-│   └── device_monitor.go   DeviceMonitor (status per device, instruction timeout) + port: DeviceChecker
+│   ├── services/authoring/  Editing the scene and room files + port: ConfigAuthor
+│   ├── services/devices/
+│   │   ├── service.go      Pairing devices, and the room with the paired devices bound in it
+│   │   └── monitor.go      Monitor (status per device, instruction timeout) + port: Checker
+│   └── observability/      Span attributes and device metrics the services share
 └── infrastructure/
     ├── assets/             Resolves scene / shared asset references to hashed URLs, serves /assets/, manages the files
     ├── outputs/            Settings shared by all integrations
@@ -178,7 +181,7 @@ server/
 1. Implement `OutputDriver` (`application/services/scenes`) in `server/infrastructure/outputs/<integration>/` (type-switch on the `scenes.Instruction`; ignore kinds you do not handle). See [Driver framework](#driver-framework) for the optional parts, `infrastructure/outputs/mqtt` is the example.
 2. Read device specific settings from `Device.Config` (light ID, entity ID, MQTT topic, ...). Global settings (credentials, bridge / broker address) go in a Viper config set named `integrations.<integration>`, registered in `cmd/server.go`.
 3. Add an identifier constant in `engine/devices/kind.go` if it is new.
-4. Register the driver in `createDispatcher` in `components/outputs.go`, wrapped by `DeviceMonitor.Track`.
+4. Register the driver in `createDispatcher` in `components/outputs.go`, wrapped by `devices.Monitor.Track`.
 5. Document the settings in `docs/configuration/integrations.md` and run `just server documentation`.
 
 **Adding a view kind**: add a `ViewKind` constant in `engine/scenes/instructions.go`, then teach the screen driver and the client renderer about it. Prefer `ViewCustom` + `Component` for one-off views.
