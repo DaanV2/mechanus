@@ -15,6 +15,17 @@ import (
 	. "github.com/onsi/gomega"
 )
 
+// databaseRoom refuses a request that ended, as the database behind the room does.
+type databaseRoom struct{ staticRoom }
+
+func (r databaseRoom) CurrentRoom(ctx context.Context) (*devices.Room, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
+	return r.staticRoom.CurrentRoom(ctx)
+}
+
 // The behaviour towards the GM and the devices is in tests/component/infrastructure/slow_devices_test.go.
 var _ = Describe("Sending to slow devices", func() {
 	var (
@@ -24,6 +35,7 @@ var _ = Describe("Sending to slow devices", func() {
 		release map[string]chan struct{}
 		svc     *appscenes.SceneService
 		calls   sync.WaitGroup
+		create  func() *appscenes.SceneService // As after a restart: with the same stores and devices
 
 		eventLock sync.Mutex
 		events    []string // Variants, in the order the hooks were called
@@ -89,8 +101,12 @@ var _ = Describe("Sending to slow devices", func() {
 		lights = &flakyDriver{integration: devices.IntegrationHue, blocked: map[string]chan struct{}{}}
 		screen = &flakyDriver{integration: devices.IntegrationScreen, blocked: map[string]chan struct{}{}}
 		live = &recordingBattleMaps{}
-		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, appscenes.NewComposer(nil, nil, nil),
-			appscenes.NewDispatcher(staticRoom{room}, []appscenes.BattleMapDriver{live}, screen, lights))
+		states := &stateStore{saved: map[string]scenes.State{}}
+		create = func() *appscenes.SceneService {
+			return appscenes.NewSceneService(configs, states, appscenes.NewComposer(nil, nil, nil),
+				appscenes.NewDispatcher(databaseRoom{staticRoom{room}}, []appscenes.BattleMapDriver{live}, screen, lights))
+		}
+		svc = create()
 		play(ctx, svc, campaign)
 		_, err := svc.Activate(ctx, "cave", "")
 		Expect(err).ToNot(HaveOccurred())
@@ -172,6 +188,39 @@ var _ = Describe("Sending to slow devices", func() {
 			}
 		}
 		Expect(spanNamed("scenes.Dispatch").Name).ToNot(BeEmpty())
+	}, NodeTimeout(5*time.Second))
+
+	It("tells the devices of a change whose request ended before they were looked up", func(specCtx SpecContext) {
+		ctx, cancel := context.WithCancel(specCtx)
+		cancel()
+
+		Expect(svc.MoveEntity(ctx, "hero", vectors.Vector2D{X: 2})).To(Succeed())
+		Expect(live.updates).To(HaveLen(1))
+
+		lights.applied = nil
+		Expect(variant("dark")(ctx)).To(Succeed())
+		Expect(lights.applied).To(HaveLen(1))
+		Expect(called()).To(Equal([]string{"dark"}))
+	})
+
+	It("doesn't keep the server from starting", func(specCtx SpecContext) {
+		block(lights, "lamp")
+		svc = create()
+		svc.OnSceneChange(func(_ context.Context, t *scenes.Transition) {
+			eventLock.Lock()
+			defer eventLock.Unlock()
+			events = append(events, t.To.SceneID)
+		})
+
+		ctx, logs := util_test.CaptureLogs(specCtx)
+		ctx, cancel := context.WithTimeout(ctx, 20*time.Millisecond)
+		defer cancel()
+		Expect(svc.AfterInitialize(ctx)).To(Succeed())
+		Expect(logs.Lines()).To(ContainElement(And(HaveKeyWithValue("level", "warn"), HaveKeyWithValue("campaignId", campaign))))
+
+		Expect(called()).To(BeEmpty())
+		letGo("lamp")
+		Eventually(called).Should(Equal([]string{"cave"}), "the event follows once the device is done")
 	}, NodeTimeout(5*time.Second))
 
 	Describe("at shutdown", func() {

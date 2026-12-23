@@ -77,9 +77,10 @@ func (s *SceneService) AfterInitialize(ctx context.Context) error {
 	defer span.End()
 
 	p, err := s.locked(func() (*pending, error) { return s.restore(ctx) })
+	logger := SceneLogger.From(ctx, "campaignId", s.CurrentCampaign())
 	if err != nil {
 		xtrace.Fail(span, err)
-		SceneLogger.From(ctx).Error("could not restore the active scene", "error", err)
+		logger.Error("could not restore the active scene", "error", err)
 
 		return nil
 	}
@@ -87,8 +88,17 @@ func (s *SceneService) AfterInitialize(ctx context.Context) error {
 		return nil
 	}
 
-	logger := SceneLogger.From(ctx, "sceneId", p.transition.To.SceneID)
-	if err := s.await(p); err != nil {
+	logger = logger.With("sceneId", p.transition.To.SceneID)
+
+	// Goes on when ctx ends, as the scene event still has to follow
+	told := make(chan error, 1)
+	go func() { told <- s.await(p) }()
+	select {
+	case err = <-told:
+	case <-ctx.Done():
+		err = ctx.Err()
+	}
+	if err != nil {
 		logger.Warn("restored the active scene, not every device could be instructed", "error", err)
 
 		return nil

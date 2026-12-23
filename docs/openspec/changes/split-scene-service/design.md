@@ -68,7 +68,7 @@ Under the session lock the service composes, updates `sent`, reads the room and 
 
 - Appending under the session lock gives the order; a queue per device keeps it. A device's queue is worked off by one goroutine, that ends when the queue is empty.
 - Instructions and live changes share the queue, so a token move can't overtake the map it belongs to.
-- Queued work runs without the cancellation of the request. `sent` already says the device has it, so dropping it would leave the device wrong until its next change. The per-instruction timeout still applies.
+- Queued work, and reading the room for it, runs without the cancellation of the request. `sent` already says the device has it, so dropping it would leave the device wrong until its next change. The per-instruction timeout still applies.
 - The hooks wait for the devices they changed. A journal edit therefore waits for screens with an info board, not for a light.
 
 Alternative: a lock per device instead of a queue. Go doesn't promise the order in which waiting goroutines get a lock, so two quick changes could arrive swapped.
@@ -83,7 +83,7 @@ Events run without the cancellation of the request, as they may be called by ano
 
 ### Shutting down
 
-`BeforeShutdown` saves the scene and then waits, until its context ends, for the queues to be empty, so the last instruction isn't lost.
+`BeforeShutdown` saves the scene and then waits for the queues to be empty, so the last instruction isn't lost. It gives up when its context ends. Startup stops waiting for the devices of the restored scene when its context ends, so a device that never answers can't keep the server from starting.
 
 ### Observability
 

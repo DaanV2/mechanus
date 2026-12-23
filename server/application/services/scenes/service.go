@@ -510,7 +510,8 @@ func (s *SceneService) battleMapTargetsOf(ctx context.Context, deviceID string) 
 
 // updateBattleMaps queues a live change for the screens bound to the targets. The change itself happened.
 func (s *SceneService) updateBattleMaps(ctx context.Context, targets []string, update battleMapUpdate) (*pending, error) {
-	room, err := s.dispatcher.Room(ctx)
+	// Not stopped with the request: the screens would never hear of the change
+	room, err := s.dispatcher.Room(context.WithoutCancel(ctx))
 	if err != nil {
 		return nil, deviceUpdateError(err)
 	}
@@ -681,7 +682,8 @@ func (s *SceneService) transition(ctx context.Context, from scenes.Ref, prev sce
 	if err != nil {
 		return nil, err
 	}
-	room, err := s.dispatcher.Room(ctx)
+	// Not stopped with the request: the scene may have changed already, and the devices would never hear of it
+	room, err := s.dispatcher.Room(context.WithoutCancel(ctx))
 	if err != nil {
 		return nil, err
 	}

@@ -62,7 +62,7 @@ Every device has a queue in the `Dispatcher`, shared by instructions and live ch
 2. It releases the lock, and waits for the devices of this change only, to return their errors. Other changes go on meanwhile.
 3. When the scene or variant changed, the `OnSceneChange` hooks are called, in the order of the changes. If an earlier change still waits for its devices, its caller calls the hooks of the later one as well. A hook must not change the scene.
 
-Queued work doesn't stop when the request is cancelled: `sent` already counts it as done. The time limit per instruction still applies. On shutdown the scene is saved first, and then `BeforeShutdown` waits for the queues to empty.
+Queued work doesn't stop when the request is cancelled: `sent` already counts it as done. The time limit per instruction still applies. On shutdown the scene is saved first, and then `BeforeShutdown` waits for the queues to empty, until its deadline.
 
 In code: a method that changes the scene goes through `update`, `tell` or `tellLive` (`pending.go`), which take the lock, release it, and then wait. Nothing called while holding the lock may wait for a device.
 
