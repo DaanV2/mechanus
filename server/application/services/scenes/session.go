@@ -27,10 +27,9 @@ func (s *SceneService) SwitchCampaign(ctx context.Context, campaignID string) (*
 	ctx, span := startSpan(ctx, "scenes.SwitchCampaign", attrCampaignID.String(campaignID))
 	defer span.End()
 
-	s.lock.Lock()
-	defer s.lock.Unlock()
-
-	return s.switchCampaign(ctx, campaignID)
+	return s.tell(func() (*pending, error) {
+		return s.switchCampaign(ctx, campaignID)
+	})
 }
 
 // CampaignDeleted stops playing the campaign when it is the current one, no campaign is selected afterwards. The info
@@ -40,23 +39,35 @@ func (s *SceneService) CampaignDeleted(ctx context.Context, campaignID string) {
 	ctx, span := startSpan(context.WithoutCancel(ctx), "scenes.CampaignDeleted", attrCampaignID.String(campaignID))
 	defer span.End()
 
-	s.lock.Lock()
-	defer s.lock.Unlock()
-
-	if s.campaignID != campaignID {
-		return
-	}
 	logger := SceneLogger.From(ctx, "campaignId", campaignID)
-	if err := s.emptyInfoBoards(ctx); err != nil {
-		logger.Warn("not every info board could be emptied", "error", err)
+	var playing bool
+	emptied, err := s.locked(func() (*pending, error) {
+		playing = s.campaignID == campaignID
+		if !playing {
+			return nil, nil //nolint:nilnil // Nothing to stop
+		}
+		boards, err := s.emptyInfoBoards(ctx)
+		if err != nil {
+			logger.Warn("the info boards could not be emptied", "error", err)
+		}
+		_, err = s.switchCampaign(ctx, "")
+
+		return boards, err
+	})
+	if emptied != nil {
+		if err := s.await(emptied); err != nil {
+			logger.Warn("not every info board could be emptied", "error", err)
+		}
 	}
-	if _, err := s.switchCampaign(ctx, ""); err != nil {
+	if err != nil {
 		xtrace.Fail(span, err)
 		logger.Error("could not stop playing the deleted campaign", "error", err)
 
 		return
 	}
-	logger.Info("stopped playing the deleted campaign")
+	if playing {
+		logger.Info("stopped playing the deleted campaign")
+	}
 }
 
 // AfterInitialize implements [lifecycle.AfterInitialize]: resumes the campaign that was being played, and
@@ -65,47 +76,52 @@ func (s *SceneService) AfterInitialize(ctx context.Context) error {
 	ctx, span := startSpan(ctx, "scenes.Restore")
 	defer span.End()
 
-	s.lock.Lock()
-	defer s.lock.Unlock()
-
-	campaignID, err := s.states.CurrentCampaign(ctx)
+	p, err := s.locked(func() (*pending, error) { return s.restore(ctx) })
 	if err != nil {
 		xtrace.Fail(span, err)
-		SceneLogger.From(ctx).Error("could not read the campaign being played", "error", err)
+		SceneLogger.From(ctx).Error("could not restore the active scene", "error", err)
 
 		return nil
 	}
-	s.campaignID = campaignID
-	span.SetAttributes(attrCampaignID.String(campaignID))
-	logger := SceneLogger.From(ctx, "campaignId", campaignID)
-
-	next, err := s.resume(ctx, campaignID)
-	if err != nil {
-		xtrace.Fail(span, err)
-		logger.Error("could not restore the active scene", "error", err)
-
-		return nil
-	}
-	if next == nil {
+	if p == nil {
 		return nil
 	}
 
-	t, err := s.transition(ctx, scenes.Ref{}, scenes.Instructions{}, next)
-	switch {
-	case t == nil:
-		xtrace.Fail(span, err)
-		logger.Error("could not restore the active scene", "sceneId", next.ID(), "error", err)
-	case err != nil:
-		logger.Warn("restored the active scene, not every device could be instructed", "sceneId", next.ID(), "error", err)
-	default:
-		logger.Info("restored the active scene", "sceneId", next.ID())
+	logger := SceneLogger.From(ctx, "sceneId", p.transition.To.SceneID)
+	if err := s.await(p); err != nil {
+		logger.Warn("restored the active scene, not every device could be instructed", "error", err)
+
+		return nil
 	}
+	logger.Info("restored the active scene")
 
 	return nil
 }
 
+// restore makes the campaign that was being played the current one again, with its scene. The caller holds the lock.
+func (s *SceneService) restore(ctx context.Context) (*pending, error) {
+	campaignID, err := s.states.CurrentCampaign(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("reading the campaign being played: %w", err)
+	}
+	s.campaignID = campaignID
+	trace.SpanFromContext(ctx).SetAttributes(attrCampaignID.String(campaignID))
+
+	next, err := s.resume(ctx, campaignID)
+	if next == nil || err != nil {
+		return nil, err
+	}
+
+	p, err := s.transition(ctx, scenes.Ref{}, scenes.Instructions{}, next)
+	if err != nil {
+		return nil, fmt.Errorf("scene %q: %w", next.ID(), err)
+	}
+
+	return p, nil
+}
+
 // switchCampaign is [SceneService.SwitchCampaign], the caller holds the lock. An empty ID selects no campaign.
-func (s *SceneService) switchCampaign(ctx context.Context, campaignID string) (*scenes.Transition, error) {
+func (s *SceneService) switchCampaign(ctx context.Context, campaignID string) (*pending, error) {
 	if campaignID == s.campaignID {
 		return nil, nil //nolint:nilnil // Already there, no devices to instruct
 	}

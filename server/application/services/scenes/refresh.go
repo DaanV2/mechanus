@@ -6,38 +6,50 @@ import (
 
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
+	"go.opentelemetry.io/otel/trace"
 )
 
 // Refresh brings the devices up to date after something the campaign's scenes show was changed: its journal, its
 // distance settings, ... Nothing happens when the campaign isn't being played or nothing on a device differs. The
-// change did happen, so failures are only logged.
+// change did happen, so failures are only logged. It waits for the devices that have to change, not for others.
 func (s *SceneService) Refresh(ctx context.Context, campaignID string) {
-	s.lock.Lock()
-	defer s.lock.Unlock()
+	s.refreshIf(ctx, func() bool { return s.campaignID == campaignID })
+}
 
-	if s.active == nil || s.campaignID != campaignID {
+// refreshIf instructs the devices of what differs from what they were last told, when a scene is active and applies,
+// called while holding the lock, returns true.
+func (s *SceneService) refreshIf(ctx context.Context, applies func() bool) {
+	var span trace.Span
+	logger := SceneLogger.From(ctx)
+	p, err := s.locked(func() (*pending, error) {
+		if s.active == nil || !applies() {
+			return nil, nil //nolint:nilnil // Nothing to refresh
+		}
+		logger = logger.With("sceneId", s.active.ID(), "campaignId", s.campaignID)
+		// The devices are brought up to date also when whoever made the change went away
+		refreshCtx, started := startSpan(context.WithoutCancel(ctx), "scenes.Refresh",
+			attrCampaignID.String(s.campaignID), attrSceneID.String(s.active.ID()))
+		span = started
+
+		return s.change(refreshCtx, func(*scenes.Scene) error { return nil })
+	})
+	if span == nil {
 		return
 	}
-	s.refresh(ctx)
-}
-
-// refresh instructs the devices of what differs from what they were last told. The caller holds the lock and has
-// checked that a scene is active.
-func (s *SceneService) refresh(ctx context.Context) {
-	// The devices are brought up to date also when whoever made the change went away
-	ctx, span := startSpan(context.WithoutCancel(ctx), "scenes.Refresh",
-		attrCampaignID.String(s.campaignID), attrSceneID.String(s.active.ID()))
 	defer span.End()
 
-	if _, err := s.change(ctx, func(*scenes.Scene) error { return nil }); err != nil {
+	if err == nil {
+		err = s.await(p)
+	}
+	if err != nil {
 		xtrace.Fail(span, err)
-		SceneLogger.From(ctx, "sceneId", s.active.ID(), "campaignId", s.campaignID).
-			Warn("not every device could be brought up to date", "error", err)
+		logger.Warn("not every device could be brought up to date", "error", err)
 	}
 }
 
-// emptyInfoBoards takes everything of the journal off the info boards of the active scene.
-func (s *SceneService) emptyInfoBoards(ctx context.Context) error {
+// emptyInfoBoards takes everything of the journal off the info boards of the active scene, nil when they show nothing.
+// The caller holds the lock.
+func (s *SceneService) emptyInfoBoards(ctx context.Context) (*pending, error) {
 	next := s.sent
 	next.Screens = maps.Clone(s.sent.Screens)
 	for target := range next.Screens {
@@ -48,15 +60,15 @@ func (s *SceneService) emptyInfoBoards(ctx context.Context) error {
 	}
 	changes := s.sent.Changes(next)
 	if changes.IsEmpty() {
-		return nil
+		return nil, nil //nolint:nilnil // Empty already
 	}
 	room, err := s.dispatcher.Room(ctx)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	s.sent = next
 
-	return s.dispatcher.Instruct(ctx, room, s.active.Ref(), changes)
+	return &pending{delivery: s.dispatcher.Instruct(ctx, room, s.active.Ref(), changes)}, nil
 }
 
 // keepLive takes over what was changed live on the battle maps: positions, cameras and fog. The devices are told

@@ -21,17 +21,17 @@
 
 ## 3. Sending outside the lock
 
-- [ ] 3.1 Add a queue per device to the dispatcher and wait for the devices after releasing the lock; verify with tests for order, a blocked device not holding up others, errors reaching the caller, and a cancelled request
-- [ ] 3.2 Call the scene change hooks in the order of the transitions; verify with a test where the first transition has the slowest device
-- [ ] 3.3 Wait for the queues in `BeforeShutdown`; verify with tests for a queue that empties and one that doesn't in time
-- [ ] 3.4 Add component tests for the scenarios in specs/device-drivers/spec.md; verify they fail on the code before 3.1
-- [ ] 3.5 Logs and traces: `scenes.Dispatch` includes the wait for the queue, and giving up at shutdown is logged as `Warn`; verify with tests and update docs/configuration/opentelemetry.md
-- [ ] 3.6 Update the locking and sending part of docs/architecture/scene-service.md; verify it describes the queues
+- [x] 3.1 Add a queue per device to the dispatcher and wait for the devices after releasing the lock; verify with tests for order, a blocked device not holding up others, errors reaching the caller, and a cancelled request
+- [x] 3.2 Call the scene change hooks in the order of the transitions; verify with a test where the first transition has the slowest device
+- [x] 3.3 Wait for the queues in `BeforeShutdown`; verify with tests for a queue that empties and one that doesn't in time
+- [x] 3.4 Add component tests for the scenarios in specs/device-drivers/spec.md; verify they fail on the code before 3.1
+- [x] 3.5 Logs and traces: `scenes.Dispatch` includes the wait for the queue, and giving up at shutdown is logged as `Warn`; verify with tests and update docs/configuration/opentelemetry.md
+- [x] 3.6 Update the locking and sending part of docs/architecture/scene-service.md; verify it describes the queues
 
 ## 4. Checks
 
-- [ ] 4.1 Remove the temporary notes about `SceneService` from CLAUDE.md ("Between services") and docs/architecture/server.md ("How services work together"), and update the hooks and calls listed there; verify nothing names this change or a removed hook
-- [ ] 4.2 Run `just server lint`, `vet`, `test`, `vulncheck` and `documentation-check`, and the scene tests with `-race` in a Linux Go container (it needs cgo, which a Windows machine may lack); verify all pass
+- [x] 4.1 Remove the temporary notes about `SceneService` from CLAUDE.md ("Between services") and docs/architecture/server.md ("How services work together"), and update the hooks and calls listed there; verify nothing names this change or a removed hook
+- [x] 4.2 Run `just server lint`, `vet`, `test`, `vulncheck` and `documentation-check`, and the scene tests with `-race` in a Linux Go container (it needs cgo, which a Windows machine may lack); verify all pass
 
 ## Workflow follow-up
 

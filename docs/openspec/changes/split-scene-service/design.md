@@ -77,7 +77,9 @@ Alternative: don't wait for devices at all. The GM would no longer see which dev
 
 ### Scene events are a hook
 
-`OnSceneChange(events.Hookfn[*scenes.Transition])` replaces `SceneListener`. Events are called after the devices of their transition were instructed, in the order of the transitions: each waits for the one before it.
+`OnSceneChange(events.Hookfn[*scenes.Transition])` replaces `SceneListener`. Events are called after the devices of their transition were instructed, in the order of the transitions. A later transition can be done first: its caller doesn't wait, but leaves the event for the caller of the earlier one. Waiting would make a change of only screens as slow as the light of the change before it.
+
+Events run without the cancellation of the request, as they may be called by another one. The MQTT driver limits its own publish.
 
 ### Shutting down
 

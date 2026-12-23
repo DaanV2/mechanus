@@ -74,7 +74,7 @@ A service calls another one when it needs the answer. When something happened th
 
 Hooks are registered in `components.BuildServer`, before the server handles requests. They run one by one in the goroutine of the change, after it was saved, so a slow one holds up the caller. They return no error: whoever reacts logs its own failures. The names say what happened, and it must not matter in which order they are registered.
 
-[`split-scene-service`](../openspec/changes/split-scene-service/) simplifies this: `SceneService` still holds its lock while devices are instructed.
+`SceneService` calls its hooks after the devices of the change are done, see [order and waiting](./scene-service.md#order-and-waiting).
 
 ### infrastructure — adapters
 

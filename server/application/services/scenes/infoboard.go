@@ -27,28 +27,27 @@ func (s *SceneService) ShowHandout(ctx context.Context, entryID string) (*scenes
 	ctx, span := startSpan(ctx, "scenes.ShowHandout")
 	defer span.End()
 
-	s.lock.Lock()
-	defer s.lock.Unlock()
+	return s.tell(func() (*pending, error) {
+		if s.active == nil {
+			return nil, ErrNoActiveScene
+		}
 
-	if s.active == nil {
-		return nil, ErrNoActiveScene
-	}
+		// Checked against the journal as it is now, not as the boards last showed it
+		board, err := s.composer.VisibleEntries(ctx, s.campaignID)
+		if err != nil {
+			xtrace.Fail(span, err)
 
-	// Checked against the journal as it is now, not as the boards last showed it
-	board, err := s.composer.VisibleEntries(ctx, s.campaignID)
-	if err != nil {
-		xtrace.Fail(span, err)
+			return nil, err
+		}
+		if entryID != "" && !slices.ContainsFunc(board, func(e scenes.JournalEntry) bool { return e.ID == entryID }) {
+			return nil, fmt.Errorf("entry %q: %w", entryID, ErrHandoutNotFound)
+		}
 
-		return nil, err
-	}
-	if entryID != "" && !slices.ContainsFunc(board, func(e scenes.JournalEntry) bool { return e.ID == entryID }) {
-		return nil, fmt.Errorf("entry %q: %w", entryID, ErrHandoutNotFound)
-	}
+		return s.change(ctx, func(sc *scenes.Scene) error {
+			sc.State.Handout = &entryID
 
-	return s.change(ctx, func(sc *scenes.Scene) error {
-		sc.State.Handout = &entryID
-
-		return nil
+			return nil
+		})
 	})
 }
 

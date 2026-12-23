@@ -48,22 +48,21 @@ func (s *SceneService) ResetFog(ctx context.Context) error {
 // changeFog mutates the fog of the active scene and hands it to the screens showing a battle map, without re-sending
 // the maps.
 func (s *SceneService) changeFog(ctx context.Context, mutate func(*scenes.State) error) error {
-	s.lock.Lock()
-	defer s.lock.Unlock()
+	return s.tellLive(func() (*pending, error) {
+		if s.active == nil {
+			return nil, ErrNoActiveScene
+		}
+		if err := mutate(s.active.State); err != nil {
+			return nil, err
+		}
+		targets, err := s.keepLive()
+		if err != nil {
+			return nil, err
+		}
+		scene, fog := s.active.Ref(), *s.active.State.Fog.Clone()
 
-	if s.active == nil {
-		return ErrNoActiveScene
-	}
-	if err := mutate(s.active.State); err != nil {
-		return err
-	}
-	targets, err := s.keepLive()
-	if err != nil {
-		return err
-	}
-	scene, fog := s.active.Ref(), *s.active.State.Fog.Clone()
-
-	return s.updateBattleMaps(ctx, targets, func(ctx context.Context, driver BattleMapDriver, device *devices.Device) error {
-		return driver.SetFog(ctx, scene, device, fog)
+		return s.updateBattleMaps(ctx, targets, func(ctx context.Context, driver BattleMapDriver, device *devices.Device) error {
+			return driver.SetFog(ctx, scene, device, fog)
+		})
 	})
 }

@@ -52,7 +52,19 @@ What differs is found by comparing with `sent`: what the devices were last told.
 
 Token and camera moves skip the full transition: an optional `BattleMapDriver` per integration (given to `NewDispatcher`, the screen driver for `screen`) applies them to a device in place, so dragging a token doesn't reload the map. Errors from devices that could not be told wrap `ErrDeviceUpdate`; the change happened regardless.
 
-Each change computes a transition and dispatches `Changes`: for every changed instruction, find the devices bound to its target with the matching kind and hand each to the driver registered for `device.Integration`. Devices are instructed concurrently, each device getting its instructions in order, so a slow or unreachable device does not hold up the others. Device errors (including `ErrNoDriver`) are joined and returned; the scene is active regardless.
+Each change computes a transition and dispatches `Changes`: for every changed instruction, find the devices bound to its target with the matching kind and hand each to the driver registered for `device.Integration`. Device errors (including `ErrNoDriver`) are joined and returned; the scene is active regardless.
+
+### Order and waiting
+
+Every device has a queue in the `Dispatcher`, shared by instructions and live changes. A device gets its work one by one, in the order the changes were made, and a slow or unreachable device only holds up itself.
+
+1. While holding its lock, `SceneService` changes the scene, composes the instructions, updates `sent` and adds the work to the queues. This gives the order.
+2. It releases the lock, and waits for the devices of this change only, to return their errors. Other changes go on meanwhile.
+3. When the scene or variant changed, the `OnSceneChange` hooks are called, in the order of the changes. If an earlier change still waits for its devices, its caller calls the hooks of the later one as well. A hook must not change the scene.
+
+Queued work doesn't stop when the request is cancelled: `sent` already counts it as done. The time limit per instruction still applies. On shutdown the scene is saved first, and then `BeforeShutdown` waits for the queues to empty.
+
+In code: a method that changes the scene goes through `update`, `tell` or `tellLive` (`pending.go`), which take the lock, release it, and then wait. Nothing called while holding the lock may wait for a device.
 
 ## Driver framework
 
@@ -122,6 +134,9 @@ server/
 │   │   ├── service.go      SceneService: activating and changing the scene
 │   │   ├── interfaces.go   Ports: SceneConfigStore, RoomConfigStore, SceneStateStore, SessionStore, OutputDriver, BattleMapDriver, LayerGrouper
 │   │   ├── dispatcher.go   Dispatcher: sending to the devices of the room through their drivers
+│   │   ├── delivery.go     The queue per device, and waiting for what was queued
+│   │   ├── pending.go      Changing the scene under the lock, waiting for the devices without it
+│   │   ├── scene_events.go Calling the OnSceneChange hooks in order
 │   │   ├── session.go      Campaign switching and restoring the active scene on startup
 │   │   ├── composer.go     Composer: the instructions of a scene with the journal, ruler and tokens + ports: RulerReader, CharacterLookReader
 │   │   ├── refresh.go      Refresh, and keeping track of what the devices were told

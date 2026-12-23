@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"sync"
 	"time"
 
 	"github.com/DaanV2/mechanus/server/engine/devices"
@@ -19,6 +18,7 @@ type Dispatcher struct {
 	rooms      RoomConfigStore
 	drivers    map[string]OutputDriver
 	battleMaps map[string]BattleMapDriver
+	work       deviceWork
 }
 
 // NewDispatcher creates a new Dispatcher for the devices in the room. battleMaps are the drivers for live battle map
@@ -72,27 +72,32 @@ func (d *Dispatcher) LayerGroups(ctx context.Context, sceneID, ref string) ([]sc
 	return nil, false
 }
 
-// Instruct gives every device its instructions concurrently, so a slow or unreachable device does not hold up the
-// others. A device gets its instructions in order, one at a time.
-func (d *Dispatcher) Instruct(ctx context.Context, room *devices.Room, scene scenes.Ref, ins scenes.Instructions) error {
+// Instruct queues the instructions for the devices bound to their targets. Each device gets its own in order, after
+// what was queued for it before, so a slow device only holds up itself. Calls made one after the other reach every
+// device in that order.
+//
+// The work doesn't stop when ctx is cancelled: the instructions count as sent, so a device that missed one would stay
+// wrong until its next change.
+func (d *Dispatcher) Instruct(ctx context.Context, room *devices.Room, scene scenes.Ref, ins scenes.Instructions) *Delivery {
 	queues := deviceQueues(room, ins)
-	errs := make([]error, len(queues))
-
-	ctx, span := startSpan(ctx, "scenes.Dispatch",
-		attrSceneID.String(scene.SceneID), attrVariantID.String(scene.VariantID), attrDeviceCount.Int(len(queues)))
-	defer span.End()
-
-	var wg sync.WaitGroup
-	for i, queue := range queues {
-		wg.Go(func() { errs[i] = d.applyQueue(ctx, scene, queue) })
+	if len(queues) == 0 {
+		return newDelivery(0, nil)
 	}
-	wg.Wait()
 
-	// Only this span fails, not the one of the change: the change happened, see [ErrDeviceUpdate]
-	failed := errors.Join(errs...)
-	xtrace.Fail(span, failed)
+	// Ended by the delivery, so it includes the wait for earlier work of the devices
+	ctx, span := startSpan(context.WithoutCancel(ctx), "scenes.Dispatch",
+		attrSceneID.String(scene.SceneID), attrVariantID.String(scene.VariantID), attrDeviceCount.Int(len(queues)))
+	delivery := newDelivery(len(queues), span)
+	for i, queue := range queues {
+		d.work.add(queue.device.ID, func() { delivery.report(i, d.applyQueue(ctx, scene, queue)) })
+	}
 
-	return failed
+	return delivery
+}
+
+// Wait returns when no device has work left, or with the error of ctx when that ends first.
+func (d *Dispatcher) Wait(ctx context.Context) error {
+	return d.work.wait(ctx)
 }
 
 func (d *Dispatcher) applyQueue(ctx context.Context, scene scenes.Ref, queue deviceQueue) error {
@@ -144,28 +149,33 @@ func deviceQueues(room *devices.Room, ins scenes.Instructions) []deviceQueue {
 	return queues
 }
 
-// Update hands a live change to the battle map driver of every screen device bound to the targets.
-func (d *Dispatcher) Update(ctx context.Context, room *devices.Room, targets []string, update battleMapUpdate) error {
-	var errs []error
+// Update queues a live change for the battle map driver of every screen device bound to the targets, like
+// [Dispatcher.Instruct] does for instructions. They share the queue, so a moved token can't overtake its map.
+func (d *Dispatcher) Update(ctx context.Context, room *devices.Room, targets []string, update battleMapUpdate) *Delivery {
+	var screens []*devices.Device
 	seen := map[string]bool{}
 	for _, target := range targets {
 		for _, device := range room.DevicesFor(target, devices.KindScreen) {
-			if seen[device.ID] {
-				continue
-			}
-			seen[device.ID] = true
-
-			driver, ok := d.battleMaps[device.Integration]
-			if !ok {
-				continue
-			}
-			if err := updateDevice(ctx, driver, device, update); err != nil {
-				errs = append(errs, fmt.Errorf("device %q: %w", device.ID, err))
+			if _, ok := d.battleMaps[device.Integration]; ok && !seen[device.ID] {
+				seen[device.ID] = true
+				screens = append(screens, device)
 			}
 		}
 	}
 
-	return errors.Join(errs...)
+	ctx = context.WithoutCancel(ctx)
+	delivery := newDelivery(len(screens), nil)
+	for i, device := range screens {
+		d.work.add(device.ID, func() {
+			err := updateDevice(ctx, d.battleMaps[device.Integration], device, update)
+			if err != nil {
+				err = fmt.Errorf("device %q: %w", device.ID, err)
+			}
+			delivery.report(i, err)
+		})
+	}
+
+	return delivery
 }
 
 // battleMapUpdate is a live change as it is handed to one device.

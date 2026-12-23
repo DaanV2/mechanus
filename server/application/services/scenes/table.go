@@ -43,28 +43,27 @@ func (s *SceneService) Measure(ctx context.Context, deviceID string, m scenes.Me
 // showOnMap runs update for every device showing the same battle map file as the device. A scene can show
 // different maps on different targets, where the same spot means something else.
 func (s *SceneService) showOnMap(ctx context.Context, deviceID string, update battleMapUpdate) error {
-	s.lock.Lock()
-	defer s.lock.Unlock()
+	return s.tellLive(func() (*pending, error) {
+		own, err := s.battleMapTargetsOf(ctx, deviceID)
+		if err != nil {
+			return nil, err
+		}
+		ins, err := s.active.Instructions()
+		if err != nil {
+			return nil, err
+		}
+		all, err := s.active.BattleMapTargets()
+		if err != nil {
+			return nil, err
+		}
+		assets := make([]string, 0, len(own))
+		for _, target := range own {
+			assets = append(assets, ins.Screens[target].Asset)
+		}
+		targets := slices.DeleteFunc(all, func(target string) bool {
+			return !slices.Contains(assets, ins.Screens[target].Asset)
+		})
 
-	own, err := s.battleMapTargetsOf(ctx, deviceID)
-	if err != nil {
-		return err
-	}
-	ins, err := s.active.Instructions()
-	if err != nil {
-		return err
-	}
-	all, err := s.active.BattleMapTargets()
-	if err != nil {
-		return err
-	}
-	assets := make([]string, 0, len(own))
-	for _, target := range own {
-		assets = append(assets, ins.Screens[target].Asset)
-	}
-	targets := slices.DeleteFunc(all, func(target string) bool {
-		return !slices.Contains(assets, ins.Screens[target].Asset)
+		return s.updateBattleMaps(ctx, targets, update)
 	})
-
-	return s.updateBattleMaps(ctx, targets, update)
 }
