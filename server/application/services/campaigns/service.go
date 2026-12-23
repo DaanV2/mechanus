@@ -22,8 +22,9 @@ type Service struct {
 	repo *repositories.CampaignRepository
 
 	// Called with the campaign ID
-	onUpdate events.Hooks[string]
-	onDelete events.Hooks[string]
+	onUpdate        events.Hooks[string]
+	onDelete        events.Hooks[string]
+	onMembersChange events.Hooks[string]
 }
 
 // OnUpdate registers a function called with the campaign ID after a campaign was updated. Register while wiring the
@@ -109,6 +110,12 @@ func (s *Service) Delete(ctx context.Context, campaignId string) error {
 	return nil
 }
 
+// OnMembersChange registers a function called with the campaign ID after a user was added to or removed from a campaign.
+// Register while wiring the application, before it serves requests.
+func (s *Service) OnMembersChange(f events.Hookfn[string]) events.Subscription {
+	return s.onMembersChange.Register(f)
+}
+
 // AddUsers adds a user to a campaign and updates the relationships in both objects.
 func (s *Service) AddUsers(ctx context.Context, campaign *models.Campaign, user *models.User) error {
 	err := s.repo.LinkUser(ctx, campaign, user)
@@ -118,6 +125,7 @@ func (s *Service) AddUsers(ctx context.Context, campaign *models.Campaign, user 
 
 	campaign.Users = xslices.AddIfMissing(campaign.Users, user)
 	user.Campaigns = xslices.AddIfMissing(user.Campaigns, campaign)
+	s.onMembersChange.Call(ctx, campaign.ID)
 
 	return nil
 }
@@ -136,6 +144,7 @@ func (s *Service) RemoveUser(ctx context.Context, campaign *models.Campaign, use
 
 	campaign.Users = xslices.RemoveID(campaign.Users, user)
 	user.Campaigns = xslices.RemoveID(user.Campaigns, campaign)
+	s.onMembersChange.Call(ctx, campaign.ID)
 
 	return nil
 }

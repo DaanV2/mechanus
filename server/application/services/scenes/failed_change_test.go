@@ -35,12 +35,13 @@ var _ = Describe("A scene change that fails", func() {
 	const other = "other"
 
 	var (
-		room     *failingRoom
-		states   *stateStore
-		screen   *recordingDriver
-		live     *recordingBattleMaps
-		listener *recordingListener
-		svc      *appscenes.SceneService
+		room      *failingRoom
+		states    *stateStore
+		screen    *recordingDriver
+		live      *recordingBattleMaps
+		listener  *recordingListener
+		announced *recordingLive
+		svc       *appscenes.SceneService
 	)
 
 	positionOf := func(ctx context.Context, id string) *vectors.Vector2D {
@@ -108,6 +109,8 @@ var _ = Describe("A scene change that fails", func() {
 
 		listener = &recordingListener{}
 		svc.OnSceneChange(listener.SceneChanged)
+		announced = &recordingLive{}
+		svc.OnLiveChange(announced.Changed)
 		screen.applied, live.updates = nil, nil
 		exporter.Reset()
 	})
@@ -123,6 +126,7 @@ var _ = Describe("A scene change that fails", func() {
 		Expect(states.current).To(Equal(campaign), "resumed after a restart")
 		Expect(states.sessions[campaign].SceneID).To(Equal("cave"), "resumed after a restart")
 		Expect(listener.transitions).To(BeEmpty())
+		Expect(announced.all()).To(BeEmpty())
 
 		repair()
 		_, err := svc.SetMovementLock(ctx, true)

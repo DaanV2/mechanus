@@ -43,7 +43,7 @@ func (s *SceneService) Measure(ctx context.Context, deviceID string, m scenes.Me
 // showOnMap runs update for every device showing the same battle map file as the device. A scene can show
 // different maps on different targets, where the same spot means something else.
 func (s *SceneService) showOnMap(ctx context.Context, deviceID string, update battleMapUpdate) (Change, error) {
-	return s.tell(func() (*pending, error) {
+	return s.tell(ctx, func() (*pending, error) {
 		room, own, err := s.battleMapTargetsOf(ctx, deviceID)
 		if err != nil {
 			return nil, err

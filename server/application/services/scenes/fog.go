@@ -43,7 +43,7 @@ func (s *SceneService) ResetFog(ctx context.Context, deviceID string) (Change, e
 // changeFog mutates the fog of the active scene and hands it to the screens showing a battle map, without re-sending
 // the maps.
 func (s *SceneService) changeFog(ctx context.Context, deviceID string, mutate func(*scenes.State) error) (Change, error) {
-	return s.tell(func() (*pending, error) {
+	return s.tell(ctx, func() (*pending, error) {
 		room, _, err := s.battleMapTargetsOf(ctx, deviceID)
 		if err != nil {
 			return nil, err

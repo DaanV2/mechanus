@@ -44,7 +44,7 @@ func (s *SceneService) refreshIf(ctx context.Context, applies func() bool) {
 	defer span.End()
 
 	if err == nil {
-		err = s.await(p).DeviceError()
+		err = s.await(ctx, p).DeviceError()
 	}
 	if err != nil {
 		xtrace.Fail(span, err)

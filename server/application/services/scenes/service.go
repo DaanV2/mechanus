@@ -43,6 +43,8 @@ type SceneService struct {
 	dispatcher *Dispatcher
 	events     sceneEvents
 
+	onLiveChange events.Hooks[LiveChange]
+
 	lock       sync.Mutex
 	campaignID string // The campaign being played, empty until one is selected
 	active     *scenes.Scene
@@ -81,7 +83,7 @@ func (s *SceneService) Activate(ctx context.Context, sceneID, variantID string) 
 	ctx, span := startSpan(ctx, "scenes.Activate", attrSceneID.String(sceneID), attrVariantID.String(variantID))
 	defer span.End()
 
-	return s.tell(func() (*pending, error) {
+	return s.tell(ctx, func() (*pending, error) {
 		if s.campaignID == "" {
 			return nil, ErrNoCampaign
 		}
@@ -177,7 +179,7 @@ func (s *SceneService) Reset(ctx context.Context, sceneID string) (Change, error
 	ctx, span := startSpan(ctx, "scenes.Reset", attrSceneID.String(sceneID))
 	defer span.End()
 
-	return s.tell(func() (*pending, error) {
+	return s.tell(ctx, func() (*pending, error) {
 		if s.campaignID == "" {
 			return nil, ErrNoCampaign
 		}
@@ -330,7 +332,7 @@ func (s *SceneService) MoveEntity(ctx context.Context, entityID string, position
 	ctx, span := startSpan(ctx, "scenes.MoveEntity", attrEntityID.String(entityID))
 	defer span.End()
 
-	return s.tell(func() (*pending, error) {
+	return s.tell(ctx, func() (*pending, error) {
 		if s.active == nil {
 			return nil, ErrNoActiveScene
 		}
@@ -344,7 +346,7 @@ func (s *SceneService) MoveEntityOn(ctx context.Context, deviceID, entityID stri
 	ctx, span := startSpan(ctx, "scenes.MoveEntity", attrDeviceID.String(deviceID), attrEntityID.String(entityID))
 	defer span.End()
 
-	return s.tell(func() (*pending, error) {
+	return s.tell(ctx, func() (*pending, error) {
 		room, _, err := s.battleMapTargetsOf(ctx, deviceID)
 		if err != nil {
 			return nil, err
@@ -360,7 +362,7 @@ func (s *SceneService) MoveControlledEntity(ctx context.Context, deviceID, userI
 	ctx, span := startSpan(ctx, "scenes.MoveEntity", attrDeviceID.String(deviceID), attrEntityID.String(entityID))
 	defer span.End()
 
-	return s.tell(func() (*pending, error) {
+	return s.tell(ctx, func() (*pending, error) {
 		room, _, err := s.battleMapTargetsOf(ctx, deviceID)
 		if err != nil {
 			return nil, err
@@ -377,7 +379,7 @@ func (s *SceneService) MoveControlledEntity(ctx context.Context, deviceID, userI
 // when it is nil and a screen has to know.
 func (s *SceneService) moveEntity(ctx context.Context, room *devices.Room, entityID string, position vectors.Vector2D) (*pending, error) {
 	if s.active.State.Entities[entityID].Hidden {
-		return &pending{change: Change{SceneChanged: true}}, s.active.State.Move(entityID, position)
+		return &pending{change: Change{SceneChanged: true}, battleMapOnly: true}, s.active.State.Move(entityID, position)
 	}
 	if room == nil {
 		var err error
@@ -386,7 +388,13 @@ func (s *SceneService) moveEntity(ctx context.Context, room *devices.Room, entit
 		}
 	}
 	if _, moved := s.active.Position(entityID); !moved {
-		return s.changeIn(ctx, room, func(sc *scenes.Scene) error { return sc.State.Move(entityID, position) })
+		p, err := s.changeIn(ctx, room, func(sc *scenes.Scene) error { return sc.State.Move(entityID, position) })
+		if err != nil {
+			return nil, err
+		}
+		p.battleMapOnly = true
+
+		return p, nil
 	}
 
 	if err := s.active.State.Move(entityID, position); err != nil {
@@ -413,7 +421,7 @@ func (s *SceneService) SetCamera(ctx context.Context, deviceID string, camera sc
 		return Change{}, err
 	}
 
-	return s.tell(func() (*pending, error) {
+	return s.tell(ctx, func() (*pending, error) {
 		room, targets, err := s.battleMapTargetsOf(ctx, deviceID)
 		if err != nil {
 			return nil, err
@@ -468,7 +476,11 @@ func (s *SceneService) battleMapTargetsOf(ctx context.Context, deviceID string) 
 
 // changedMaps queues a live change that was made to the active scene for the screens bound to the targets.
 func (s *SceneService) changedMaps(ctx context.Context, room *devices.Room, targets []string, update battleMapUpdate) *pending {
-	return &pending{change: Change{SceneChanged: true}, delivery: s.dispatcher.Update(ctx, room, targets, update)}
+	return &pending{
+		change:        Change{SceneChanged: true},
+		battleMapOnly: true,
+		delivery:      s.dispatcher.Update(ctx, room, targets, update),
+	}
 }
 
 // room reads the room for a change that is about to be made: read it before changing anything, as it can fail. A

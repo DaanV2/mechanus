@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/events"
 )
 
 // Change is what came of a change that was made. When nothing was changed there is an error instead.
@@ -27,37 +28,64 @@ func (c Change) DeviceError() error {
 // pending is a change that was made, and that the devices are being told about. It is made while holding the lock,
 // and has to be handed to [SceneService.await] after releasing it.
 type pending struct {
-	change   Change
-	delivery *Delivery   // Nil when no device has to be told
-	event    *sceneEvent // Nil when the scene and variant stayed the same
+	change        Change
+	campaignID    string      // The campaign being played after the change, filled in by [SceneService.locked]
+	battleMapOnly bool        // See [LiveChange.BattleMapOnly]
+	delivery      *Delivery   // Nil when no device has to be told
+	event         *sceneEvent // Nil when the scene and variant stayed the same
+}
+
+// LiveChange tells that something about the scene being played changed.
+type LiveChange struct {
+	// CampaignID is the campaign being played after the change, empty when none is anymore.
+	CampaignID string
+	// BattleMapOnly is whether only something on the battle maps moved: a token, a camera or fog.
+	BattleMapOnly bool
+}
+
+// OnLiveChange registers a function called after something about the scene being played changed, also when no device
+// had to be told: it says whatever [Change.SceneChanged] says, except on shutdown. It is called before the devices
+// are done and holds up the change, so it can't take long. Changes made at the same time can come in any order, read
+// the scene for how it is now. Register while wiring the application, before it serves requests.
+func (s *SceneService) OnLiveChange(f events.Hookfn[LiveChange]) events.Subscription {
+	return s.onLiveChange.Register(f)
 }
 
 // update mutates the active scene and waits for the devices that have to follow.
 func (s *SceneService) update(ctx context.Context, mutate func(*scenes.Scene) error) (Change, error) {
-	return s.tell(func() (*pending, error) { return s.change(ctx, mutate) })
+	return s.tell(ctx, func() (*pending, error) { return s.change(ctx, mutate) })
 }
 
 // tell makes a change while holding the lock, and then waits for the devices without it. An error means that
 // nothing was changed.
-func (s *SceneService) tell(change func() (*pending, error)) (Change, error) {
+func (s *SceneService) tell(ctx context.Context, change func() (*pending, error)) (Change, error) {
 	p, err := s.locked(change)
 	if err != nil {
 		return Change{}, err
 	}
 
-	return s.await(p), nil
+	return s.await(ctx, p), nil
 }
 
 func (s *SceneService) locked(change func() (*pending, error)) (*pending, error) {
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
-	return change()
+	p, err := change()
+	if p != nil {
+		p.campaignID = s.campaignID
+	}
+
+	return p, err
 }
 
-// await waits for the devices of a change, and returns it with the errors of those that failed. The caller doesn't
-// hold the lock.
-func (s *SceneService) await(p *pending) Change {
+// await tells that the scene changed, waits for the devices of the change, and returns it with the errors of those
+// that failed. The caller doesn't hold the lock.
+func (s *SceneService) await(ctx context.Context, p *pending) Change {
+	if p.change.SceneChanged {
+		// The change happened, also when whoever made it went away
+		s.onLiveChange.Call(context.WithoutCancel(ctx), LiveChange{CampaignID: p.campaignID, BattleMapOnly: p.battleMapOnly})
+	}
 	if p.delivery != nil {
 		p.change.DeviceErrors = p.delivery.Wait()
 	}

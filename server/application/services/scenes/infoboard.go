@@ -27,7 +27,7 @@ func (s *SceneService) ShowHandout(ctx context.Context, entryID string) (Change,
 	ctx, span := startSpan(ctx, "scenes.ShowHandout")
 	defer span.End()
 
-	return s.tell(func() (*pending, error) {
+	return s.tell(ctx, func() (*pending, error) {
 		if s.active == nil {
 			return nil, ErrNoActiveScene
 		}

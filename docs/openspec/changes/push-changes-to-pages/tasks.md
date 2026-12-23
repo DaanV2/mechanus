@@ -4,9 +4,10 @@ Start after task groups 1 to 3 of `untangle-server-flow`: a failed change must n
 
 ## 1. The event
 
-- [ ] 1.1 Add `SceneService.OnLiveChange`, raised in the shared code of `pending.go`; verify with a table of every method that changes the scene that each raises one event that tells whether only the battle map changed, also a hidden entity, switching to a campaign without a scene, and `CampaignDeleted`
-- [ ] 1.2 Verify that a refused or failed change, a ping, a ruler and a refresh without a difference raise none, and that the event doesn't wait for a slow device
-- [ ] 1.3 Add `campaigns.OnMembersChange` for adding and removing users; verify with specs
+- [x] 1.1 Add `SceneService.OnLiveChange`, raised in the shared code of `pending.go`; verify with a table of every method that changes the scene that each raises one event that tells whether only the battle map changed, also a hidden entity, switching to a campaign without a scene, and `CampaignDeleted`
+- [x] 1.2 Verify that a refused or failed change, a ping, a ruler and a refresh without a difference raise none, and that the event doesn't wait for a slow device
+- [x] 1.3 Add `campaigns.OnMembersChange` for adding and removing users; verify with specs
+- [x] 1.4 Add `journals.OnNotesChange` for writing, changing and deleting notes, which raised nothing; verify with specs
 
 ## 2. The stream
 

@@ -250,7 +250,6 @@ func (h *JournalServiceHandler) CreateNote(ctx context.Context, req *connect.Req
 	}
 
 	return h.createNote(ctx, jwt, entry, &models.JournalNote{
-		EntryID:  entry.ID,
 		AuthorID: jwt.Claims.User.ID,
 		Text:     text,
 		Shared:   req.Msg.GetShared(),
@@ -259,7 +258,7 @@ func (h *JournalServiceHandler) CreateNote(ctx context.Context, req *connect.Req
 
 // createNote stores the note, the caller has done the checks.
 func (h *JournalServiceHandler) createNote(ctx context.Context, jwt authentication.JWTContext, entry *models.JournalEntry, note *models.JournalNote) (*connect.Response[campaignsv1.CreateJournalNoteResponse], error) {
-	if err := h.journal.CreateNote(ctx, note); err != nil {
+	if err := h.journal.CreateNote(ctx, entry, note); err != nil {
 		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("creating a note on entry %q: %w", entry.ID, err))
 	}
 	JournalLogger.From(ctx).Info("journal note created",
@@ -297,7 +296,7 @@ func (h *JournalServiceHandler) UpdateNote(ctx context.Context, req *connect.Req
 
 // updateNote saves the note, the caller has done the checks.
 func (h *JournalServiceHandler) updateNote(ctx context.Context, jwt authentication.JWTContext, entry *models.JournalEntry, note *models.JournalNote) (*connect.Response[campaignsv1.UpdateJournalNoteResponse], error) {
-	if err := h.journal.UpdateNote(ctx, note); err != nil {
+	if err := h.journal.UpdateNote(ctx, entry, note); err != nil {
 		return nil, journalError("updating note", note.ID, err)
 	}
 	JournalLogger.From(ctx).Info("journal note updated",
@@ -330,7 +329,7 @@ func (h *JournalServiceHandler) DeleteNote(ctx context.Context, req *connect.Req
 
 // deleteNote removes the note, the caller has done the checks.
 func (h *JournalServiceHandler) deleteNote(ctx context.Context, jwt authentication.JWTContext, entry *models.JournalEntry, note *models.JournalNote) (*connect.Response[campaignsv1.DeleteJournalNoteResponse], error) {
-	if err := h.journal.DeleteNote(ctx, note.ID); err != nil {
+	if err := h.journal.DeleteNote(ctx, entry, note.ID); err != nil {
 		return nil, journalError("deleting note", note.ID, err)
 	}
 	JournalLogger.From(ctx).Info("journal note deleted",

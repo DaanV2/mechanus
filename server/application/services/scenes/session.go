@@ -25,7 +25,7 @@ func (s *SceneService) SwitchCampaign(ctx context.Context, campaignID string) (C
 	ctx, span := startSpan(ctx, "scenes.SwitchCampaign", attrCampaignID.String(campaignID))
 	defer span.End()
 
-	return s.tell(func() (*pending, error) {
+	return s.tell(ctx, func() (*pending, error) {
 		return s.switchCampaign(ctx, campaignID)
 	})
 }
@@ -59,7 +59,7 @@ func (s *SceneService) CampaignDeleted(ctx context.Context, campaignID string) {
 		return left, nil
 	})
 	if p != nil {
-		if err := s.await(p).DeviceError(); err != nil {
+		if err := s.await(ctx, p).DeviceError(); err != nil {
 			logger.Warn("not every info board could be emptied", "error", err)
 		}
 	}
@@ -89,6 +89,8 @@ func (s *SceneService) AfterInitialize(ctx context.Context) error {
 		return nil
 	}
 	if p.change.Transition == nil {
+		s.await(ctx, p) // No device to wait for
+
 		return nil
 	}
 
@@ -96,7 +98,7 @@ func (s *SceneService) AfterInitialize(ctx context.Context) error {
 
 	// Goes on when ctx ends, as the scene event still has to follow
 	told := make(chan error, 1)
-	go func() { told <- s.await(p).DeviceError() }()
+	go func() { told <- s.await(ctx, p).DeviceError() }()
 	select {
 	case err = <-told:
 	case <-ctx.Done():
@@ -123,7 +125,7 @@ func (s *SceneService) restore(ctx context.Context) (*pending, error) {
 
 	next, err := s.resume(ctx, campaignID)
 	if next == nil || err != nil {
-		return &pending{}, err
+		return &pending{change: Change{SceneChanged: campaignID != ""}}, err
 	}
 
 	staged, err := s.stage(ctx, campaignID, next)

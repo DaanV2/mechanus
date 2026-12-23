@@ -16,6 +16,7 @@ What gets in the way:
 
 - `SceneService` has no single sign that the scene changed. A nil `pending` means "no device to tell", which is also the answer after moving a hidden entity, or switching to a campaign without a scene
 - Adding or removing a member of a campaign calls no hook
+- Neither does a note in a journal, the journal page only shows those of others by reading every 10 seconds
 - `DeviceMonitor` works out a status when it is asked. Nothing notices a broker or light that drops out
 - `SceneServiceHandler.active` takes 7 locks and reads the map file under one of them. Pages will ask for it more often
 
@@ -46,6 +47,8 @@ Alternatives: polling more often stays behind and costs reads when nothing happe
 
 It is raised in the shared code of `pending.go`, not by each method. That needs the result of `untangle-server-flow` to say whether the scene changed, also when there is no device to tell. A refused change, a ping, a ruler, and a refresh that changes nothing on a device raise nothing.
 
+Restoring the active scene on startup raises one too, a page can be open by then. Leaving it on shutdown doesn't.
+
 `OnSceneChange` stays as it is for MQTT: it comes after the devices are done, in the order of the transitions, with the transition.
 
 ### One stream per visible page
@@ -55,7 +58,7 @@ It is raised in the shared code of `pending.go`, not by each method. That needs 
 | Topic | Raised by | May subscribe, same as the call it is read with |
 | --- | --- | --- |
 | scene | `SceneService.OnLiveChange` | GM (`SceneService.GetActive`) |
-| journal of a campaign | `journals.OnChange`, campaign deleted, members changed | Members and GMs (`JournalService.List`) |
+| journal of a campaign | `journals.OnChange` and `OnNotesChange`, campaign deleted, members changed | Members and GMs (`JournalService.List`) |
 | device statuses | `DeviceMonitor` | GM (`SceneService.ListDeviceStatuses`) |
 | devices | `DeviceService`, the screen connections | Admin (`DeviceService.List`) |
 
@@ -108,6 +111,7 @@ The hook for connections belongs to the screen connections, which are in `engine
 ## Risks / Trade-offs
 
 - [Every signal costs a read by each open GM page] → not for play on the battle map, at most twice a second, from one snapshot that doesn't read files under the lock (task group 3 of `untangle-server-flow`)
+- [A private note that changes signals the journal to everyone who reads it] → notes have a hook of their own, so the info boards aren't composed again for them. Telling who may see a note would be a second place for that rule
 - [A hidden entry that changes still signals the journal to players] → they learn that something changed, not what. The same shows from the order in which entries appear
 - [Several visible windows on one computer] → each takes a connection, up to about 5 is fine
 

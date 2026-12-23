@@ -23,6 +23,8 @@ type Service struct {
 	repo     *repositories.JournalRepository
 	users    *repositories.UserRepository
 	onChange events.Hooks[string] // Called with the campaign ID
+
+	onNotesChange events.Hooks[string] // Called with the campaign ID
 }
 
 // Journal is the content of a campaign's journal.
@@ -45,6 +47,13 @@ func (s *Service) OnChange(f events.Hookfn[string]) events.Subscription {
 	return s.onChange.Register(f)
 }
 
+// OnNotesChange registers a function called with the campaign ID after a note in its journal was written, changed or
+// deleted, also a private one. Notes are not shown on devices, so they are not part of [Service.OnChange]. Register
+// while wiring the application, before it serves requests.
+func (s *Service) OnNotesChange(f events.Hookfn[string]) events.Subscription {
+	return s.onNotesChange.Register(f)
+}
+
 // VisibleEntries implements [Reader].
 func (s *Service) VisibleEntries(ctx context.Context, campaignID string) ([]scenes.JournalEntry, error) {
 	entries, err := s.repo.ListVisibleEntries(ctx, campaignID)
@@ -64,6 +73,15 @@ func (s *Service) VisibleEntries(ctx context.Context, campaignID string) ([]scen
 func (s *Service) changed(ctx context.Context, campaignID string, err error) error {
 	if err == nil {
 		s.onChange.Call(ctx, campaignID)
+	}
+
+	return err
+}
+
+// notesChanged is [Service.changed] for a change of a note.
+func (s *Service) notesChanged(ctx context.Context, campaignID string, err error) error {
+	if err == nil {
+		s.onNotesChange.Call(ctx, campaignID)
 	}
 
 	return err
@@ -141,17 +159,19 @@ func (s *Service) Note(ctx context.Context, id string) (*models.JournalNote, err
 	return s.repo.GetNote(ctx, id)
 }
 
-// CreateNote stores a new note.
-func (s *Service) CreateNote(ctx context.Context, note *models.JournalNote) error {
-	return s.repo.CreateNote(ctx, note)
+// CreateNote stores a new note on the entry.
+func (s *Service) CreateNote(ctx context.Context, entry *models.JournalEntry, note *models.JournalNote) error {
+	note.EntryID = entry.ID
+
+	return s.notesChanged(ctx, entry.CampaignID, s.repo.CreateNote(ctx, note))
 }
 
-// UpdateNote saves the text of a note and whether it is shared.
-func (s *Service) UpdateNote(ctx context.Context, note *models.JournalNote) error {
-	return s.repo.UpdateNote(ctx, note)
+// UpdateNote saves the text of a note on the entry, and whether it is shared.
+func (s *Service) UpdateNote(ctx context.Context, entry *models.JournalEntry, note *models.JournalNote) error {
+	return s.notesChanged(ctx, entry.CampaignID, s.repo.UpdateNote(ctx, note))
 }
 
-// DeleteNote removes a note.
-func (s *Service) DeleteNote(ctx context.Context, id string) error {
-	return s.repo.DeleteNote(ctx, id)
+// DeleteNote removes a note from the entry.
+func (s *Service) DeleteNote(ctx context.Context, entry *models.JournalEntry, id string) error {
+	return s.notesChanged(ctx, entry.CampaignID, s.repo.DeleteNote(ctx, id))
 }
