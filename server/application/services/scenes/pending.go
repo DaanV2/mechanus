@@ -64,8 +64,24 @@ func (s *SceneService) locked(change func() (*pending, error)) (*pending, error)
 	return p, err
 }
 
-// await tells that the scene changed, waits for the devices of the change, and returns it with the errors of those
-// that failed. The caller doesn't hold the lock.
+// await tells that the scene changed, waits for the devices of the change, and returns it with the errors of those that
+// failed. The caller doesn't hold the lock.
+//
+//	GM or player ──► SceneService
+//	                   │
+//	                   │ with the lock: validate, save, change the scene
+//	                   ├──► Dispatcher: queue the work per device ──► devices
+//	                   │
+//	                   │ without the lock
+//	                   ├──► Sessions.AfterSwitch         when another campaign is being played
+//	                   ├──► Scenes.AfterLiveChange ────► pages
+//	                   │
+//	                   │ wait for the devices of this change
+//	                   ├──► Scenes.AfterSceneChange ───► MQTT broker, when the scene or variant changed
+//	                   ▼
+//	                 Change: the transition and the errors of devices
+//
+//documentit:markdown docs/architecture/scene-service.md "#### From a change to the devices, pages and brokers"
 func (s *SceneService) await(ctx context.Context, p *pending) Change {
 	// The change happened, also when whoever made it went away
 	hookCtx := context.WithoutCancel(ctx)

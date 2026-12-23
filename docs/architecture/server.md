@@ -56,44 +56,63 @@ A service calls another one when it needs the answer. When something happened th
                 ───► campaigns    how distance is measured
                 ───► characters   tokens
                 ───► OutputDriver, BattleMapDriver ──► devices
-
- event bus (something happened)
-
-   Journals     AfterChange        ──┐
-   Campaigns    AfterUpdate        ──┤
-                AfterDelete        ──┼──► SceneService: instruct the devices again
-   Characters   AfterTokenChange   ──┘
-
-   Scenes       AfterSceneChange   ─────► MQTT driver: publish the scene event
-
-   Scenes       AfterLiveChange    ──┐
-   Journals     AfterChange        ──┤
-                AfterNotesChange   ──┼──► updates: tell the open pages, over their WebSocket, what to read again
-   Campaigns    AfterDelete        ──┤
-                AfterMembersChange ──┘
-
-   Sessions     AfterSwitch        ─────► (nobody listens)
 ```
+
+The events are below. How a scene change goes from the GM to the devices and pages is in [order and waiting](./scene-service.md#order-and-waiting), what the pages do with it in [updates](./communication/updates.md).
+
+#### Event bus
+
+<!-- go-document-it: generated from server/application/events/eventbus.go (EventBus); edit the Go comment instead of this section -->
+
+EventBus groups the events by what they are about. Every event is raised by one service, after the change was made.
+A service gets only the group it raises, in its constructor, and doesn't know who listens.
 
 | Event | Raised by | Called | Value |
 | --- | --- | --- | --- |
-| `Journals.AfterChange` | `journals.Service` | after an entry was created, changed, hidden or deleted | campaign ID |
-| `Journals.AfterNotesChange` | `journals.Service` | after a note was written, changed or deleted | campaign ID |
 | `Campaigns.AfterUpdate` | `campaigns.Service` | after a campaign was changed | campaign ID |
 | `Campaigns.AfterDelete` | `campaigns.Service` | after a campaign was deleted | campaign ID |
 | `Campaigns.AfterMembersChange` | `campaigns.Service` | after a player was added to or removed from a campaign | campaign ID |
 | `Characters.AfterTokenChange` | `characters.Service` | after a character's token changed or the character was deleted | character ID |
-| `Sessions.AfterSwitch` | `SessionHandler` | after another campaign is being played, or none anymore because it was deleted. Not when the server resumes one on startup | the old and new campaign ID |
+| `Journals.AfterChange` | `journals.Service` | after an entry was created, changed, hidden or deleted | campaign ID |
+| `Journals.AfterNotesChange` | `journals.Service` | after a note was written, changed or deleted | campaign ID |
 | `Scenes.AfterLiveChange` | `SceneService` | after anything of the scene being played changed, before waiting for the devices | `LiveChange`: campaign ID, and whether only the battle map changed |
 | `Scenes.AfterSceneChange` | `SceneService` | after the active scene or variant changed and the devices were instructed | the transition |
+| `Sessions.AfterSwitch` | `SessionHandler` | after another campaign is being played, or none anymore because it was deleted. Not when the server resumes one on startup | the old and new campaign ID |
 
-The `EventBus` groups the events by subject. Every event is a list of hooks (`events.Hooks`): there is no queue, and nothing is kept for later. A service gets only the group it raises, in its constructor. The lifecycle disposes the bus after the server has stopped.
+Every event is a list of hooks (`events.Hooks`): there is no queue, and nothing is kept for later. The hooks run one
+by one in the goroutine of the change, so a slow one holds up the caller. They return no error: whoever reacts logs its
+own failures.
 
-Who listens is registered in `components.ConnectEvents`, and for output drivers in `createDispatcher`, before the server handles requests. Hooks run one by one in the goroutine of the change, after it was saved, so a slow one holds up the caller. They return no error: whoever reacts logs its own failures. The names say what happened, and it must not matter for the result in which order they are registered. The open pages are registered before the devices, so they don't wait for those.
+Register while wiring the application, before it serves requests. The lifecycle disposes the bus after the server has
+stopped.
 
-The screens don't get their state over the bus: their WebSocket is an output device, which needs its instructions in order and returns errors.
+#### Who listens to which event
 
-`SceneService` raises `AfterLiveChange` right after the change, and `AfterSceneChange` after the devices of the change are done, see [order and waiting](./scene-service.md#order-and-waiting). What the pages do with it is in [updates](./communication/updates.md).
+<!-- go-document-it: generated from server/components/events.go (ConnectEvents); edit the Go comment instead of this section -->
+
+ConnectEvents lets the services listen to the event bus. Output drivers that listen are registered in
+`createDispatcher`.
+
+	Campaigns    AfterMembersChange ──┐
+	             AfterDelete        ──┤
+	Journals     AfterChange        ──┼──► updates.Service ──► pages WebSocket: what to read again
+	             AfterNotesChange   ──┤
+	Scenes       AfterLiveChange    ──┘
+
+	Campaigns    AfterUpdate        ──┐
+	             AfterDelete        ──┤
+	Journals     AfterChange        ──┼──► SceneService ──► Dispatcher ──► devices: screens, lights, ...
+	Characters   AfterTokenChange   ──┘
+
+	Scenes       AfterSceneChange   ─────► MQTT driver ──► broker: the scene event
+
+	Sessions     AfterSwitch        ─────► nobody: a switch raises AfterLiveChange as well
+
+The result must not depend on the order of registration. The pages come before the devices, so they don't wait for
+those.
+
+The screens don't get their state over the bus. Their WebSocket is an output device, which needs its instructions in
+order and returns errors.
 
 ### infrastructure — adapters
 

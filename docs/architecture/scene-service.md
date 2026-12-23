@@ -80,6 +80,27 @@ Every method that changes something returns a `Change`: the transition, whether 
 
 In code: a method that changes the scene goes through `update` or `tell` (`pending.go`), which take the lock, release it, and then wait. Nothing called while holding the lock may wait for a device, and nothing that can fail comes after the change.
 
+#### From a change to the devices, pages and brokers
+
+<!-- go-document-it: generated from server/application/services/scenes/pending.go (SceneService.await); edit the Go comment instead of this section -->
+
+await tells that the scene changed, waits for the devices of the change, and returns it with the errors of those that
+failed. The caller doesn't hold the lock.
+
+	GM or player ──► SceneService
+	                   │
+	                   │ with the lock: validate, save, change the scene
+	                   ├──► Dispatcher: queue the work per device ──► devices
+	                   │
+	                   │ without the lock
+	                   ├──► Sessions.AfterSwitch         when another campaign is being played
+	                   ├──► Scenes.AfterLiveChange ────► pages
+	                   │
+	                   │ wait for the devices of this change
+	                   ├──► Scenes.AfterSceneChange ───► MQTT broker, when the scene or variant changed
+	                   ▼
+	                 Change: the transition and the errors of devices
+
 ## Driver framework
 
 Everything an integration needs is the same for screens, lights, music and custom devices:
