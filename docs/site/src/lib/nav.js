@@ -136,6 +136,11 @@ export const sections = [
         source: 'architecture/communication/websocket.md'
       },
       {
+        title: 'Updates for open pages',
+        slug: 'page-updates',
+        source: 'architecture/communication/updates.md'
+      },
+      {
         title: 'Scene assets',
         slug: 'scene-assets',
         source: 'architecture/communication/assets.md'
