@@ -9,7 +9,7 @@ Parking lot (no milestone). A review of how a change flows through the server fo
 - A scene change first does everything that can fail (reading, validating, saving), then becomes active, then tells the devices. A change that fails leaves the scene as it was
 - "The change happened, but a device could not be told" has one form, instead of a transition with an error next to `ErrDeviceUpdate`
 - The active scene is returned from one snapshot, and reading map files for it doesn't hold up play
-- A play action reads the room once
+- A play action of a user reads the room once. For a touch device, that comes with `move-screens-out-of-engine`
 - Leftovers of the new package layout: duplicate metrics and tracing code, services in two places, `DeviceService` doing three jobs
 - CLAUDE.md gets the rules this follows from, and the linter checks the layer boundaries
 

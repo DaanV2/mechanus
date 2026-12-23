@@ -39,7 +39,7 @@ func (s *SceneService) CampaignDeleted(ctx context.Context, campaignID string) {
 
 	logger := SceneLogger.From(ctx, "campaignId", campaignID)
 	var playing bool
-	emptied, err := s.locked(func() (*pending, error) {
+	p, err := s.locked(func() (*pending, error) {
 		playing = s.campaignID == campaignID
 		if !playing {
 			return nil, nil //nolint:nilnil // Nothing to stop
@@ -48,12 +48,18 @@ func (s *SceneService) CampaignDeleted(ctx context.Context, campaignID string) {
 		if err != nil {
 			logger.Warn("the info boards could not be emptied", "error", err)
 		}
-		_, err = s.switchCampaign(ctx, "")
+		left, err := s.switchCampaign(ctx, "")
+		if err != nil {
+			return boards, err
+		}
+		if boards != nil {
+			left.delivery = boards.delivery
+		}
 
-		return boards, err
+		return left, nil
 	})
-	if emptied != nil {
-		if err := s.await(emptied).DeviceError(); err != nil {
+	if p != nil {
+		if err := s.await(p).DeviceError(); err != nil {
 			logger.Warn("not every info board could be emptied", "error", err)
 		}
 	}

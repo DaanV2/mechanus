@@ -114,10 +114,12 @@ var _ = Describe("Controller", func() {
 	DescribeTable("reads the room once for",
 		func(ctx SpecContext, action func(ctx context.Context, gm *screens.ConnectionInfo) error) {
 			gm := &screens.ConnectionInfo{ID: "gm-1", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
-			roomConfig.reads.Store(0)
-
-			Expect(action(ctx, gm)).To(Succeed())
-			Expect(roomConfig.reads.Load()).To(Equal(int32(1)))
+			// Twice: the first move of a token sends the map again, the next ones only the token
+			for range 2 {
+				roomConfig.reads.Store(0)
+				Expect(action(ctx, gm)).To(Succeed())
+				Expect(roomConfig.reads.Load()).To(Equal(int32(1)))
+			}
 		},
 		Entry("a token moved by the GM", func(ctx context.Context, gm *screens.ConnectionInfo) error {
 			return controller.MoveEntity(ctx, gm, "tv", "hero", vectors.Vector2D{X: 2, Y: 3})
