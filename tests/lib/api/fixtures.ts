@@ -8,7 +8,7 @@ export interface ApiFixtures {
   newActor: (options?: { roles?: string[] }) => Promise<Actor>;
 }
 
-/** Only needs `request`, so they work without a browser and in `beforeAll` */
+/** Only need `request`, so they work without a browser. In `beforeAll`, use `Actor.admin(request)` */
 export const apiFixtures: Fixtures<ApiFixtures, object, PlaywrightTestArgs> = {
   admin: async ({ request }, use) => {
     await use(await Actor.admin(request));

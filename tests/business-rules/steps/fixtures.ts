@@ -18,12 +18,12 @@ export interface World {
 
 // Not the `test` of lib/fixtures: that one watches the browser for errors, and these scenarios have no browser
 export const test = base.extend<ApiFixtures>(apiFixtures).extend<{ world: World }>({
-  world: async ({ admin, newActor }, use) => {
+  world: async ({ request, newActor }, use) => {
     const actors = new Map<ActorName, Actor>();
 
     /** The account of an actor, with the roles the name asks for */
     const create = async (name: ActorName): Promise<Actor> => {
-      if (name === "admin") return admin;
+      if (name === "admin") return Actor.admin(request);
 
       return newActor(name === "gm" ? { roles: ["gm"] } : {});
     };
