@@ -2,24 +2,18 @@
 
 ## Context
 
-Journals are per campaign. `JournalService.List` already returns only what the caller may see, with the author of every
-note. Characters are listed per campaign; `List` without a campaign returns every character to GMs, which the GM view
-uses. There is no way to read one character. See proposal.md.
+Journals are per campaign. The Journals page (`/journals/?id=`) and the character journal
+(`/journals/character/?campaign=&id=`) show the campaign journal filtered on the character's player, without a way to
+add a note. Characters are listed per campaign; `List` without a campaign returns every character to GMs, which the GM
+view uses. There is no way to read one character. See proposal.md.
 
 ## Decisions
 
-### A character journal is a filter of the campaign journal
-
-The client reads the character (`CharacterService.Get`) and the campaign journal (`JournalService.List`), and shows the
-entries that have a note with `author_id` equal to the character's `owner_id`, with only those notes. Nothing is stored
-and there is no journal RPC or storage change: visibility stays decided in one place. Two characters of one player show
-the same journal. A separate RPC would only save sending entries the caller may read anyway.
-
 ### Notes on a character journal
 
-Editing and deleting follow the campaign journal (`can_edit`, `can_delete`). The character's player can also add a note
-there, to the entries already listed; a first note on another entry is written on the campaign journal. Nobody else adds
-notes on a character journal, since theirs would not be listed on it.
+Editing and deleting already follow the campaign journal. The character's player can also add a note there, to the
+entries already listed; a first note on another entry is written on the campaign journal. Nobody else adds notes on a
+character journal, since theirs would not be listed on it.
 
 ### Server changes
 
@@ -39,13 +33,12 @@ and come back when the player is added again. GMs and members still see the char
 
 ### Pages
 
-Routes are prerendered, so ids go in the query string: `/characters/`, `/characters/edit/?id=`,
-`/characters/journal/?id=` and `/journals/?campaign=`. The navigation bar links Characters and Journals for logged in
-users. The Journals and character journal pages follow the `journal` topic and read the journal and characters again
-on a signal, which also covers being removed from the campaign. Characters have no topic of their own.
+Routes are prerendered, so ids go in the query string: `/characters/` and `/characters/edit/?id=`. The navigation bar
+links Characters for logged in users. The edit page links the existing
+`/journals/character/?campaign=&id=`, which keeps reading the character from the campaign's list.
 
-The token editor and notes components are reused. The edit page shows its controls only when `can_manage` is true. The
-campaign page only links the names of characters the caller can manage.
+The token editor component is reused. The edit page shows its controls only when `can_manage` is true. The campaign
+page only links the names of characters the caller can manage.
 
 ### Observability
 

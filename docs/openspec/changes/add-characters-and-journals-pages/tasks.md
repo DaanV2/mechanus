@@ -11,17 +11,16 @@
 ## 2. Characters pages
 
 - [ ] 2.1 Build `/characters/` with the own characters and their campaign, and link it in the navigation bar
-- [ ] 2.2 Build `/characters/edit/?id=` with rename, token and images, delete and the journal button
+- [ ] 2.2 Build `/characters/edit/?id=` with rename, token and images, delete and a button to `/journals/character/`
 - [ ] 2.3 Replace the inline controls of the campaign page's character list with links to the edit page
 - [ ] 2.4 In `tests/browser/general/campaigns/characters.spec.ts`, move the token, rename and delete steps to the edit page (adding a character stays on the campaign page), and cover the Characters page
 - [ ] 2.5 Update "Character tokens" in `docs/configuration/tokens.md`: the token is edited on the character edit page, reached from the Characters page or the campaign page
 
-## 3. Journals
+## 3. Notes on your own character journal
 
-- [ ] 3.1 Build `/characters/journal/?id=`, reusing the notes component, following the `journal` topic
-- [ ] 3.2 Build `/journals/?campaign=`, linked in the navigation bar, following the `journal` topic
-- [ ] 3.3 Cover both pages with Playwright: another member's view, adding a note, a note shared while the page is open
-- [ ] 3.4 Describe the pages in `docs/journal.md`
+- [ ] 3.1 Offer the new note form on `/journals/character/` to the character's player, on the listed entries
+- [ ] 3.2 Extend `tests/browser/general/campaigns/journals.spec.ts`: the player adds a note there, others are offered no form
+- [ ] 3.3 Update "Journals page" in `docs/journal.md`
 
 ## 4. Checks
 
