@@ -1,4 +1,3 @@
-import { sendRPC } from "../../lib/api/client";
 import { When, type ActorName } from "./fixtures";
 
 const SERVICE = "scenes.v1.AuthoringService";
@@ -13,7 +12,8 @@ const ACTIONS = {
 };
 
 for (const [action, method] of Object.entries(ACTIONS)) {
-  When(`the {word} tries to ${action}`, async ({ request, world }, name: ActorName) => {
-    world.response = await sendRPC(request, `${SERVICE}/${method}`, {}, (await world.actor(name)).token);
+  When(`the {word} tries to ${action}`, async ({ world }, name: ActorName) => {
+    const actor = await world.actor(name);
+    world.response = await actor.send(`${SERVICE}/${method}`);
   });
 }

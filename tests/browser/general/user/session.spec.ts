@@ -73,7 +73,7 @@ test.describe("sessions", { tag: ["@users", "@auth"] }, () => {
     });
   });
 
-  test("changing the password signs out the other sessions", async ({ page, browser }) => {
+  test("changing the password signs out the other sessions", async ({ page, openPage }) => {
     const user = User.createRandom();
     const newPassword = "changed-" + crypto.randomUUID();
 
@@ -81,8 +81,7 @@ test.describe("sessions", { tag: ["@users", "@auth"] }, () => {
       await signup(page, user);
     });
 
-    const other = await browser.newContext();
-    const otherPage = await other.newPage();
+    const otherPage = await openPage();
     await test.step("by logging in on another device", async () => {
       await login(otherPage, user);
     });
@@ -105,7 +104,6 @@ test.describe("sessions", { tag: ["@users", "@auth"] }, () => {
 
     await test.step("by logging in with the new password", async () => {
       await login(otherPage, { name: user.name, password: newPassword });
-      await other.close();
     });
   });
 });

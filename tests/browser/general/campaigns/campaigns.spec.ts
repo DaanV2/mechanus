@@ -1,17 +1,12 @@
 import { expect, test } from "../../../lib/fixtures";
 import { Campaign } from "../../../lib/api/campaigns";
-import { createUserAndLogin } from "../../../lib/api/client";
 import { User } from "../../../lib/users/create";
 import { login } from "../../../lib/users/login";
 
 test.describe("campaigns", { tag: ["@campaigns"] }, () => {
-  test("a user can create a campaign and view its details", async ({
-    page,
-    request,
-  }) => {
-    const user = User.createRandom();
+  test("a user can create a campaign and view its details", async ({ page, newActor }) => {
+    const user = await newActor();
     const name = Campaign.randomName();
-    await createUserAndLogin(request, user);
 
     await test.step("by logging in and opening the campaigns page", async () => {
       await login(page, user);
@@ -39,14 +34,10 @@ test.describe("campaigns", { tag: ["@campaigns"] }, () => {
     });
   });
 
-  test("users only see the campaigns they are in", async ({
-    page,
-    request,
-  }) => {
-    const user = User.createRandom();
-    const other = User.createRandom();
-    const own = await Campaign.create(request, await createUserAndLogin(request, user));
-    const notOwn = await Campaign.create(request, await createUserAndLogin(request, other));
+  test("users only see the campaigns they are in", async ({ page, newActor }) => {
+    const user = await newActor();
+    const own = await Campaign.create(user);
+    const notOwn = await Campaign.create(await newActor());
 
     await login(page, user);
     await page.goto("/campaigns/");
@@ -56,14 +47,9 @@ test.describe("campaigns", { tag: ["@campaigns"] }, () => {
     await expect(page.getByRole("link", { name: notOwn.name })).toHaveCount(0);
   });
 
-  test("users cannot view the details of a campaign they are not in", async ({
-    page,
-    request,
-  }) => {
-    const user = User.createRandom();
-    const other = User.createRandom();
-    await createUserAndLogin(request, user);
-    const notOwn = await Campaign.create(request, await createUserAndLogin(request, other));
+  test("users cannot view the details of a campaign they are not in", async ({ page, newActor }) => {
+    const user = await newActor();
+    const notOwn = await Campaign.create(await newActor());
 
     await login(page, user);
     await page.goto(`/campaigns/view/?id=${notOwn.id}`);
@@ -72,14 +58,10 @@ test.describe("campaigns", { tag: ["@campaigns"] }, () => {
     await expect(page.getByRole("heading", { name: notOwn.name })).toHaveCount(0);
   });
 
-  test("admins see all campaigns and their details", { tag: ["@admin"] }, async ({
-    page,
-    request,
-  }) => {
-    const userA = User.createRandom();
-    const userB = User.createRandom();
-    const campaignA = await Campaign.create(request, await createUserAndLogin(request, userA));
-    const campaignB = await Campaign.create(request, await createUserAndLogin(request, userB));
+  test("admins see all campaigns and their details", { tag: ["@admin"] }, async ({ page, newActor }) => {
+    const userB = await newActor();
+    const campaignA = await Campaign.create(await newActor());
+    const campaignB = await Campaign.create(userB);
 
     await login(page, User.createAdmin());
     await page.goto("/campaigns/");

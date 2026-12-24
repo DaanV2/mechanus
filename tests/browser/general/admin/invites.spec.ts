@@ -1,9 +1,9 @@
 import { expect, test } from "../../../lib/fixtures";
 import { User } from "../../../lib/users/create";
-import { login } from "../../../lib/users/login";
+import { login, submitSignup } from "../../../lib/users/login";
 
 test.describe("invites", { tag: ["@users", "@admin", "@auth"] }, () => {
-  test("a new player creates their account with an invite link, once", async ({ browser, page }) => {
+  test("a new player creates their account with an invite link, once", async ({ openPage, page }) => {
     const admin = User.createAdmin();
     const player = User.createRandom();
     let link = "";
@@ -24,29 +24,24 @@ test.describe("invites", { tag: ["@users", "@admin", "@auth"] }, () => {
       expect(link).toContain("/users/signup?invite=");
     });
 
-    const context = await browser.newContext();
-    const playerPage = await context.newPage();
+    const playerPage = await openPage();
     await test.step("by signing up with the invite link in another browser", async () => {
       await playerPage.goto(link);
       await expect(playerPage.getByText("You were invited")).toBeVisible();
-      await playerPage.getByRole("textbox", { name: "Your username" }).fill(player.name);
-      await playerPage.getByRole("textbox", { name: "Your password" }).fill(player.password);
-      await playerPage.getByRole("textbox", { name: "Confirm password" }).fill(player.password);
-      await playerPage.getByRole("button", { name: "Signup" }).click();
+      await submitSignup(playerPage, player);
       await playerPage.waitForURL(/\/users\/profile\//);
       await expect(playerPage).toHaveTitle("User - " + player.name);
     });
 
     await test.step("by not being able to use the invite again", async () => {
-      await context.clearCookies();
+      await playerPage.context().clearCookies();
       await playerPage.goto(link);
       await expect(playerPage.getByRole("alert")).toContainText("invalid, expired or already used");
       await expect(playerPage.getByRole("button", { name: "Signup" })).toBeDisabled();
-      await context.close();
     });
   });
 
-  test("a revoked invite can't be used", async ({ browser, page }) => {
+  test("a revoked invite can't be used", async ({ openPage, page }) => {
     let link = "";
 
     await test.step("by creating an invite as the admin", async () => {
@@ -66,11 +61,9 @@ test.describe("invites", { tag: ["@users", "@admin", "@auth"] }, () => {
     });
 
     await test.step("by expecting the link to be refused", async () => {
-      const context = await browser.newContext();
-      const other = await context.newPage();
+      const other = await openPage();
       await other.goto(link);
       await expect(other.getByRole("alert")).toContainText("invalid, expired or already used");
-      await context.close();
     });
   });
 });

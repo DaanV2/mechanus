@@ -1,5 +1,6 @@
 import { expect, test } from "../../../../lib/fixtures";
 import { User } from "../../../../lib/users/create";
+import { submitLogin } from "../../../../lib/users/login";
 
 test.describe("admin account", { tag: ["@users", "@admin"] }, () => {
   test("can login as the admin using the default initialize credentials", async ({
@@ -9,13 +10,7 @@ test.describe("admin account", { tag: ["@users", "@admin"] }, () => {
 
     await test.step("by loggin in", async () => {
       await page.goto("/users/login/");
-      await page
-        .getByRole("textbox", { name: "Your username" })
-        .fill(user.name);
-      await page
-        .getByRole("textbox", { name: "Your password" })
-        .fill(user.password);
-      await page.locator("button").filter({ hasText: "Login" }).click();
+      await submitLogin(page, user);
     });
 
     await test.step("by awaiting until we are on await page.getByRole('button', { name: 'Sign in' }).click();the user profile page", async () => {

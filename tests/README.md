@@ -66,6 +66,30 @@ make test
 | [`browser`](./browser)               | What a user does in the web client             | One per browser and device |
 | [`lib`](./lib)                       | Helpers both use                               |                            |
 
+### Helpers
+
+Set up what a test needs through [`lib`](./lib), instead of writing it in the spec:
+
+| Need                                  | Use                                                                        |
+| ------------------------------------- | -------------------------------------------------------------------------- |
+| The admin, logged in to the API       | The `admin` fixture                                                        |
+| A new user, or GM                     | `await newActor()`, `await newActor({ roles: ["gm"] })`                    |
+| To call the API as one of them        | `actor.call(method, body)`, or `actor.send` when the server may refuse     |
+| Campaigns, characters, journal, scene | `Campaign`, `Character`, `Journal` and `Scene` in [`lib/api`](./lib/api)     |
+| To log in or sign up in the browser   | `login` and `signup`, or `submitLogin` and `submitSignup` on the open form |
+| A second browser, for another user    | `await openPage()`, closed after the test                                  |
+| A paired touch screen                 | `pairTouchScreen`                                                          |
+
+An actor is also a `User`, so it can be given to `login`. The `admin` and `newActor` fixtures need no browser, the business
+rules have them too. In `beforeAll`, use `Actor.admin(request)`.
+
+### Time Limit
+
+A test may take 30 seconds, its `beforeEach` hooks and fixtures included (`lib/timing.ts`). That is a hard cap: in a browser test,
+`test.setTimeout` and `test.slow` fail the test. Split a test that doesn't fit, or set up more of it through the API.
+CI runs 2 workers per shard: its runner renders in software, where a screenshot takes seconds, and longer with a
+worker per core. Keep a test that compares screenshots to a few of them.
+
 ### Business Rules
 
 Permission and visibility rules belong here, not in a browser test: their outcome doesn't depend on the browser or

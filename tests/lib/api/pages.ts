@@ -1,4 +1,4 @@
-import type { Page, WebSocketRoute } from "@playwright/test";
+import type { Page, Request, WebSocketRoute } from "@playwright/test";
 
 const PATH = "/api/v1/pages/";
 const CONNECTIONS = `**${PATH}*`;
@@ -9,6 +9,7 @@ const field = (number: number, ...value: number[]) => [(number << 3) | 2, value.
 const REFUSALS = ["unspecified", "invalid_argument", "not_found", "permission_denied"];
 const FOLLOWING = 1;
 const REFUSED = 2;
+const CHANGED = 3;
 
 /** The field number of the message in a ServerMessage */
 const kind = (payload: string | Buffer) => Buffer.from(payload)[0] >> 3;
@@ -47,6 +48,29 @@ export function followed(page: Page): Promise<void> {
       socket.on("framereceived", ({ payload }) => {
         if (kind(payload) === FOLLOWING) resolve();
       });
+    });
+  });
+}
+
+/**
+ * Waits until the page has done a read it started after being told about a change, so that none for that change is still
+ * going on. `read` matches the URL of the request. Call it before the page connects
+ */
+export function readAfterChange(page: Page, read: RegExp): Promise<void> {
+  return new Promise((resolve) => {
+    let told = false;
+    const reads = new Set<Request>();
+    page.on("websocket", (socket) => {
+      if (!socket.url().includes(PATH)) return;
+      socket.on("framereceived", ({ payload }) => {
+        if (kind(payload) === CHANGED) told = true;
+      });
+    });
+    page.on("request", (request) => {
+      if (told && read.test(request.url())) reads.add(request);
+    });
+    page.on("requestfinished", (request) => {
+      if (reads.has(request)) resolve();
     });
   });
 }

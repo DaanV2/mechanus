@@ -1,39 +1,20 @@
+import { PNG } from "../../../lib/files";
 import { expect, test } from "../../../lib/fixtures";
 import { Campaign } from "../../../lib/api/campaigns";
-import { callRPC, createUserAndLogin, login as apiLogin } from "../../../lib/api/client";
-import { User } from "../../../lib/users/create";
+import { Journal } from "../../../lib/api/journal";
 import { login } from "../../../lib/users/login";
 
-// A 1 x 1 pixel PNG
-const PNG = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWE6WQAAAABJRU5ErkJggg==",
-  "base64",
-);
-
 test.describe("campaign journal", { tag: ["@campaigns"] }, () => {
-  test("a GM writes entries, a player takes notes", async ({
-    browser,
-    page,
-    request,
-  }) => {
-    // Two users
-    test.slow();
-    const gm = User.createAdmin();
-    const player = User.createRandom();
-    const gmToken = await apiLogin(request, gm);
-    const campaign = await Campaign.create(request, gmToken);
-    await createUserAndLogin(request, player);
-    await Campaign.addPlayer(request, gmToken, campaign.id, player.name);
+  test("a GM writes entries, a player takes notes", async ({ openPage, page, admin, newActor }) => {
+    const player = await newActor();
+    const campaign = await Campaign.create(admin);
+    await Campaign.addPlayer(admin, campaign.id, player.name);
 
     // Unique per run, as the server keeps the files
     const image = `journal-${crypto.randomUUID()}.png`;
-    const upload = await request.post(`/api/assets/upload?path=${image}`, {
-      headers: { Authorization: `Bearer ${gmToken}` },
-      data: PNG,
-    });
-    expect(upload.ok(), await upload.text()).toBeTruthy();
+    await admin.upload(image, PNG);
 
-    await login(page, gm);
+    await login(page, admin);
     await page.goto(`/campaigns/view/?id=${campaign.id}`);
     await page.getByRole("link", { name: "Open journal" }).click();
 
@@ -52,8 +33,7 @@ test.describe("campaign journal", { tag: ["@campaigns"] }, () => {
       await expect(page.getByRole("article", { name: "The traitor" })).toContainText("Hidden");
     });
 
-    const context = await browser.newContext();
-    const other = await context.newPage();
+    const other = await openPage();
     await login(other, player);
     await other.goto(`/campaigns/journal/?id=${campaign.id}`);
     const map = other.getByRole("article", { name: "The old map" });
@@ -122,8 +102,6 @@ test.describe("campaign journal", { tag: ["@campaigns"] }, () => {
       await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
       await expect(page.getByRole("article", { name: "The traitor" })).toHaveCount(0);
     });
-
-    await context.close();
   });
 });
 
@@ -131,18 +109,11 @@ test.describe("campaign journal without a connection", { tag: ["@campaigns"] }, 
   // The requests are aborted on purpose, which the browser reports
   test.use({ allowedErrors: /Failed to load resource|ERR_FAILED|NetworkError|access control/i });
 
-  test("keeps what is being typed", async ({ page, request }) => {
-    const gm = User.createAdmin();
-    const gmToken = await apiLogin(request, gm);
-    const campaign = await Campaign.create(request, gmToken);
-    await callRPC(
-      request,
-      "campaigns.v1.JournalService/CreateEntry",
-      { campaignId: campaign.id, title: "The old map" },
-      gmToken,
-    );
+  test("keeps what is being typed", async ({ page, admin }) => {
+    const campaign = await Campaign.create(admin);
+    await Journal.createEntry(admin, campaign.id, "The old map");
 
-    await login(page, gm);
+    await login(page, admin);
     await page.goto(`/campaigns/journal/?id=${campaign.id}`);
     const note = page.getByRole("textbox", { name: "New note on The old map" });
     await note.fill("Check the well");

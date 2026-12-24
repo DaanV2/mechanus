@@ -1,12 +1,7 @@
+import { PNG } from "../../../lib/files";
 import { expect, test } from "../../../lib/fixtures";
 import { User } from "../../../lib/users/create";
 import { login } from "../../../lib/users/login";
-
-// A 1 x 1 pixel PNG
-const PNG = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWE6WQAAAABJRU5ErkJggg==",
-  "base64",
-);
 
 test.describe("shared tokens", { tag: ["@scenes", "@assets"] }, () => {
   test("a GM creates, changes and deletes a token", async ({ page }) => {

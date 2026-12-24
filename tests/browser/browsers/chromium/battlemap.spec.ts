@@ -1,8 +1,10 @@
-import { type APIRequestContext, type Browser, type Page } from "@playwright/test";
+import { type Browser, type Page } from "@playwright/test";
 import { expect, test } from "../../../lib/fixtures";
 import { Campaign } from "../../../lib/api/campaigns";
-import { callRPC, createUserAndLogin, login as apiLogin } from "../../../lib/api/client";
+import { Actor } from "../../../lib/api/actor";
+import { Character } from "../../../lib/api/characters";
 import { followed } from "../../../lib/api/pages";
+import { Scene } from "../../../lib/api/scenes";
 import { watchFrames } from "../../../lib/devices/frames";
 import { pairTouchScreen } from "../../../lib/devices/pair";
 import { fingers } from "../../../lib/devices/touch";
@@ -29,7 +31,7 @@ test.describe.configure({ mode: "serial" });
 
 // Scenes are played by a campaign, so one is selected before anything is activated
 test.beforeAll(async ({ request }) => {
-  await Campaign.play(request, await apiLogin(request, User.createAdmin()));
+  await Campaign.play(await Actor.admin(request));
 });
 
 /** A screenshot takes seconds where the browser renders in software, such as on CI. */
@@ -90,14 +92,10 @@ async function expectColors(page: Page, expected: Record<string, [[number, numbe
 }
 
 test.describe("battle map on a TV", { tag: ["@scenes", "@battlemap"] }, () => {
-  test("shows the layers, grid and entities of the active scene", async ({ page, request }) => {
-    test.setTimeout(60000);
-    let token = "";
-
+  test("shows the layers, grid and entities of the active scene", async ({ page, admin }) => {
     await test.step("by activating the example scene", async () => {
-      token = await apiLogin(request, User.createAdmin());
-      await callRPC(request, "scenes.v1.SceneService/Activate", { sceneId: SCENE }, token);
-      await callRPC(request, "scenes.v1.SceneService/SetVariant", {}, token);
+      await Scene.activate(admin, SCENE);
+      await Scene.setVariant(admin);
     });
 
     await test.step("by opening the screen of the device, which takes a logged in user", async () => {
@@ -139,7 +137,7 @@ test.describe("battle map on a TV", { tag: ["@scenes", "@battlemap"] }, () => {
     });
 
     await test.step("switching variant updates the TV", async () => {
-      await callRPC(request, "scenes.v1.SceneService/SetVariant", { variantId: "night" }, token);
+      await Scene.setVariant(admin, "night");
       await expectColors(page, {
         "the night floor": [cell(3, 6), FLOOR_NIGHT],
         "the barkeep's token at night": [cell(11, 2), BARKEEP],
@@ -155,14 +153,6 @@ test.describe("battle map on a TV", { tag: ["@scenes", "@battlemap"] }, () => {
 });
 
 test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] }, () => {
-  let token = "";
-
-  /** Puts the scene back as configured, as the other tests expect it: hero at the map's position, spy hidden. */
-  async function resetScene(request: APIRequestContext) {
-    await callRPC(request, "scenes.v1.SceneService/Activate", { sceneId: SCENE }, token);
-    await callRPC(request, "scenes.v1.SceneService/Reset", { sceneId: SCENE }, token);
-  }
-
   /** Opens the screen of the TV as a logged in user, who can move tokens on it. */
   async function openTV(page: Page) {
     await page.goto(`/views/devices/?device=${DEVICE}`);
@@ -185,17 +175,16 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
     await page.mouse.up();
   }
 
-  test.beforeEach(async ({ request }) => {
-    token = await apiLogin(request, User.createAdmin());
-    await resetScene(request);
+  // Puts the scene back as configured, as the other tests expect it: hero at the map's position, spy hidden
+  test.beforeEach(async ({ admin }) => {
+    await Scene.restore(admin, SCENE);
   });
 
-  test.afterEach(async ({ request }) => {
-    await resetScene(request);
+  test.afterEach(async ({ admin }) => {
+    await Scene.restore(admin, SCENE);
   });
 
-  test("dragging a token moves it on every screen and stores it in the scene state", async ({ page, request }) => {
-    test.setTimeout(90000);
+  test("dragging a token moves it on every screen and stores it in the scene state", async ({ page, admin }) => {
     await login(page, User.createAdmin());
     const frames = watchFrames(page);
     await openTV(page);
@@ -223,25 +212,18 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
     });
 
     await test.step("the position is kept in the scene state", async () => {
-      const resp = await callRPC<{ active: { entities: { id: string; position?: { x?: number; y?: number } }[] } }>(
-        request,
-        "scenes.v1.SceneService/GetActive",
-        {},
-        token,
-      );
-      const hero = resp.active.entities.find((e) => e.id === "hero");
-      expect(hero?.position).toEqual({ x: 6, y: 6 });
-    });
-
-    await test.step("a screen opened later draws it at its new position", async () => {
-      const later = await page.context().newPage();
-      await later.goto(`/views/devices/?device=${DEVICE}`);
-      await expectColors(later, { "the hero at its new cell": [heroPoint(6, 6), HERO] });
+      expect(await Scene.position(admin, "hero")).toEqual({ x: 6, y: 6 });
     });
   });
 
+  test("a screen opened later draws a moved token at its new position", async ({ page, admin }) => {
+    await admin.call("scenes.v1.SceneService/MoveEntity", { entityId: "hero", position: { x: 6, y: 6 } });
+    await login(page, User.createAdmin());
+    await page.goto(`/views/devices/?device=${DEVICE}`);
+    await expectColors(page, { "the hero at its new cell": [heroPoint(6, 6), HERO] });
+  });
+
   test("the GM reveals and hides an entity from the GM view", async ({ page }) => {
-    test.setTimeout(90000);
     await login(page, User.createAdmin());
     await openTV(page);
     const gm = await page.context().newPage();
@@ -266,15 +248,14 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
     });
   });
 
-  test("the GM resets the scene to its configuration from the GM view", async ({ page, request }) => {
-    test.setTimeout(90000);
+  test("the GM resets the scene to its configuration from the GM view", async ({ page, admin }) => {
     await login(page, User.createAdmin());
     await openTV(page);
 
     await test.step("by playing: moving the hero, revealing the spy and switching to night", async () => {
-      await callRPC(request, "scenes.v1.SceneService/MoveEntity", { entityId: "hero", position: { x: 6, y: 6 } }, token);
-      await callRPC(request, "scenes.v1.SceneService/SetEntityHidden", { entityId: "spy", hidden: false }, token);
-      await callRPC(request, "scenes.v1.SceneService/SetVariant", { variantId: "night" }, token);
+      await admin.call("scenes.v1.SceneService/MoveEntity", { entityId: "hero", position: { x: 6, y: 6 } });
+      await admin.call("scenes.v1.SceneService/SetEntityHidden", { entityId: "spy", hidden: false });
+      await Scene.setVariant(admin, "night");
       await expectColors(page, {
         "the night floor": [cell(3, 6), FLOOR_NIGHT],
         "the hero at its new cell": [heroPoint(6, 6), HERO],
@@ -308,10 +289,9 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
     });
   });
   // Here rather than in general/, as the tests in this file are the ones that activate scenes
-  test("the GM switches campaign and back, each keeps its own scene state", async ({ page, request }) => {
-    test.setTimeout(60000);
-    const first = await Campaign.create(request, token);
-    const second = await Campaign.create(request, token);
+  test("the GM switches campaign and back, each keeps its own scene state", async ({ page, admin }) => {
+    const first = await Campaign.create(admin);
+    const second = await Campaign.create(admin);
     await login(page, User.createAdmin());
     await page.goto("/views/game-master/");
     const switcher = page.getByTestId("campaign-switcher");
@@ -324,7 +304,7 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
     }
 
     async function activateExample() {
-      await callRPC(request, "scenes.v1.SceneService/Activate", { sceneId: SCENE }, token);
+      await Scene.activate(admin, SCENE);
       await page.reload();
     }
 
@@ -353,16 +333,10 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
     });
   });
 
-  test("the GM links an entity to a character", async ({ page, request }) => {
-    const token = await apiLogin(request, User.createAdmin());
-    await callRPC(request, "scenes.v1.SceneService/Activate", { sceneId: SCENE }, token);
-    const campaign = await Campaign.create(request, token);
-    const { character } = await callRPC<{ character: { id: string } }>(
-      request,
-      "campaigns.v1.CharacterService/Create",
-      { campaignId: campaign.id, name: "Aragorn" },
-      token,
-    );
+  test("the GM links an entity to a character", async ({ page, admin }) => {
+    await Scene.activate(admin, SCENE);
+    const campaign = await Campaign.create(admin);
+    const character = await Character.create(admin, campaign.id, "Aragorn");
 
     await login(page, User.createAdmin());
     await page.goto("/views/game-master/");
@@ -382,16 +356,10 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
       await expect(select).toHaveValue("");
     });
   });
-  test("the GM places a character on the map, once", async ({ page, request }) => {
-    const token = await apiLogin(request, User.createAdmin());
-    const campaign = await Campaign.create(request, token);
+  test("the GM places a character on the map, once", async ({ page, admin }) => {
+    const campaign = await Campaign.create(admin);
     const name = `Gimli ${crypto.randomUUID().slice(0, 8)}`;
-    const { character } = await callRPC<{ character: { id: string } }>(
-      request,
-      "campaigns.v1.CharacterService/Create",
-      { campaignId: campaign.id, name },
-      token,
-    );
+    const character = await Character.create(admin, campaign.id, name);
 
     await login(page, User.createAdmin());
     await page.goto("/views/game-master/");
@@ -406,12 +374,9 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
     await expect(page.getByText(/on the map already/)).toBeVisible();
   });
 
-  test("the GM decides who may move a token and can freeze movement", async ({ browser, page, request }) => {
-    test.setTimeout(90000);
-    const player = User.createRandom();
-    await createUserAndLogin(request, player);
-    const context = await browser.newContext();
-    const playerPage = await context.newPage();
+  test("the GM decides who may move a token and can freeze movement", async ({ openPage, page, newActor }) => {
+    const player = await newActor();
+    const playerPage = await openPage();
 
     await login(page, User.createAdmin());
     await page.goto("/views/game-master/");
@@ -453,16 +418,14 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
       });
     });
 
-    await context.close();
+    await playerPage.context().close();
   });
 
-  test("the GM covers the map in fog and reveals it from the screen", async ({ browser, page, request }) => {
-    test.setTimeout(120000);
-    const player = User.createRandom();
-    await createUserAndLogin(request, player);
-    const context = await browser.newContext();
-    const playerPage = await context.newPage();
-    const BLACK = "#000000";
+  const BLACK = "#000000";
+
+  test("the GM covers the map in fog from the screen", async ({ openPage, page, newActor }) => {
+    const player = await newActor();
+    const playerPage = await openPage();
     const fog = page.getByRole("toolbar", { name: "Fog of war" });
 
     await test.step("by opening the screens as the GM and as a player", async () => {
@@ -486,6 +449,23 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
       expect(isColor(gm, BLACK), "the GM sees the barkeep through the fog").toBe(false);
     });
 
+    await playerPage.context().close();
+  });
+
+  test("the GM reveals and hides parts of the fog from the screen", async ({ openPage, page, newActor }) => {
+    const player = await newActor();
+    const playerPage = await openPage();
+    const fog = page.getByRole("toolbar", { name: "Fog of war" });
+
+    await test.step("by switching fog on as the GM, with the player looking on", async () => {
+      await login(page, User.createAdmin());
+      await openTV(page);
+      await fog.getByRole("button", { name: "Fog off" }).click();
+      await expect(fog.getByRole("button", { name: "Fog on" })).toBeVisible();
+      await login(playerPage, player);
+      await playerPage.goto("/views/devices/?device=players");
+    });
+
     await test.step("clicking a room reveals it", async () => {
       await fog.getByRole("button", { name: "Reveal" }).click();
       // On the barkeep: a press on a token is a press on the map while a fog tool is used
@@ -506,15 +486,26 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
       await expectColors(playerPage, { "the barkeep": [cell(11, 2), BLACK] });
     });
 
-    await test.step("a token a player controls is never hidden", async () => {
-      const { users } = await callRPC<{ users: { id: string; name: string }[] }>(
-        request,
-        "users.v1.UserService/List",
-        {},
-        token,
-      );
-      const id = users.find((user) => user.name === player.name)?.id;
-      await callRPC(request, "scenes.v1.SceneService/SetEntityControllers", { entityId: "hero", userIds: [id] }, token);
+    await playerPage.context().close();
+  });
+
+  test("the fog never hides a token a player controls", async ({ openPage, page, admin, newActor }) => {
+    const player = await newActor();
+    const playerPage = await openPage();
+    const fog = page.getByRole("toolbar", { name: "Fog of war" });
+
+    await test.step("by switching fog on as the GM, with the player looking on", async () => {
+      await login(page, User.createAdmin());
+      await page.goto(`/views/devices/?device=${DEVICE}`);
+      await fog.getByRole("button", { name: "Fog off" }).click();
+      await expect(fog.getByRole("button", { name: "Fog on" })).toBeVisible();
+      await login(playerPage, player);
+      await playerPage.goto("/views/devices/?device=players");
+    });
+
+    await test.step("by giving the player control of the hero", async () => {
+      const id = await admin.userId(player.name);
+      await admin.call("scenes.v1.SceneService/SetEntityControllers", { entityId: "hero", userIds: [id] });
       await expectColors(playerPage, {
         "the hero": [heroPoint(4, 4), HERO],
         "the floor around it": [cell(3, 6), BLACK],
@@ -529,11 +520,10 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
       });
     });
 
-    await context.close();
+    await playerPage.context().close();
   });
 
-  test("the GM adjusts the lights, music and presets from the GM view", async ({ page, request }) => {
-    test.setTimeout(90000);
+  test("the GM adjusts the lights, music and presets from the GM view", async ({ page, admin }) => {
     await login(page, User.createAdmin());
     await page.goto("/views/game-master/");
     const light = page.getByTestId("light-ambient");
@@ -566,7 +556,7 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
     });
 
     await test.step("and switching the variant drops the rest", async () => {
-      await callRPC(request, "scenes.v1.SceneService/SetVariant", { variantId: "night" }, token);
+      await Scene.setVariant(admin, "night");
       await page.reload();
       await expect(light).toContainText("20%");
       await expect(music).not.toContainText("Adjusted");
@@ -578,10 +568,9 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
 
 // The screens of the touch tests are in tests/test-data/config/rooms/room.yaml
 test.describe("a preset made in the editor", { tag: ["@scenes", "@editor"] }, () => {
-  test("has its button in the GM view when the scene is active", async ({ page, request }) => {
+  test("has its button in the GM view when the scene is active", async ({ page, admin }) => {
     const id = `editor-preset-${Date.now()}`;
-    const token = await apiLogin(request, User.createAdmin());
-    await login(page, User.createAdmin());
+    await login(page, admin);
 
     await test.step("by adding it to a custom target of a new scene", async () => {
       await page.goto("/views/game-master/scene/");
@@ -597,13 +586,13 @@ test.describe("a preset made in the editor", { tag: ["@scenes", "@editor"] }, ()
     });
 
     await test.step("by activating the scene", async () => {
-      await callRPC(request, "scenes.v1.SceneService/Activate", { sceneId: id }, token);
+      await Scene.activate(admin, id);
       await page.goto("/views/game-master/");
       await expect(page.getByRole("button", { name: "Burst" })).toBeVisible();
     });
 
     await test.step("by putting the other scene back and removing this one", async () => {
-      await callRPC(request, "scenes.v1.SceneService/Activate", { sceneId: SCENE }, token);
+      await Scene.activate(admin, SCENE);
       await page.goto(`/views/game-master/scene/?id=${id}`);
       await page.getByRole("button", { name: "Delete scene" }).click();
       await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
@@ -613,18 +602,13 @@ test.describe("a preset made in the editor", { tag: ["@scenes", "@editor"] }, ()
 });
 
 test.describe("the GM page while others change the scene", { tag: ["@scenes"] }, () => {
-  let token = "";
-
-  test.beforeEach(async ({ page, request }) => {
-    token = await apiLogin(request, User.createAdmin());
-    await callRPC(request, "scenes.v1.SceneService/Activate", { sceneId: SCENE }, token);
-    await callRPC(request, "scenes.v1.SceneService/Reset", { sceneId: SCENE }, token);
-    await login(page, User.createAdmin());
+  test.beforeEach(async ({ page, admin }) => {
+    await Scene.restore(admin, SCENE);
+    await login(page, admin);
   });
 
-  test.afterEach(async ({ request }) => {
-    await callRPC(request, "scenes.v1.SceneService/Activate", { sceneId: SCENE }, token);
-    await callRPC(request, "scenes.v1.SceneService/Reset", { sceneId: SCENE }, token);
+  test.afterEach(async ({ admin }) => {
+    await Scene.restore(admin, SCENE);
   });
 
   async function openGM(page: Page) {
@@ -653,21 +637,21 @@ test.describe("the GM page while others change the scene", { tag: ["@scenes"] },
     await expect(form).toHaveValue("Goblin");
   });
 
-  test("follows to a campaign that was made after it was opened, and back", async ({ page, request }) => {
+  test("follows to a campaign that was made after it was opened, and back", async ({ page, admin }) => {
     await openGM(page);
     const switcher = page.getByTestId("campaign-switcher");
     const before = await switcher.inputValue();
 
-    const campaign = await Campaign.play(request, token);
+    const campaign = await Campaign.play(admin);
     await expect(switcher).toHaveValue(campaign.id);
     await expect(page.getByTestId("entity-spy")).toHaveCount(0);
 
-    await callRPC(request, "scenes.v1.SceneService/SwitchCampaign", { campaignId: before }, token);
+    await admin.call("scenes.v1.SceneService/SwitchCampaign", { campaignId: before });
     await expect(switcher).toHaveValue(before);
     await expect(page.getByTestId("entity-spy")).toBeVisible();
   });
 
-  test("a slow read doesn't undo what the GM does meanwhile", async ({ page, request }) => {
+  test("a slow read doesn't undo what the GM does meanwhile", async ({ page, admin }) => {
     await openGM(page);
     let release = () => {};
     const held = new Promise<void>((resolve) => (release = resolve));
@@ -684,7 +668,7 @@ test.describe("the GM page while others change the scene", { tag: ["@scenes"] },
       await route.fulfill({ response });
     });
 
-    await callRPC(request, "scenes.v1.SceneService/SetMovementLock", { locked: true }, token);
+    await admin.call("scenes.v1.SceneService/SetMovementLock", { locked: true });
     await old;
     await variant(page, "Night").click();
     await expect(variant(page, "Night")).toHaveAttribute("aria-pressed", "true");
@@ -700,13 +684,12 @@ test.describe("the GM page while others change the scene", { tag: ["@scenes"] },
 });
 
 test.describe("touch screens and map tools", { tag: ["@scenes", "@battlemap", "@touch"] }, () => {
-  let token = "";
   const screens: Page[] = [];
 
   /** Pairs a touch screen and waits until it shows the map, recording what it sends and gets. */
-  async function openTouchScreen(browser: Browser, request: APIRequestContext, deviceId: string) {
+  async function openTouchScreen(browser: Browser, admin: Actor, deviceId: string) {
     let frames!: ReturnType<typeof watchFrames>;
-    const page = await pairTouchScreen(browser, request, token, deviceId, {
+    const page = await pairTouchScreen(browser, admin, deviceId, {
       beforePairing: async (opened) => {
         frames = watchFrames(opened);
       },
@@ -737,13 +720,7 @@ test.describe("touch screens and map tools", { tag: ["@scenes", "@battlemap", "@
   /** For what should not happen, there is nothing to wait for but time. */
   const settle = (page: Page) => page.waitForTimeout(1000);
 
-  async function heroPosition(request: APIRequestContext) {
-    const { active } = await callRPC<{
-      active: { entities: { id: string; position?: { x?: number; y?: number } }[] };
-    }>(request, "scenes.v1.SceneService/GetActive", {}, token);
-
-    return active.entities.find((e) => e.id === "hero")?.position;
-  }
+  const heroPosition = (admin: Actor) => Scene.position(admin, "hero");
 
   async function shown(page: Page) {
     // The map without the toolbars and the overlay
@@ -757,22 +734,18 @@ test.describe("touch screens and map tools", { tag: ["@scenes", "@battlemap", "@
     await page.mouse.up();
   }
 
-  test.beforeEach(async ({ request }) => {
-    test.setTimeout(120000);
-    token = await apiLogin(request, User.createAdmin());
-    await callRPC(request, "scenes.v1.SceneService/Activate", { sceneId: SCENE }, token);
-    await callRPC(request, "scenes.v1.SceneService/Reset", { sceneId: SCENE }, token);
+  test.beforeEach(async ({ admin }) => {
+    await Scene.restore(admin, SCENE);
   });
 
-  test.afterEach(async ({ request }) => {
+  test.afterEach(async ({ admin }) => {
     for (const page of screens.splice(0)) await page.context().close();
-    await callRPC(request, "scenes.v1.SceneService/Activate", { sceneId: SCENE }, token);
-    await callRPC(request, "scenes.v1.SceneService/Reset", { sceneId: SCENE }, token);
+    await Scene.restore(admin, SCENE);
   });
 
-  test("a paired screen does what its touch mode allows", async ({ browser, request }) => {
+  test("a paired screen does what its touch mode allows", async ({ browser, admin }) => {
     await test.step("off: nothing is sent and there are no tools", async () => {
-      const off = await openTouchScreen(browser, request, "touch-off");
+      const off = await openTouchScreen(browser, admin, "touch-off");
       await off.touch.drag(heroPoint, cell(7, 6));
       await off.touch.down(cell(9, 6));
       await settle(off.page);
@@ -782,17 +755,17 @@ test.describe("touch screens and map tools", { tag: ["@scenes", "@battlemap", "@
     });
 
     await test.step("view: dragging a token pans the map", async () => {
-      const view = await openTouchScreen(browser, request, DEVICE);
+      const view = await openTouchScreen(browser, admin, DEVICE);
       await view.touch.drag(cell(4, 4), cell(6, 4));
       await expect.poll(() => view.frames.sent).toEqual(["camera"]);
-      expect(await heroPosition(request)).toBeUndefined();
-      await callRPC(request, "scenes.v1.SceneService/Reset", { sceneId: SCENE }, token);
+      expect(await heroPosition(admin)).toBeUndefined();
+      await Scene.reset(admin, SCENE);
     });
 
     await test.step("control: dragging a token moves it, two fingers zoom", async () => {
-      const control = await openTouchScreen(browser, request, "touch-control");
+      const control = await openTouchScreen(browser, admin, "touch-control");
       await control.touch.drag(cell(4, 4), cell(6, 6));
-      await expect.poll(() => heroPosition(request)).toEqual({ x: 6, y: 6 });
+      await expect.poll(() => heroPosition(admin)).toEqual({ x: 6, y: 6 });
       expect(control.frames.sent).toEqual(["move"]);
 
       control.frames.clear();
@@ -803,15 +776,15 @@ test.describe("touch screens and map tools", { tag: ["@scenes", "@battlemap", "@
       await control.touch.up();
       await expect.poll(() => control.frames.sent).toEqual(["camera"]);
       expect(await shown(control.page)).not.toBe(before);
-      expect(await heroPosition(request)).toEqual({ x: 6, y: 6 });
+      expect(await heroPosition(admin)).toEqual({ x: 6, y: 6 });
     });
   });
 
-  test("the lock stops the touch screens, not the users", async ({ browser, request }) => {
-    const table = await openTouchScreen(browser, request, "touch-control");
+  test("the lock stops the touch screens, not the users", async ({ browser, admin }) => {
+    const table = await openTouchScreen(browser, admin, "touch-control");
     const own = await openOwnDevice(browser, User.createAdmin());
 
-    await callRPC(request, "scenes.v1.SceneService/SetTouchLock", { locked: true }, token);
+    await admin.call("scenes.v1.SceneService/SetTouchLock", { locked: true });
     await expect(tools(table.page)).toHaveCount(0);
     await table.touch.drag(cell(4, 4), cell(6, 6));
     await table.touch.down(cell(9, 6));
@@ -820,12 +793,12 @@ test.describe("touch screens and map tools", { tag: ["@scenes", "@battlemap", "@
     expect(table.frames.sent).toEqual([]);
     await expect(tools(own.page)).toBeVisible();
 
-    await callRPC(request, "scenes.v1.SceneService/SetTouchLock", { locked: false }, token);
+    await admin.call("scenes.v1.SceneService/SetTouchLock", { locked: false });
     await expect(tools(table.page)).toBeVisible();
   });
 
-  test("a ping shows on the other screens, by long press or with the tool", async ({ browser, request }) => {
-    const table = await openTouchScreen(browser, request, "touch-control");
+  test("a ping shows on the other screens, by long press or with the tool", async ({ browser, admin }) => {
+    const table = await openTouchScreen(browser, admin, "touch-control");
     const own = await openOwnDevice(browser, User.createAdmin());
 
     await test.step("a long press on a token pings and leaves it", async () => {
@@ -834,7 +807,7 @@ test.describe("touch screens and map tools", { tag: ["@scenes", "@battlemap", "@
       await table.touch.up();
       await settle(table.page);
       expect(table.frames.sent).toEqual(["ping"]);
-      expect(await heroPosition(request)).toBeUndefined();
+      expect(await heroPosition(admin)).toBeUndefined();
     });
 
     await test.step("a cancelled touch doesn't ping", async () => {
@@ -861,8 +834,8 @@ test.describe("touch screens and map tools", { tag: ["@scenes", "@battlemap", "@
     });
   });
 
-  test("a ruler is private until shown to others", async ({ browser, request }) => {
-    const table = await openTouchScreen(browser, request, "touch-control");
+  test("a ruler is private until shown to others", async ({ browser, admin }) => {
+    const table = await openTouchScreen(browser, admin, "touch-control");
     const own = await openOwnDevice(browser, User.createAdmin());
     await button(own.page, "Ruler").click();
 
@@ -904,10 +877,9 @@ test.describe("touch screens and map tools", { tag: ["@scenes", "@battlemap", "@
     });
   });
 
-  test("a user's own device looks around by itself, unless the GM moves the table", async ({ browser, request }) => {
-    const user = User.createRandom();
-    await createUserAndLogin(request, user);
-    const table = await openTouchScreen(browser, request, "touch-control");
+  test("a user's own device looks around by itself, until following the table again", async ({ browser, admin, newActor }) => {
+    const user = await newActor();
+    const table = await openTouchScreen(browser, admin, "touch-control");
     const player = await openOwnDevice(browser, user);
     const gm = await openOwnDevice(browser, User.createAdmin());
     const start = await shown(table.page);
@@ -931,8 +903,13 @@ test.describe("touch screens and map tools", { tag: ["@scenes", "@battlemap", "@
       await expect.poll(() => shown(player.page), SLOW).toBe(await shown(gm.page));
       await expect(button(player.page, "Follow table")).toHaveCount(0);
     });
+  });
 
-    await test.step("the GM moves the table only with the toggle on", async () => {
+  test("the GM moves the table from their own device only with the toggle on", async ({ browser, admin }) => {
+    const table = await openTouchScreen(browser, admin, "touch-control");
+    const gm = await openOwnDevice(browser, User.createAdmin());
+
+    await test.step("by panning with the toggle off and then on", async () => {
       const tableBefore = await shown(table.page);
       await mouseDrag(gm.page, [900, 500], [750, 500]);
       await settle(gm.page);

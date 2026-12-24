@@ -22,6 +22,8 @@ Parking lot (no milestone). Small problems noted in pull requests and not fixed 
 - The Playwright test of a revoked session failed once on Mobile Safari in a parallel run and passed when repeated alone (found while adding the business rule tests)
 
 - The Playwright test `a device can be bound to a target` reloads the page before the bind request is answered, which cancels it: it failed three times in a row in a local Chromium run. In the same parallel run `a revoked invite can't be used` timed out once and passed with one worker (found while adding content packs)
+- Full local Playwright runs fail a few tests that pass when repeated alone: 4 of 343 in one run with the shared helpers, 17 in the run before them (found while refactoring the Playwright tests)
+- The Go component tests repeat their setup: each handler test wraps its RPCs in closures of its own, and builds user contexts with `withUser`, `claimsOf` and the like. Move what is shared to `server/tests/util` (found while refactoring the Playwright tests)
 
 - The `campaign_id` of a scene file is read by nothing since info boards follow the campaign being played: remove it from `scenes.Config`, the scene file format and its docs (found while merging the campaign journal with campaign sessions)
 - `npm run check` reports Svelte deprecation warnings in the client and the docs site: `{@const}`, a component in legacy mode and a `class:` directive (found while moving to SvelteKit 3)

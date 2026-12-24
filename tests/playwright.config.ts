@@ -1,5 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 import { defineBddProject } from "playwright-bdd";
+import { TEST_TIMEOUT } from "./lib/timing";
 
 const CI = process.env.CI === "true" || false;
 
@@ -10,7 +11,10 @@ const config = defineConfig({
   testDir: "./browser",
   /* Run tests in files in parallel */
   fullyParallel: true,
-  workers: "100%",
+  // The CI runner renders in software, and screenshot tests take twice as long there with a worker per core
+  workers: CI ? 2 : "100%",
+  /* A hard cap, lib/fixtures fails a test that raises it */
+  timeout: TEST_TIMEOUT,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: CI,
   retries: CI ? 2 : 0,
@@ -18,8 +22,8 @@ const config = defineConfig({
   reporter: [["html", {}], ["list"]],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: "retain-on-failure",
+    /* See https://playwright.dev/docs/trace-viewer. Recording one takes time from a test, so CI only does on a retry */
+    trace: CI ? "on-first-retry" : "retain-on-failure",
     screenshot: "only-on-failure",
     // headless: false,
     // When running in Docker, we need to use the host.docker.internal hostname

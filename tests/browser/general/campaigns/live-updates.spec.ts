@@ -1,9 +1,10 @@
-import type { APIRequestContext, WebSocketRoute } from "@playwright/test";
+import type { WebSocketRoute } from "@playwright/test";
+import type { Actor } from "../../../lib/api/actor";
 import { Campaign } from "../../../lib/api/campaigns";
-import { callRPC, createUserAndLogin, login as apiLogin } from "../../../lib/api/client";
-import { confirm, countConnections, followed, onConnect, setVisible } from "../../../lib/api/pages";
+import { callRPC } from "../../../lib/api/client";
+import { Journal } from "../../../lib/api/journal";
+import { confirm, countConnections, followed, onConnect, readAfterChange, setVisible } from "../../../lib/api/pages";
 import { expect, test } from "../../../lib/fixtures";
-import { User } from "../../../lib/users/create";
 import { login } from "../../../lib/users/login";
 
 const JOURNAL = "campaigns.v1.JournalService";
@@ -22,38 +23,28 @@ function followThrough(socket: WebSocketRoute, answered: () => void) {
 // The journal page of a player, while the GM changes the journal elsewhere. That of the scene is in
 // browsers/chromium/battlemap.spec.ts, with the other tests that change the scene being played
 test.describe("an open journal page", { tag: ["@campaigns"] }, () => {
-  let gm = "";
+  let gm: Actor;
   let campaign: Campaign;
-  let player: User;
+  let player: Actor;
 
   const journalPage = () => `/campaigns/journal/?id=${campaign.id}`;
 
-  async function createEntry(request: APIRequestContext, title: string, hidden = false): Promise<string> {
-    const { entry } = await callRPC<{ entry: { id: string } }>(
-      request,
-      `${JOURNAL}/CreateEntry`,
-      { campaignId: campaign.id, title, hidden },
-      gm,
-    );
+  const createEntry = async (title: string, hidden = false) =>
+    (await Journal.createEntry(gm, campaign.id, title, { hidden })).id;
 
-    return entry.id;
-  }
+  const setHidden = (id: string, hidden: boolean) => gm.call(`${JOURNAL}/SetEntryHidden`, { id, hidden });
 
-  const setHidden = (request: APIRequestContext, id: string, hidden: boolean) =>
-    callRPC(request, `${JOURNAL}/SetEntryHidden`, { id, hidden }, gm);
-
-  test.beforeEach(async ({ request, page }) => {
-    gm = await apiLogin(request, User.createAdmin());
-    campaign = await Campaign.create(request, gm);
-    player = User.createRandom();
-    await createUserAndLogin(request, player);
-    await Campaign.addPlayer(request, gm, campaign.id, player.name);
+  test.beforeEach(async ({ page, admin, newActor }) => {
+    gm = admin;
+    campaign = await Campaign.create(gm);
+    player = await newActor();
+    await Campaign.addPlayer(gm, campaign.id, player.name);
     await login(page, player);
   });
 
-  test("shows what others change, without a reload", async ({ page, request }) => {
-    const id = await createEntry(request, "The old map");
-    const secret = await createEntry(request, "The traitor", true);
+  test("shows what others change, without a reload", async ({ page }) => {
+    const id = await createEntry("The old map");
+    const secret = await createEntry("The traitor", true);
     const follows = followed(page);
     await page.goto(journalPage());
     await follows;
@@ -62,17 +53,17 @@ test.describe("an open journal page", { tag: ["@campaigns"] }, () => {
     await note.fill("Check the well");
 
     await test.step("an entry that is revealed", async () => {
-      await setHidden(request, secret, false);
+      await setHidden(secret, false);
       await expect(page.getByRole("article", { name: "The traitor" })).toBeVisible();
     });
 
     await test.step("a note somebody else shares", async () => {
-      await callRPC(request, `${JOURNAL}/CreateNote`, { entryId: id, text: "It shows a well", shared: true }, gm);
+      await gm.call(`${JOURNAL}/CreateNote`, { entryId: id, text: "It shows a well", shared: true });
       await expect(map.getByRole("list", { name: "Notes on The old map" })).toContainText("It shows a well");
     });
 
     await test.step("an entry that is hidden", async () => {
-      await setHidden(request, secret, true);
+      await setHidden(secret, true);
       await expect(page.getByRole("article", { name: "The traitor" })).toHaveCount(0);
     });
 
@@ -81,22 +72,16 @@ test.describe("an open journal page", { tag: ["@campaigns"] }, () => {
     });
   });
 
-  test("is emptied when the player is removed from the campaign, and stops following", async ({ page, request }) => {
-    await createEntry(request, "The old map");
+  test("is emptied when the player is removed from the campaign, and stops following", async ({ page }) => {
+    await createEntry("The old map");
     const connections = countConnections(page);
     const follows = followed(page);
     await page.goto(journalPage());
     await follows;
     await expect(page.getByRole("article")).toHaveCount(1);
 
-    const { users } = await callRPC<{ users: { id: string; name: string }[] }>(
-      request,
-      "users.v1.UserService/List",
-      {},
-      gm,
-    );
-    const userId = users.find((user) => user.name === player.name)!.id;
-    await callRPC(request, "campaigns.v1.CampaignService/RemovePlayer", { campaignId: campaign.id, userId }, gm);
+    const userId = await gm.userId(player.name);
+    await gm.call("campaigns.v1.CampaignService/RemovePlayer", { campaignId: campaign.id, userId });
 
     await expect(page.getByRole("article")).toHaveCount(0);
     await expect(page.locator(".error-message").first()).toBeVisible();
@@ -105,14 +90,14 @@ test.describe("an open journal page", { tag: ["@campaigns"] }, () => {
     expect(connections()).toBe(1);
   });
 
-  test("shows what changed while the connection was gone", async ({ page, request }) => {
-    const secret = await createEntry(request, "The traitor", true);
-    await createEntry(request, "The old map");
+  test("shows what changed while the connection was gone", async ({ page }) => {
+    const secret = await createEntry("The traitor", true);
+    await createEntry("The old map");
     await onConnect(page, (socket, count) => {
       if (count > 1) return socket.connectToServer();
       socket.onMessage(async () => {
         confirm(socket);
-        await setHidden(request, secret, false);
+        await setHidden(secret, false);
         await socket.close();
       });
     });
@@ -121,8 +106,8 @@ test.describe("an open journal page", { tag: ["@campaigns"] }, () => {
     await expect(page.getByRole("article", { name: "The traitor" })).toBeVisible();
   });
 
-  test("goes on with a new token when the old one is no longer accepted", async ({ page, request }) => {
-    const secret = await createEntry(request, "The traitor", true);
+  test("goes on with a new token when the old one is no longer accepted", async ({ page }) => {
+    const secret = await createEntry("The traitor", true);
     let refreshed = false;
     await page.route(REFRESH, (route) => {
       refreshed = true;
@@ -139,15 +124,15 @@ test.describe("an open journal page", { tag: ["@campaigns"] }, () => {
     await followsAgain;
     expect(refreshed).toBe(true);
 
-    await setHidden(request, secret, false);
+    await setHidden(secret, false);
     await expect(page.getByRole("article", { name: "The traitor" })).toBeVisible();
   });
 
   test.describe("when the server can't be reached for a new token", () => {
     test.use({ allowedErrors: /could not refresh the session/ });
 
-    test("tries again", async ({ page, request }) => {
-      const secret = await createEntry(request, "The traitor", true);
+    test("tries again", async ({ page }) => {
+      const secret = await createEntry("The traitor", true);
       let refreshes = 0;
       await page.route(REFRESH, (route) => {
         refreshes++;
@@ -164,7 +149,7 @@ test.describe("an open journal page", { tag: ["@campaigns"] }, () => {
       await followsAgain;
       expect(refreshes).toBe(1);
 
-      await setHidden(request, secret, false);
+      await setHidden(secret, false);
       await expect(page.getByRole("article", { name: "The traitor" })).toBeVisible();
     });
   });
@@ -174,7 +159,7 @@ test.describe("an open journal page", { tag: ["@campaigns"] }, () => {
     test.use({ allowedErrors: /could not refresh the session|websocket|can.t establish a connection/i });
 
     test("is emptied and stops following", async ({ page, request, context }) => {
-      await createEntry(request, "The old map");
+      await createEntry("The old map");
       const connections = countConnections(page);
       const follows = followed(page);
       await page.goto(journalPage());
@@ -193,16 +178,19 @@ test.describe("an open journal page", { tag: ["@campaigns"] }, () => {
     });
   });
 
-  test("follows nothing while its tab is hidden, and catches up when it is shown", async ({ page, request }) => {
-    const secret = await createEntry(request, "The traitor", true);
+  test("follows nothing while its tab is hidden, and catches up when it is shown", async ({ page }) => {
+    const secret = await createEntry("The traitor", true);
     const follows = followed(page);
+    const reread = readAfterChange(page, /JournalService\/List$/);
     await page.goto(journalPage());
     await follows;
-    await createEntry(request, "The old map");
+    await createEntry("The old map");
+    // The entry can show from an earlier read. One still going on would show what is revealed below
+    await reread;
     await expect(page.getByRole("article")).toHaveCount(1);
 
     await setVisible(page, false);
-    await setHidden(request, secret, false);
+    await setHidden(secret, false);
     await page.waitForTimeout(1500);
     await expect(page.getByRole("article")).toHaveCount(1);
 
