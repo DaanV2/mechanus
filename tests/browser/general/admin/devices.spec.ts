@@ -80,7 +80,10 @@ test.describe("devices", { tag: ["@devices", "@admin", "@auth"] }, () => {
 
     const target = row.getByRole("textbox", { name: `Target of ${name}` });
     await target.fill("table");
+    // Leaving the field saves it, and reloading before the answer cancels that
+    const bound = page.waitForResponse(/DeviceService\/Bind$/);
     await target.blur();
+    expect((await bound).ok()).toBe(true);
     await expect(page.getByText("Device error")).toHaveCount(0);
 
     await page.reload();

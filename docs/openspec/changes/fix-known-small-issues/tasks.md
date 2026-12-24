@@ -31,7 +31,8 @@
 
 - [ ] 6.1 Find why the Playwright test `a wrong code is refused` (tests/browser/general/admin/devices.spec.ts) failed once in a full local Chromium run and passed alone, and fix it; verify with repeated full runs
 - [ ] 6.2 Find why `admin creates an account with roles` (tests/browser/general/admin/accounts.spec.ts) failed once filling the create dialog in a full local run on a reused server and passed on a fresh one. It later also failed on a freshly started server, in two browsers of one run: in Chromium filling the create dialog, in Firefox waiting for the "has been created" status, and passed in both when rerun alone; verify with repeated full runs
-- [ ] 6.3 Let `a device can be bound to a target` (tests/browser/general/admin/devices.spec.ts) wait for the bind to be answered before it reloads, and find why `a revoked invite can't be used` (tests/browser/general/admin/invites.spec.ts) timed out once with several workers; verify with repeated full runs. Cause of the first, from a trace: the reload aborts `DeviceService/Bind` (`net::ERR_ABORTED`)
+- [ ] 6.3 Find why `a revoked invite can't be used` (tests/browser/general/admin/invites.spec.ts) timed out once with several workers, and fix it; verify with repeated full runs
+- [x] 6.4 Let `a device can be bound to a target` (tests/browser/general/admin/devices.spec.ts) wait for the bind to be answered before it reloads, which cancelled it; verified with 20 repeats per browser
 
 ## 7. Found while adding the info board, and the business rule tests
 
@@ -53,9 +54,10 @@
 
 ## 11. Found while refactoring the Playwright tests
 
-- [ ] 11.1 Find why these failed in a parallel local run and passed five times per browser with two workers: `a device pairs with a code` (Desktop Firefox), `an admin grants the gm role` (Desktop WebKit), `follows nothing while its tab is hidden` (Mobile Chrome) and `goes on with a new token` (Mobile Safari, timed out logging in); verify with repeated full runs. Cause of the hidden tab one, from a trace: `toHaveCount(1)` passes while the read for the new entry is still going on, and that read returns the entry revealed right after it
+- [ ] 11.1 Find why these failed in a parallel local run and passed five times per browser with two workers: `a device pairs with a code` (Desktop Firefox), `an admin grants the gm role` (Desktop WebKit), and `goes on with a new token` (Mobile Safari, timed out logging in); verify with repeated full runs
 - [ ] 11.2 Find why `a new player creates their account with an invite link` (tests/browser/general/admin/invites.spec.ts) fails on Mobile Safari in parallel local runs on SQLite, before and after the shared helpers; verify with repeated full runs
 - [ ] 11.3 Share the setup of the component tests (users and their contexts, calling a handler) in `server/tests/util`; verify with `just server test` and `just server lint`
+- [x] 11.4 Let `follows nothing while its tab is hidden` wait for the read after the new entry before it hides the tab, as a read still going on showed the entry revealed next; verified with 20 repeats per browser
 
 ## Workflow follow-up
 

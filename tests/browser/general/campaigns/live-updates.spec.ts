@@ -3,7 +3,7 @@ import type { Actor } from "../../../lib/api/actor";
 import { Campaign } from "../../../lib/api/campaigns";
 import { callRPC } from "../../../lib/api/client";
 import { Journal } from "../../../lib/api/journal";
-import { confirm, countConnections, followed, onConnect, setVisible } from "../../../lib/api/pages";
+import { confirm, countConnections, followed, onConnect, readAfterChange, setVisible } from "../../../lib/api/pages";
 import { expect, test } from "../../../lib/fixtures";
 import { login } from "../../../lib/users/login";
 
@@ -181,9 +181,12 @@ test.describe("an open journal page", { tag: ["@campaigns"] }, () => {
   test("follows nothing while its tab is hidden, and catches up when it is shown", async ({ page }) => {
     const secret = await createEntry("The traitor", true);
     const follows = followed(page);
+    const reread = readAfterChange(page, /JournalService\/List$/);
     await page.goto(journalPage());
     await follows;
     await createEntry("The old map");
+    // The entry can show from an earlier read. One still going on would show what is revealed below
+    await reread;
     await expect(page.getByRole("article")).toHaveCount(1);
 
     await setVisible(page, false);
