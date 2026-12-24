@@ -19,18 +19,26 @@ var tracer = otel.Tracer("github.com/DaanV2/mechanus/server/application/services
 type ConfigAuthor interface {
 	ReadSceneConfig(ctx context.Context, sceneID string) (*scenes.Config, string, error)
 	WriteSceneConfig(ctx context.Context, cfg *scenes.Config, revision string) (string, error)
+	DeleteSceneConfig(ctx context.Context, sceneID, revision string) error
 	ReadRoomConfig(ctx context.Context) (*devices.Room, string, error)
 	WriteRoomConfig(ctx context.Context, room *devices.Room, revision string) (string, error)
 }
 
-// Service creates and edits the authored scenes and room.
+// PlayedScenes drops a scene from play: it refuses the one being played, calls remove, and forgets what was saved
+// of the scene.
+type PlayedScenes interface {
+	Remove(ctx context.Context, sceneID string, remove func(context.Context) error) error
+}
+
+// Service creates, edits and deletes the authored scenes and room.
 type Service struct {
 	configs ConfigAuthor
+	played  PlayedScenes
 }
 
 // NewService creates a new Service.
-func NewService(configs ConfigAuthor) *Service {
-	return &Service{configs: configs}
+func NewService(configs ConfigAuthor, played PlayedScenes) *Service {
+	return &Service{configs: configs, played: played}
 }
 
 // Scene returns the configuration of a scene and its revision.
@@ -60,6 +68,23 @@ func (s *Service) SaveScene(ctx context.Context, cfg *scenes.Config, revision st
 	}
 
 	return result, nil
+}
+
+// DeleteScene removes the file of a scene that still has the given revision, and what was saved of it during play.
+func (s *Service) DeleteScene(ctx context.Context, sceneID, revision string) error {
+	ctx, span := tracer.Start(ctx, "authoring.DeleteScene", trace.WithAttributes(semconv.SceneID.String(sceneID)))
+	defer span.End()
+
+	err := s.played.Remove(ctx, sceneID, func(ctx context.Context) error {
+		return s.configs.DeleteSceneConfig(ctx, sceneID, revision)
+	})
+	if err != nil {
+		xtrace.Fail(span, err)
+
+		return fmt.Errorf("deleting scene %q: %w", sceneID, err)
+	}
+
+	return nil
 }
 
 // SaveRoom validates the room and writes it to its file, returning the new revision.

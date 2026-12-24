@@ -51,7 +51,7 @@ var _ = Describe("content packs", func() {
 	addPack := func(pack string) {
 		GinkgoHelper()
 		util_test.WriteConfigFile(dir, "packs/"+pack+"/scenes/cave.yaml",
-			&scenes.Config{ID: "cave", Name: "Goblin cave", CampaignID: "theirs"})
+			&scenes.Config{ID: "cave", Name: "Goblin cave"})
 	}
 
 	list := func(ctx context.Context) *scenesv1.ListScenesResponse {
@@ -82,7 +82,6 @@ var _ = Describe("content packs", func() {
 		cfg, err := store.GetSceneConfig(ctx, "goblin-caves:cave")
 		Expect(err).ToNot(HaveOccurred())
 		Expect(cfg.ID).To(Equal("goblin-caves:cave"))
-		Expect(cfg.CampaignID).To(BeEmpty())
 
 		Expect(os.RemoveAll(filepath.Join(dir, "packs", "goblin-caves"))).To(Succeed())
 		Expect(listed(userCtx)).To(Equal(map[string]string{"cave": ""}))

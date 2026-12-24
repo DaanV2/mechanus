@@ -52,7 +52,6 @@ The current version of both scene and room files is **1**. When the format chang
 version: 1
 name: Tavern
 description: The Prancing Goat, ground floor
-campaign_id: ""                     # Optional, not used: a scene is played by any campaign
 default_variant: day                # Optional, variant applied the first time the scene loads
 
 entities:                           # Who / what is present when the scene starts

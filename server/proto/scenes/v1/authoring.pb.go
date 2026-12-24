@@ -232,6 +232,94 @@ func (x *SaveSceneConfigResponse) GetRevision() string {
 	return ""
 }
 
+type DeleteSceneConfigRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SceneId       string                 `protobuf:"bytes,1,opt,name=scene_id,json=sceneId,proto3" json:"scene_id,omitempty"`
+	Revision      string                 `protobuf:"bytes,2,opt,name=revision,proto3" json:"revision,omitempty"` // The revision that was read, so a file changed in the meantime isn't deleted
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteSceneConfigRequest) Reset() {
+	*x = DeleteSceneConfigRequest{}
+	mi := &file_scenes_v1_authoring_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteSceneConfigRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteSceneConfigRequest) ProtoMessage() {}
+
+func (x *DeleteSceneConfigRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_scenes_v1_authoring_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteSceneConfigRequest.ProtoReflect.Descriptor instead.
+func (*DeleteSceneConfigRequest) Descriptor() ([]byte, []int) {
+	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *DeleteSceneConfigRequest) GetSceneId() string {
+	if x != nil {
+		return x.SceneId
+	}
+	return ""
+}
+
+func (x *DeleteSceneConfigRequest) GetRevision() string {
+	if x != nil {
+		return x.Revision
+	}
+	return ""
+}
+
+type DeleteSceneConfigResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteSceneConfigResponse) Reset() {
+	*x = DeleteSceneConfigResponse{}
+	mi := &file_scenes_v1_authoring_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteSceneConfigResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteSceneConfigResponse) ProtoMessage() {}
+
+func (x *DeleteSceneConfigResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_scenes_v1_authoring_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteSceneConfigResponse.ProtoReflect.Descriptor instead.
+func (*DeleteSceneConfigResponse) Descriptor() ([]byte, []int) {
+	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{5}
+}
+
 type GetRoomConfigRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -240,7 +328,7 @@ type GetRoomConfigRequest struct {
 
 func (x *GetRoomConfigRequest) Reset() {
 	*x = GetRoomConfigRequest{}
-	mi := &file_scenes_v1_authoring_proto_msgTypes[4]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -252,7 +340,7 @@ func (x *GetRoomConfigRequest) String() string {
 func (*GetRoomConfigRequest) ProtoMessage() {}
 
 func (x *GetRoomConfigRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_authoring_proto_msgTypes[4]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -265,7 +353,7 @@ func (x *GetRoomConfigRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRoomConfigRequest.ProtoReflect.Descriptor instead.
 func (*GetRoomConfigRequest) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{4}
+	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{6}
 }
 
 type GetRoomConfigResponse struct {
@@ -278,7 +366,7 @@ type GetRoomConfigResponse struct {
 
 func (x *GetRoomConfigResponse) Reset() {
 	*x = GetRoomConfigResponse{}
-	mi := &file_scenes_v1_authoring_proto_msgTypes[5]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -290,7 +378,7 @@ func (x *GetRoomConfigResponse) String() string {
 func (*GetRoomConfigResponse) ProtoMessage() {}
 
 func (x *GetRoomConfigResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_authoring_proto_msgTypes[5]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -303,7 +391,7 @@ func (x *GetRoomConfigResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRoomConfigResponse.ProtoReflect.Descriptor instead.
 func (*GetRoomConfigResponse) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{5}
+	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *GetRoomConfigResponse) GetRoom() *RoomConfig {
@@ -330,7 +418,7 @@ type SaveRoomConfigRequest struct {
 
 func (x *SaveRoomConfigRequest) Reset() {
 	*x = SaveRoomConfigRequest{}
-	mi := &file_scenes_v1_authoring_proto_msgTypes[6]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -342,7 +430,7 @@ func (x *SaveRoomConfigRequest) String() string {
 func (*SaveRoomConfigRequest) ProtoMessage() {}
 
 func (x *SaveRoomConfigRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_authoring_proto_msgTypes[6]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -355,7 +443,7 @@ func (x *SaveRoomConfigRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveRoomConfigRequest.ProtoReflect.Descriptor instead.
 func (*SaveRoomConfigRequest) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{6}
+	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *SaveRoomConfigRequest) GetRoom() *RoomConfig {
@@ -382,7 +470,7 @@ type SaveRoomConfigResponse struct {
 
 func (x *SaveRoomConfigResponse) Reset() {
 	*x = SaveRoomConfigResponse{}
-	mi := &file_scenes_v1_authoring_proto_msgTypes[7]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -394,7 +482,7 @@ func (x *SaveRoomConfigResponse) String() string {
 func (*SaveRoomConfigResponse) ProtoMessage() {}
 
 func (x *SaveRoomConfigResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_authoring_proto_msgTypes[7]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -407,7 +495,7 @@ func (x *SaveRoomConfigResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveRoomConfigResponse.ProtoReflect.Descriptor instead.
 func (*SaveRoomConfigResponse) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{7}
+	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *SaveRoomConfigResponse) GetRoom() *RoomConfig {
@@ -434,7 +522,7 @@ type PreviewSceneRequest struct {
 
 func (x *PreviewSceneRequest) Reset() {
 	*x = PreviewSceneRequest{}
-	mi := &file_scenes_v1_authoring_proto_msgTypes[8]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -446,7 +534,7 @@ func (x *PreviewSceneRequest) String() string {
 func (*PreviewSceneRequest) ProtoMessage() {}
 
 func (x *PreviewSceneRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_authoring_proto_msgTypes[8]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -459,7 +547,7 @@ func (x *PreviewSceneRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PreviewSceneRequest.ProtoReflect.Descriptor instead.
 func (*PreviewSceneRequest) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{8}
+	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *PreviewSceneRequest) GetConfig() *SceneConfig {
@@ -487,7 +575,7 @@ type PreviewSceneResponse struct {
 
 func (x *PreviewSceneResponse) Reset() {
 	*x = PreviewSceneResponse{}
-	mi := &file_scenes_v1_authoring_proto_msgTypes[9]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -499,7 +587,7 @@ func (x *PreviewSceneResponse) String() string {
 func (*PreviewSceneResponse) ProtoMessage() {}
 
 func (x *PreviewSceneResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_authoring_proto_msgTypes[9]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -512,7 +600,7 @@ func (x *PreviewSceneResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PreviewSceneResponse.ProtoReflect.Descriptor instead.
 func (*PreviewSceneResponse) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{9}
+	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *PreviewSceneResponse) GetVariantId() string {
@@ -548,7 +636,7 @@ type ScreenPreview struct {
 
 func (x *ScreenPreview) Reset() {
 	*x = ScreenPreview{}
-	mi := &file_scenes_v1_authoring_proto_msgTypes[10]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -560,7 +648,7 @@ func (x *ScreenPreview) String() string {
 func (*ScreenPreview) ProtoMessage() {}
 
 func (x *ScreenPreview) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_authoring_proto_msgTypes[10]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -573,7 +661,7 @@ func (x *ScreenPreview) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScreenPreview.ProtoReflect.Descriptor instead.
 func (*ScreenPreview) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{10}
+	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ScreenPreview) GetTarget() string {
@@ -603,7 +691,6 @@ type SceneConfig struct {
 	Id             string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"` // The file name without extension
 	Name           string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Description    string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
-	CampaignId     string                 `protobuf:"bytes,4,opt,name=campaign_id,json=campaignId,proto3" json:"campaign_id,omitempty"`
 	Entities       []*EntityConfig        `protobuf:"bytes,5,rep,name=entities,proto3" json:"entities,omitempty"`         // Present when the scene starts
 	Instructions   *InstructionsConfig    `protobuf:"bytes,6,opt,name=instructions,proto3" json:"instructions,omitempty"` // Base instructions
 	Variants       []*VariantConfig       `protobuf:"bytes,7,rep,name=variants,proto3" json:"variants,omitempty"`
@@ -616,7 +703,7 @@ type SceneConfig struct {
 
 func (x *SceneConfig) Reset() {
 	*x = SceneConfig{}
-	mi := &file_scenes_v1_authoring_proto_msgTypes[11]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -628,7 +715,7 @@ func (x *SceneConfig) String() string {
 func (*SceneConfig) ProtoMessage() {}
 
 func (x *SceneConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_authoring_proto_msgTypes[11]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -641,7 +728,7 @@ func (x *SceneConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SceneConfig.ProtoReflect.Descriptor instead.
 func (*SceneConfig) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{11}
+	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *SceneConfig) GetId() string {
@@ -661,13 +748,6 @@ func (x *SceneConfig) GetName() string {
 func (x *SceneConfig) GetDescription() string {
 	if x != nil {
 		return x.Description
-	}
-	return ""
-}
-
-func (x *SceneConfig) GetCampaignId() string {
-	if x != nil {
-		return x.CampaignId
 	}
 	return ""
 }
@@ -728,7 +808,7 @@ type EntityConfig struct {
 
 func (x *EntityConfig) Reset() {
 	*x = EntityConfig{}
-	mi := &file_scenes_v1_authoring_proto_msgTypes[12]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -740,7 +820,7 @@ func (x *EntityConfig) String() string {
 func (*EntityConfig) ProtoMessage() {}
 
 func (x *EntityConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_authoring_proto_msgTypes[12]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -753,7 +833,7 @@ func (x *EntityConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EntityConfig.ProtoReflect.Descriptor instead.
 func (*EntityConfig) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{12}
+	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *EntityConfig) GetId() string {
@@ -809,7 +889,7 @@ type TokenConfig struct {
 
 func (x *TokenConfig) Reset() {
 	*x = TokenConfig{}
-	mi := &file_scenes_v1_authoring_proto_msgTypes[13]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -821,7 +901,7 @@ func (x *TokenConfig) String() string {
 func (*TokenConfig) ProtoMessage() {}
 
 func (x *TokenConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_authoring_proto_msgTypes[13]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -834,7 +914,7 @@ func (x *TokenConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TokenConfig.ProtoReflect.Descriptor instead.
 func (*TokenConfig) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{13}
+	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *TokenConfig) GetId() string {
@@ -870,7 +950,7 @@ type VariantConfig struct {
 
 func (x *VariantConfig) Reset() {
 	*x = VariantConfig{}
-	mi := &file_scenes_v1_authoring_proto_msgTypes[14]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -882,7 +962,7 @@ func (x *VariantConfig) String() string {
 func (*VariantConfig) ProtoMessage() {}
 
 func (x *VariantConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_authoring_proto_msgTypes[14]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -895,7 +975,7 @@ func (x *VariantConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VariantConfig.ProtoReflect.Descriptor instead.
 func (*VariantConfig) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{14}
+	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *VariantConfig) GetId() string {
@@ -939,7 +1019,7 @@ type InstructionsConfig struct {
 
 func (x *InstructionsConfig) Reset() {
 	*x = InstructionsConfig{}
-	mi := &file_scenes_v1_authoring_proto_msgTypes[15]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -951,7 +1031,7 @@ func (x *InstructionsConfig) String() string {
 func (*InstructionsConfig) ProtoMessage() {}
 
 func (x *InstructionsConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_authoring_proto_msgTypes[15]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -964,7 +1044,7 @@ func (x *InstructionsConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InstructionsConfig.ProtoReflect.Descriptor instead.
 func (*InstructionsConfig) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{15}
+	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *InstructionsConfig) GetScreens() map[string]*ScreenConfig {
@@ -1009,7 +1089,7 @@ type ScreenConfig struct {
 
 func (x *ScreenConfig) Reset() {
 	*x = ScreenConfig{}
-	mi := &file_scenes_v1_authoring_proto_msgTypes[16]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1021,7 +1101,7 @@ func (x *ScreenConfig) String() string {
 func (*ScreenConfig) ProtoMessage() {}
 
 func (x *ScreenConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_authoring_proto_msgTypes[16]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1034,7 +1114,7 @@ func (x *ScreenConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScreenConfig.ProtoReflect.Descriptor instead.
 func (*ScreenConfig) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{16}
+	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ScreenConfig) GetView() string {
@@ -1090,7 +1170,7 @@ type OverlayConfig struct {
 
 func (x *OverlayConfig) Reset() {
 	*x = OverlayConfig{}
-	mi := &file_scenes_v1_authoring_proto_msgTypes[17]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1102,7 +1182,7 @@ func (x *OverlayConfig) String() string {
 func (*OverlayConfig) ProtoMessage() {}
 
 func (x *OverlayConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_authoring_proto_msgTypes[17]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1115,7 +1195,7 @@ func (x *OverlayConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OverlayConfig.ProtoReflect.Descriptor instead.
 func (*OverlayConfig) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{17}
+	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *OverlayConfig) GetKind() string {
@@ -1152,7 +1232,7 @@ type LightConfig struct {
 
 func (x *LightConfig) Reset() {
 	*x = LightConfig{}
-	mi := &file_scenes_v1_authoring_proto_msgTypes[18]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1164,7 +1244,7 @@ func (x *LightConfig) String() string {
 func (*LightConfig) ProtoMessage() {}
 
 func (x *LightConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_authoring_proto_msgTypes[18]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1177,7 +1257,7 @@ func (x *LightConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LightConfig.ProtoReflect.Descriptor instead.
 func (*LightConfig) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{18}
+	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *LightConfig) GetOn() bool {
@@ -1229,7 +1309,7 @@ type MusicConfig struct {
 
 func (x *MusicConfig) Reset() {
 	*x = MusicConfig{}
-	mi := &file_scenes_v1_authoring_proto_msgTypes[19]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1241,7 +1321,7 @@ func (x *MusicConfig) String() string {
 func (*MusicConfig) ProtoMessage() {}
 
 func (x *MusicConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_authoring_proto_msgTypes[19]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1254,7 +1334,7 @@ func (x *MusicConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MusicConfig.ProtoReflect.Descriptor instead.
 func (*MusicConfig) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{19}
+	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *MusicConfig) GetAction() string {
@@ -1308,7 +1388,7 @@ type CustomConfig struct {
 
 func (x *CustomConfig) Reset() {
 	*x = CustomConfig{}
-	mi := &file_scenes_v1_authoring_proto_msgTypes[20]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1320,7 +1400,7 @@ func (x *CustomConfig) String() string {
 func (*CustomConfig) ProtoMessage() {}
 
 func (x *CustomConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_authoring_proto_msgTypes[20]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1333,7 +1413,7 @@ func (x *CustomConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CustomConfig.ProtoReflect.Descriptor instead.
 func (*CustomConfig) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{20}
+	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *CustomConfig) GetPayloadJson() string {
@@ -1352,7 +1432,7 @@ type PresetList struct {
 
 func (x *PresetList) Reset() {
 	*x = PresetList{}
-	mi := &file_scenes_v1_authoring_proto_msgTypes[21]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1364,7 +1444,7 @@ func (x *PresetList) String() string {
 func (*PresetList) ProtoMessage() {}
 
 func (x *PresetList) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_authoring_proto_msgTypes[21]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1377,7 +1457,7 @@ func (x *PresetList) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PresetList.ProtoReflect.Descriptor instead.
 func (*PresetList) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{21}
+	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *PresetList) GetPresets() []*PresetConfig {
@@ -1398,7 +1478,7 @@ type PresetConfig struct {
 
 func (x *PresetConfig) Reset() {
 	*x = PresetConfig{}
-	mi := &file_scenes_v1_authoring_proto_msgTypes[22]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1410,7 +1490,7 @@ func (x *PresetConfig) String() string {
 func (*PresetConfig) ProtoMessage() {}
 
 func (x *PresetConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_authoring_proto_msgTypes[22]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1423,7 +1503,7 @@ func (x *PresetConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PresetConfig.ProtoReflect.Descriptor instead.
 func (*PresetConfig) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{22}
+	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *PresetConfig) GetId() string {
@@ -1460,7 +1540,7 @@ type RoomConfig struct {
 
 func (x *RoomConfig) Reset() {
 	*x = RoomConfig{}
-	mi := &file_scenes_v1_authoring_proto_msgTypes[23]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1472,7 +1552,7 @@ func (x *RoomConfig) String() string {
 func (*RoomConfig) ProtoMessage() {}
 
 func (x *RoomConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_authoring_proto_msgTypes[23]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1485,7 +1565,7 @@ func (x *RoomConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RoomConfig.ProtoReflect.Descriptor instead.
 func (*RoomConfig) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{23}
+	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *RoomConfig) GetId() string {
@@ -1533,7 +1613,7 @@ type DeviceConfig struct {
 
 func (x *DeviceConfig) Reset() {
 	*x = DeviceConfig{}
-	mi := &file_scenes_v1_authoring_proto_msgTypes[24]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1545,7 +1625,7 @@ func (x *DeviceConfig) String() string {
 func (*DeviceConfig) ProtoMessage() {}
 
 func (x *DeviceConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_authoring_proto_msgTypes[24]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1558,7 +1638,7 @@ func (x *DeviceConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeviceConfig.ProtoReflect.Descriptor instead.
 func (*DeviceConfig) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{24}
+	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *DeviceConfig) GetId() string {
@@ -1633,7 +1713,7 @@ type DeviceList struct {
 
 func (x *DeviceList) Reset() {
 	*x = DeviceList{}
-	mi := &file_scenes_v1_authoring_proto_msgTypes[25]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1645,7 +1725,7 @@ func (x *DeviceList) String() string {
 func (*DeviceList) ProtoMessage() {}
 
 func (x *DeviceList) ProtoReflect() protoreflect.Message {
-	mi := &file_scenes_v1_authoring_proto_msgTypes[25]
+	mi := &file_scenes_v1_authoring_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1658,7 +1738,7 @@ func (x *DeviceList) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeviceList.ProtoReflect.Descriptor instead.
 func (*DeviceList) Descriptor() ([]byte, []int) {
-	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{25}
+	return file_scenes_v1_authoring_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *DeviceList) GetDeviceIds() []string {
@@ -1684,7 +1764,11 @@ const file_scenes_v1_authoring_proto_rawDesc = "" +
 	"\brevision\x18\x02 \x01(\tR\brevision\"e\n" +
 	"\x17SaveSceneConfigResponse\x12.\n" +
 	"\x06config\x18\x01 \x01(\v2\x16.scenes.v1.SceneConfigR\x06config\x12\x1a\n" +
-	"\brevision\x18\x02 \x01(\tR\brevision\"\x16\n" +
+	"\brevision\x18\x02 \x01(\tR\brevision\"Q\n" +
+	"\x18DeleteSceneConfigRequest\x12\x19\n" +
+	"\bscene_id\x18\x01 \x01(\tR\asceneId\x12\x1a\n" +
+	"\brevision\x18\x02 \x01(\tR\brevision\"\x1b\n" +
+	"\x19DeleteSceneConfigResponse\"\x16\n" +
 	"\x14GetRoomConfigRequest\"^\n" +
 	"\x15GetRoomConfigResponse\x12)\n" +
 	"\x04room\x18\x01 \x01(\v2\x15.scenes.v1.RoomConfigR\x04room\x12\x1a\n" +
@@ -1707,13 +1791,11 @@ const file_scenes_v1_authoring_proto_rawDesc = "" +
 	"\rScreenPreview\x12\x16\n" +
 	"\x06target\x18\x01 \x01(\tR\x06target\x12-\n" +
 	"\x05state\x18\x02 \x01(\v2\x17.screens.v1.ScreenStateR\x05state\x12\x14\n" +
-	"\x05error\x18\x03 \x01(\tR\x05error\"\x8d\x04\n" +
+	"\x05error\x18\x03 \x01(\tR\x05error\"\xff\x03\n" +
 	"\vSceneConfig\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x1f\n" +
-	"\vcampaign_id\x18\x04 \x01(\tR\n" +
-	"campaignId\x123\n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x123\n" +
 	"\bentities\x18\x05 \x03(\v2\x17.scenes.v1.EntityConfigR\bentities\x12A\n" +
 	"\finstructions\x18\x06 \x01(\v2\x1d.scenes.v1.InstructionsConfigR\finstructions\x124\n" +
 	"\bvariants\x18\a \x03(\v2\x18.scenes.v1.VariantConfigR\bvariants\x12'\n" +
@@ -1723,7 +1805,7 @@ const file_scenes_v1_authoring_proto_rawDesc = "" +
 	" \x03(\v2\x16.scenes.v1.TokenConfigR\x06tokens\x1aQ\n" +
 	"\fPresetsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12+\n" +
-	"\x05value\x18\x02 \x01(\v2\x15.scenes.v1.PresetListR\x05value:\x028\x01\"\xb4\x01\n" +
+	"\x05value\x18\x02 \x01(\v2\x15.scenes.v1.PresetListR\x05value:\x028\x01J\x04\b\x04\x10\x05R\vcampaign_id\"\xb4\x01\n" +
 	"\fEntityConfig\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12)\n" +
 	"\x04kind\x18\x02 \x01(\x0e2\x15.scenes.v1.EntityKindR\x04kind\x12\x12\n" +
@@ -1833,10 +1915,11 @@ const file_scenes_v1_authoring_proto_rawDesc = "" +
 	"\n" +
 	"DeviceList\x12\x1d\n" +
 	"\n" +
-	"device_ids\x18\x01 \x03(\tR\tdeviceIds2\xc9\x03\n" +
+	"device_ids\x18\x01 \x03(\tR\tdeviceIds2\xab\x04\n" +
 	"\x10AuthoringService\x12W\n" +
 	"\x0eGetSceneConfig\x12 .scenes.v1.GetSceneConfigRequest\x1a!.scenes.v1.GetSceneConfigResponse\"\x00\x12Z\n" +
-	"\x0fSaveSceneConfig\x12!.scenes.v1.SaveSceneConfigRequest\x1a\".scenes.v1.SaveSceneConfigResponse\"\x00\x12T\n" +
+	"\x0fSaveSceneConfig\x12!.scenes.v1.SaveSceneConfigRequest\x1a\".scenes.v1.SaveSceneConfigResponse\"\x00\x12`\n" +
+	"\x11DeleteSceneConfig\x12#.scenes.v1.DeleteSceneConfigRequest\x1a$.scenes.v1.DeleteSceneConfigResponse\"\x00\x12T\n" +
 	"\rGetRoomConfig\x12\x1f.scenes.v1.GetRoomConfigRequest\x1a .scenes.v1.GetRoomConfigResponse\"\x00\x12W\n" +
 	"\x0eSaveRoomConfig\x12 .scenes.v1.SaveRoomConfigRequest\x1a!.scenes.v1.SaveRoomConfigResponse\"\x00\x12Q\n" +
 	"\fPreviewScene\x12\x1e.scenes.v1.PreviewSceneRequest\x1a\x1f.scenes.v1.PreviewSceneResponse\"\x00B<Z:github.com/DaanV2/mechanus/server/proto/scenes/v1;scenesv1b\x06proto3"
@@ -1853,102 +1936,106 @@ func file_scenes_v1_authoring_proto_rawDescGZIP() []byte {
 	return file_scenes_v1_authoring_proto_rawDescData
 }
 
-var file_scenes_v1_authoring_proto_msgTypes = make([]protoimpl.MessageInfo, 37)
+var file_scenes_v1_authoring_proto_msgTypes = make([]protoimpl.MessageInfo, 39)
 var file_scenes_v1_authoring_proto_goTypes = []any{
-	(*GetSceneConfigRequest)(nil),   // 0: scenes.v1.GetSceneConfigRequest
-	(*GetSceneConfigResponse)(nil),  // 1: scenes.v1.GetSceneConfigResponse
-	(*SaveSceneConfigRequest)(nil),  // 2: scenes.v1.SaveSceneConfigRequest
-	(*SaveSceneConfigResponse)(nil), // 3: scenes.v1.SaveSceneConfigResponse
-	(*GetRoomConfigRequest)(nil),    // 4: scenes.v1.GetRoomConfigRequest
-	(*GetRoomConfigResponse)(nil),   // 5: scenes.v1.GetRoomConfigResponse
-	(*SaveRoomConfigRequest)(nil),   // 6: scenes.v1.SaveRoomConfigRequest
-	(*SaveRoomConfigResponse)(nil),  // 7: scenes.v1.SaveRoomConfigResponse
-	(*PreviewSceneRequest)(nil),     // 8: scenes.v1.PreviewSceneRequest
-	(*PreviewSceneResponse)(nil),    // 9: scenes.v1.PreviewSceneResponse
-	(*ScreenPreview)(nil),           // 10: scenes.v1.ScreenPreview
-	(*SceneConfig)(nil),             // 11: scenes.v1.SceneConfig
-	(*EntityConfig)(nil),            // 12: scenes.v1.EntityConfig
-	(*TokenConfig)(nil),             // 13: scenes.v1.TokenConfig
-	(*VariantConfig)(nil),           // 14: scenes.v1.VariantConfig
-	(*InstructionsConfig)(nil),      // 15: scenes.v1.InstructionsConfig
-	(*ScreenConfig)(nil),            // 16: scenes.v1.ScreenConfig
-	(*OverlayConfig)(nil),           // 17: scenes.v1.OverlayConfig
-	(*LightConfig)(nil),             // 18: scenes.v1.LightConfig
-	(*MusicConfig)(nil),             // 19: scenes.v1.MusicConfig
-	(*CustomConfig)(nil),            // 20: scenes.v1.CustomConfig
-	(*PresetList)(nil),              // 21: scenes.v1.PresetList
-	(*PresetConfig)(nil),            // 22: scenes.v1.PresetConfig
-	(*RoomConfig)(nil),              // 23: scenes.v1.RoomConfig
-	(*DeviceConfig)(nil),            // 24: scenes.v1.DeviceConfig
-	(*DeviceList)(nil),              // 25: scenes.v1.DeviceList
-	nil,                             // 26: scenes.v1.SceneConfig.PresetsEntry
-	nil,                             // 27: scenes.v1.VariantConfig.TagsEntry
-	nil,                             // 28: scenes.v1.InstructionsConfig.ScreensEntry
-	nil,                             // 29: scenes.v1.InstructionsConfig.LightsEntry
-	nil,                             // 30: scenes.v1.InstructionsConfig.MusicEntry
-	nil,                             // 31: scenes.v1.InstructionsConfig.CustomEntry
-	nil,                             // 32: scenes.v1.ScreenConfig.ParamsEntry
-	nil,                             // 33: scenes.v1.OverlayConfig.ParamsEntry
-	nil,                             // 34: scenes.v1.RoomConfig.DevicesEntry
-	nil,                             // 35: scenes.v1.RoomConfig.BindingsEntry
-	nil,                             // 36: scenes.v1.DeviceConfig.ConfigEntry
-	(*v1.ScreenState)(nil),          // 37: screens.v1.ScreenState
-	(EntityKind)(0),                 // 38: scenes.v1.EntityKind
-	(*v11.TokenLook)(nil),           // 39: campaigns.v1.TokenLook
-	(*durationpb.Duration)(nil),     // 40: google.protobuf.Duration
+	(*GetSceneConfigRequest)(nil),     // 0: scenes.v1.GetSceneConfigRequest
+	(*GetSceneConfigResponse)(nil),    // 1: scenes.v1.GetSceneConfigResponse
+	(*SaveSceneConfigRequest)(nil),    // 2: scenes.v1.SaveSceneConfigRequest
+	(*SaveSceneConfigResponse)(nil),   // 3: scenes.v1.SaveSceneConfigResponse
+	(*DeleteSceneConfigRequest)(nil),  // 4: scenes.v1.DeleteSceneConfigRequest
+	(*DeleteSceneConfigResponse)(nil), // 5: scenes.v1.DeleteSceneConfigResponse
+	(*GetRoomConfigRequest)(nil),      // 6: scenes.v1.GetRoomConfigRequest
+	(*GetRoomConfigResponse)(nil),     // 7: scenes.v1.GetRoomConfigResponse
+	(*SaveRoomConfigRequest)(nil),     // 8: scenes.v1.SaveRoomConfigRequest
+	(*SaveRoomConfigResponse)(nil),    // 9: scenes.v1.SaveRoomConfigResponse
+	(*PreviewSceneRequest)(nil),       // 10: scenes.v1.PreviewSceneRequest
+	(*PreviewSceneResponse)(nil),      // 11: scenes.v1.PreviewSceneResponse
+	(*ScreenPreview)(nil),             // 12: scenes.v1.ScreenPreview
+	(*SceneConfig)(nil),               // 13: scenes.v1.SceneConfig
+	(*EntityConfig)(nil),              // 14: scenes.v1.EntityConfig
+	(*TokenConfig)(nil),               // 15: scenes.v1.TokenConfig
+	(*VariantConfig)(nil),             // 16: scenes.v1.VariantConfig
+	(*InstructionsConfig)(nil),        // 17: scenes.v1.InstructionsConfig
+	(*ScreenConfig)(nil),              // 18: scenes.v1.ScreenConfig
+	(*OverlayConfig)(nil),             // 19: scenes.v1.OverlayConfig
+	(*LightConfig)(nil),               // 20: scenes.v1.LightConfig
+	(*MusicConfig)(nil),               // 21: scenes.v1.MusicConfig
+	(*CustomConfig)(nil),              // 22: scenes.v1.CustomConfig
+	(*PresetList)(nil),                // 23: scenes.v1.PresetList
+	(*PresetConfig)(nil),              // 24: scenes.v1.PresetConfig
+	(*RoomConfig)(nil),                // 25: scenes.v1.RoomConfig
+	(*DeviceConfig)(nil),              // 26: scenes.v1.DeviceConfig
+	(*DeviceList)(nil),                // 27: scenes.v1.DeviceList
+	nil,                               // 28: scenes.v1.SceneConfig.PresetsEntry
+	nil,                               // 29: scenes.v1.VariantConfig.TagsEntry
+	nil,                               // 30: scenes.v1.InstructionsConfig.ScreensEntry
+	nil,                               // 31: scenes.v1.InstructionsConfig.LightsEntry
+	nil,                               // 32: scenes.v1.InstructionsConfig.MusicEntry
+	nil,                               // 33: scenes.v1.InstructionsConfig.CustomEntry
+	nil,                               // 34: scenes.v1.ScreenConfig.ParamsEntry
+	nil,                               // 35: scenes.v1.OverlayConfig.ParamsEntry
+	nil,                               // 36: scenes.v1.RoomConfig.DevicesEntry
+	nil,                               // 37: scenes.v1.RoomConfig.BindingsEntry
+	nil,                               // 38: scenes.v1.DeviceConfig.ConfigEntry
+	(*v1.ScreenState)(nil),            // 39: screens.v1.ScreenState
+	(EntityKind)(0),                   // 40: scenes.v1.EntityKind
+	(*v11.TokenLook)(nil),             // 41: campaigns.v1.TokenLook
+	(*durationpb.Duration)(nil),       // 42: google.protobuf.Duration
 }
 var file_scenes_v1_authoring_proto_depIdxs = []int32{
-	11, // 0: scenes.v1.GetSceneConfigResponse.config:type_name -> scenes.v1.SceneConfig
-	11, // 1: scenes.v1.SaveSceneConfigRequest.config:type_name -> scenes.v1.SceneConfig
-	11, // 2: scenes.v1.SaveSceneConfigResponse.config:type_name -> scenes.v1.SceneConfig
-	23, // 3: scenes.v1.GetRoomConfigResponse.room:type_name -> scenes.v1.RoomConfig
-	23, // 4: scenes.v1.SaveRoomConfigRequest.room:type_name -> scenes.v1.RoomConfig
-	23, // 5: scenes.v1.SaveRoomConfigResponse.room:type_name -> scenes.v1.RoomConfig
-	11, // 6: scenes.v1.PreviewSceneRequest.config:type_name -> scenes.v1.SceneConfig
-	10, // 7: scenes.v1.PreviewSceneResponse.screens:type_name -> scenes.v1.ScreenPreview
-	15, // 8: scenes.v1.PreviewSceneResponse.instructions:type_name -> scenes.v1.InstructionsConfig
-	37, // 9: scenes.v1.ScreenPreview.state:type_name -> screens.v1.ScreenState
-	12, // 10: scenes.v1.SceneConfig.entities:type_name -> scenes.v1.EntityConfig
-	15, // 11: scenes.v1.SceneConfig.instructions:type_name -> scenes.v1.InstructionsConfig
-	14, // 12: scenes.v1.SceneConfig.variants:type_name -> scenes.v1.VariantConfig
-	26, // 13: scenes.v1.SceneConfig.presets:type_name -> scenes.v1.SceneConfig.PresetsEntry
-	13, // 14: scenes.v1.SceneConfig.tokens:type_name -> scenes.v1.TokenConfig
-	38, // 15: scenes.v1.EntityConfig.kind:type_name -> scenes.v1.EntityKind
-	39, // 16: scenes.v1.TokenConfig.looks:type_name -> campaigns.v1.TokenLook
-	27, // 17: scenes.v1.VariantConfig.tags:type_name -> scenes.v1.VariantConfig.TagsEntry
-	15, // 18: scenes.v1.VariantConfig.instructions:type_name -> scenes.v1.InstructionsConfig
-	28, // 19: scenes.v1.InstructionsConfig.screens:type_name -> scenes.v1.InstructionsConfig.ScreensEntry
-	29, // 20: scenes.v1.InstructionsConfig.lights:type_name -> scenes.v1.InstructionsConfig.LightsEntry
-	30, // 21: scenes.v1.InstructionsConfig.music:type_name -> scenes.v1.InstructionsConfig.MusicEntry
-	31, // 22: scenes.v1.InstructionsConfig.custom:type_name -> scenes.v1.InstructionsConfig.CustomEntry
-	32, // 23: scenes.v1.ScreenConfig.params:type_name -> scenes.v1.ScreenConfig.ParamsEntry
-	17, // 24: scenes.v1.ScreenConfig.overlays:type_name -> scenes.v1.OverlayConfig
-	33, // 25: scenes.v1.OverlayConfig.params:type_name -> scenes.v1.OverlayConfig.ParamsEntry
-	40, // 26: scenes.v1.LightConfig.fade:type_name -> google.protobuf.Duration
-	40, // 27: scenes.v1.MusicConfig.cross_fade:type_name -> google.protobuf.Duration
-	22, // 28: scenes.v1.PresetList.presets:type_name -> scenes.v1.PresetConfig
-	34, // 29: scenes.v1.RoomConfig.devices:type_name -> scenes.v1.RoomConfig.DevicesEntry
-	35, // 30: scenes.v1.RoomConfig.bindings:type_name -> scenes.v1.RoomConfig.BindingsEntry
-	36, // 31: scenes.v1.DeviceConfig.config:type_name -> scenes.v1.DeviceConfig.ConfigEntry
-	21, // 32: scenes.v1.SceneConfig.PresetsEntry.value:type_name -> scenes.v1.PresetList
-	16, // 33: scenes.v1.InstructionsConfig.ScreensEntry.value:type_name -> scenes.v1.ScreenConfig
-	18, // 34: scenes.v1.InstructionsConfig.LightsEntry.value:type_name -> scenes.v1.LightConfig
-	19, // 35: scenes.v1.InstructionsConfig.MusicEntry.value:type_name -> scenes.v1.MusicConfig
-	20, // 36: scenes.v1.InstructionsConfig.CustomEntry.value:type_name -> scenes.v1.CustomConfig
-	24, // 37: scenes.v1.RoomConfig.DevicesEntry.value:type_name -> scenes.v1.DeviceConfig
-	25, // 38: scenes.v1.RoomConfig.BindingsEntry.value:type_name -> scenes.v1.DeviceList
+	13, // 0: scenes.v1.GetSceneConfigResponse.config:type_name -> scenes.v1.SceneConfig
+	13, // 1: scenes.v1.SaveSceneConfigRequest.config:type_name -> scenes.v1.SceneConfig
+	13, // 2: scenes.v1.SaveSceneConfigResponse.config:type_name -> scenes.v1.SceneConfig
+	25, // 3: scenes.v1.GetRoomConfigResponse.room:type_name -> scenes.v1.RoomConfig
+	25, // 4: scenes.v1.SaveRoomConfigRequest.room:type_name -> scenes.v1.RoomConfig
+	25, // 5: scenes.v1.SaveRoomConfigResponse.room:type_name -> scenes.v1.RoomConfig
+	13, // 6: scenes.v1.PreviewSceneRequest.config:type_name -> scenes.v1.SceneConfig
+	12, // 7: scenes.v1.PreviewSceneResponse.screens:type_name -> scenes.v1.ScreenPreview
+	17, // 8: scenes.v1.PreviewSceneResponse.instructions:type_name -> scenes.v1.InstructionsConfig
+	39, // 9: scenes.v1.ScreenPreview.state:type_name -> screens.v1.ScreenState
+	14, // 10: scenes.v1.SceneConfig.entities:type_name -> scenes.v1.EntityConfig
+	17, // 11: scenes.v1.SceneConfig.instructions:type_name -> scenes.v1.InstructionsConfig
+	16, // 12: scenes.v1.SceneConfig.variants:type_name -> scenes.v1.VariantConfig
+	28, // 13: scenes.v1.SceneConfig.presets:type_name -> scenes.v1.SceneConfig.PresetsEntry
+	15, // 14: scenes.v1.SceneConfig.tokens:type_name -> scenes.v1.TokenConfig
+	40, // 15: scenes.v1.EntityConfig.kind:type_name -> scenes.v1.EntityKind
+	41, // 16: scenes.v1.TokenConfig.looks:type_name -> campaigns.v1.TokenLook
+	29, // 17: scenes.v1.VariantConfig.tags:type_name -> scenes.v1.VariantConfig.TagsEntry
+	17, // 18: scenes.v1.VariantConfig.instructions:type_name -> scenes.v1.InstructionsConfig
+	30, // 19: scenes.v1.InstructionsConfig.screens:type_name -> scenes.v1.InstructionsConfig.ScreensEntry
+	31, // 20: scenes.v1.InstructionsConfig.lights:type_name -> scenes.v1.InstructionsConfig.LightsEntry
+	32, // 21: scenes.v1.InstructionsConfig.music:type_name -> scenes.v1.InstructionsConfig.MusicEntry
+	33, // 22: scenes.v1.InstructionsConfig.custom:type_name -> scenes.v1.InstructionsConfig.CustomEntry
+	34, // 23: scenes.v1.ScreenConfig.params:type_name -> scenes.v1.ScreenConfig.ParamsEntry
+	19, // 24: scenes.v1.ScreenConfig.overlays:type_name -> scenes.v1.OverlayConfig
+	35, // 25: scenes.v1.OverlayConfig.params:type_name -> scenes.v1.OverlayConfig.ParamsEntry
+	42, // 26: scenes.v1.LightConfig.fade:type_name -> google.protobuf.Duration
+	42, // 27: scenes.v1.MusicConfig.cross_fade:type_name -> google.protobuf.Duration
+	24, // 28: scenes.v1.PresetList.presets:type_name -> scenes.v1.PresetConfig
+	36, // 29: scenes.v1.RoomConfig.devices:type_name -> scenes.v1.RoomConfig.DevicesEntry
+	37, // 30: scenes.v1.RoomConfig.bindings:type_name -> scenes.v1.RoomConfig.BindingsEntry
+	38, // 31: scenes.v1.DeviceConfig.config:type_name -> scenes.v1.DeviceConfig.ConfigEntry
+	23, // 32: scenes.v1.SceneConfig.PresetsEntry.value:type_name -> scenes.v1.PresetList
+	18, // 33: scenes.v1.InstructionsConfig.ScreensEntry.value:type_name -> scenes.v1.ScreenConfig
+	20, // 34: scenes.v1.InstructionsConfig.LightsEntry.value:type_name -> scenes.v1.LightConfig
+	21, // 35: scenes.v1.InstructionsConfig.MusicEntry.value:type_name -> scenes.v1.MusicConfig
+	22, // 36: scenes.v1.InstructionsConfig.CustomEntry.value:type_name -> scenes.v1.CustomConfig
+	26, // 37: scenes.v1.RoomConfig.DevicesEntry.value:type_name -> scenes.v1.DeviceConfig
+	27, // 38: scenes.v1.RoomConfig.BindingsEntry.value:type_name -> scenes.v1.DeviceList
 	0,  // 39: scenes.v1.AuthoringService.GetSceneConfig:input_type -> scenes.v1.GetSceneConfigRequest
 	2,  // 40: scenes.v1.AuthoringService.SaveSceneConfig:input_type -> scenes.v1.SaveSceneConfigRequest
-	4,  // 41: scenes.v1.AuthoringService.GetRoomConfig:input_type -> scenes.v1.GetRoomConfigRequest
-	6,  // 42: scenes.v1.AuthoringService.SaveRoomConfig:input_type -> scenes.v1.SaveRoomConfigRequest
-	8,  // 43: scenes.v1.AuthoringService.PreviewScene:input_type -> scenes.v1.PreviewSceneRequest
-	1,  // 44: scenes.v1.AuthoringService.GetSceneConfig:output_type -> scenes.v1.GetSceneConfigResponse
-	3,  // 45: scenes.v1.AuthoringService.SaveSceneConfig:output_type -> scenes.v1.SaveSceneConfigResponse
-	5,  // 46: scenes.v1.AuthoringService.GetRoomConfig:output_type -> scenes.v1.GetRoomConfigResponse
-	7,  // 47: scenes.v1.AuthoringService.SaveRoomConfig:output_type -> scenes.v1.SaveRoomConfigResponse
-	9,  // 48: scenes.v1.AuthoringService.PreviewScene:output_type -> scenes.v1.PreviewSceneResponse
-	44, // [44:49] is the sub-list for method output_type
-	39, // [39:44] is the sub-list for method input_type
+	4,  // 41: scenes.v1.AuthoringService.DeleteSceneConfig:input_type -> scenes.v1.DeleteSceneConfigRequest
+	6,  // 42: scenes.v1.AuthoringService.GetRoomConfig:input_type -> scenes.v1.GetRoomConfigRequest
+	8,  // 43: scenes.v1.AuthoringService.SaveRoomConfig:input_type -> scenes.v1.SaveRoomConfigRequest
+	10, // 44: scenes.v1.AuthoringService.PreviewScene:input_type -> scenes.v1.PreviewSceneRequest
+	1,  // 45: scenes.v1.AuthoringService.GetSceneConfig:output_type -> scenes.v1.GetSceneConfigResponse
+	3,  // 46: scenes.v1.AuthoringService.SaveSceneConfig:output_type -> scenes.v1.SaveSceneConfigResponse
+	5,  // 47: scenes.v1.AuthoringService.DeleteSceneConfig:output_type -> scenes.v1.DeleteSceneConfigResponse
+	7,  // 48: scenes.v1.AuthoringService.GetRoomConfig:output_type -> scenes.v1.GetRoomConfigResponse
+	9,  // 49: scenes.v1.AuthoringService.SaveRoomConfig:output_type -> scenes.v1.SaveRoomConfigResponse
+	11, // 50: scenes.v1.AuthoringService.PreviewScene:output_type -> scenes.v1.PreviewSceneResponse
+	45, // [45:51] is the sub-list for method output_type
+	39, // [39:45] is the sub-list for method input_type
 	39, // [39:39] is the sub-list for extension type_name
 	39, // [39:39] is the sub-list for extension extendee
 	0,  // [0:39] is the sub-list for field type_name
@@ -1966,7 +2053,7 @@ func file_scenes_v1_authoring_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_scenes_v1_authoring_proto_rawDesc), len(file_scenes_v1_authoring_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   37,
+			NumMessages:   39,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

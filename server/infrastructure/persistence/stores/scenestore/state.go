@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"slices"
+	"strings"
 
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
@@ -91,6 +93,36 @@ func (s *StateStore) LoadSceneState(ctx context.Context, campaignID, sceneID str
 // SaveSceneState implements appscenes.SceneStateStore.
 func (s *StateStore) SaveSceneState(ctx context.Context, campaignID string, state *scenes.State) error {
 	return s.states.Set(ctx, &stateRecord{CampaignID: campaignID, State: state})
+}
+
+// DeleteScene implements appscenes.SceneStateStore: it removes the state every campaign has of the scene, and
+// forgets it as the scene a campaign is playing.
+func (s *StateStore) DeleteScene(ctx context.Context, sceneID string) error {
+	for _, key := range slices.Collect(s.states.Keys(ctx)) {
+		campaignID, found := strings.CutSuffix(key, "/"+sceneID)
+		if !found {
+			continue
+		}
+		record := &stateRecord{CampaignID: campaignID, State: &scenes.State{SceneID: sceneID}}
+		if _, err := s.states.Delete(ctx, record); err != nil {
+			return fmt.Errorf("deleting the state of campaign %q: %w", campaignID, err)
+		}
+	}
+	for _, key := range slices.Collect(s.sessions.Keys(ctx)) {
+		session, err := s.LoadSession(ctx, key)
+		if err != nil {
+			return fmt.Errorf("reading the session of campaign %q: %w", key, err)
+		}
+		if session.SceneID != sceneID {
+			continue
+		}
+		session.SceneID = ""
+		if err := s.SaveSession(ctx, session); err != nil {
+			return fmt.Errorf("saving the session of campaign %q: %w", key, err)
+		}
+	}
+
+	return ctx.Err()
 }
 
 // CurrentCampaign implements appscenes.SessionStore.

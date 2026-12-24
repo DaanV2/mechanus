@@ -37,6 +37,8 @@ type SceneStateStore interface {
 	// LoadSceneState returns the saved state of a scene in a campaign, or [scenes.ErrStateNotFound] if it was never saved.
 	LoadSceneState(ctx context.Context, campaignID, sceneID string) (*scenes.State, error)
 	SaveSceneState(ctx context.Context, campaignID string, state *scenes.State) error
+	// DeleteScene removes everything saved of a scene, in every campaign.
+	DeleteScene(ctx context.Context, sceneID string) error
 }
 
 // OutputDriver delivers instructions to the devices of one integration (hue, spotify, mqtt, the

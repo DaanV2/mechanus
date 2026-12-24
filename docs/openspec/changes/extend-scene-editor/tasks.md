@@ -2,7 +2,7 @@
 
 ## 1. Server
 
-- [ ] 1.1 Add a delete RPC to `AuthoringService`, with revision check and pack refusal; verify with component tests
+- [x] 1.1 Add a delete RPC to `AuthoringService`, with revision check and pack refusal; verify with component tests
 
 ## 2. Client
 

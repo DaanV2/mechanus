@@ -39,6 +39,9 @@ const (
 	// AuthoringServiceSaveSceneConfigProcedure is the fully-qualified name of the AuthoringService's
 	// SaveSceneConfig RPC.
 	AuthoringServiceSaveSceneConfigProcedure = "/scenes.v1.AuthoringService/SaveSceneConfig"
+	// AuthoringServiceDeleteSceneConfigProcedure is the fully-qualified name of the AuthoringService's
+	// DeleteSceneConfig RPC.
+	AuthoringServiceDeleteSceneConfigProcedure = "/scenes.v1.AuthoringService/DeleteSceneConfig"
 	// AuthoringServiceGetRoomConfigProcedure is the fully-qualified name of the AuthoringService's
 	// GetRoomConfig RPC.
 	AuthoringServiceGetRoomConfigProcedure = "/scenes.v1.AuthoringService/GetRoomConfig"
@@ -57,6 +60,9 @@ type AuthoringServiceClient interface {
 	// Create or replace the config file of a scene. A scene that is being played keeps its configuration until it is
 	// activated or reset again
 	SaveSceneConfig(context.Context, *connect.Request[v1.SaveSceneConfigRequest]) (*connect.Response[v1.SaveSceneConfigResponse], error)
+	// Delete the config file of a scene, and what was saved of it during play. Its assets stay. Refused for the scene
+	// being played and for scenes of content packs
+	DeleteSceneConfig(context.Context, *connect.Request[v1.DeleteSceneConfigRequest]) (*connect.Response[v1.DeleteSceneConfigResponse], error)
 	// Read the room file. Paired devices are not part of it
 	GetRoomConfig(context.Context, *connect.Request[v1.GetRoomConfigRequest]) (*connect.Response[v1.GetRoomConfigResponse], error)
 	// Create or replace the room file
@@ -88,6 +94,12 @@ func NewAuthoringServiceClient(httpClient connect.HTTPClient, baseURL string, op
 			connect.WithSchema(authoringServiceMethods.ByName("SaveSceneConfig")),
 			connect.WithClientOptions(opts...),
 		),
+		deleteSceneConfig: connect.NewClient[v1.DeleteSceneConfigRequest, v1.DeleteSceneConfigResponse](
+			httpClient,
+			baseURL+AuthoringServiceDeleteSceneConfigProcedure,
+			connect.WithSchema(authoringServiceMethods.ByName("DeleteSceneConfig")),
+			connect.WithClientOptions(opts...),
+		),
 		getRoomConfig: connect.NewClient[v1.GetRoomConfigRequest, v1.GetRoomConfigResponse](
 			httpClient,
 			baseURL+AuthoringServiceGetRoomConfigProcedure,
@@ -111,11 +123,12 @@ func NewAuthoringServiceClient(httpClient connect.HTTPClient, baseURL string, op
 
 // authoringServiceClient implements AuthoringServiceClient.
 type authoringServiceClient struct {
-	getSceneConfig  *connect.Client[v1.GetSceneConfigRequest, v1.GetSceneConfigResponse]
-	saveSceneConfig *connect.Client[v1.SaveSceneConfigRequest, v1.SaveSceneConfigResponse]
-	getRoomConfig   *connect.Client[v1.GetRoomConfigRequest, v1.GetRoomConfigResponse]
-	saveRoomConfig  *connect.Client[v1.SaveRoomConfigRequest, v1.SaveRoomConfigResponse]
-	previewScene    *connect.Client[v1.PreviewSceneRequest, v1.PreviewSceneResponse]
+	getSceneConfig    *connect.Client[v1.GetSceneConfigRequest, v1.GetSceneConfigResponse]
+	saveSceneConfig   *connect.Client[v1.SaveSceneConfigRequest, v1.SaveSceneConfigResponse]
+	deleteSceneConfig *connect.Client[v1.DeleteSceneConfigRequest, v1.DeleteSceneConfigResponse]
+	getRoomConfig     *connect.Client[v1.GetRoomConfigRequest, v1.GetRoomConfigResponse]
+	saveRoomConfig    *connect.Client[v1.SaveRoomConfigRequest, v1.SaveRoomConfigResponse]
+	previewScene      *connect.Client[v1.PreviewSceneRequest, v1.PreviewSceneResponse]
 }
 
 // GetSceneConfig calls scenes.v1.AuthoringService.GetSceneConfig.
@@ -126,6 +139,11 @@ func (c *authoringServiceClient) GetSceneConfig(ctx context.Context, req *connec
 // SaveSceneConfig calls scenes.v1.AuthoringService.SaveSceneConfig.
 func (c *authoringServiceClient) SaveSceneConfig(ctx context.Context, req *connect.Request[v1.SaveSceneConfigRequest]) (*connect.Response[v1.SaveSceneConfigResponse], error) {
 	return c.saveSceneConfig.CallUnary(ctx, req)
+}
+
+// DeleteSceneConfig calls scenes.v1.AuthoringService.DeleteSceneConfig.
+func (c *authoringServiceClient) DeleteSceneConfig(ctx context.Context, req *connect.Request[v1.DeleteSceneConfigRequest]) (*connect.Response[v1.DeleteSceneConfigResponse], error) {
+	return c.deleteSceneConfig.CallUnary(ctx, req)
 }
 
 // GetRoomConfig calls scenes.v1.AuthoringService.GetRoomConfig.
@@ -150,6 +168,9 @@ type AuthoringServiceHandler interface {
 	// Create or replace the config file of a scene. A scene that is being played keeps its configuration until it is
 	// activated or reset again
 	SaveSceneConfig(context.Context, *connect.Request[v1.SaveSceneConfigRequest]) (*connect.Response[v1.SaveSceneConfigResponse], error)
+	// Delete the config file of a scene, and what was saved of it during play. Its assets stay. Refused for the scene
+	// being played and for scenes of content packs
+	DeleteSceneConfig(context.Context, *connect.Request[v1.DeleteSceneConfigRequest]) (*connect.Response[v1.DeleteSceneConfigResponse], error)
 	// Read the room file. Paired devices are not part of it
 	GetRoomConfig(context.Context, *connect.Request[v1.GetRoomConfigRequest]) (*connect.Response[v1.GetRoomConfigResponse], error)
 	// Create or replace the room file
@@ -177,6 +198,12 @@ func NewAuthoringServiceHandler(svc AuthoringServiceHandler, opts ...connect.Han
 		connect.WithSchema(authoringServiceMethods.ByName("SaveSceneConfig")),
 		connect.WithHandlerOptions(opts...),
 	)
+	authoringServiceDeleteSceneConfigHandler := connect.NewUnaryHandler(
+		AuthoringServiceDeleteSceneConfigProcedure,
+		svc.DeleteSceneConfig,
+		connect.WithSchema(authoringServiceMethods.ByName("DeleteSceneConfig")),
+		connect.WithHandlerOptions(opts...),
+	)
 	authoringServiceGetRoomConfigHandler := connect.NewUnaryHandler(
 		AuthoringServiceGetRoomConfigProcedure,
 		svc.GetRoomConfig,
@@ -201,6 +228,8 @@ func NewAuthoringServiceHandler(svc AuthoringServiceHandler, opts ...connect.Han
 			authoringServiceGetSceneConfigHandler.ServeHTTP(w, r)
 		case AuthoringServiceSaveSceneConfigProcedure:
 			authoringServiceSaveSceneConfigHandler.ServeHTTP(w, r)
+		case AuthoringServiceDeleteSceneConfigProcedure:
+			authoringServiceDeleteSceneConfigHandler.ServeHTTP(w, r)
 		case AuthoringServiceGetRoomConfigProcedure:
 			authoringServiceGetRoomConfigHandler.ServeHTTP(w, r)
 		case AuthoringServiceSaveRoomConfigProcedure:
@@ -222,6 +251,10 @@ func (UnimplementedAuthoringServiceHandler) GetSceneConfig(context.Context, *con
 
 func (UnimplementedAuthoringServiceHandler) SaveSceneConfig(context.Context, *connect.Request[v1.SaveSceneConfigRequest]) (*connect.Response[v1.SaveSceneConfigResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scenes.v1.AuthoringService.SaveSceneConfig is not implemented"))
+}
+
+func (UnimplementedAuthoringServiceHandler) DeleteSceneConfig(context.Context, *connect.Request[v1.DeleteSceneConfigRequest]) (*connect.Response[v1.DeleteSceneConfigResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("scenes.v1.AuthoringService.DeleteSceneConfig is not implemented"))
 }
 
 func (UnimplementedAuthoringServiceHandler) GetRoomConfig(context.Context, *connect.Request[v1.GetRoomConfigRequest]) (*connect.Response[v1.GetRoomConfigResponse], error) {

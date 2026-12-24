@@ -15,6 +15,9 @@ service AuthoringService {
   // Create or replace the config file of a scene. A scene that is being played keeps its configuration until it is
   // activated or reset again
   rpc SaveSceneConfig(SaveSceneConfigRequest) returns (SaveSceneConfigResponse) {}
+  // Delete the config file of a scene, and what was saved of it during play. Its assets stay. Refused for the scene
+  // being played and for scenes of content packs
+  rpc DeleteSceneConfig(DeleteSceneConfigRequest) returns (DeleteSceneConfigResponse) {}
   // Read the room file. Paired devices are not part of it
   rpc GetRoomConfig(GetRoomConfigRequest) returns (GetRoomConfigResponse) {}
   // Create or replace the room file
@@ -42,6 +45,13 @@ message SaveSceneConfigResponse {
   SceneConfig config = 1;
   string revision = 2;
 }
+
+message DeleteSceneConfigRequest {
+  string scene_id = 1;
+  string revision = 2; // The revision that was read, so a file changed in the meantime isn't deleted
+}
+
+message DeleteSceneConfigResponse {}
 
 message GetRoomConfigRequest {}
 
@@ -83,7 +93,8 @@ message SceneConfig {
   string id = 1; // The file name without extension
   string name = 2;
   string description = 3;
-  string campaign_id = 4;
+  reserved 4;
+  reserved "campaign_id";
   repeated EntityConfig entities = 5; // Present when the scene starts
   InstructionsConfig instructions = 6; // Base instructions
   repeated VariantConfig variants = 7;
