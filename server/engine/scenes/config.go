@@ -57,7 +57,6 @@ func (e *Entity) validate() error {
 // storage and never modified at runtime: everything that changes during play lives in [State].
 type Config struct {
 	ID             string       `json:"id"`
-	CampaignID     string       `json:"campaign_id"`
 	Name           string       `json:"name"`
 	Description    string       `json:"description,omitempty"`
 	Entities       []Entity     `json:"entities"`                  // Who / what is present when the scene starts

@@ -52,7 +52,6 @@ The current version of both scene and room files is **1**. When the format chang
 version: 1
 name: Tavern
 description: The Prancing Goat, ground floor
-campaign_id: ""                     # Optional, not used: a scene is played by any campaign
 default_variant: day                # Optional, variant applied the first time the scene loads
 
 entities:                           # Who / what is present when the scene starts
@@ -150,9 +149,10 @@ Battle map files (`*.map.json`) are read every time a screen is instructed.
 
 ## The editor
 
-On the game master page, **New scene**, **Edit** on a scene and **Edit room** change these files from the browser. It covers entities, variants, the instructions per target, and the room's devices and targets. **Preview** shows what every target would get, without instructing a device.
+On the game master page, **New scene**, **Edit** on a scene and **Edit room** change these files from the browser. It covers entities, tokens, presets, variants, the instructions per target, and the room's devices and targets. **Preview** shows what every target would get, without instructing a device.
 
-- Saving rewrites the file: comments are lost and fields are written in a fixed order. Fields the editor has no control for, such as presets, are kept.
+- Saving rewrites the file: comments are lost and fields are written in a fixed order.
+- **Delete scene** removes the file and what every campaign saved of the scene during play. The scene's folder with its images and maps stays. The scene being played and scenes of content packs can't be deleted.
 - A file that changed since the editor read it is not overwritten: reload the page and redo the change.
 - A new scene is written as `<id>.yaml`, an existing file keeps its name and format.
 - Scenes of [content packs](./content-packs.md) can be viewed and previewed, not changed.

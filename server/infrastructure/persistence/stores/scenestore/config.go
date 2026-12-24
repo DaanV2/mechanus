@@ -306,8 +306,7 @@ func loadScene(files []configFile, pack, id string) (*scenes.Config, string, err
 		return nil
 	})
 	if cfg != nil && err == nil && pack != "" {
-		// A pack can't know the campaigns of the table it is used at
-		cfg.ID, cfg.CampaignID = resources.JoinID(pack, id), ""
+		cfg.ID = resources.JoinID(pack, id)
 	}
 
 	return cfg, file, err

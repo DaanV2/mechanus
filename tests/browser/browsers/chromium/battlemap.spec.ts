@@ -577,6 +577,41 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
 });
 
 // The screens of the touch tests are in tests/test-data/config/rooms/room.yaml
+test.describe("a preset made in the editor", { tag: ["@scenes", "@editor"] }, () => {
+  test("has its button in the GM view when the scene is active", async ({ page, request }) => {
+    const id = `editor-preset-${Date.now()}`;
+    const token = await apiLogin(request, User.createAdmin());
+    await login(page, User.createAdmin());
+
+    await test.step("by adding it to a custom target of a new scene", async () => {
+      await page.goto("/views/game-master/scene/");
+      await page.getByRole("textbox", { name: "ID (file name)" }).fill(id);
+      await page.getByRole("combobox", { name: "New custom target" }).fill("fog");
+      await page.getByRole("button", { name: "Add custom target" }).click();
+      await page.getByRole("combobox", { name: "Preset target" }).fill("fog");
+      await page.getByRole("button", { name: "Add preset" }).click();
+      await page.getByRole("textbox", { name: "Preset ID" }).fill("burst");
+      await page.getByRole("textbox", { name: "Preset name" }).fill("Burst");
+      await page.getByRole("button", { name: "Save" }).click();
+      await expect(page.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
+    });
+
+    await test.step("by activating the scene", async () => {
+      await callRPC(request, "scenes.v1.SceneService/Activate", { sceneId: id }, token);
+      await page.goto("/views/game-master/");
+      await expect(page.getByRole("button", { name: "Burst" })).toBeVisible();
+    });
+
+    await test.step("by putting the other scene back and removing this one", async () => {
+      await callRPC(request, "scenes.v1.SceneService/Activate", { sceneId: SCENE }, token);
+      await page.goto(`/views/game-master/scene/?id=${id}`);
+      await page.getByRole("button", { name: "Delete scene" }).click();
+      await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
+      await page.waitForURL(/\/views\/game-master\/$/);
+    });
+  });
+});
+
 test.describe("the GM page while others change the scene", { tag: ["@scenes"] }, () => {
   let token = "";
 

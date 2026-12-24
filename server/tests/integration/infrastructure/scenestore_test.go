@@ -43,6 +43,27 @@ var _ = Describe("scenestore StateStore", func() {
 		Expect(err).To(MatchError(scenes.ErrStateNotFound), "another campaign has not played the scene")
 	})
 
+	It("removes what every campaign saved of a deleted scene", func(ctx SpecContext) {
+		store, err := scenestore.NewDBStateStore(util_test.CreateIntegrationDatabase(ctx))
+		Expect(err).ToNot(HaveOccurred())
+		for _, campaign := range []string{"a", "b"} {
+			Expect(store.SaveSceneState(ctx, campaign, &scenes.State{SceneID: "cave"})).To(Succeed())
+		}
+		Expect(store.SaveSceneState(ctx, "a", &scenes.State{SceneID: "pack:cave"})).To(Succeed())
+		Expect(store.SaveSession(ctx, scenes.Session{CampaignID: "a", SceneID: "cave"})).To(Succeed())
+		Expect(store.SaveSession(ctx, scenes.Session{CampaignID: "b", SceneID: "road"})).To(Succeed())
+
+		Expect(store.DeleteScene(ctx, "cave")).To(Succeed())
+
+		for _, campaign := range []string{"a", "b"} {
+			_, err = store.LoadSceneState(ctx, campaign, "cave")
+			Expect(err).To(MatchError(scenes.ErrStateNotFound))
+		}
+		Expect(store.LoadSceneState(ctx, "a", "pack:cave")).ToNot(BeNil())
+		Expect(store.LoadSession(ctx, "a")).To(Equal(scenes.Session{CampaignID: "a"}))
+		Expect(store.LoadSession(ctx, "b")).To(Equal(scenes.Session{CampaignID: "b", SceneID: "road"}))
+	})
+
 	It("stores the current campaign and the session of each campaign", func(ctx SpecContext) {
 		store, err := scenestore.NewDBStateStore(util_test.CreateIntegrationDatabase(ctx))
 		Expect(err).ToNot(HaveOccurred())

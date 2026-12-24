@@ -18,7 +18,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file scenes/v1/authoring.proto.
  */
 export const file_scenes_v1_authoring: GenFile = /*@__PURE__*/
-  fileDesc("ChlzY2VuZXMvdjEvYXV0aG9yaW5nLnByb3RvEglzY2VuZXMudjEiKQoVR2V0U2NlbmVDb25maWdSZXF1ZXN0EhAKCHNjZW5lX2lkGAEgASgJImUKFkdldFNjZW5lQ29uZmlnUmVzcG9uc2USJgoGY29uZmlnGAEgASgLMhYuc2NlbmVzLnYxLlNjZW5lQ29uZmlnEhAKCHJldmlzaW9uGAIgASgJEhEKCXJlYWRfb25seRgDIAEoCCJSChZTYXZlU2NlbmVDb25maWdSZXF1ZXN0EiYKBmNvbmZpZxgBIAEoCzIWLnNjZW5lcy52MS5TY2VuZUNvbmZpZxIQCghyZXZpc2lvbhgCIAEoCSJTChdTYXZlU2NlbmVDb25maWdSZXNwb25zZRImCgZjb25maWcYASABKAsyFi5zY2VuZXMudjEuU2NlbmVDb25maWcSEAoIcmV2aXNpb24YAiABKAkiFgoUR2V0Um9vbUNvbmZpZ1JlcXVlc3QiTgoVR2V0Um9vbUNvbmZpZ1Jlc3BvbnNlEiMKBHJvb20YASABKAsyFS5zY2VuZXMudjEuUm9vbUNvbmZpZxIQCghyZXZpc2lvbhgCIAEoCSJOChVTYXZlUm9vbUNvbmZpZ1JlcXVlc3QSIwoEcm9vbRgBIAEoCzIVLnNjZW5lcy52MS5Sb29tQ29uZmlnEhAKCHJldmlzaW9uGAIgASgJIk8KFlNhdmVSb29tQ29uZmlnUmVzcG9uc2USIwoEcm9vbRgBIAEoCzIVLnNjZW5lcy52MS5Sb29tQ29uZmlnEhAKCHJldmlzaW9uGAIgASgJIlEKE1ByZXZpZXdTY2VuZVJlcXVlc3QSJgoGY29uZmlnGAEgASgLMhYuc2NlbmVzLnYxLlNjZW5lQ29uZmlnEhIKCnZhcmlhbnRfaWQYAiABKAkiigEKFFByZXZpZXdTY2VuZVJlc3BvbnNlEhIKCnZhcmlhbnRfaWQYASABKAkSKQoHc2NyZWVucxgCIAMoCzIYLnNjZW5lcy52MS5TY3JlZW5QcmV2aWV3EjMKDGluc3RydWN0aW9ucxgDIAEoCzIdLnNjZW5lcy52MS5JbnN0cnVjdGlvbnNDb25maWciVgoNU2NyZWVuUHJldmlldxIOCgZ0YXJnZXQYASABKAkSJgoFc3RhdGUYAiABKAsyFy5zY3JlZW5zLnYxLlNjcmVlblN0YXRlEg0KBWVycm9yGAMgASgJIpsDCgtTY2VuZUNvbmZpZxIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEhMKC2NhbXBhaWduX2lkGAQgASgJEikKCGVudGl0aWVzGAUgAygLMhcuc2NlbmVzLnYxLkVudGl0eUNvbmZpZxIzCgxpbnN0cnVjdGlvbnMYBiABKAsyHS5zY2VuZXMudjEuSW5zdHJ1Y3Rpb25zQ29uZmlnEioKCHZhcmlhbnRzGAcgAygLMhguc2NlbmVzLnYxLlZhcmlhbnRDb25maWcSFwoPZGVmYXVsdF92YXJpYW50GAggASgJEjQKB3ByZXNldHMYCSADKAsyIy5zY2VuZXMudjEuU2NlbmVDb25maWcuUHJlc2V0c0VudHJ5EiYKBnRva2VucxgKIAMoCzIWLnNjZW5lcy52MS5Ub2tlbkNvbmZpZxpFCgxQcmVzZXRzRW50cnkSCwoDa2V5GAEgASgJEiQKBXZhbHVlGAIgASgLMhUuc2NlbmVzLnYxLlByZXNldExpc3Q6AjgBIoUBCgxFbnRpdHlDb25maWcSCgoCaWQYASABKAkSIwoEa2luZBgCIAEoDjIVLnNjZW5lcy52MS5FbnRpdHlLaW5kEgwKBG5hbWUYAyABKAkSDgoGaGlkZGVuGAQgASgIEg0KBXRva2VuGAUgASgJEhcKD2NoYXJhY3Rlcl90b2tlbhgGIAEoCSJPCgtUb2tlbkNvbmZpZxIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEiYKBWxvb2tzGAMgAygLMhcuY2FtcGFpZ25zLnYxLlRva2VuTG9vayK9AQoNVmFyaWFudENvbmZpZxIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEjAKBHRhZ3MYAyADKAsyIi5zY2VuZXMudjEuVmFyaWFudENvbmZpZy5UYWdzRW50cnkSMwoMaW5zdHJ1Y3Rpb25zGAQgASgLMh0uc2NlbmVzLnYxLkluc3RydWN0aW9uc0NvbmZpZxorCglUYWdzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKeBAoSSW5zdHJ1Y3Rpb25zQ29uZmlnEjsKB3NjcmVlbnMYASADKAsyKi5zY2VuZXMudjEuSW5zdHJ1Y3Rpb25zQ29uZmlnLlNjcmVlbnNFbnRyeRI5CgZsaWdodHMYAiADKAsyKS5zY2VuZXMudjEuSW5zdHJ1Y3Rpb25zQ29uZmlnLkxpZ2h0c0VudHJ5EjcKBW11c2ljGAMgAygLMiguc2NlbmVzLnYxLkluc3RydWN0aW9uc0NvbmZpZy5NdXNpY0VudHJ5EjkKBmN1c3RvbRgEIAMoCzIpLnNjZW5lcy52MS5JbnN0cnVjdGlvbnNDb25maWcuQ3VzdG9tRW50cnkaRwoMU2NyZWVuc0VudHJ5EgsKA2tleRgBIAEoCRImCgV2YWx1ZRgCIAEoCzIXLnNjZW5lcy52MS5TY3JlZW5Db25maWc6AjgBGkUKC0xpZ2h0c0VudHJ5EgsKA2tleRgBIAEoCRIlCgV2YWx1ZRgCIAEoCzIWLnNjZW5lcy52MS5MaWdodENvbmZpZzoCOAEaRAoKTXVzaWNFbnRyeRILCgNrZXkYASABKAkSJQoFdmFsdWUYAiABKAsyFi5zY2VuZXMudjEuTXVzaWNDb25maWc6AjgBGkYKC0N1c3RvbUVudHJ5EgsKA2tleRgBIAEoCRImCgV2YWx1ZRgCIAEoCzIXLnNjZW5lcy52MS5DdXN0b21Db25maWc6AjgBIt8BCgxTY3JlZW5Db25maWcSDAoEdmlldxgBIAEoCRINCgVhc3NldBgCIAEoCRIRCgljb21wb25lbnQYAyABKAkSMwoGcGFyYW1zGAQgAygLMiMuc2NlbmVzLnYxLlNjcmVlbkNvbmZpZy5QYXJhbXNFbnRyeRIqCghvdmVybGF5cxgFIAMoCzIYLnNjZW5lcy52MS5PdmVybGF5Q29uZmlnEg8KB2hhbmRvdXQYBiABKAkaLQoLUGFyYW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKVAQoNT3ZlcmxheUNvbmZpZxIMCgRraW5kGAEgASgJEhEKCWNvbXBvbmVudBgCIAEoCRI0CgZwYXJhbXMYAyADKAsyJC5zY2VuZXMudjEuT3ZlcmxheUNvbmZpZy5QYXJhbXNFbnRyeRotCgtQYXJhbXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBInUKC0xpZ2h0Q29uZmlnEgoKAm9uGAEgASgIEg0KBWNvbG9yGAIgASgJEhIKCmJyaWdodG5lc3MYAyABKAESDgoGZWZmZWN0GAQgASgJEicKBGZhZGUYBSABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24iiwEKC011c2ljQ29uZmlnEg4KBmFjdGlvbhgBIAEoCRIOCgZzb3VyY2UYAiABKAkSDgoGdm9sdW1lGAMgASgBEg8KB3NodWZmbGUYBCABKAgSDAoEbG9vcBgFIAEoCBItCgpjcm9zc19mYWRlGAYgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uIiQKDEN1c3RvbUNvbmZpZxIUCgxwYXlsb2FkX2pzb24YASABKAkiNgoKUHJlc2V0TGlzdBIoCgdwcmVzZXRzGAEgAygLMhcuc2NlbmVzLnYxLlByZXNldENvbmZpZyI+CgxQcmVzZXRDb25maWcSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIUCgxwYXlsb2FkX2pzb24YAyABKAkiowIKClJvb21Db25maWcSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIzCgdkZXZpY2VzGAMgAygLMiIuc2NlbmVzLnYxLlJvb21Db25maWcuRGV2aWNlc0VudHJ5EjUKCGJpbmRpbmdzGAQgAygLMiMuc2NlbmVzLnYxLlJvb21Db25maWcuQmluZGluZ3NFbnRyeRpHCgxEZXZpY2VzRW50cnkSCwoDa2V5GAEgASgJEiYKBXZhbHVlGAIgASgLMhcuc2NlbmVzLnYxLkRldmljZUNvbmZpZzoCOAEaRgoNQmluZGluZ3NFbnRyeRILCgNrZXkYASABKAkSJAoFdmFsdWUYAiABKAsyFS5zY2VuZXMudjEuRGV2aWNlTGlzdDoCOAEi/QEKDERldmljZUNvbmZpZxIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEgwKBGtpbmQYAyABKAkSEwoLaW50ZWdyYXRpb24YBCABKAkSMwoGY29uZmlnGAUgAygLMiMuc2NlbmVzLnYxLkRldmljZUNvbmZpZy5Db25maWdFbnRyeRIVCg1wbGF5ZXJfYWNjZXNzGAYgASgIEg0KBXRvdWNoGAcgASgJEhIKCnRvdWNoX3VzZXIYCCABKAkSEgoKdG91Y2hfcm9sZRgJIAEoCRotCgtDb25maWdFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIiAKCkRldmljZUxpc3QSEgoKZGV2aWNlX2lkcxgBIAMoCTLJAwoQQXV0aG9yaW5nU2VydmljZRJXCg5HZXRTY2VuZUNvbmZpZxIgLnNjZW5lcy52MS5HZXRTY2VuZUNvbmZpZ1JlcXVlc3QaIS5zY2VuZXMudjEuR2V0U2NlbmVDb25maWdSZXNwb25zZSIAEloKD1NhdmVTY2VuZUNvbmZpZxIhLnNjZW5lcy52MS5TYXZlU2NlbmVDb25maWdSZXF1ZXN0GiIuc2NlbmVzLnYxLlNhdmVTY2VuZUNvbmZpZ1Jlc3BvbnNlIgASVAoNR2V0Um9vbUNvbmZpZxIfLnNjZW5lcy52MS5HZXRSb29tQ29uZmlnUmVxdWVzdBogLnNjZW5lcy52MS5HZXRSb29tQ29uZmlnUmVzcG9uc2UiABJXCg5TYXZlUm9vbUNvbmZpZxIgLnNjZW5lcy52MS5TYXZlUm9vbUNvbmZpZ1JlcXVlc3QaIS5zY2VuZXMudjEuU2F2ZVJvb21Db25maWdSZXNwb25zZSIAElEKDFByZXZpZXdTY2VuZRIeLnNjZW5lcy52MS5QcmV2aWV3U2NlbmVSZXF1ZXN0Gh8uc2NlbmVzLnYxLlByZXZpZXdTY2VuZVJlc3BvbnNlIgBCPFo6Z2l0aHViLmNvbS9EYWFuVjIvbWVjaGFudXMvc2VydmVyL3Byb3RvL3NjZW5lcy92MTtzY2VuZXN2MWIGcHJvdG8z", [file_campaigns_v1_character, file_google_protobuf_duration, file_scenes_v1_scenes, file_screens_v1_state]);
+  fileDesc("ChlzY2VuZXMvdjEvYXV0aG9yaW5nLnByb3RvEglzY2VuZXMudjEiKQoVR2V0U2NlbmVDb25maWdSZXF1ZXN0EhAKCHNjZW5lX2lkGAEgASgJImUKFkdldFNjZW5lQ29uZmlnUmVzcG9uc2USJgoGY29uZmlnGAEgASgLMhYuc2NlbmVzLnYxLlNjZW5lQ29uZmlnEhAKCHJldmlzaW9uGAIgASgJEhEKCXJlYWRfb25seRgDIAEoCCJSChZTYXZlU2NlbmVDb25maWdSZXF1ZXN0EiYKBmNvbmZpZxgBIAEoCzIWLnNjZW5lcy52MS5TY2VuZUNvbmZpZxIQCghyZXZpc2lvbhgCIAEoCSJTChdTYXZlU2NlbmVDb25maWdSZXNwb25zZRImCgZjb25maWcYASABKAsyFi5zY2VuZXMudjEuU2NlbmVDb25maWcSEAoIcmV2aXNpb24YAiABKAkiPgoYRGVsZXRlU2NlbmVDb25maWdSZXF1ZXN0EhAKCHNjZW5lX2lkGAEgASgJEhAKCHJldmlzaW9uGAIgASgJIhsKGURlbGV0ZVNjZW5lQ29uZmlnUmVzcG9uc2UiFgoUR2V0Um9vbUNvbmZpZ1JlcXVlc3QiTgoVR2V0Um9vbUNvbmZpZ1Jlc3BvbnNlEiMKBHJvb20YASABKAsyFS5zY2VuZXMudjEuUm9vbUNvbmZpZxIQCghyZXZpc2lvbhgCIAEoCSJOChVTYXZlUm9vbUNvbmZpZ1JlcXVlc3QSIwoEcm9vbRgBIAEoCzIVLnNjZW5lcy52MS5Sb29tQ29uZmlnEhAKCHJldmlzaW9uGAIgASgJIk8KFlNhdmVSb29tQ29uZmlnUmVzcG9uc2USIwoEcm9vbRgBIAEoCzIVLnNjZW5lcy52MS5Sb29tQ29uZmlnEhAKCHJldmlzaW9uGAIgASgJIlEKE1ByZXZpZXdTY2VuZVJlcXVlc3QSJgoGY29uZmlnGAEgASgLMhYuc2NlbmVzLnYxLlNjZW5lQ29uZmlnEhIKCnZhcmlhbnRfaWQYAiABKAkiigEKFFByZXZpZXdTY2VuZVJlc3BvbnNlEhIKCnZhcmlhbnRfaWQYASABKAkSKQoHc2NyZWVucxgCIAMoCzIYLnNjZW5lcy52MS5TY3JlZW5QcmV2aWV3EjMKDGluc3RydWN0aW9ucxgDIAEoCzIdLnNjZW5lcy52MS5JbnN0cnVjdGlvbnNDb25maWciVgoNU2NyZWVuUHJldmlldxIOCgZ0YXJnZXQYASABKAkSJgoFc3RhdGUYAiABKAsyFy5zY3JlZW5zLnYxLlNjcmVlblN0YXRlEg0KBWVycm9yGAMgASgJIpkDCgtTY2VuZUNvbmZpZxIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEikKCGVudGl0aWVzGAUgAygLMhcuc2NlbmVzLnYxLkVudGl0eUNvbmZpZxIzCgxpbnN0cnVjdGlvbnMYBiABKAsyHS5zY2VuZXMudjEuSW5zdHJ1Y3Rpb25zQ29uZmlnEioKCHZhcmlhbnRzGAcgAygLMhguc2NlbmVzLnYxLlZhcmlhbnRDb25maWcSFwoPZGVmYXVsdF92YXJpYW50GAggASgJEjQKB3ByZXNldHMYCSADKAsyIy5zY2VuZXMudjEuU2NlbmVDb25maWcuUHJlc2V0c0VudHJ5EiYKBnRva2VucxgKIAMoCzIWLnNjZW5lcy52MS5Ub2tlbkNvbmZpZxpFCgxQcmVzZXRzRW50cnkSCwoDa2V5GAEgASgJEiQKBXZhbHVlGAIgASgLMhUuc2NlbmVzLnYxLlByZXNldExpc3Q6AjgBSgQIBBAFUgtjYW1wYWlnbl9pZCKFAQoMRW50aXR5Q29uZmlnEgoKAmlkGAEgASgJEiMKBGtpbmQYAiABKA4yFS5zY2VuZXMudjEuRW50aXR5S2luZBIMCgRuYW1lGAMgASgJEg4KBmhpZGRlbhgEIAEoCBINCgV0b2tlbhgFIAEoCRIXCg9jaGFyYWN0ZXJfdG9rZW4YBiABKAkiTwoLVG9rZW5Db25maWcSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRImCgVsb29rcxgDIAMoCzIXLmNhbXBhaWducy52MS5Ub2tlbkxvb2sivQEKDVZhcmlhbnRDb25maWcSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIwCgR0YWdzGAMgAygLMiIuc2NlbmVzLnYxLlZhcmlhbnRDb25maWcuVGFnc0VudHJ5EjMKDGluc3RydWN0aW9ucxgEIAEoCzIdLnNjZW5lcy52MS5JbnN0cnVjdGlvbnNDb25maWcaKwoJVGFnc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEingQKEkluc3RydWN0aW9uc0NvbmZpZxI7CgdzY3JlZW5zGAEgAygLMiouc2NlbmVzLnYxLkluc3RydWN0aW9uc0NvbmZpZy5TY3JlZW5zRW50cnkSOQoGbGlnaHRzGAIgAygLMikuc2NlbmVzLnYxLkluc3RydWN0aW9uc0NvbmZpZy5MaWdodHNFbnRyeRI3CgVtdXNpYxgDIAMoCzIoLnNjZW5lcy52MS5JbnN0cnVjdGlvbnNDb25maWcuTXVzaWNFbnRyeRI5CgZjdXN0b20YBCADKAsyKS5zY2VuZXMudjEuSW5zdHJ1Y3Rpb25zQ29uZmlnLkN1c3RvbUVudHJ5GkcKDFNjcmVlbnNFbnRyeRILCgNrZXkYASABKAkSJgoFdmFsdWUYAiABKAsyFy5zY2VuZXMudjEuU2NyZWVuQ29uZmlnOgI4ARpFCgtMaWdodHNFbnRyeRILCgNrZXkYASABKAkSJQoFdmFsdWUYAiABKAsyFi5zY2VuZXMudjEuTGlnaHRDb25maWc6AjgBGkQKCk11c2ljRW50cnkSCwoDa2V5GAEgASgJEiUKBXZhbHVlGAIgASgLMhYuc2NlbmVzLnYxLk11c2ljQ29uZmlnOgI4ARpGCgtDdXN0b21FbnRyeRILCgNrZXkYASABKAkSJgoFdmFsdWUYAiABKAsyFy5zY2VuZXMudjEuQ3VzdG9tQ29uZmlnOgI4ASLfAQoMU2NyZWVuQ29uZmlnEgwKBHZpZXcYASABKAkSDQoFYXNzZXQYAiABKAkSEQoJY29tcG9uZW50GAMgASgJEjMKBnBhcmFtcxgEIAMoCzIjLnNjZW5lcy52MS5TY3JlZW5Db25maWcuUGFyYW1zRW50cnkSKgoIb3ZlcmxheXMYBSADKAsyGC5zY2VuZXMudjEuT3ZlcmxheUNvbmZpZxIPCgdoYW5kb3V0GAYgASgJGi0KC1BhcmFtc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEilQEKDU92ZXJsYXlDb25maWcSDAoEa2luZBgBIAEoCRIRCgljb21wb25lbnQYAiABKAkSNAoGcGFyYW1zGAMgAygLMiQuc2NlbmVzLnYxLk92ZXJsYXlDb25maWcuUGFyYW1zRW50cnkaLQoLUGFyYW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJ1CgtMaWdodENvbmZpZxIKCgJvbhgBIAEoCBINCgVjb2xvchgCIAEoCRISCgpicmlnaHRuZXNzGAMgASgBEg4KBmVmZmVjdBgEIAEoCRInCgRmYWRlGAUgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uIosBCgtNdXNpY0NvbmZpZxIOCgZhY3Rpb24YASABKAkSDgoGc291cmNlGAIgASgJEg4KBnZvbHVtZRgDIAEoARIPCgdzaHVmZmxlGAQgASgIEgwKBGxvb3AYBSABKAgSLQoKY3Jvc3NfZmFkZRgGIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbiIkCgxDdXN0b21Db25maWcSFAoMcGF5bG9hZF9qc29uGAEgASgJIjYKClByZXNldExpc3QSKAoHcHJlc2V0cxgBIAMoCzIXLnNjZW5lcy52MS5QcmVzZXRDb25maWciPgoMUHJlc2V0Q29uZmlnEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSFAoMcGF5bG9hZF9qc29uGAMgASgJIqMCCgpSb29tQ29uZmlnEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSMwoHZGV2aWNlcxgDIAMoCzIiLnNjZW5lcy52MS5Sb29tQ29uZmlnLkRldmljZXNFbnRyeRI1CghiaW5kaW5ncxgEIAMoCzIjLnNjZW5lcy52MS5Sb29tQ29uZmlnLkJpbmRpbmdzRW50cnkaRwoMRGV2aWNlc0VudHJ5EgsKA2tleRgBIAEoCRImCgV2YWx1ZRgCIAEoCzIXLnNjZW5lcy52MS5EZXZpY2VDb25maWc6AjgBGkYKDUJpbmRpbmdzRW50cnkSCwoDa2V5GAEgASgJEiQKBXZhbHVlGAIgASgLMhUuc2NlbmVzLnYxLkRldmljZUxpc3Q6AjgBIv0BCgxEZXZpY2VDb25maWcSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIMCgRraW5kGAMgASgJEhMKC2ludGVncmF0aW9uGAQgASgJEjMKBmNvbmZpZxgFIAMoCzIjLnNjZW5lcy52MS5EZXZpY2VDb25maWcuQ29uZmlnRW50cnkSFQoNcGxheWVyX2FjY2VzcxgGIAEoCBINCgV0b3VjaBgHIAEoCRISCgp0b3VjaF91c2VyGAggASgJEhIKCnRvdWNoX3JvbGUYCSABKAkaLQoLQ29uZmlnRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASIgCgpEZXZpY2VMaXN0EhIKCmRldmljZV9pZHMYASADKAkyqwQKEEF1dGhvcmluZ1NlcnZpY2USVwoOR2V0U2NlbmVDb25maWcSIC5zY2VuZXMudjEuR2V0U2NlbmVDb25maWdSZXF1ZXN0GiEuc2NlbmVzLnYxLkdldFNjZW5lQ29uZmlnUmVzcG9uc2UiABJaCg9TYXZlU2NlbmVDb25maWcSIS5zY2VuZXMudjEuU2F2ZVNjZW5lQ29uZmlnUmVxdWVzdBoiLnNjZW5lcy52MS5TYXZlU2NlbmVDb25maWdSZXNwb25zZSIAEmAKEURlbGV0ZVNjZW5lQ29uZmlnEiMuc2NlbmVzLnYxLkRlbGV0ZVNjZW5lQ29uZmlnUmVxdWVzdBokLnNjZW5lcy52MS5EZWxldGVTY2VuZUNvbmZpZ1Jlc3BvbnNlIgASVAoNR2V0Um9vbUNvbmZpZxIfLnNjZW5lcy52MS5HZXRSb29tQ29uZmlnUmVxdWVzdBogLnNjZW5lcy52MS5HZXRSb29tQ29uZmlnUmVzcG9uc2UiABJXCg5TYXZlUm9vbUNvbmZpZxIgLnNjZW5lcy52MS5TYXZlUm9vbUNvbmZpZ1JlcXVlc3QaIS5zY2VuZXMudjEuU2F2ZVJvb21Db25maWdSZXNwb25zZSIAElEKDFByZXZpZXdTY2VuZRIeLnNjZW5lcy52MS5QcmV2aWV3U2NlbmVSZXF1ZXN0Gh8uc2NlbmVzLnYxLlByZXZpZXdTY2VuZVJlc3BvbnNlIgBCPFo6Z2l0aHViLmNvbS9EYWFuVjIvbWVjaGFudXMvc2VydmVyL3Byb3RvL3NjZW5lcy92MTtzY2VuZXN2MWIGcHJvdG8z", [file_campaigns_v1_character, file_google_protobuf_duration, file_scenes_v1_scenes, file_screens_v1_state]);
 
 /**
  * @generated from message scenes.v1.GetSceneConfigRequest
@@ -117,6 +117,43 @@ export const SaveSceneConfigResponseSchema: GenMessage<SaveSceneConfigResponse> 
   messageDesc(file_scenes_v1_authoring, 3);
 
 /**
+ * @generated from message scenes.v1.DeleteSceneConfigRequest
+ */
+export type DeleteSceneConfigRequest = Message<"scenes.v1.DeleteSceneConfigRequest"> & {
+  /**
+   * @generated from field: string scene_id = 1;
+   */
+  sceneId: string;
+
+  /**
+   * The revision that was read, so a file changed in the meantime isn't deleted
+   *
+   * @generated from field: string revision = 2;
+   */
+  revision: string;
+};
+
+/**
+ * Describes the message scenes.v1.DeleteSceneConfigRequest.
+ * Use `create(DeleteSceneConfigRequestSchema)` to create a new message.
+ */
+export const DeleteSceneConfigRequestSchema: GenMessage<DeleteSceneConfigRequest> = /*@__PURE__*/
+  messageDesc(file_scenes_v1_authoring, 4);
+
+/**
+ * @generated from message scenes.v1.DeleteSceneConfigResponse
+ */
+export type DeleteSceneConfigResponse = Message<"scenes.v1.DeleteSceneConfigResponse"> & {
+};
+
+/**
+ * Describes the message scenes.v1.DeleteSceneConfigResponse.
+ * Use `create(DeleteSceneConfigResponseSchema)` to create a new message.
+ */
+export const DeleteSceneConfigResponseSchema: GenMessage<DeleteSceneConfigResponse> = /*@__PURE__*/
+  messageDesc(file_scenes_v1_authoring, 5);
+
+/**
  * @generated from message scenes.v1.GetRoomConfigRequest
  */
 export type GetRoomConfigRequest = Message<"scenes.v1.GetRoomConfigRequest"> & {
@@ -127,7 +164,7 @@ export type GetRoomConfigRequest = Message<"scenes.v1.GetRoomConfigRequest"> & {
  * Use `create(GetRoomConfigRequestSchema)` to create a new message.
  */
 export const GetRoomConfigRequestSchema: GenMessage<GetRoomConfigRequest> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 4);
+  messageDesc(file_scenes_v1_authoring, 6);
 
 /**
  * @generated from message scenes.v1.GetRoomConfigResponse
@@ -151,7 +188,7 @@ export type GetRoomConfigResponse = Message<"scenes.v1.GetRoomConfigResponse"> &
  * Use `create(GetRoomConfigResponseSchema)` to create a new message.
  */
 export const GetRoomConfigResponseSchema: GenMessage<GetRoomConfigResponse> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 5);
+  messageDesc(file_scenes_v1_authoring, 7);
 
 /**
  * @generated from message scenes.v1.SaveRoomConfigRequest
@@ -177,7 +214,7 @@ export type SaveRoomConfigRequest = Message<"scenes.v1.SaveRoomConfigRequest"> &
  * Use `create(SaveRoomConfigRequestSchema)` to create a new message.
  */
 export const SaveRoomConfigRequestSchema: GenMessage<SaveRoomConfigRequest> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 6);
+  messageDesc(file_scenes_v1_authoring, 8);
 
 /**
  * @generated from message scenes.v1.SaveRoomConfigResponse
@@ -199,7 +236,7 @@ export type SaveRoomConfigResponse = Message<"scenes.v1.SaveRoomConfigResponse">
  * Use `create(SaveRoomConfigResponseSchema)` to create a new message.
  */
 export const SaveRoomConfigResponseSchema: GenMessage<SaveRoomConfigResponse> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 7);
+  messageDesc(file_scenes_v1_authoring, 9);
 
 /**
  * @generated from message scenes.v1.PreviewSceneRequest
@@ -225,7 +262,7 @@ export type PreviewSceneRequest = Message<"scenes.v1.PreviewSceneRequest"> & {
  * Use `create(PreviewSceneRequestSchema)` to create a new message.
  */
 export const PreviewSceneRequestSchema: GenMessage<PreviewSceneRequest> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 8);
+  messageDesc(file_scenes_v1_authoring, 10);
 
 /**
  * @generated from message scenes.v1.PreviewSceneResponse
@@ -258,7 +295,7 @@ export type PreviewSceneResponse = Message<"scenes.v1.PreviewSceneResponse"> & {
  * Use `create(PreviewSceneResponseSchema)` to create a new message.
  */
 export const PreviewSceneResponseSchema: GenMessage<PreviewSceneResponse> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 9);
+  messageDesc(file_scenes_v1_authoring, 11);
 
 /**
  * What the screens of one target would show
@@ -291,7 +328,7 @@ export type ScreenPreview = Message<"scenes.v1.ScreenPreview"> & {
  * Use `create(ScreenPreviewSchema)` to create a new message.
  */
 export const ScreenPreviewSchema: GenMessage<ScreenPreview> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 10);
+  messageDesc(file_scenes_v1_authoring, 12);
 
 /**
  * SceneConfig is the content of a scene file
@@ -315,11 +352,6 @@ export type SceneConfig = Message<"scenes.v1.SceneConfig"> & {
    * @generated from field: string description = 3;
    */
   description: string;
-
-  /**
-   * @generated from field: string campaign_id = 4;
-   */
-  campaignId: string;
 
   /**
    * Present when the scene starts
@@ -367,7 +399,7 @@ export type SceneConfig = Message<"scenes.v1.SceneConfig"> & {
  * Use `create(SceneConfigSchema)` to create a new message.
  */
 export const SceneConfigSchema: GenMessage<SceneConfig> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 11);
+  messageDesc(file_scenes_v1_authoring, 13);
 
 /**
  * @generated from message scenes.v1.EntityConfig
@@ -415,7 +447,7 @@ export type EntityConfig = Message<"scenes.v1.EntityConfig"> & {
  * Use `create(EntityConfigSchema)` to create a new message.
  */
 export const EntityConfigSchema: GenMessage<EntityConfig> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 12);
+  messageDesc(file_scenes_v1_authoring, 14);
 
 /**
  * @generated from message scenes.v1.TokenConfig
@@ -442,7 +474,7 @@ export type TokenConfig = Message<"scenes.v1.TokenConfig"> & {
  * Use `create(TokenConfigSchema)` to create a new message.
  */
 export const TokenConfigSchema: GenMessage<TokenConfig> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 13);
+  messageDesc(file_scenes_v1_authoring, 15);
 
 /**
  * @generated from message scenes.v1.VariantConfig
@@ -476,7 +508,7 @@ export type VariantConfig = Message<"scenes.v1.VariantConfig"> & {
  * Use `create(VariantConfigSchema)` to create a new message.
  */
 export const VariantConfigSchema: GenMessage<VariantConfig> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 14);
+  messageDesc(file_scenes_v1_authoring, 16);
 
 /**
  * What every target should do, keyed by target name per device kind
@@ -510,7 +542,7 @@ export type InstructionsConfig = Message<"scenes.v1.InstructionsConfig"> & {
  * Use `create(InstructionsConfigSchema)` to create a new message.
  */
 export const InstructionsConfigSchema: GenMessage<InstructionsConfig> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 15);
+  messageDesc(file_scenes_v1_authoring, 17);
 
 /**
  * @generated from message scenes.v1.ScreenConfig
@@ -554,7 +586,7 @@ export type ScreenConfig = Message<"scenes.v1.ScreenConfig"> & {
  * Use `create(ScreenConfigSchema)` to create a new message.
  */
 export const ScreenConfigSchema: GenMessage<ScreenConfig> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 16);
+  messageDesc(file_scenes_v1_authoring, 18);
 
 /**
  * @generated from message scenes.v1.OverlayConfig
@@ -583,7 +615,7 @@ export type OverlayConfig = Message<"scenes.v1.OverlayConfig"> & {
  * Use `create(OverlayConfigSchema)` to create a new message.
  */
 export const OverlayConfigSchema: GenMessage<OverlayConfig> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 17);
+  messageDesc(file_scenes_v1_authoring, 19);
 
 /**
  * @generated from message scenes.v1.LightConfig
@@ -624,7 +656,7 @@ export type LightConfig = Message<"scenes.v1.LightConfig"> & {
  * Use `create(LightConfigSchema)` to create a new message.
  */
 export const LightConfigSchema: GenMessage<LightConfig> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 18);
+  messageDesc(file_scenes_v1_authoring, 20);
 
 /**
  * @generated from message scenes.v1.MusicConfig
@@ -670,7 +702,7 @@ export type MusicConfig = Message<"scenes.v1.MusicConfig"> & {
  * Use `create(MusicConfigSchema)` to create a new message.
  */
 export const MusicConfigSchema: GenMessage<MusicConfig> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 19);
+  messageDesc(file_scenes_v1_authoring, 21);
 
 /**
  * @generated from message scenes.v1.CustomConfig
@@ -687,7 +719,7 @@ export type CustomConfig = Message<"scenes.v1.CustomConfig"> & {
  * Use `create(CustomConfigSchema)` to create a new message.
  */
 export const CustomConfigSchema: GenMessage<CustomConfig> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 20);
+  messageDesc(file_scenes_v1_authoring, 22);
 
 /**
  * @generated from message scenes.v1.PresetList
@@ -704,7 +736,7 @@ export type PresetList = Message<"scenes.v1.PresetList"> & {
  * Use `create(PresetListSchema)` to create a new message.
  */
 export const PresetListSchema: GenMessage<PresetList> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 21);
+  messageDesc(file_scenes_v1_authoring, 23);
 
 /**
  * @generated from message scenes.v1.PresetConfig
@@ -731,7 +763,7 @@ export type PresetConfig = Message<"scenes.v1.PresetConfig"> & {
  * Use `create(PresetConfigSchema)` to create a new message.
  */
 export const PresetConfigSchema: GenMessage<PresetConfig> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 22);
+  messageDesc(file_scenes_v1_authoring, 24);
 
 /**
  * RoomConfig is the content of the room file
@@ -769,7 +801,7 @@ export type RoomConfig = Message<"scenes.v1.RoomConfig"> & {
  * Use `create(RoomConfigSchema)` to create a new message.
  */
 export const RoomConfigSchema: GenMessage<RoomConfig> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 23);
+  messageDesc(file_scenes_v1_authoring, 25);
 
 /**
  * @generated from message scenes.v1.DeviceConfig
@@ -836,7 +868,7 @@ export type DeviceConfig = Message<"scenes.v1.DeviceConfig"> & {
  * Use `create(DeviceConfigSchema)` to create a new message.
  */
 export const DeviceConfigSchema: GenMessage<DeviceConfig> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 24);
+  messageDesc(file_scenes_v1_authoring, 26);
 
 /**
  * @generated from message scenes.v1.DeviceList
@@ -853,7 +885,7 @@ export type DeviceList = Message<"scenes.v1.DeviceList"> & {
  * Use `create(DeviceListSchema)` to create a new message.
  */
 export const DeviceListSchema: GenMessage<DeviceList> = /*@__PURE__*/
-  messageDesc(file_scenes_v1_authoring, 25);
+  messageDesc(file_scenes_v1_authoring, 27);
 
 /**
  * A service for the GM to write the authored scene and room files, and to preview a scene. Every call requires the gm role
@@ -881,6 +913,17 @@ export const AuthoringService: GenService<{
     methodKind: "unary";
     input: typeof SaveSceneConfigRequestSchema;
     output: typeof SaveSceneConfigResponseSchema;
+  },
+  /**
+   * Delete the config file of a scene, and what was saved of it during play. Its assets stay. Refused for the scene
+   * being played and for scenes of content packs
+   *
+   * @generated from rpc scenes.v1.AuthoringService.DeleteSceneConfig
+   */
+  deleteSceneConfig: {
+    methodKind: "unary";
+    input: typeof DeleteSceneConfigRequestSchema;
+    output: typeof DeleteSceneConfigResponseSchema;
   },
   /**
    * Read the room file. Paired devices are not part of it

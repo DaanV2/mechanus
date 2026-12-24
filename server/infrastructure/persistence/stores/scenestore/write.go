@@ -70,6 +70,41 @@ func (c *ConfigStore) WriteSceneConfig(ctx context.Context, cfg *scenes.Config, 
 	return c.write(ctx, scenesFolder, cfg.ID, SceneMigrations, cfg, revision)
 }
 
+// DeleteSceneConfig implements authoring.ConfigAuthor: it removes the file of a scene that still has the given
+// revision. The folder with the scene's assets stays.
+func (c *ConfigStore) DeleteSceneConfig(ctx context.Context, sceneID, revision string) error {
+	if strings.Contains(sceneID, resources.PackSeparator) {
+		return fmt.Errorf("scene %q of a content pack: %w", sceneID, scenes.ErrConfigReadOnly)
+	}
+	if err := validateID(sceneID); err != nil {
+		return err
+	}
+
+	c.writeLock.Lock()
+	defer c.writeLock.Unlock()
+
+	files := c.filesFor(ctx, scenesFolder, sceneID)
+	switch {
+	case len(files) == 0:
+		return fmt.Errorf("%q: %w", sceneID, scenes.ErrSceneNotFound)
+	case len(files) > 1:
+		return fmt.Errorf("%w: %w: %q", scenes.ErrConfigUnreadable, ErrDuplicateID, sceneID)
+	}
+	current, err := revisionOf(files)
+	if err != nil {
+		return err
+	}
+	if current != revision {
+		return fmt.Errorf("%q: %w", sceneID, scenes.ErrConfigChanged)
+	}
+	// Of a linked file only the link is removed
+	if err := os.Remove(files[0].abs); err != nil {
+		return fmt.Errorf("deleting %q: %w", sceneID, err)
+	}
+
+	return nil
+}
+
 // ReadRoomConfig implements authoring.ConfigAuthor: it reads the room file for editing, together with its
 // revision. Without a file it returns an empty room and no revision.
 func (c *ConfigStore) ReadRoomConfig(ctx context.Context) (*devices.Room, string, error) {

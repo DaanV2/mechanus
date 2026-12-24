@@ -9,6 +9,8 @@ var (
 	ErrConfigExists = errors.New("already exists")
 	// ErrConfigReadOnly is returned when saving a scene that can't be written, such as one of a content pack.
 	ErrConfigReadOnly = errors.New("read only")
+	// ErrSceneActive is returned when deleting the scene that is being played.
+	ErrSceneActive = errors.New("the scene is being played")
 	// ErrConfigUnreadable is returned when the file to edit exists but can't be loaded.
 	ErrConfigUnreadable = errors.New("the file can't be loaded, fix it by hand")
 )
