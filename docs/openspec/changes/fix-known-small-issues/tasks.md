@@ -60,6 +60,7 @@
 - [x] 11.4 Let `follows nothing while its tab is hidden` wait for the read after the new entry before it hides the tab, as a read still going on showed the entry revealed next; verified with 20 repeats per browser
 - [ ] 11.5 `lists the character journals of a campaign` (tests/browser/general/campaigns/journals.spec.ts) fails about 1 in 7 repeats, mostly on Desktop WebKit, also before the shared helpers: the browser logs an error when the journals page closes its updates WebSocket before it is connected. Let `follow` not do that, or allow the error in the test; verify by repeating it 10 times per browser
 - [ ] 11.6 Find why `a revoked session is logged out` (tests/browser/general/user/session.spec.ts) failed on Desktop Firefox with an error logged on the profile page; verify with repeated runs
+- [ ] 11.7 The battle map screenshot tests are close to the 30 second limit on CI, which renders in software about 4 times slower than a local machine. Find a cheaper way to read their colours (e.g. a smaller canvas or rendering only on change); verify by comparing the test times of CI runs
 
 ## Workflow follow-up
 

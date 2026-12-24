@@ -214,12 +214,13 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
     await test.step("the position is kept in the scene state", async () => {
       expect(await Scene.position(admin, "hero")).toEqual({ x: 6, y: 6 });
     });
+  });
 
-    await test.step("a screen opened later draws it at its new position", async () => {
-      const later = await page.context().newPage();
-      await later.goto(`/views/devices/?device=${DEVICE}`);
-      await expectColors(later, { "the hero at its new cell": [heroPoint(6, 6), HERO] });
-    });
+  test("a screen opened later draws a moved token at its new position", async ({ page, admin }) => {
+    await admin.call("scenes.v1.SceneService/MoveEntity", { entityId: "hero", position: { x: 6, y: 6 } });
+    await login(page, User.createAdmin());
+    await page.goto(`/views/devices/?device=${DEVICE}`);
+    await expectColors(page, { "the hero at its new cell": [heroPoint(6, 6), HERO] });
   });
 
   test("the GM reveals and hides an entity from the GM view", async ({ page }) => {
@@ -422,7 +423,7 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
 
   const BLACK = "#000000";
 
-  test("the GM covers the map in fog and reveals it from the screen", async ({ openPage, page, newActor }) => {
+  test("the GM covers the map in fog from the screen", async ({ openPage, page, newActor }) => {
     const player = await newActor();
     const playerPage = await openPage();
     const fog = page.getByRole("toolbar", { name: "Fog of war" });
@@ -446,6 +447,23 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
       });
       const [gm] = await colorsAt(page, [cell(11, 2)]);
       expect(isColor(gm, BLACK), "the GM sees the barkeep through the fog").toBe(false);
+    });
+
+    await playerPage.context().close();
+  });
+
+  test("the GM reveals and hides parts of the fog from the screen", async ({ openPage, page, newActor }) => {
+    const player = await newActor();
+    const playerPage = await openPage();
+    const fog = page.getByRole("toolbar", { name: "Fog of war" });
+
+    await test.step("by switching fog on as the GM, with the player looking on", async () => {
+      await login(page, User.createAdmin());
+      await openTV(page);
+      await fog.getByRole("button", { name: "Fog off" }).click();
+      await expect(fog.getByRole("button", { name: "Fog on" })).toBeVisible();
+      await login(playerPage, player);
+      await playerPage.goto("/views/devices/?device=players");
     });
 
     await test.step("clicking a room reveals it", async () => {
