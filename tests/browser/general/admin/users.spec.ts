@@ -3,14 +3,12 @@ import { User } from "../../../lib/users/create";
 import { login, signup } from "../../../lib/users/login";
 
 test.describe("admin user list", { tag: ["@users", "@admin"] }, () => {
-  test("admin can see an overview of all users", async ({ browser, page }) => {
+  test("admin can see an overview of all users", async ({ openPage, page }) => {
     const admin = User.createAdmin();
     const user = User.createRandom();
 
     await test.step("by signing up a new user in a separate session", async () => {
-      const context = await browser.newContext();
-      await signup(await context.newPage(), user);
-      await context.close();
+      await signup(await openPage(), user);
     });
 
     await test.step("by logging in as the admin", async () => {

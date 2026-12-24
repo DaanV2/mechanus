@@ -1,14 +1,9 @@
-import type { APIRequestContext, APIResponse } from "@playwright/test";
+import type { APIResponse } from "@playwright/test";
 import { createBdd, test as base } from "playwright-bdd";
-import { callRPC, createUserAndLogin, login } from "../../lib/api/client";
-import { User } from "../../lib/users/create";
+import { Actor } from "../../lib/api/actor";
+import { apiFixtures, type ApiFixtures } from "../../lib/api/fixtures";
 
 export type ActorName = "owner" | "member" | "outsider" | "gm" | "admin";
-
-export interface Actor {
-  user: User;
-  token: string;
-}
 
 /** What one scenario knows: who takes part, and what happened so far */
 export interface World {
@@ -21,43 +16,23 @@ export interface World {
   answer?: string;
 }
 
-/** Makes the account of an actor, with the roles the name asks for */
-async function createActor(request: APIRequestContext, name: ActorName): Promise<Actor> {
-  if (name === "admin") {
-    const user = User.createAdmin();
-
-    return { user, token: await login(request, user) };
-  }
-
-  const user = User.createRandom();
-  let token = await createUserAndLogin(request, user);
-  if (name !== "gm") return { user, token };
-
-  const admin = await login(request, User.createAdmin());
-  const { users } = await callRPC<{ users: { id: string; name: string }[] }>(
-    request,
-    "users.v1.UserService/List",
-    {},
-    admin,
-  );
-  const id = users.find((found) => found.name === user.name)?.id;
-  await callRPC(request, "users.v1.UserService/SetRoles", { id, roles: ["gm"] }, admin);
-  // The roles are part of the token, so the GM needs a new one
-  token = await login(request, user);
-
-  return { user, token };
-}
-
 // Not the `test` of lib/fixtures: that one watches the browser for errors, and these scenarios have no browser
-export const test = base.extend<{ world: World }>({
-  world: async ({ request }, use) => {
+export const test = base.extend<ApiFixtures>(apiFixtures).extend<{ world: World }>({
+  world: async ({ admin, newActor }, use) => {
     const actors = new Map<ActorName, Actor>();
+
+    /** The account of an actor, with the roles the name asks for */
+    const create = async (name: ActorName): Promise<Actor> => {
+      if (name === "admin") return admin;
+
+      return newActor(name === "gm" ? { roles: ["gm"] } : {});
+    };
 
     await use({
       campaignId: "",
       characterId: "",
       async actor(name) {
-        const actor = actors.get(name) ?? (await createActor(request, name));
+        const actor = actors.get(name) ?? (await create(name));
         actors.set(name, actor);
 
         return actor;

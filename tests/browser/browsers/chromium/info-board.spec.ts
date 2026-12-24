@@ -1,5 +1,4 @@
 import { type Page, type WebSocketRoute } from "@playwright/test";
-import { login as apiLogin } from "../../../lib/api/client";
 import { pairTouchScreen } from "../../../lib/devices/pair";
 import { fingers } from "../../../lib/devices/touch";
 import { expect, test } from "../../../lib/fixtures";
@@ -52,6 +51,26 @@ function boardState(
   return field(1, field(7, message(...state)));
 }
 
+/** Serves an image of one colour at /assets/test-handout.png, for a handout to show. */
+async function serveHandoutImage(page: Page) {
+  const png = await page.evaluate((color) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 64;
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = `rgb(${color.join(",")})`;
+    context.fillRect(0, 0, 64, 64);
+
+    return canvas.toDataURL().split(",")[1];
+  }, HANDOUT_COLOR);
+  await page.route("**/assets/test-handout.png", (route) =>
+    route.fulfill({
+      body: Buffer.from(png, "base64"),
+      contentType: "image/png",
+      headers: { "Access-Control-Allow-Origin": "*" },
+    }),
+  );
+}
+
 /** How many pixels of the part of the canvas, given in fractions of it, match. */
 async function countPixels(page: Page, from: [number, number], to: [number, number], color: "handout" | "text") {
   const png = await page.locator("canvas").screenshot();
@@ -95,22 +114,7 @@ test.describe("info board", { tag: ["@scenes", "@infoboard"] }, () => {
     test.setTimeout(60000);
     await login(page, User.createAdmin());
 
-    const png = await page.evaluate((color) => {
-      const canvas = document.createElement("canvas");
-      canvas.width = canvas.height = 64;
-      const context = canvas.getContext("2d")!;
-      context.fillStyle = `rgb(${color.join(",")})`;
-      context.fillRect(0, 0, 64, 64);
-
-      return canvas.toDataURL().split(",")[1];
-    }, HANDOUT_COLOR);
-    await page.route("**/assets/test-handout.png", (route) =>
-      route.fulfill({
-        body: Buffer.from(png, "base64"),
-        contentType: "image/png",
-        headers: { "Access-Control-Allow-Origin": "*" },
-      }),
-    );
+    await serveHandoutImage(page);
 
     let screen: WebSocketRoute | undefined;
     await page.routeWebSocket("**/api/v1/screen/**", (socket) => {
@@ -152,22 +156,7 @@ test.describe("info board", { tag: ["@scenes", "@infoboard"] }, () => {
     test.setTimeout(60000);
     await login(page, User.createAdmin());
 
-    const png = await page.evaluate((color) => {
-      const canvas = document.createElement("canvas");
-      canvas.width = canvas.height = 64;
-      const context = canvas.getContext("2d")!;
-      context.fillStyle = `rgb(${color.join(",")})`;
-      context.fillRect(0, 0, 64, 64);
-
-      return canvas.toDataURL().split(",")[1];
-    }, HANDOUT_COLOR);
-    await page.route("**/assets/test-handout.png", (route) =>
-      route.fulfill({
-        body: Buffer.from(png, "base64"),
-        contentType: "image/png",
-        headers: { "Access-Control-Allow-Origin": "*" },
-      }),
-    );
+    await serveHandoutImage(page);
     await page.routeWebSocket("**/api/v1/screen/**", (socket) => {
       const handout = { title: "A map", text: "", image: "/assets/test-handout.png" };
       socket.onMessage(() => socket.send(boardState(["A map"], handout)));
@@ -222,14 +211,13 @@ test.describe("info board", { tag: ["@scenes", "@infoboard"] }, () => {
     });
   });
 
-  test("scrolls a handout by touch, unless the screen's touch is off", async ({ browser, request }) => {
+  test("scrolls a handout by touch, unless the screen's touch is off", async ({ browser, admin }) => {
     test.setTimeout(90000);
-    const token = await apiLogin(request, User.createAdmin());
     const text = Array.from({ length: 300 }, (_, i) => `Line ${i + 1} of the old letter.`).join("\n");
     let touch = TOUCH_VIEW;
     let screen: WebSocketRoute | undefined;
     const state = () => boardState(["A letter"], { title: "A letter", text, image: "" }, touch);
-    const page = await pairTouchScreen(browser, request, token, `info-board-${crypto.randomUUID()}`, {
+    const page = await pairTouchScreen(browser, admin, `info-board-${crypto.randomUUID()}`, {
       beforePairing: (opened) =>
         opened.routeWebSocket("**/api/v1/screen/**", (socket) => {
           screen = socket;

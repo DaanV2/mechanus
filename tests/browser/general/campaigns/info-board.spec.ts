@@ -1,20 +1,13 @@
 import { expect, test } from "../../../lib/fixtures";
 import { Campaign } from "../../../lib/api/campaigns";
-import { callRPC, login as apiLogin } from "../../../lib/api/client";
-import { User } from "../../../lib/users/create";
+import { Journal } from "../../../lib/api/journal";
 import { login } from "../../../lib/users/login";
 
 test.describe("info board controls on the journal", { tag: ["@campaigns", "@infoboard"] }, () => {
-  test("a GM shows an entry on the info board and clears it", async ({ page, request }) => {
-    const gm = User.createAdmin();
-    const token = await apiLogin(request, gm);
-    const campaign = await Campaign.create(request, token);
-    for (const [title, hidden] of [
-      ["The old map", false],
-      ["The traitor", true],
-    ]) {
-      await callRPC(request, "campaigns.v1.JournalService/CreateEntry", { campaignId: campaign.id, title, hidden }, token);
-    }
+  test("a GM shows an entry on the info board and clears it", async ({ page, admin }) => {
+    const campaign = await Campaign.create(admin);
+    await Journal.createEntry(admin, campaign.id, "The old map");
+    await Journal.createEntry(admin, campaign.id, "The traitor", { hidden: true });
 
     // The active scene and campaign are shared between the tests, so the scene service
     // is mocked: what it does with the call is covered by the server's component tests
@@ -30,7 +23,7 @@ test.describe("info board controls on the journal", { tag: ["@campaigns", "@info
       return route.fulfill({ json: { active: active() } });
     });
 
-    await login(page, gm);
+    await login(page, admin);
     await page.goto(`/campaigns/journal/?id=${campaign.id}`);
     const map = page.getByRole("article", { name: "The old map" });
     const traitor = page.getByRole("article", { name: "The traitor" });

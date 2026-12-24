@@ -1,24 +1,6 @@
-import { Page } from "@playwright/test";
 import { expect, test } from "../../../../lib/fixtures";
 import { User } from "../../../../lib/users/create";
-
-async function signup(page: Page, user: User) {
-  await page.goto("/users/signup/");
-  await page.getByRole("textbox", { name: "Your username" }).fill(user.name);
-  await page.getByRole("textbox", { name: "Your password" }).fill(user.password);
-  await page
-    .getByRole("textbox", { name: "Confirm password" })
-    .fill(user.password);
-  await page.getByRole("button", { name: "Signup" }).click();
-  await page.waitForURL(/\/users\/profile\//);
-}
-
-async function login(page: Page, user: User) {
-  await page.goto("/users/login/");
-  await page.getByRole("textbox", { name: "Your username" }).fill(user.name);
-  await page.getByRole("textbox", { name: "Your password" }).fill(user.password);
-  await page.locator("button").filter({ hasText: "Login" }).click();
-}
+import { login, signup, submitLogin } from "../../../../lib/users/login";
 
 test.describe("admin users list", { tag: ["@users", "@admin"] }, () => {
   test("admin can reset the password of a user", async ({ page, context }) => {
@@ -33,7 +15,6 @@ test.describe("admin users list", { tag: ["@users", "@admin"] }, () => {
 
     await test.step("by logging in as the admin", async () => {
       await login(page, admin);
-      await page.waitForURL(/\/users\/profile\//);
     });
 
     await test.step("by resetting the password from the users list", async () => {
@@ -57,13 +38,13 @@ test.describe("admin users list", { tag: ["@users", "@admin"] }, () => {
     });
 
     await test.step("by failing to login with the old password", async () => {
-      await login(page, user);
+      await page.goto("/users/login/");
+      await submitLogin(page, user);
       await expect(page.getByText("wrong password / username")).toBeVisible();
     });
 
     await test.step("by logging in with the new password", async () => {
       await login(page, { name: user.name, password: newPassword });
-      await page.waitForURL(/\/users\/profile\//);
       await expect(page).toHaveTitle("User - " + user.name);
     });
   });

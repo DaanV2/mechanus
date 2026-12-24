@@ -1,13 +1,12 @@
 import { expect, test } from "../../../lib/fixtures";
 import { Campaign } from "../../../lib/api/campaigns";
-import { createUserAndLogin } from "../../../lib/api/client";
 import { User } from "../../../lib/users/create";
 import { login } from "../../../lib/users/login";
 
 test.describe("campaign management", { tag: ["@campaigns"] }, () => {
-  test("the owner can edit the name and description", async ({ page, request }) => {
-    const owner = User.createRandom();
-    const campaign = await Campaign.create(request, await createUserAndLogin(request, owner));
+  test("the owner can edit the name and description", async ({ page, newActor }) => {
+    const owner = await newActor();
+    const campaign = await Campaign.create(owner);
     const newName = Campaign.randomName();
 
     await login(page, owner);
@@ -31,9 +30,9 @@ test.describe("campaign management", { tag: ["@campaigns"] }, () => {
     });
   });
 
-  test("the owner can delete the campaign after confirming", async ({ page, request }) => {
-    const owner = User.createRandom();
-    const campaign = await Campaign.create(request, await createUserAndLogin(request, owner));
+  test("the owner can delete the campaign after confirming", async ({ page, newActor }) => {
+    const owner = await newActor();
+    const campaign = await Campaign.create(owner);
 
     await login(page, owner);
     await page.goto(`/campaigns/view/?id=${campaign.id}`);
@@ -60,11 +59,10 @@ test.describe("campaign management", { tag: ["@campaigns"] }, () => {
     });
   });
 
-  test("the owner can add and remove players", async ({ page, request }) => {
-    const owner = User.createRandom();
-    const player = User.createRandom();
-    const campaign = await Campaign.create(request, await createUserAndLogin(request, owner));
-    await createUserAndLogin(request, player);
+  test("the owner can add and remove players", async ({ page, newActor }) => {
+    const owner = await newActor();
+    const player = await newActor();
+    const campaign = await Campaign.create(owner);
 
     await login(page, owner);
     await page.goto(`/campaigns/view/?id=${campaign.id}`);
@@ -97,13 +95,11 @@ test.describe("campaign management", { tag: ["@campaigns"] }, () => {
     });
   });
 
-  test("players can't manage the campaign, but can leave it", async ({ page, request }) => {
-    const owner = User.createRandom();
-    const player = User.createRandom();
-    const ownerToken = await createUserAndLogin(request, owner);
-    const campaign = await Campaign.create(request, ownerToken);
-    await createUserAndLogin(request, player);
-    await Campaign.addPlayer(request, ownerToken, campaign.id, player.name);
+  test("players can't manage the campaign, but can leave it", async ({ page, newActor }) => {
+    const owner = await newActor();
+    const player = await newActor();
+    const campaign = await Campaign.create(owner);
+    await Campaign.addPlayer(owner, campaign.id, player.name);
 
     await login(page, player);
     await page.goto(`/campaigns/view/?id=${campaign.id}`);
@@ -123,11 +119,10 @@ test.describe("campaign management", { tag: ["@campaigns"] }, () => {
     });
   });
 
-  test("admins can manage campaigns of other users", { tag: ["@admin"] }, async ({ page, request }) => {
-    const owner = User.createRandom();
-    const player = User.createRandom();
-    const campaign = await Campaign.create(request, await createUserAndLogin(request, owner));
-    await createUserAndLogin(request, player);
+  test("admins can manage campaigns of other users", { tag: ["@admin"] }, async ({ page, newActor }) => {
+    const owner = await newActor();
+    const player = await newActor();
+    const campaign = await Campaign.create(owner);
 
     await login(page, User.createAdmin());
     await page.goto(`/campaigns/view/?id=${campaign.id}`);

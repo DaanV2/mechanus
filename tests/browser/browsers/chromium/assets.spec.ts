@@ -1,4 +1,5 @@
 import { type Page } from "@playwright/test";
+import { PNG } from "../../../lib/files";
 import { expect, test } from "../../../lib/fixtures";
 import { User } from "../../../lib/users/create";
 import { login } from "../../../lib/users/login";
@@ -6,12 +7,6 @@ import { login } from "../../../lib/users/login";
 // The example scene from docs/examples/battlemap
 const SCENE = "Scene: Example tavern";
 const SHARED = "Shared (all scenes)";
-
-// A 1 x 1 pixel PNG
-const PNG = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWE6WQAAAABJRU5ErkJggg==",
-  "base64",
-);
 
 /** Opens the asset browser from the GM view, as a logged in user */
 async function openAssets(page: Page) {

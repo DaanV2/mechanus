@@ -1,26 +1,17 @@
-import { type Browser, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
+import { readPairingCode } from "../../../lib/devices/pair";
 import { expect, test } from "../../../lib/fixtures";
-import { callRPC, login as apiLogin } from "../../../lib/api/client";
 import { User } from "../../../lib/users/create";
 import { login } from "../../../lib/users/login";
 
 // Devices are refused on purpose here: without credentials, and once revoked
 test.use({ allowedErrors: /\/api\/v1\/screen\/|could not refresh the device token/ });
 
-/** Opens the pairing page in a browser of its own, as a new device would */
-async function openPairingPage(browser: Browser): Promise<Page> {
-  const context = await browser.newContext();
-  const device = await context.newPage();
-  await device.goto("/devices/pair/");
+/** Opens the pairing page as a new device would, `page` being one in a browser context of its own */
+async function openPairingPage(page: Page): Promise<Page> {
+  await page.goto("/devices/pair/");
 
-  return device;
-}
-
-async function readCode(device: Page): Promise<string> {
-  const code = device.getByTestId("pairing-code");
-  await expect(code).toHaveText(/^\s*\d{4}\s*$/);
-
-  return ((await code.textContent()) ?? "").trim();
+  return page;
 }
 
 async function deviceIdOf(device: Page): Promise<string> {
@@ -38,10 +29,10 @@ async function confirm(admin: Page, code: string, name: string): Promise<void> {
 }
 
 test.describe("devices", { tag: ["@devices", "@admin", "@auth"] }, () => {
-  test("a device pairs with a code, connects, and goes back to pairing when revoked", async ({ browser, page }) => {
+  test("a device pairs with a code, connects, and goes back to pairing when revoked", async ({ openPage, page }) => {
     const name = "TV " + crypto.randomUUID().slice(0, 8);
-    const device = await openPairingPage(browser);
-    const code = await readCode(device);
+    const device = await openPairingPage(await openPage());
+    const code = await readPairingCode(device);
     const id = await deviceIdOf(device);
     const row = page.getByTestId(`device-${id}`);
 
@@ -73,17 +64,15 @@ test.describe("devices", { tag: ["@devices", "@admin", "@auth"] }, () => {
 
     await test.step("by the device dropping back to the pairing page with a new code", async () => {
       await device.waitForURL(/\/devices\/pair\//, { timeout: 15_000 });
-      await readCode(device);
+      await readPairingCode(device);
       expect(await device.evaluate(() => localStorage.getItem("device-token"))).toBeNull();
     });
-
-    await device.context().close();
   });
 
-  test("a device can be bound to a target", async ({ browser, page }) => {
+  test("a device can be bound to a target", async ({ openPage, page }) => {
     const name = "TV " + crypto.randomUUID().slice(0, 8);
-    const device = await openPairingPage(browser);
-    const code = await readCode(device);
+    const device = await openPairingPage(await openPage());
+    const code = await readPairingCode(device);
     const row = page.getByTestId(`device-${await deviceIdOf(device)}`);
 
     await login(page, User.createAdmin());
@@ -98,12 +87,11 @@ test.describe("devices", { tag: ["@devices", "@admin", "@auth"] }, () => {
     await expect(target).toHaveValue("table");
 
     await row.getByRole("button", { name: "Revoke" }).click();
-    await device.context().close();
   });
 
-  test("a wrong code is refused", async ({ browser, page }) => {
-    const device = await openPairingPage(browser);
-    const code = await readCode(device);
+  test("a wrong code is refused", async ({ openPage, page }) => {
+    const device = await openPairingPage(await openPage());
+    const code = await readPairingCode(device);
     const wrong = code === "0000" ? "0001" : "0000";
 
     await login(page, User.createAdmin());
@@ -112,35 +100,24 @@ test.describe("devices", { tag: ["@devices", "@admin", "@auth"] }, () => {
     await expect(page.getByText("Device error")).toBeVisible();
     await expect(page.getByText("invalid or expired")).toBeVisible();
     await expect(device).toHaveURL(/\/devices\/pair\//);
-
-    await device.context().close();
   });
 
-  test("the devices page is only for admins", async ({ page, request }) => {
-    const user = User.createRandom();
-    const token = await apiLogin(request, User.createAdmin());
-    await callRPC(request, "users.v1.UserService/Create", { username: user.name, password: user.password }, token);
-
-    await login(page, user);
+  test("the devices page is only for admins", async ({ page, newActor }) => {
+    await login(page, await newActor());
     await page.goto("/devices/");
     await page.waitForURL(/\/users\/profile\//);
   });
 
-  test("a device without credentials is sent to pairing instead of connecting", async ({ browser }) => {
-    const context = await browser.newContext();
-    const device = await context.newPage();
+  test("a device without credentials is sent to pairing instead of connecting", async ({ openPage }) => {
+    const device = await openPage();
 
     await device.goto("/views/devices/");
     await device.waitForURL(/\/devices\/pair\//);
-    await readCode(device);
-
-    await context.close();
+    await readPairingCode(device);
   });
 
-  test("the screen WebSocket refuses a connection without credentials", async ({ browser }) => {
-    const context = await browser.newContext();
-    const device = await context.newPage();
-    await device.goto("/devices/pair/");
+  test("the screen WebSocket refuses a connection without credentials", async ({ openPage }) => {
+    const device = await openPairingPage(await openPage());
 
     const opened = await device.evaluate(
       () =>
@@ -151,7 +128,5 @@ test.describe("devices", { tag: ["@devices", "@admin", "@auth"] }, () => {
         }),
     );
     expect(opened).toBe(false);
-
-    await context.close();
   });
 });

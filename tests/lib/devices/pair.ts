@@ -1,15 +1,22 @@
-import { type APIRequestContext, type Browser, type Page } from "@playwright/test";
-import { callRPC } from "../api/client";
+import { type Browser, type Page } from "@playwright/test";
+import type { Actor } from "../api/actor";
 import { expect } from "../fixtures";
+
+/** Waits for the pairing page to show its code, and returns it */
+export async function readPairingCode(page: Page): Promise<string> {
+  const code = page.getByTestId("pairing-code");
+  await expect(code).toHaveText(/^\s*\d{4}\s*$/);
+
+  return (await code.textContent())!.trim();
+}
 
 /**
  * Opens a touch screen in its own browser context, pairs it as the device with the given ID and returns its page,
- * which then shows the screen. The token must be of an admin or GM.
+ * which then shows the screen. The actor must be an admin or GM.
  */
 export async function pairTouchScreen(
   browser: Browser,
-  request: APIRequestContext,
-  token: string,
+  actor: Actor,
   deviceId: string,
   options: { beforePairing?: (page: Page) => Promise<void> } = {},
 ): Promise<Page> {
@@ -22,14 +29,8 @@ export async function pairTouchScreen(
   await options.beforePairing?.(page);
 
   await page.goto("/devices/pair/");
-  const code = page.getByTestId("pairing-code");
-  await expect(code).toHaveText(/\d{4}/);
-  await callRPC(
-    request,
-    "devices.v1.DeviceService/Confirm",
-    { code: (await code.textContent())!.trim(), name: deviceId },
-    token,
-  );
+  const code = await readPairingCode(page);
+  await actor.call("devices.v1.DeviceService/Confirm", { code, name: deviceId });
   await page.waitForURL(/\/views\/devices\//);
 
   return page;

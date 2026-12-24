@@ -1,21 +1,14 @@
+import { PNG } from "../../../lib/files";
 import { expect, test } from "../../../lib/fixtures";
 import { Campaign } from "../../../lib/api/campaigns";
-import { callRPC, createUserAndLogin } from "../../../lib/api/client";
-import { User } from "../../../lib/users/create";
+import { Character } from "../../../lib/api/characters";
 import { login } from "../../../lib/users/login";
 
-// A 1 x 1 pixel PNG
-const PNG = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWE6WQAAAABJRU5ErkJggg==",
-  "base64",
-);
-
 test.describe("characters", { tag: ["@campaigns"] }, () => {
-  test("a player gives their character a token with an uploaded image", async ({ page, request }) => {
-    const player = User.createRandom();
-    const token = await createUserAndLogin(request, player);
-    const campaign = await Campaign.create(request, token);
-    await callRPC(request, "campaigns.v1.CharacterService/Create", { campaignId: campaign.id, name: "Aragorn" }, token);
+  test("a player gives their character a token with an uploaded image", async ({ page, newActor }) => {
+    const player = await newActor();
+    const campaign = await Campaign.create(player);
+    await Character.create(player, campaign.id, "Aragorn");
 
     await login(page, player);
     await page.goto(`/campaigns/view/?id=${campaign.id}`);
@@ -60,17 +53,11 @@ test.describe("characters", { tag: ["@campaigns"] }, () => {
     });
   });
 
-  test("a player manages their characters, which other players can't", async ({
-    browser,
-    page,
-    request,
-  }) => {
-    const owner = User.createRandom();
-    const player = User.createRandom();
-    const ownerToken = await createUserAndLogin(request, owner);
-    const campaign = await Campaign.create(request, ownerToken);
-    await createUserAndLogin(request, player);
-    await Campaign.addPlayer(request, ownerToken, campaign.id, player.name);
+  test("a player manages their characters, which other players can't", async ({ openPage, page, newActor }) => {
+    const owner = await newActor();
+    const player = await newActor();
+    const campaign = await Campaign.create(owner);
+    await Campaign.addPlayer(owner, campaign.id, player.name);
 
     await login(page, player);
     await page.goto(`/campaigns/view/?id=${campaign.id}`);
@@ -91,14 +78,12 @@ test.describe("characters", { tag: ["@campaigns"] }, () => {
     });
 
     await test.step("by another player only seeing it", async () => {
-      const context = await browser.newContext();
-      const other = await context.newPage();
+      const other = await openPage();
       await login(other, owner);
       await other.goto(`/campaigns/view/?id=${campaign.id}`);
       const list = other.getByRole("list", { name: "Characters" });
       await expect(list).toContainText("Strider");
       await expect(list.getByRole("button")).toHaveCount(0);
-      await context.close();
     });
 
     await test.step("by deleting it", async () => {
