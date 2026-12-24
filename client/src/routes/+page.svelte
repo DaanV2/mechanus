@@ -29,6 +29,7 @@
     <!-- User Data -->
     {#if userData}
       <SimpleCard href="/campaigns" title="Campaigns" text="see your campaigns" />
+      <SimpleCard href="/journals" title="Journals" text="read the journals of your campaigns" />
       <SimpleCard href="/users/profile" title="Profile" text="Manage your user Profile" />
       <SimpleCard href="/devices" title="Devices" text="Manage the devices" />
     {/if}
