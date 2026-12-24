@@ -76,6 +76,106 @@ test.describe("scene editor", { tag: ["@scenes", "@editor"] }, () => {
     });
   });
 
+  test("edits tokens, tags and instruction fields, and deletes the scene", async ({ page }) => {
+    const id = `editor-fields-${Date.now()}`;
+    await login(page, User.createAdmin());
+    await page.goto("/views/game-master/scene/");
+
+    await test.step("by giving a new scene a token of its own", async () => {
+      await page.getByRole("textbox", { name: "ID (file name)" }).fill(id);
+      await page.getByRole("textbox", { name: "New token ID" }).fill("goblin");
+      await page.getByRole("button", { name: "Add token" }).click();
+      await page.getByTestId("scene-token-goblin").getByRole("button", { name: "Add look" }).click();
+      await page.getByRole("button", { name: "Add entity" }).click();
+      await page.getByRole("textbox", { name: "Entity ID" }).fill("goblin");
+      await page.getByRole("combobox", { name: "Token" }).selectOption("t:goblin");
+    });
+
+    await test.step("by filling in the other fields", async () => {
+      await page.getByRole("combobox", { name: "New screens target" }).fill("table");
+      await page.getByRole("button", { name: "Add screens target" }).click();
+      const screen = page.getByTestId("screens-table");
+      await screen.getByRole("button", { name: "Add to params" }).click();
+      await screen.getByRole("textbox", { name: "Params name" }).fill("grid");
+      await screen.getByRole("textbox", { name: "Params value" }).fill("off");
+
+      await page.getByRole("combobox", { name: "New lights target" }).fill("ambient");
+      await page.getByRole("button", { name: "Add lights target" }).click();
+      await page.getByTestId("lights-ambient").getByRole("textbox", { name: "Effect" }).fill("candle");
+      const fade = page.getByTestId("lights-ambient").getByRole("spinbutton", { name: "Fade (seconds)", exact: true });
+      await fade.pressSequentially("1.5");
+      await fade.blur();
+
+      await page.getByRole("combobox", { name: "New music target" }).fill("music");
+      await page.getByRole("button", { name: "Add music target" }).click();
+      await page.getByTestId("music-music").getByRole("checkbox", { name: "Shuffle" }).check();
+
+      await page.getByRole("textbox", { name: "New variant ID" }).fill("night");
+      await page.getByRole("button", { name: "Add variant" }).click();
+      await page.getByRole("button", { name: "Add to tags" }).click();
+      await page.getByRole("textbox", { name: "Tags name" }).fill("time");
+      await page.getByRole("textbox", { name: "Tags value" }).fill("night");
+    });
+
+    await test.step("by saving and reading it back", async () => {
+      await page.getByRole("button", { name: "Save" }).click();
+      await expect(page.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
+      await page.reload();
+      await expect(page.getByRole("combobox", { name: "Token" })).toHaveValue("t:goblin");
+      await expect(page.getByRole("textbox", { name: "Params value" })).toHaveValue("off");
+      await expect(page.getByRole("textbox", { name: "Effect" })).toHaveValue("candle");
+      await expect(page.getByRole("spinbutton", { name: "Fade (seconds)", exact: true })).toHaveValue("1.5");
+      await expect(page.getByRole("checkbox", { name: "Shuffle" })).toBeChecked();
+      await page.getByRole("button", { name: "night", exact: true }).click();
+      await expect(page.getByRole("textbox", { name: "Tags value" })).toHaveValue("night");
+    });
+
+    await test.step("by warning before unsaved changes are left", async () => {
+      await page.getByRole("textbox", { name: "Name", exact: true }).fill("Not saved");
+      const asked = page.waitForEvent("dialog");
+      const click = page.getByRole("link", { name: "Back to scenes" }).click();
+      await (await asked).dismiss();
+      await click;
+      await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("Not saved");
+    });
+
+    await test.step("by deleting it after a confirmation", async () => {
+      await page.getByRole("button", { name: "Delete scene" }).click();
+      await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
+      await page.waitForURL(/\/views\/game-master\/$/);
+      await expect(page.getByRole("link", { name: "New scene" })).toBeVisible();
+      await page.goto(`/views/game-master/scene/?id=${id}`);
+      await expect(page.getByText(/not found/i)).toBeVisible();
+    });
+  });
+
+  test("offers the files of the scene, the shared folders and the packs for an asset", async ({ page }) => {
+    const id = `editor-asset-${Date.now()}`;
+    const asset = () => page.getByTestId("screens-table").getByRole("combobox", { name: "Asset" });
+    await login(page, User.createAdmin());
+
+    await test.step("by keeping what a scene has, without seeing that as a change", async () => {
+      await page.goto("/views/game-master/scene/?id=example-tavern");
+      await expect(asset().locator("option", { hasText: "maps/tavern-night.map.json" })).toBeAttached();
+      await expect(asset()).toHaveValue("maps/tavern.map.json");
+      // A warning would be dismissed, keeping the editor open
+      await page.getByRole("link", { name: "Back to scenes" }).click();
+      await page.waitForURL(/\/views\/game-master\/$/);
+    });
+
+    await test.step("by picking a file of a content pack and saving it", async () => {
+      await page.goto("/views/game-master/scene/");
+      await page.getByRole("textbox", { name: "ID (file name)" }).fill(id);
+      await page.getByRole("combobox", { name: "New screens target" }).fill("table");
+      await page.getByRole("button", { name: "Add screens target" }).click();
+      await asset().selectOption("goblin-caves:shared:/goblin.svg");
+      await page.getByRole("button", { name: "Save" }).click();
+      await expect(page.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
+      await page.reload();
+      await expect(asset()).toHaveValue("goblin-caves:shared:/goblin.svg");
+    });
+  });
+
   test("adds a light to the room", async ({ page }) => {
     const id = `editor-light-${Date.now()}`;
     await login(page, User.createAdmin());

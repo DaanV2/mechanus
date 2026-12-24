@@ -90,7 +90,7 @@ var _ = Describe("Info board", func() {
 			return scenes.Instructions{Screens: map[string]scenes.ScreenInstruction{"table": {View: view}}}
 		}
 		scene := &scenes.Config{
-			ID: "hall", Name: "Hall", CampaignID: other.ID, // Ignored: the board follows the campaign being played
+			ID: "hall", Name: "Hall",
 			Instructions: board(scenes.ViewInfoBoard),
 			Variants: []scenes.Variant{
 				{ID: "dark", Name: "Dark", Instructions: board(scenes.ViewBlank)},

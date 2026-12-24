@@ -39,6 +39,8 @@ message ListAssetsResponse {
   repeated Asset assets = 1; // Sorted by path
   int64 max_upload_size = 2; // The largest file that can be uploaded, in bytes
   repeated string packs = 3; // The installed content packs, sorted
+  // How scene config refers to the battle map files (.map.json) there, sorted. They are not assets to manage
+  repeated string battle_maps = 4;
 }
 
 message RenameAssetRequest {

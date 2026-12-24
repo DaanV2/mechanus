@@ -61,7 +61,6 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 **Goal**: a GM can create and edit scenes, variants and the room setup from the app, and import existing maps, without touching JSON files.
 
-- [`extend-scene-editor`](./changes/extend-scene-editor/): the rest of the scene file in the editor, delete, asset picker
 - [`add-map-import`](./changes/add-map-import/): Universal VTT and Dungeondraft (texture port, layers over shared textures)
 
 ### M3 — Live play on the battle map
@@ -87,6 +86,7 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 **Goal**: campaigns, players and sessions are managed in the app, and a campaign's session continues exactly where it left off. Campaign management and campaign sessions are done.
 
+- [`add-characters-and-journals-pages`](./changes/add-characters-and-journals-pages/): a page with your own characters and their edit page, and adding notes on your own character journal
 - [`save-state-during-play`](./changes/save-state-during-play/): a crash or power cut doesn't lose the play since the scene was loaded. Uses the event of `push-changes-to-pages`
 
 ### M6 — Polish & release

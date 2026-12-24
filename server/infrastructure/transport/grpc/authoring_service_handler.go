@@ -86,6 +86,25 @@ func (h *AuthoringServiceHandler) saveSceneConfig(ctx context.Context, cfg *scen
 	return connect.NewResponse(&scenesv1.SaveSceneConfigResponse{Config: toSceneConfig(cfg), Revision: next}), nil
 }
 
+// DeleteSceneConfig implements scenesv1connect.AuthoringServiceHandler.
+func (h *AuthoringServiceHandler) DeleteSceneConfig(ctx context.Context, req *connect.Request[scenesv1.DeleteSceneConfigRequest]) (*connect.Response[scenesv1.DeleteSceneConfigResponse], error) {
+	if _, err := requireRole(ctx, roles.GM); err != nil {
+		return nil, err
+	}
+
+	return h.deleteSceneConfig(ctx, strings.TrimSpace(req.Msg.GetSceneId()), req.Msg.GetRevision())
+}
+
+// deleteSceneConfig removes the scene file, the caller has done the checks.
+func (h *AuthoringServiceHandler) deleteSceneConfig(ctx context.Context, sceneID, revision string) (*connect.Response[scenesv1.DeleteSceneConfigResponse], error) {
+	if err := h.authoring.DeleteScene(ctx, sceneID, revision); err != nil {
+		return nil, h.fail(ctx, "could not delete the scene", err, "sceneId", sceneID)
+	}
+	AuthoringLogger.From(ctx).Info("deleted scene", "sceneId", sceneID)
+
+	return connect.NewResponse(&scenesv1.DeleteSceneConfigResponse{}), nil
+}
+
 // GetRoomConfig implements scenesv1connect.AuthoringServiceHandler.
 func (h *AuthoringServiceHandler) GetRoomConfig(ctx context.Context, _ *connect.Request[scenesv1.GetRoomConfigRequest]) (*connect.Response[scenesv1.GetRoomConfigResponse], error) {
 	if _, err := requireRole(ctx, roles.GM); err != nil {
@@ -187,7 +206,7 @@ func authoringError(err error) error {
 		code = connect.CodeAborted
 	case errors.Is(err, scenes.ErrConfigExists):
 		code = connect.CodeAlreadyExists
-	case errors.Is(err, scenes.ErrConfigReadOnly), errors.Is(err, scenes.ErrConfigUnreadable):
+	case errors.Is(err, scenes.ErrConfigReadOnly), errors.Is(err, scenes.ErrConfigUnreadable), errors.Is(err, scenes.ErrSceneActive):
 		code = connect.CodeFailedPrecondition
 	}
 

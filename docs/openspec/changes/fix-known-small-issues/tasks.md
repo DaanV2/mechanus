@@ -42,7 +42,7 @@
 
 ## 8. Found while merging campaign sessions
 
-- [ ] 8.1 Remove the unused `campaign_id` from scene files (`scenes.Config`, `ConfigStore` for packs, docs and specs that mention it); verify with the server tests
+- [x] 8.1 Remove the unused `campaign_id` from scene files (`scenes.Config`, `ConfigStore` for packs, docs and specs that mention it); verify with the server tests
 
 ## 9. Found while moving to SvelteKit 3
 

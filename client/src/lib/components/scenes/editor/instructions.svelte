@@ -1,6 +1,7 @@
 <!-- Editor of one set of instructions: the base of a scene, or what a variant overrides. -->
 <script lang="ts">
   import { create } from '@bufbuild/protobuf';
+  import { durationFromMs, durationMs, type Duration } from '@bufbuild/protobuf/wkt';
   import { Button, Checkbox, Heading, Input, Label, Select, Textarea } from 'flowbite-svelte';
   import {
     CustomConfigSchema,
@@ -12,6 +13,8 @@
     type ScreenConfig
   } from '../../../../proto/scenes/v1/authoring_pb';
   import { isJSON } from '../../../utils/json';
+  import AssetSelect from './asset-select.svelte';
+  import KeyValue from './key-value.svelte';
 
   type Kind = 'screens' | 'lights' | 'music' | 'custom';
 
@@ -19,8 +22,10 @@
     instructions: InstructionsConfig;
     /** The base instructions, when editing a variant: its targets can be overridden */
     base?: InstructionsConfig;
+    /** The files a screen can show */
+    assets: string[];
   }
-  let { instructions = $bindable(), base = undefined }: Props = $props();
+  let { instructions = $bindable(), base = undefined, assets }: Props = $props();
 
   const KINDS: { kind: Kind; title: string }[] = [
     { kind: 'screens', title: 'Screens' },
@@ -67,6 +72,16 @@
     if (on) screen.overlays.push(create(OverlayConfigSchema, { kind }));
     else screen.overlays = screen.overlays.filter((overlay) => overlay.kind !== kind);
   }
+
+  const addOverlay = (screen: ScreenConfig) =>
+    screen.overlays.push(create(OverlayConfigSchema, { kind: 'custom' }));
+
+  // Fades are edited in seconds, no duration means none
+  const seconds = (duration: Duration | undefined) => (duration ? durationMs(duration) / 1000 : '');
+  function duration(event: Event): Duration | undefined {
+    const value = Number((event.currentTarget as HTMLInputElement).value);
+    return value > 0 ? durationFromMs(Math.round(value * 1000)) : undefined;
+  }
 </script>
 
 {#snippet header(kind: Kind, target: string)}
@@ -93,7 +108,15 @@
             </Label>
             <Label class="min-w-48 grow space-y-1">
               <span>Asset</span>
-              <Input type="text" size="sm" placeholder="maps/cave.png" bind:value={screen.asset} />
+              <AssetSelect bind:value={screen.asset} options={assets} />
+            </Label>
+            <Label class="w-40 space-y-1">
+              <span>Component</span>
+              <Input type="text" size="sm" bind:value={screen.component} />
+            </Label>
+            <Label class="w-40 space-y-1">
+              <span>Handout</span>
+              <Input type="text" size="sm" bind:value={screen.handout} />
             </Label>
             {#each OVERLAYS as overlay (overlay)}
               <Checkbox
@@ -105,6 +128,31 @@
               </Checkbox>
             {/each}
           </div>
+          <KeyValue bind:values={screen.params} label="Params" />
+          {#each screen.overlays as overlay (overlay)}
+            {#if overlay.kind === 'custom'}
+              <div class="border-line space-y-2 rounded-lg border p-2">
+                <div class="flex flex-wrap items-end gap-2">
+                  <Label class="w-48 space-y-1">
+                    <span>Overlay component</span>
+                    <Input type="text" size="sm" bind:value={overlay.component} />
+                  </Label>
+                  <Button
+                    size="xs"
+                    color="red"
+                    outline
+                    onclick={() => screen.overlays.splice(screen.overlays.indexOf(overlay), 1)}
+                  >
+                    Remove overlay
+                  </Button>
+                </div>
+                <KeyValue bind:values={overlay.params} label="Overlay params" />
+              </div>
+            {/if}
+          {/each}
+          <Button size="xs" color="alternative" onclick={() => addOverlay(screen)}>
+            Add custom overlay
+          </Button>
         {:else if kind === 'lights'}
           {@const light = instructions.lights[target]}
           <div class="flex flex-wrap items-end gap-3">
@@ -124,6 +172,21 @@
                 value={light.brightness}
                 oninput={(event) =>
                   (light.brightness = Number((event.currentTarget as HTMLInputElement).value))}
+              />
+            </Label>
+            <Label class="w-40 space-y-1">
+              <span>Effect</span>
+              <Input type="text" size="sm" placeholder="candle" bind:value={light.effect} />
+            </Label>
+            <Label class="w-28 space-y-1">
+              <span>Fade (seconds)</span>
+              <Input
+                type="number"
+                size="sm"
+                min="0"
+                step="any"
+                value={seconds(light.fade)}
+                onchange={(event) => (light.fade = duration(event))}
               />
             </Label>
           </div>
@@ -156,6 +219,19 @@
                   (music.volume = Number((event.currentTarget as HTMLInputElement).value))}
               />
             </Label>
+            <Label class="w-32 space-y-1">
+              <span>Cross fade (seconds)</span>
+              <Input
+                type="number"
+                size="sm"
+                min="0"
+                step="any"
+                value={seconds(music.crossFade)}
+                onchange={(event) => (music.crossFade = duration(event))}
+              />
+            </Label>
+            <Checkbox bind:checked={music.shuffle}>Shuffle</Checkbox>
+            <Checkbox bind:checked={music.loop}>Loop</Checkbox>
           </div>
         {:else}
           {@const custom = instructions.custom[target]}

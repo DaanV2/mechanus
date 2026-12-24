@@ -94,3 +94,5 @@ func (s *stateStore) SaveSceneState(_ context.Context, campaignID string, st *sc
 type staticRoom struct{ room *devices.Room }
 
 func (r staticRoom) CurrentRoom(context.Context) (*devices.Room, error) { return r.room, nil }
+
+func (s *stateStore) DeleteScene(context.Context, string) error { return nil }

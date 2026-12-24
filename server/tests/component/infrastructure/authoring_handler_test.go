@@ -43,7 +43,7 @@ var _ = Describe("AuthoringServiceHandler", func() {
 	BeforeEach(func(setupCtx SpecContext) {
 		// Every field an authored file can have, so a save can't lose one
 		cave = &scenes.Config{
-			ID: "cave", Name: "Cave", Description: "Dark", CampaignID: "c1", DefaultVariant: "dark",
+			ID: "cave", Name: "Cave", Description: "Dark", DefaultVariant: "dark",
 			Entities: []scenes.Entity{
 				{ID: "bat", Kind: scenes.EntityEnemy, Name: "Bat", Hidden: true, Token: "bat"},
 				{ID: "hero", Kind: scenes.EntityPlayer, CharacterToken: "char-1"},
@@ -79,7 +79,7 @@ var _ = Describe("AuthoringServiceHandler", func() {
 		driver := screen.NewDriver(screenManager, assetStore)
 		sceneService = appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(configStore, nil, driver))
-		handler = grpc.NewAuthoringServiceHandler(authoring.NewService(configStore), sceneService, driver)
+		handler = grpc.NewAuthoringServiceHandler(authoring.NewService(configStore, sceneService), sceneService, driver)
 		gm = withUser(util_test.CreateGM())
 	})
 
@@ -98,6 +98,12 @@ var _ = Describe("AuthoringServiceHandler", func() {
 		}
 
 		return resp.Msg, nil
+	}
+
+	remove := func(ctx context.Context, id, revision string) error {
+		_, err := handler.DeleteSceneConfig(gm(ctx), connect.NewRequest(&scenesv1.DeleteSceneConfigRequest{SceneId: id, Revision: revision}))
+
+		return err
 	}
 
 	DescribeTable("refuses users without the gm role",
@@ -121,6 +127,11 @@ var _ = Describe("AuthoringServiceHandler", func() {
 		}),
 		Entry("save room", func(ctx context.Context) error {
 			_, err := handler.SaveRoomConfig(ctx, connect.NewRequest(&scenesv1.SaveRoomConfigRequest{}))
+
+			return err
+		}),
+		Entry("delete scene", func(ctx context.Context) error {
+			_, err := handler.DeleteSceneConfig(ctx, connect.NewRequest(&scenesv1.DeleteSceneConfigRequest{SceneId: "cave"}))
 
 			return err
 		}),
@@ -276,6 +287,48 @@ var _ = Describe("AuthoringServiceHandler", func() {
 		_, exists := screenManager.Get("tv")
 		Expect(exists).To(BeFalse(), "the tv is not instructed")
 		Expect(sceneService.Snapshot(ctx).Scene).To(BeNil())
+	})
+
+	It("deletes a scene, which is no longer listed", func(ctx SpecContext) {
+		current, err := read(ctx, "cave")
+		Expect(err).ToNot(HaveOccurred())
+
+		Expect(remove(ctx, "cave", current.GetRevision())).To(Succeed())
+
+		Expect(configStore.ListSceneConfigs(ctx)).To(BeEmpty())
+		Expect(connect.CodeOf(remove(ctx, "cave", current.GetRevision()))).To(Equal(connect.CodeNotFound))
+	})
+
+	It("does not delete the scene being played", func(ctx SpecContext) {
+		current, err := read(ctx, "cave")
+		Expect(err).ToNot(HaveOccurred())
+		Expect(sceneService.SwitchCampaign(ctx, "c1")).Error().ToNot(HaveOccurred())
+		Expect(sceneService.Activate(ctx, "cave", "")).Error().ToNot(HaveOccurred())
+
+		Expect(connect.CodeOf(remove(ctx, "cave", current.GetRevision()))).To(Equal(connect.CodeFailedPrecondition))
+
+		Expect(configStore.ListSceneConfigs(ctx)).To(HaveLen(1))
+	})
+
+	DescribeTable("refuses to delete",
+		func(ctx SpecContext, id, revision string, code connect.Code) {
+			Expect(connect.CodeOf(remove(ctx, id, revision))).To(Equal(code))
+
+			Expect(configStore.ListSceneConfigs(ctx)).To(HaveLen(1))
+		},
+		Entry("a file that changed", "cave", "stale", connect.CodeAborted),
+		Entry("without a revision", "cave", "", connect.CodeAborted),
+		Entry("a scene of a pack", "pack:cave", "", connect.CodeFailedPrecondition),
+		Entry("outside the folder", "../cave", "", connect.CodeInvalidArgument),
+	)
+
+	It("loads a file that still has the removed campaign_id", func(ctx SpecContext) {
+		Expect(os.WriteFile(filepath.Join(configDir, "scenes", "old.yaml"), []byte("version: 1\ncampaign_id: abc\nname: Old\n"), 0o600)).To(Succeed())
+
+		cfg, err := configStore.GetSceneConfig(ctx, "old")
+
+		Expect(err).ToNot(HaveOccurred())
+		Expect(cfg.Name).To(Equal("Old"))
 	})
 
 	It("reports a screen that can't be built", func(ctx SpecContext) {

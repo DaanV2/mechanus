@@ -10,6 +10,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -165,6 +166,67 @@ func validateListed(dir string) error {
 	}
 
 	return validateNames(dir)
+}
+
+// BattleMaps returns how scene config refers to the battle map files of a location, sorted.
+func (m *Manager) BattleMaps(ctx context.Context, sceneID string) ([]string, error) {
+	folder, err := m.folder(ctx, sceneID)
+	if err != nil {
+		return nil, err
+	}
+	root, err := m.openFolder(folder)
+	if errors.Is(err, fs.ErrNotExist) {
+		return []string{}, nil // Nothing was added yet
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = root.Close() }()
+
+	pack, scene, err := splitLocation(sceneID)
+	if err != nil {
+		return nil, err
+	}
+	result := []string{}
+	err = fs.WalkDir(root.FS(), ".", func(p string, entry fs.DirEntry, err error) error {
+		switch {
+		case ctx.Err() != nil:
+			return ctx.Err()
+		case err != nil && p == ".":
+			return err
+		case err != nil:
+			ManagerLogger.From(ctx).Warn("could not list asset folder, skipping it", "folder", path.Join(folder, p), "error", err)
+
+			return fs.SkipDir
+		case p != "." && strings.HasPrefix(entry.Name(), "."):
+			if entry.IsDir() {
+				return fs.SkipDir
+			}
+		case entry.Type().IsRegular() && strings.HasSuffix(strings.ToLower(p), scenes.BattleMapExtension):
+			result = append(result, reference(pack, scene, p))
+		}
+
+		return nil
+	})
+	if err != nil {
+		return nil, fmt.Errorf("listing battle maps: %w", err)
+	}
+	slices.Sort(result)
+
+	return result, nil
+}
+
+// reference is how scene config refers to the file at p of a location.
+func reference(pack, scene, p string) string {
+	if scene != "" {
+		return p
+	}
+	// A shared file, referred to with the pack it is in
+	if pack != "" {
+		return resources.JoinID(pack, resources.SharedAssetPrefix+p)
+	}
+
+	return resources.SharedAssetPrefix + p
 }
 
 // Save stores a new asset with the given content. An existing file is not replaced.
@@ -373,13 +435,9 @@ func (m *Manager) describe(sceneID, p string, info fs.FileInfo) (*Asset, error) 
 	if err != nil {
 		return nil, err
 	}
-	ref, of := p, sceneID
+	ref, of := reference(pack, scene, p), sceneID
 	if scene == "" {
-		// A shared asset, referred to with the pack it is in
-		ref, of = resources.SharedAssetPrefix+p, ""
-		if pack != "" {
-			ref = resources.JoinID(pack, ref)
-		}
+		of = ""
 	}
 	resolved, err := m.store.Resolve(of, ref)
 	if err != nil {

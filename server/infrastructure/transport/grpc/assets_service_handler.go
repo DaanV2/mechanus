@@ -66,7 +66,14 @@ func (a *AssetServiceHandler) list(ctx context.Context, sceneID string) (*connec
 		return nil, assetError(ctx, err)
 	}
 
-	return connect.NewResponse(&assetsv1.ListAssetsResponse{Assets: result, MaxUploadSize: a.assets.MaxUploadSize(), Packs: packs}), nil
+	maps, err := a.assets.BattleMaps(ctx, sceneID)
+	if err != nil {
+		return nil, assetError(ctx, err)
+	}
+
+	return connect.NewResponse(&assetsv1.ListAssetsResponse{
+		Assets: result, MaxUploadSize: a.assets.MaxUploadSize(), Packs: packs, BattleMaps: maps,
+	}), nil
 }
 
 // Rename implements assetsv1connect.AssetServiceHandler.

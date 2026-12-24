@@ -180,6 +180,8 @@ type ListAssetsResponse struct {
 	Assets        []*Asset               `protobuf:"bytes,1,rep,name=assets,proto3" json:"assets,omitempty"`                                       // Sorted by path
 	MaxUploadSize int64                  `protobuf:"varint,2,opt,name=max_upload_size,json=maxUploadSize,proto3" json:"max_upload_size,omitempty"` // The largest file that can be uploaded, in bytes
 	Packs         []string               `protobuf:"bytes,3,rep,name=packs,proto3" json:"packs,omitempty"`                                         // The installed content packs, sorted
+	// How scene config refers to the battle map files (.map.json) there, sorted. They are not assets to manage
+	BattleMaps    []string `protobuf:"bytes,4,rep,name=battle_maps,json=battleMaps,proto3" json:"battle_maps,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -231,6 +233,13 @@ func (x *ListAssetsResponse) GetMaxUploadSize() int64 {
 func (x *ListAssetsResponse) GetPacks() []string {
 	if x != nil {
 		return x.Packs
+	}
+	return nil
+}
+
+func (x *ListAssetsResponse) GetBattleMaps() []string {
+	if x != nil {
+		return x.BattleMaps
 	}
 	return nil
 }
@@ -506,11 +515,13 @@ const file_assets_v1_assets_proto_rawDesc = "" +
 	"\x04pack\x18\b \x01(\tR\x04pack\"B\n" +
 	"\x11ListAssetsRequest\x12\x19\n" +
 	"\bscene_id\x18\x01 \x01(\tR\asceneId\x12\x12\n" +
-	"\x04pack\x18\x02 \x01(\tR\x04pack\"|\n" +
+	"\x04pack\x18\x02 \x01(\tR\x04pack\"\x9d\x01\n" +
 	"\x12ListAssetsResponse\x12(\n" +
 	"\x06assets\x18\x01 \x03(\v2\x10.assets.v1.AssetR\x06assets\x12&\n" +
 	"\x0fmax_upload_size\x18\x02 \x01(\x03R\rmaxUploadSize\x12\x14\n" +
-	"\x05packs\x18\x03 \x03(\tR\x05packs\"r\n" +
+	"\x05packs\x18\x03 \x03(\tR\x05packs\x12\x1f\n" +
+	"\vbattle_maps\x18\x04 \x03(\tR\n" +
+	"battleMaps\"r\n" +
 	"\x12RenameAssetRequest\x12\x19\n" +
 	"\bscene_id\x18\x01 \x01(\tR\asceneId\x12\x12\n" +
 	"\x04path\x18\x02 \x01(\tR\x04path\x12\x19\n" +

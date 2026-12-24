@@ -81,6 +81,16 @@ var _ = Describe("AssetServiceHandler", func() {
 		Expect(connect.CodeOf(err)).To(Equal(connect.CodeNotFound))
 	})
 
+	It("lists the battle map files, to pick from", func(ctx SpecContext) {
+		util_test.WriteRawFile(dir, "scenes/cave/maps/b.map.json", "{}")
+		util_test.WriteRawFile(dir, "shared/a.map.json", "{}")
+		userCtx := userContext(ctx)
+
+		Expect(list(userCtx, "cave").GetBattleMaps()).To(Equal([]string{"maps/b.map.json"}))
+		Expect(list(userCtx, "cave").GetAssets()).To(BeEmpty())
+		Expect(list(userCtx, "").GetBattleMaps()).To(Equal([]string{"shared:/a.map.json"}))
+	})
+
 	It("lists, renames and deletes assets", func(ctx SpecContext) {
 		upload(ctx, "cave", "maps/cave.webp")
 		userCtx := userContext(ctx)

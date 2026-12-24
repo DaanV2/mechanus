@@ -257,3 +257,5 @@ var _ = Describe("SceneService", func() {
 		Expect(hue.applied).To(HaveLen(1), "other devices are still instructed")
 	})
 })
+
+func (s *stateStore) DeleteScene(context.Context, string) error { return nil }
