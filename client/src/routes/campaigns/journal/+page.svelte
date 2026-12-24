@@ -6,7 +6,7 @@
   import type { MechanusError } from '#lib/components/errors.ts';
   import Footer from '#lib/components/footer.svelte';
   import EntryForm, { type EntryDraft } from '#lib/components/journal/entry-form.svelte';
-  import { journalError } from '#lib/components/journal/errors.ts';
+  import { journalError, lostAccess } from '#lib/components/journal/errors.ts';
   import Notes from '#lib/components/journal/notes.svelte';
   import NavBar from '#lib/components/nav-bar.svelte';
   import Page from '#lib/components/page.svelte';
@@ -20,7 +20,6 @@
   } from '#lib/stores/clients.ts';
   import { follow } from '#lib/updates/follow.ts';
   import { Badge, Button, Heading, Modal } from 'flowbite-svelte';
-  import { Code, ConnectError } from '@connectrpc/connect';
   import { onDestroy, onMount } from 'svelte';
   import type { JournalEntry } from '../../../proto/campaigns/v1/journal_pb';
   import type { ActiveInfoBoard } from '../../../proto/scenes/v1/scenes_pb';
@@ -69,13 +68,6 @@
       }
       loadError = journalError(err);
     }
-  }
-
-  function lostAccess(err: unknown): boolean {
-    return (
-      err instanceof ConnectError &&
-      [Code.NotFound, Code.PermissionDenied, Code.Unauthenticated].includes(err.code)
-    );
   }
 
   async function loadBoard() {

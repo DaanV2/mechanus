@@ -21,6 +21,15 @@ author ticks **Share with the party**. Only the author can change a note; the au
 
 An open page follows what others change: an entry the GM reveals shows up without reloading, and one that is hidden goes away.
 
+## Journals page
+
+**Journals** in the menu lists what can be read per campaign: the campaign journal and a journal per character. A
+character's journal holds the notes its player wrote under the campaign's entries. New notes are written in the campaign
+journal; an existing note can be changed or deleted in either place, by whoever may do so. Two characters of the same
+player have the same journal.
+
+You only see the notes you may see anyway, and a character without any of those is not listed.
+
 ## Info board
 
 A screen with the `infoboard` view shows the titles of the entries that are not hidden, of the campaign that is being played

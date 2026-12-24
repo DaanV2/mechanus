@@ -49,3 +49,25 @@ The client SHALL provide a journal page per campaign, usable on a phone, that li
 #### Scenario: Entry revealed during play
 - **WHEN** the GM unhides an entry while a player has the journal page open
 - **THEN** the entry appears on the player's page without a reload
+
+### Requirement: Character journals
+The client SHALL present for each character the notes written by the character's player under the entries of the character's campaign, showing only what the user may see in the campaign journal. Entries without such a note SHALL be left out. Characters of the same player in a campaign therefore share their notes.
+
+#### Scenario: Reading a character journal
+- **WHEN** a member opens the journal of a character whose player has a shared note
+- **THEN** the entry is shown with that note, without the notes of others
+
+#### Scenario: Private notes of another player
+- **WHEN** a member who is not a GM opens the journal of another player's character
+- **THEN** that player's private notes are not shown
+
+### Requirement: Journals page
+The client SHALL provide a page where the user picks one of their campaigns and finds its campaign journal and the journals of the characters that have a note the user may see.
+
+#### Scenario: Pick a campaign
+- **WHEN** a member picks a campaign on the journals page
+- **THEN** the campaign journal and the character journals with notes they may see are listed, and each can be opened
+
+#### Scenario: Note written while the page is open
+- **WHEN** a character's player writes a note the user may see while the journals page is open
+- **THEN** that character's journal is listed without a reload
