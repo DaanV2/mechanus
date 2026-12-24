@@ -151,7 +151,8 @@ Battle map files (`*.map.json`) are read every time a screen is instructed.
 
 On the game master page, **New scene**, **Edit** on a scene and **Edit room** change these files from the browser. It covers entities, variants, the instructions per target, and the room's devices and targets. **Preview** shows what every target would get, without instructing a device.
 
-- Saving rewrites the file: comments are lost and fields are written in a fixed order. Fields the editor has no control for, such as presets, are kept.
+- Saving rewrites the file: comments are lost and fields are written in a fixed order.
+- **Delete scene** removes the file and what every campaign saved of the scene during play. The scene's folder with its images and maps stays. The scene being played and scenes of content packs can't be deleted.
 - A file that changed since the editor read it is not overwritten: reload the page and redo the change.
 - A new scene is written as `<id>.yaml`, an existing file keeps its name and format.
 - Scenes of [content packs](./content-packs.md) can be viewed and previewed, not changed.
