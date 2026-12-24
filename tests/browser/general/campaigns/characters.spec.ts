@@ -19,14 +19,30 @@ test.describe("characters", { tag: ["@campaigns"] }, () => {
 
     await login(page, player);
     await page.goto(`/campaigns/view/?id=${campaign.id}`);
+    // The first list of images is held back, to upload while the panel is still loading
+    const held = Promise.withResolvers<void>();
+    await page.route(
+      "**/campaigns.v1.CharacterService/ListImages",
+      async (route) => {
+        await held.promise;
+        await route.continue();
+      },
+      { times: 1 },
+    );
     await page.getByRole("button", { name: "Edit the token of Aragorn" }).click();
     const editor = page.getByRole("form", { name: "Token of Aragorn" });
 
     await test.step("by uploading an image", async () => {
-      await page
-        .getByLabel("Upload an image for Aragorn")
-        .setInputFiles({ name: "ranger.png", mimeType: "image/png", buffer: PNG });
-      await expect(page.getByRole("list", { name: "Images of Aragorn" })).toContainText("ranger.png");
+      const upload = page.getByLabel("Upload an image for Aragorn");
+      await expect(upload).toBeEnabled();
+      // Picked through the dialog, so that the control has to open it
+      const chooser = page.waitForEvent("filechooser");
+      await upload.click();
+      await (await chooser).setFiles({ name: "ranger.png", mimeType: "image/png", buffer: PNG });
+      const images = page.getByRole("list", { name: "Images of Aragorn" });
+      await expect(images).toContainText("ranger.png");
+      held.resolve();
+      await expect(images).toContainText("ranger.png");
     });
 
     await test.step("and using it for a look", async () => {
