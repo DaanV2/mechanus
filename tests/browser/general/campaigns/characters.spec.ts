@@ -23,9 +23,10 @@ test.describe("characters", { tag: ["@campaigns"] }, () => {
     const editor = page.getByRole("form", { name: "Token of Aragorn" });
 
     await test.step("by uploading an image", async () => {
-      await page
-        .getByLabel("Upload an image for Aragorn")
-        .setInputFiles({ name: "ranger.png", mimeType: "image/png", buffer: PNG });
+      // Picked through the dialog, so that the control has to open it
+      const chooser = page.waitForEvent("filechooser");
+      await page.getByLabel("Upload an image for Aragorn").click();
+      await (await chooser).setFiles({ name: "ranger.png", mimeType: "image/png", buffer: PNG });
       await expect(page.getByRole("list", { name: "Images of Aragorn" })).toContainText("ranger.png");
     });
 

@@ -7,7 +7,7 @@
   import { draftLooks, savedLooks, type TokenImage } from '#lib/components/tokens/token.ts';
   import { createAssetClient, createCharacterClient } from '#lib/stores/clients.ts';
   import { ConnectError } from '@connectrpc/connect';
-  import { Label } from 'flowbite-svelte';
+  import { Fileupload, Label } from 'flowbite-svelte';
   import { onMount } from 'svelte';
   import type { Character } from '../../../proto/campaigns/v1/character_pb';
 
@@ -93,7 +93,7 @@
 <div class="w-full space-y-3 pt-3">
   <Label class="text-ink dark:text-ink space-y-1">
     <span>Upload an image for {character.name}</span>
-    <input class="block text-sm" type="file" accept="image/*" disabled={busy} onchange={upload} />
+    <Fileupload class="cursor-pointer" accept="image/*" disabled={busy} onchange={upload} />
   </Label>
   {#if own.length > 0}
     <ul class="flex flex-wrap gap-2" aria-label={`Images of ${character.name}`}>
