@@ -6,8 +6,6 @@ import { login } from "../../../lib/users/login";
 
 test.describe("campaign journal", { tag: ["@campaigns"] }, () => {
   test("a GM writes entries, a player takes notes", async ({ openPage, page, admin, newActor }) => {
-    // Two users
-    test.slow();
     const player = await newActor();
     const campaign = await Campaign.create(admin);
     await Campaign.addPlayer(admin, campaign.id, player.name);

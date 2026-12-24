@@ -111,7 +111,6 @@ async function countPixels(page: Page, from: [number, number], to: [number, numb
 
 test.describe("info board", { tag: ["@scenes", "@infoboard"] }, () => {
   test("lists the entries and shows the handout next to them", async ({ page }) => {
-    test.setTimeout(60000);
     await login(page, User.createAdmin());
 
     await serveHandoutImage(page);
@@ -153,7 +152,6 @@ test.describe("info board", { tag: ["@scenes", "@infoboard"] }, () => {
   });
 
   test("does not scroll a handout that is only an image", async ({ page }) => {
-    test.setTimeout(60000);
     await login(page, User.createAdmin());
 
     await serveHandoutImage(page);
@@ -177,7 +175,6 @@ test.describe("info board", { tag: ["@scenes", "@infoboard"] }, () => {
   });
 
   test("scrolls a handout that is longer than the screen", async ({ page }) => {
-    test.setTimeout(60000);
     await login(page, User.createAdmin());
 
     const text = Array.from({ length: 300 }, (_, i) => `Line ${i + 1} of the old letter.`).join("\n");
@@ -212,7 +209,6 @@ test.describe("info board", { tag: ["@scenes", "@infoboard"] }, () => {
   });
 
   test("scrolls a handout by touch, unless the screen's touch is off", async ({ browser, admin }) => {
-    test.setTimeout(90000);
     const text = Array.from({ length: 300 }, (_, i) => `Line ${i + 1} of the old letter.`).join("\n");
     let touch = TOUCH_VIEW;
     let screen: WebSocketRoute | undefined;

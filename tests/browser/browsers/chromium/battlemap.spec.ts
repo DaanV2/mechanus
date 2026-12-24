@@ -93,7 +93,6 @@ async function expectColors(page: Page, expected: Record<string, [[number, numbe
 
 test.describe("battle map on a TV", { tag: ["@scenes", "@battlemap"] }, () => {
   test("shows the layers, grid and entities of the active scene", async ({ page, admin }) => {
-    test.setTimeout(60000);
     await test.step("by activating the example scene", async () => {
       await Scene.activate(admin, SCENE);
       await Scene.setVariant(admin);
@@ -186,7 +185,6 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
   });
 
   test("dragging a token moves it on every screen and stores it in the scene state", async ({ page, admin }) => {
-    test.setTimeout(90000);
     await login(page, User.createAdmin());
     const frames = watchFrames(page);
     await openTV(page);
@@ -225,7 +223,6 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
   });
 
   test("the GM reveals and hides an entity from the GM view", async ({ page }) => {
-    test.setTimeout(90000);
     await login(page, User.createAdmin());
     await openTV(page);
     const gm = await page.context().newPage();
@@ -251,7 +248,6 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
   });
 
   test("the GM resets the scene to its configuration from the GM view", async ({ page, admin }) => {
-    test.setTimeout(90000);
     await login(page, User.createAdmin());
     await openTV(page);
 
@@ -293,7 +289,6 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
   });
   // Here rather than in general/, as the tests in this file are the ones that activate scenes
   test("the GM switches campaign and back, each keeps its own scene state", async ({ page, admin }) => {
-    test.setTimeout(60000);
     const first = await Campaign.create(admin);
     const second = await Campaign.create(admin);
     await login(page, User.createAdmin());
@@ -379,7 +374,6 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
   });
 
   test("the GM decides who may move a token and can freeze movement", async ({ openPage, page, newActor }) => {
-    test.setTimeout(90000);
     const player = await newActor();
     const playerPage = await openPage();
 
@@ -427,7 +421,6 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
   });
 
   test("the GM covers the map in fog and reveals it from the screen", async ({ openPage, page, admin, newActor }) => {
-    test.setTimeout(120000);
     const player = await newActor();
     const playerPage = await openPage();
     const BLACK = "#000000";
@@ -495,7 +488,6 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
   });
 
   test("the GM adjusts the lights, music and presets from the GM view", async ({ page, admin }) => {
-    test.setTimeout(90000);
     await login(page, User.createAdmin());
     await page.goto("/views/game-master/");
     const light = page.getByTestId("light-ambient");
@@ -673,7 +665,6 @@ test.describe("touch screens and map tools", { tag: ["@scenes", "@battlemap", "@
   }
 
   test.beforeEach(async ({ admin }) => {
-    test.setTimeout(120000);
     await Scene.restore(admin, SCENE);
   });
 

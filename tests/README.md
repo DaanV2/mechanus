@@ -83,6 +83,11 @@ Set up what a test needs through [`lib`](./lib), instead of writing it in the sp
 An actor is also a `User`, so it can be given to `login`. The `admin` and `newActor` fixtures need no browser, the business
 rules have them too. In `beforeAll`, use `Actor.admin(request)`.
 
+### Time Limit
+
+A test may take 30 seconds, its `beforeEach` hooks and fixtures included (`lib/timing.ts`). That is a hard cap: in a browser test,
+`test.setTimeout` and `test.slow` fail the test. Split a test that doesn't fit, or set up more of it through the API.
+
 ### Business Rules
 
 Permission and visibility rules belong here, not in a browser test: their outcome doesn't depend on the browser or

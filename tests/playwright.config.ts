@@ -1,5 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 import { defineBddProject } from "playwright-bdd";
+import { TEST_TIMEOUT } from "./lib/timing";
 
 const CI = process.env.CI === "true" || false;
 
@@ -11,6 +12,8 @@ const config = defineConfig({
   /* Run tests in files in parallel */
   fullyParallel: true,
   workers: "100%",
+  /* A hard cap, lib/fixtures fails a test that raises it */
+  timeout: TEST_TIMEOUT,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: CI,
   retries: CI ? 2 : 0,

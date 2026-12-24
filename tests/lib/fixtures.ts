@@ -1,5 +1,6 @@
 import { test as base, expect, type BrowserContext, type BrowserContextOptions, type Page } from "@playwright/test";
 import { apiFixtures, type ApiFixtures } from "./api/fixtures";
+import { TEST_TIMEOUT } from "./timing";
 
 /**
  * Not errors of the app: the browser logs a failed resource for every 4xx / 5xx response, which the app decides about
@@ -15,6 +16,7 @@ const browserNoise = /^Failed to load resource|ResizeObserver loop completed wit
 export const test = base.extend<ApiFixtures>(apiFixtures).extend<{
   allowedErrors: RegExp | null;
   failOnPageErrors: void;
+  capTestTimeout: void;
   /** Opens a page in a browser context of its own, such as for a second user. It is closed after the test */
   openPage: (options?: BrowserContextOptions) => Promise<Page>;
 }>({
@@ -48,6 +50,17 @@ export const test = base.extend<ApiFixtures>(apiFixtures).extend<{
 
       browser.newContext = newContext;
       expect(errors, "errors in the browser").toEqual([]);
+    },
+    { auto: true },
+  ],
+
+  // `test.setTimeout` and `test.slow` would get a test past the cap, so using them fails it
+  capTestTimeout: [
+    async ({}, use, testInfo) => {
+      await use();
+
+      const capped = testInfo.timeout > 0 && testInfo.timeout <= TEST_TIMEOUT;
+      expect(capped, `a test may take ${TEST_TIMEOUT / 1000}s, this one allows itself ${testInfo.timeout / 1000}s`).toBe(true);
     },
     { auto: true },
   ],
