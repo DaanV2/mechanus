@@ -87,6 +87,8 @@ rules have them too. In `beforeAll`, use `Actor.admin(request)`.
 
 A test may take 30 seconds, its `beforeEach` hooks and fixtures included (`lib/timing.ts`). That is a hard cap: in a browser test,
 `test.setTimeout` and `test.slow` fail the test. Split a test that doesn't fit, or set up more of it through the API.
+CI runs 2 workers per shard: its runner renders in software, where a screenshot takes seconds, and longer with a
+worker per core. Keep a test that compares screenshots to a few of them.
 
 ### Business Rules
 

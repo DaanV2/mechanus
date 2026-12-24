@@ -420,10 +420,11 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
     await playerPage.context().close();
   });
 
-  test("the GM covers the map in fog and reveals it from the screen", async ({ openPage, page, admin, newActor }) => {
+  const BLACK = "#000000";
+
+  test("the GM covers the map in fog and reveals it from the screen", async ({ openPage, page, newActor }) => {
     const player = await newActor();
     const playerPage = await openPage();
-    const BLACK = "#000000";
     const fog = page.getByRole("toolbar", { name: "Fog of war" });
 
     await test.step("by opening the screens as the GM and as a player", async () => {
@@ -467,7 +468,24 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
       await expectColors(playerPage, { "the barkeep": [cell(11, 2), BLACK] });
     });
 
-    await test.step("a token a player controls is never hidden", async () => {
+    await playerPage.context().close();
+  });
+
+  test("the fog never hides a token a player controls", async ({ openPage, page, admin, newActor }) => {
+    const player = await newActor();
+    const playerPage = await openPage();
+    const fog = page.getByRole("toolbar", { name: "Fog of war" });
+
+    await test.step("by switching fog on as the GM, with the player looking on", async () => {
+      await login(page, User.createAdmin());
+      await page.goto(`/views/devices/?device=${DEVICE}`);
+      await fog.getByRole("button", { name: "Fog off" }).click();
+      await expect(fog.getByRole("button", { name: "Fog on" })).toBeVisible();
+      await login(playerPage, player);
+      await playerPage.goto("/views/devices/?device=players");
+    });
+
+    await test.step("by giving the player control of the hero", async () => {
       const id = await admin.userId(player.name);
       await admin.call("scenes.v1.SceneService/SetEntityControllers", { entityId: "hero", userIds: [id] });
       await expectColors(playerPage, {
@@ -841,7 +859,7 @@ test.describe("touch screens and map tools", { tag: ["@scenes", "@battlemap", "@
     });
   });
 
-  test("a user's own device looks around by itself, unless the GM moves the table", async ({ browser, admin, newActor }) => {
+  test("a user's own device looks around by itself, until following the table again", async ({ browser, admin, newActor }) => {
     const user = await newActor();
     const table = await openTouchScreen(browser, admin, "touch-control");
     const player = await openOwnDevice(browser, user);
@@ -867,8 +885,13 @@ test.describe("touch screens and map tools", { tag: ["@scenes", "@battlemap", "@
       await expect.poll(() => shown(player.page), SLOW).toBe(await shown(gm.page));
       await expect(button(player.page, "Follow table")).toHaveCount(0);
     });
+  });
 
-    await test.step("the GM moves the table only with the toggle on", async () => {
+  test("the GM moves the table from their own device only with the toggle on", async ({ browser, admin }) => {
+    const table = await openTouchScreen(browser, admin, "touch-control");
+    const gm = await openOwnDevice(browser, User.createAdmin());
+
+    await test.step("by panning with the toggle off and then on", async () => {
       const tableBefore = await shown(table.page);
       await mouseDrag(gm.page, [900, 500], [750, 500]);
       await settle(gm.page);

@@ -135,7 +135,7 @@ The gate cannot wait on another workflow, so both checks become reusable workflo
 
 In order of expected payoff:
 
-1. Split Playwright into 3 shards, each with its own server, and merge the reports. Remove the `dependencies` of the mobile projects first. `workers` is already `100%`.
+1. Split Playwright into 3 shards, each with its own server, and merge the reports. Remove the `dependencies` of the mobile projects first. `workers` is `2` on CI, where the screenshot tests don't fit their time limit with a worker per core.
 2. Skip jobs by path.
 3. Cancel superseded pull request runs (`concurrency` per pull request, never on `main`).
 4. `npm ci --ignore-scripts`, and an install of only the browsers a job needs. Browsers are not cached: the Actions cache is already full. The client tests' `webServer` should stop rebuilding what the compile step built.
