@@ -51,6 +51,11 @@
 
 - [x] 10.1 Create the admin account when there are users but none is an admin: `UserRepository.Find` passes its query to GORM's `Model`, which ignores the roles. An admin with other roles too must still count, and a taken username must not stop the server from starting; verify with the specs in server/tests/component/application/initialization/admin_test.go
 
+## 11. Found while refactoring the Playwright tests
+
+- [ ] 11.1 Find why these failed in a parallel local run and passed five times per browser with two workers: `a device pairs with a code` (Desktop Firefox), `an admin grants the gm role` (Desktop WebKit), `follows nothing while its tab is hidden` (Mobile Chrome) and `goes on with a new token` (Mobile Safari, timed out logging in); verify with repeated full runs
+- [ ] 11.2 Share the setup of the component tests (users and their contexts, calling a handler) in `server/tests/util`; verify with `just server test` and `just server lint`
+
 ## Workflow follow-up
 
 - Record anything deferred in an open change, then archive this one and update the milestone list in docs/openspec/README.md.
