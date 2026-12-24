@@ -2,6 +2,21 @@
 
 ## ADDED Requirements
 
+### Requirement: List own characters
+The system SHALL let a user without the `gm` role list their own characters, over all campaigns or of one. The list SHALL only hold characters the caller plays, and SHALL leave out those of a deleted campaign or of a campaign the caller may not see.
+
+#### Scenario: Player lists their characters
+- **WHEN** a player lists their own characters
+- **THEN** their characters are returned, and no character of another user
+
+#### Scenario: GM lists their own characters
+- **WHEN** a GM lists their own characters
+- **THEN** characters of other users are not returned
+
+#### Scenario: Left campaign
+- **WHEN** a player who is not a GM has left a campaign and lists their own characters
+- **THEN** their characters of that campaign are not returned, until they are added again
+
 ### Requirement: Characters page
 The client SHALL provide a page, usable on a phone, listing the characters of the logged in user with the campaign each belongs to, over all campaigns the user may see. It SHALL NOT list characters of other users, also not for GMs, nor characters of a deleted campaign or of a campaign the user may no longer see. Selecting a character SHALL open its edit page.
 

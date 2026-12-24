@@ -17,6 +17,10 @@ The client SHALL provide a journal page per character, usable on a phone, showin
 - **WHEN** a member who is not a GM opens another player's character journal
 - **THEN** only that player's shared notes on entries the member sees are listed
 
+#### Scenario: Player left the campaign
+- **WHEN** the character's player has left the campaign
+- **THEN** GMs still see all of that player's notes on the character journal, members still see the shared ones, and the player who left can't open it
+
 #### Scenario: Entry hidden later
 - **WHEN** the GM hides an entry the player noted
 - **THEN** it leaves the character journal for members, and GMs still see it there
