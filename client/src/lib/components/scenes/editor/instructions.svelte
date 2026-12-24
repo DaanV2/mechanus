@@ -186,7 +186,7 @@
                 min="0"
                 step="any"
                 value={seconds(light.fade)}
-                oninput={(event) => (light.fade = duration(event))}
+                onchange={(event) => (light.fade = duration(event))}
               />
             </Label>
           </div>
@@ -227,7 +227,7 @@
                 min="0"
                 step="any"
                 value={seconds(music.crossFade)}
-                oninput={(event) => (music.crossFade = duration(event))}
+                onchange={(event) => (music.crossFade = duration(event))}
               />
             </Label>
             <Checkbox bind:checked={music.shuffle}>Shuffle</Checkbox>

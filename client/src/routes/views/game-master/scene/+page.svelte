@@ -95,7 +95,9 @@
       createTokenClient().list({}),
       createCharacterClient().list({})
     ]);
-    const lists = own ? [own, shared] : [shared];
+    // A scene can also use the shared files of a content pack
+    const packs = await Promise.all(shared.packs.map((pack) => client.list({ pack })));
+    const lists = [...(own ? [own] : []), shared, ...packs];
     assets = lists.flatMap((l) => [...l.assets.map((a) => a.reference), ...l.battleMaps]);
     images = lists
       .flatMap((l) => l.assets)

@@ -46,7 +46,7 @@ The system SHALL refuse reading, saving, deleting and previewing scene and room 
 - **THEN** the request is denied
 
 ### Requirement: Every authored field can be edited
-The editor SHALL have a control for every field of a scene file, and SHALL offer the images, videos and battle map files of the scene's and the shared folder for an asset. It SHALL ask before unsaved changes are left.
+The editor SHALL have a control for every field of a scene file, and SHALL offer the images, videos and battle map files of the scene's folder, the shared folder and the content packs' shared folders for an asset. It SHALL ask before unsaved changes are left.
 
 #### Scenario: Add a preset
 - **WHEN** the GM adds a preset to a custom target in the editor

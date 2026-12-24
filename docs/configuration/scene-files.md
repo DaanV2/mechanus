@@ -149,7 +149,7 @@ Battle map files (`*.map.json`) are read every time a screen is instructed.
 
 ## The editor
 
-On the game master page, **New scene**, **Edit** on a scene and **Edit room** change these files from the browser. It covers entities, variants, the instructions per target, and the room's devices and targets. **Preview** shows what every target would get, without instructing a device.
+On the game master page, **New scene**, **Edit** on a scene and **Edit room** change these files from the browser. It covers entities, tokens, presets, variants, the instructions per target, and the room's devices and targets. **Preview** shows what every target would get, without instructing a device.
 
 - Saving rewrites the file: comments are lost and fields are written in a fixed order.
 - **Delete scene** removes the file and what every campaign saved of the scene during play. The scene's folder with its images and maps stays. The scene being played and scenes of content packs can't be deleted.

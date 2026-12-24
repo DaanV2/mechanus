@@ -102,7 +102,9 @@ test.describe("scene editor", { tag: ["@scenes", "@editor"] }, () => {
       await page.getByRole("combobox", { name: "New lights target" }).fill("ambient");
       await page.getByRole("button", { name: "Add lights target" }).click();
       await page.getByTestId("lights-ambient").getByRole("textbox", { name: "Effect" }).fill("candle");
-      await page.getByTestId("lights-ambient").getByRole("spinbutton", { name: "Fade (seconds)", exact: true }).fill("1.5");
+      const fade = page.getByTestId("lights-ambient").getByRole("spinbutton", { name: "Fade (seconds)", exact: true });
+      await fade.pressSequentially("1.5");
+      await fade.blur();
 
       await page.getByRole("combobox", { name: "New music target" }).fill("music");
       await page.getByRole("button", { name: "Add music target" }).click();
@@ -144,6 +146,33 @@ test.describe("scene editor", { tag: ["@scenes", "@editor"] }, () => {
       await expect(page.getByRole("link", { name: "New scene" })).toBeVisible();
       await page.goto(`/views/game-master/scene/?id=${id}`);
       await expect(page.getByText(/not found/i)).toBeVisible();
+    });
+  });
+
+  test("offers the files of the scene, the shared folders and the packs for an asset", async ({ page }) => {
+    const id = `editor-asset-${Date.now()}`;
+    const asset = () => page.getByTestId("screens-table").getByRole("combobox", { name: "Asset" });
+    await login(page, User.createAdmin());
+
+    await test.step("by keeping what a scene has, without seeing that as a change", async () => {
+      await page.goto("/views/game-master/scene/?id=example-tavern");
+      await expect(asset().locator("option", { hasText: "maps/tavern-night.map.json" })).toBeAttached();
+      await expect(asset()).toHaveValue("maps/tavern.map.json");
+      // A warning would be dismissed, keeping the editor open
+      await page.getByRole("link", { name: "Back to scenes" }).click();
+      await page.waitForURL(/\/views\/game-master\/$/);
+    });
+
+    await test.step("by picking a file of a content pack and saving it", async () => {
+      await page.goto("/views/game-master/scene/");
+      await page.getByRole("textbox", { name: "ID (file name)" }).fill(id);
+      await page.getByRole("combobox", { name: "New screens target" }).fill("table");
+      await page.getByRole("button", { name: "Add screens target" }).click();
+      await asset().selectOption("goblin-caves:shared:/goblin.svg");
+      await page.getByRole("button", { name: "Save" }).click();
+      await expect(page.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
+      await page.reload();
+      await expect(asset()).toHaveValue("goblin-caves:shared:/goblin.svg");
     });
   });
 
