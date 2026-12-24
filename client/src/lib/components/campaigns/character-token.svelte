@@ -30,6 +30,15 @@
 
   let images = $derived([...own, ...shared.filter((s) => !own.some((o) => o.asset === s.asset))]);
 
+  function showError(err: unknown) {
+    errorObj =
+      err instanceof ConnectError
+        ? err.rawMessage
+        : err instanceof Error
+          ? err
+          : new Error('An unexpected error occurred.');
+  }
+
   async function run(action: () => Promise<unknown>) {
     errorObj = null;
     saved = false;
@@ -37,21 +46,23 @@
     try {
       await action();
     } catch (err) {
-      errorObj =
-        err instanceof ConnectError
-          ? err.rawMessage
-          : err instanceof Error
-            ? err
-            : new Error('An unexpected error occurred.');
+      showError(err);
     } finally {
       busy = false;
     }
   }
 
+  // Uploading is possible while the images are still loading, only the newest load is shown
+  let latestLoad = 0;
+
   async function load() {
-    own = (await createCharacterClient().listImages({ id: character.id })).images;
+    const current = ++latestLoad;
+    const images = (await createCharacterClient().listImages({ id: character.id })).images;
+    if (current !== latestLoad) return;
+    own = images;
     if (!isGM) return;
     const list = await createAssetClient().list({ sceneId: '' });
+    if (current !== latestLoad) return;
     shared = list.assets
       .filter((asset) => !asset.pack && asset.mediaType.startsWith('image/'))
       .map((asset) => ({ asset: asset.reference, name: asset.path, url: asset.url }));
@@ -86,7 +97,8 @@
     });
 
   onMount(() => {
-    run(load);
+    // Not through run, so that the controls stay usable while loading
+    load().catch(showError);
   });
 </script>
 
