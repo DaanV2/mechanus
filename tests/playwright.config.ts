@@ -22,8 +22,8 @@ const config = defineConfig({
   reporter: [["html", {}], ["list"]],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: "retain-on-failure",
+    /* See https://playwright.dev/docs/trace-viewer. Recording one takes time from a test, so CI only does on a retry */
+    trace: CI ? "on-first-retry" : "retain-on-failure",
     screenshot: "only-on-failure",
     // headless: false,
     // When running in Docker, we need to use the host.docker.internal hostname
