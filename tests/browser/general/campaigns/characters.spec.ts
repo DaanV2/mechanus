@@ -11,36 +11,25 @@ const PNG = Buffer.from(
 );
 
 test.describe("characters", { tag: ["@campaigns"] }, () => {
-  test("a player gives their character a token with an uploaded image", async ({
-    page,
-    request,
-  }) => {
+  test("a player gives their character a token with an uploaded image", async ({ page, request }) => {
     const player = User.createRandom();
     const token = await createUserAndLogin(request, player);
     const campaign = await Campaign.create(request, token);
-    await callRPC(
-      request,
-      "campaigns.v1.CharacterService/Create",
-      { campaignId: campaign.id, name: "Aragorn" },
-      token,
-    );
+    await callRPC(request, "campaigns.v1.CharacterService/Create", { campaignId: campaign.id, name: "Aragorn" }, token);
 
     await login(page, player);
     await page.goto(`/campaigns/view/?id=${campaign.id}`);
     // The first list of images is held back, to upload while the panel is still loading
-    const listImages = "**/campaigns.v1.CharacterService/ListImages";
     const held = Promise.withResolvers<void>();
     await page.route(
-      listImages,
+      "**/campaigns.v1.CharacterService/ListImages",
       async (route) => {
         await held.promise;
         await route.continue();
       },
       { times: 1 },
     );
-    await page
-      .getByRole("button", { name: "Edit the token of Aragorn" })
-      .click();
+    await page.getByRole("button", { name: "Edit the token of Aragorn" }).click();
     const editor = page.getByRole("form", { name: "Token of Aragorn" });
 
     await test.step("by uploading an image", async () => {
@@ -49,9 +38,7 @@ test.describe("characters", { tag: ["@campaigns"] }, () => {
       // Picked through the dialog, so that the control has to open it
       const chooser = page.waitForEvent("filechooser");
       await upload.click();
-      await (
-        await chooser
-      ).setFiles({ name: "ranger.png", mimeType: "image/png", buffer: PNG });
+      await (await chooser).setFiles({ name: "ranger.png", mimeType: "image/png", buffer: PNG });
       const images = page.getByRole("list", { name: "Images of Aragorn" });
       await expect(images).toContainText("ranger.png");
       held.resolve();
@@ -67,13 +54,9 @@ test.describe("characters", { tag: ["@campaigns"] }, () => {
 
     await test.step("which is still there after reloading", async () => {
       await page.reload();
-      await page
-        .getByRole("button", { name: "Edit the token of Aragorn" })
-        .click();
+      await page.getByRole("button", { name: "Edit the token of Aragorn" }).click();
       await expect(editor.getByLabel("Look name")).toHaveValue("normal");
-      await expect(
-        editor.getByRole("img", { name: "Look normal" }),
-      ).toBeVisible();
+      await expect(editor.getByRole("img", { name: "Look normal" })).toBeVisible();
     });
   });
 
@@ -94,9 +77,7 @@ test.describe("characters", { tag: ["@campaigns"] }, () => {
     const characters = page.getByRole("list", { name: "Characters" });
 
     await test.step("by creating one", async () => {
-      await page
-        .getByRole("textbox", { name: "Character name" })
-        .fill("Aragorn");
+      await page.getByRole("textbox", { name: "Character name" }).fill("Aragorn");
       await page.getByRole("button", { name: "Add character" }).click();
       await expect(characters).toContainText("Aragorn");
       await expect(characters).toContainText(player.name);
@@ -104,9 +85,7 @@ test.describe("characters", { tag: ["@campaigns"] }, () => {
 
     await test.step("by renaming it", async () => {
       await characters.getByRole("button", { name: "Rename Aragorn" }).click();
-      await characters
-        .getByRole("textbox", { name: "New name" })
-        .fill("Strider");
+      await characters.getByRole("textbox", { name: "New name" }).fill("Strider");
       await characters.getByRole("button", { name: "Save" }).click();
       await expect(characters).toContainText("Strider");
     });
