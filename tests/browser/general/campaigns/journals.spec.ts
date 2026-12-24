@@ -1,34 +1,22 @@
 import { expect, test } from "../../../lib/fixtures";
 import { Campaign } from "../../../lib/api/campaigns";
-import { callRPC, createUserAndLogin, login as apiLogin } from "../../../lib/api/client";
-import { User } from "../../../lib/users/create";
+import { Character } from "../../../lib/api/characters";
+import { Journal } from "../../../lib/api/journal";
 import { login } from "../../../lib/users/login";
 
 test.describe("journals page", { tag: ["@campaigns"] }, () => {
-  test("lists the character journals of a campaign", async ({ page, request }) => {
-    const gmToken = await apiLogin(request, User.createAdmin());
-    const campaign = await Campaign.create(request, gmToken);
-    const player = User.createRandom();
-    const playerToken = await createUserAndLogin(request, player);
-    await Campaign.addPlayer(request, gmToken, campaign.id, player.name);
+  test("lists the character journals of a campaign", async ({ page, admin, newActor }) => {
+    const campaign = await Campaign.create(admin);
+    const player = await newActor();
+    await Campaign.addPlayer(admin, campaign.id, player.name);
 
-    const rpc = <T>(method: string, body: object, token: string) =>
-      callRPC<T>(request, `campaigns.v1.${method}`, body, token);
-    await rpc("CharacterService/Create", { campaignId: campaign.id, name: "Mira" }, playerToken);
-    const { entry } = await rpc<{ entry: { id: string } }>(
-      "JournalService/CreateEntry",
-      { campaignId: campaign.id, title: "The old map" },
-      gmToken,
-    );
-    await rpc(
-      "JournalService/CreateEntry",
-      { campaignId: campaign.id, title: "The quiet inn" },
-      gmToken,
-    );
+    await Character.create(player, campaign.id, "Mira");
+    const entry = await Journal.createEntry(admin, campaign.id, "The old map");
+    await Journal.createEntry(admin, campaign.id, "The quiet inn");
 
     // With more than one campaign none is picked for the player
-    const second = await Campaign.create(request, gmToken);
-    await Campaign.addPlayer(request, gmToken, second.id, player.name);
+    const second = await Campaign.create(admin);
+    await Campaign.addPlayer(admin, second.id, player.name);
 
     await login(page, player);
     await page.goto("/journals/");
@@ -40,13 +28,10 @@ test.describe("journals page", { tag: ["@campaigns"] }, () => {
     await expect(page.getByText("No character has notes you can see yet.")).toBeVisible();
 
     // The open page follows the new note
-    await rpc("JournalService/CreateNote", { entryId: entry.id, text: "Check the well" }, playerToken);
+    const createNote = "campaigns.v1.JournalService/CreateNote";
+    await player.call(createNote, { entryId: entry.id, text: "Check the well" });
     // A note of someone else is not part of the journal
-    await rpc(
-      "JournalService/CreateNote",
-      { entryId: entry.id, text: "The GM was here", shared: true },
-      gmToken,
-    );
+    await admin.call(createNote, { entryId: entry.id, text: "The GM was here", shared: true });
     const mira = journals.getByRole("link", { name: /Mira/ });
     await expect(mira).toContainText("1 note");
 

@@ -532,10 +532,9 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
 
 // The screens of the touch tests are in tests/test-data/config/rooms/room.yaml
 test.describe("a preset made in the editor", { tag: ["@scenes", "@editor"] }, () => {
-  test("has its button in the GM view when the scene is active", async ({ page, request }) => {
+  test("has its button in the GM view when the scene is active", async ({ page, admin }) => {
     const id = `editor-preset-${Date.now()}`;
-    const token = await apiLogin(request, User.createAdmin());
-    await login(page, User.createAdmin());
+    await login(page, admin);
 
     await test.step("by adding it to a custom target of a new scene", async () => {
       await page.goto("/views/game-master/scene/");
@@ -551,13 +550,13 @@ test.describe("a preset made in the editor", { tag: ["@scenes", "@editor"] }, ()
     });
 
     await test.step("by activating the scene", async () => {
-      await callRPC(request, "scenes.v1.SceneService/Activate", { sceneId: id }, token);
+      await Scene.activate(admin, id);
       await page.goto("/views/game-master/");
       await expect(page.getByRole("button", { name: "Burst" })).toBeVisible();
     });
 
     await test.step("by putting the other scene back and removing this one", async () => {
-      await callRPC(request, "scenes.v1.SceneService/Activate", { sceneId: SCENE }, token);
+      await Scene.activate(admin, SCENE);
       await page.goto(`/views/game-master/scene/?id=${id}`);
       await page.getByRole("button", { name: "Delete scene" }).click();
       await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
