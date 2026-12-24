@@ -7,7 +7,7 @@
   import { draftLooks, savedLooks, type TokenImage } from '#lib/components/tokens/token.ts';
   import { createAssetClient, createCharacterClient } from '#lib/stores/clients.ts';
   import { ConnectError } from '@connectrpc/connect';
-  import { Label } from 'flowbite-svelte';
+  import { Fileupload, Label } from 'flowbite-svelte';
   import { onMount } from 'svelte';
   import type { Character } from '../../../proto/campaigns/v1/character_pb';
 
@@ -30,6 +30,15 @@
 
   let images = $derived([...own, ...shared.filter((s) => !own.some((o) => o.asset === s.asset))]);
 
+  function showError(err: unknown) {
+    errorObj =
+      err instanceof ConnectError
+        ? err.rawMessage
+        : err instanceof Error
+          ? err
+          : new Error('An unexpected error occurred.');
+  }
+
   async function run(action: () => Promise<unknown>) {
     errorObj = null;
     saved = false;
@@ -37,21 +46,23 @@
     try {
       await action();
     } catch (err) {
-      errorObj =
-        err instanceof ConnectError
-          ? err.rawMessage
-          : err instanceof Error
-            ? err
-            : new Error('An unexpected error occurred.');
+      showError(err);
     } finally {
       busy = false;
     }
   }
 
+  // Uploading is possible while the images are still loading, only the newest load is shown
+  let latestLoad = 0;
+
   async function load() {
-    own = (await createCharacterClient().listImages({ id: character.id })).images;
+    const current = ++latestLoad;
+    const images = (await createCharacterClient().listImages({ id: character.id })).images;
+    if (current !== latestLoad) return;
+    own = images;
     if (!isGM) return;
     const list = await createAssetClient().list({ sceneId: '' });
+    if (current !== latestLoad) return;
     shared = list.assets
       .filter((asset) => !asset.pack && asset.mediaType.startsWith('image/'))
       .map((asset) => ({ asset: asset.reference, name: asset.path, url: asset.url }));
@@ -86,14 +97,15 @@
     });
 
   onMount(() => {
-    run(load);
+    // Not through run, so that the controls stay usable while loading
+    load().catch(showError);
   });
 </script>
 
 <div class="w-full space-y-3 pt-3">
   <Label class="text-ink dark:text-ink space-y-1">
     <span>Upload an image for {character.name}</span>
-    <input class="block text-sm" type="file" accept="image/*" disabled={busy} onchange={upload} />
+    <Fileupload class="cursor-pointer" accept="image/*" disabled={busy} onchange={upload} />
   </Label>
   {#if own.length > 0}
     <ul class="flex flex-wrap gap-2" aria-label={`Images of ${character.name}`}>
