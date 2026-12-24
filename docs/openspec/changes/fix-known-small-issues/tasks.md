@@ -54,8 +54,8 @@
 ## 11. Found while refactoring the Playwright tests
 
 - [ ] 11.1 Find why these failed in a parallel local run and passed five times per browser with two workers: `a device pairs with a code` (Desktop Firefox), `an admin grants the gm role` (Desktop WebKit), `follows nothing while its tab is hidden` (Mobile Chrome) and `goes on with a new token` (Mobile Safari, timed out logging in); verify with repeated full runs
-- [ ] 11.3 Find why `a new player creates their account with an invite link` (tests/browser/general/admin/invites.spec.ts) fails on Mobile Safari in parallel local runs on SQLite, before and after the shared helpers; verify with repeated full runs
-- [ ] 11.2 Share the setup of the component tests (users and their contexts, calling a handler) in `server/tests/util`; verify with `just server test` and `just server lint`
+- [ ] 11.2 Find why `a new player creates their account with an invite link` (tests/browser/general/admin/invites.spec.ts) fails on Mobile Safari in parallel local runs on SQLite, before and after the shared helpers; verify with repeated full runs
+- [ ] 11.3 Share the setup of the component tests (users and their contexts, calling a handler) in `server/tests/util`; verify with `just server test` and `just server lint`
 
 ## Workflow follow-up
 
