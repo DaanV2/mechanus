@@ -11,8 +11,9 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/engine/screens"
-	"github.com/DaanV2/mechanus/server/engine/screens/state"
+	access "github.com/DaanV2/mechanus/server/engine/screens"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens/state"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/screen"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
@@ -82,8 +83,8 @@ var _ = Describe("Controller", func() {
 	var (
 		manager    *screens.ScreenManager
 		controller *screen.Controller
-		user       *screens.ConnectionInfo
-		device     *screens.ConnectionInfo
+		user       *access.ConnectionInfo
+		device     *access.ConnectionInfo
 		svc        *appscenes.SceneService
 		roomConfig *countedRoom
 	)
@@ -106,15 +107,15 @@ var _ = Describe("Controller", func() {
 		Expect(err).ToNot(HaveOccurred())
 
 		controller = screen.NewController(svc, roomConfig)
-		user = &screens.ConnectionInfo{ID: "user-1", Type: devices.DeviceTypeUser, Roles: []string{roles.User.String()}}
-		device = &screens.ConnectionInfo{ID: "tv", DeviceID: "tv", Type: devices.DeviceTypeDevice, Roles: []string{roles.Device.String()}}
+		user = &access.ConnectionInfo{ID: "user-1", Type: devices.DeviceTypeUser, Roles: []string{roles.User.String()}}
+		device = &access.ConnectionInfo{ID: "tv", DeviceID: "tv", Type: devices.DeviceTypeDevice, Roles: []string{roles.Device.String()}}
 		_, err = svc.SetEntityControllers(ctx, "hero", []string{user.ID})
 		Expect(err).ToNot(HaveOccurred())
 	})
 
 	DescribeTable("reads the room once for",
-		func(ctx SpecContext, action func(ctx context.Context, gm *screens.ConnectionInfo) error) {
-			gm := &screens.ConnectionInfo{ID: "gm-1", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
+		func(ctx SpecContext, action func(ctx context.Context, gm *access.ConnectionInfo) error) {
+			gm := &access.ConnectionInfo{ID: "gm-1", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
 			// Twice: the first move of a token sends the map again, the next ones only the token
 			for range 2 {
 				roomConfig.reads.Store(0)
@@ -122,32 +123,32 @@ var _ = Describe("Controller", func() {
 				Expect(roomConfig.reads.Load()).To(Equal(int32(1)))
 			}
 		},
-		Entry("a token moved by the GM", func(ctx context.Context, gm *screens.ConnectionInfo) error {
+		Entry("a token moved by the GM", func(ctx context.Context, gm *access.ConnectionInfo) error {
 			return controller.MoveEntity(ctx, gm, "tv", "hero", vectors.Vector2D{X: 2, Y: 3})
 		}),
-		Entry("a token moved by a player", func(ctx context.Context, _ *screens.ConnectionInfo) error {
+		Entry("a token moved by a player", func(ctx context.Context, _ *access.ConnectionInfo) error {
 			return controller.MoveEntity(ctx, user, "tv", "hero", vectors.Vector2D{X: 2, Y: 3})
 		}),
-		Entry("a camera", func(ctx context.Context, gm *screens.ConnectionInfo) error {
+		Entry("a camera", func(ctx context.Context, gm *access.ConnectionInfo) error {
 			return controller.SetCamera(ctx, gm, "tv", state.Camera{Zoom: 2})
 		}),
-		Entry("the fog", func(ctx context.Context, gm *screens.ConnectionInfo) error {
+		Entry("the fog", func(ctx context.Context, gm *access.ConnectionInfo) error {
 			return controller.ChangeFog(ctx, gm, "tv", screens.FogChange{Reset: true})
 		}),
-		Entry("a ping", func(ctx context.Context, _ *screens.ConnectionInfo) error {
+		Entry("a ping", func(ctx context.Context, _ *access.ConnectionInfo) error {
 			return controller.Ping(ctx, user, "tv", vectors.Vector2D{X: 2, Y: 3})
 		}),
-		Entry("a ruler", func(ctx context.Context, _ *screens.ConnectionInfo) error {
+		Entry("a ruler", func(ctx context.Context, _ *access.ConnectionInfo) error {
 			return controller.Measure(ctx, user, "tv", scenes.Measurement{ID: "drag-1"})
 		}),
 	)
 
 	Describe("ChangeFog", func() {
-		var gm *screens.ConnectionInfo
+		var gm *access.ConnectionInfo
 		enabled := true
 
 		BeforeEach(func() {
-			gm = &screens.ConnectionInfo{ID: "gm-1", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
+			gm = &access.ConnectionInfo{ID: "gm-1", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
 		})
 
 		fog := func() *screensv1.Fog {
@@ -170,7 +171,7 @@ var _ = Describe("Controller", func() {
 		})
 
 		It("refuses players and devices", func(ctx SpecContext) {
-			for _, conn := range []*screens.ConnectionInfo{user, device} {
+			for _, conn := range []*access.ConnectionInfo{user, device} {
 				err := controller.ChangeFog(ctx, conn, "tv", screens.FogChange{Enabled: &enabled})
 				Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED))
 			}
@@ -197,7 +198,7 @@ var _ = Describe("Controller", func() {
 		})
 
 		It("refuses users who don't control the token, without telling whether it exists", func(ctx SpecContext) {
-			other := &screens.ConnectionInfo{ID: "user-2", Type: devices.DeviceTypeUser, Roles: []string{roles.User.String()}}
+			other := &access.ConnectionInfo{ID: "user-2", Type: devices.DeviceTypeUser, Roles: []string{roles.User.String()}}
 			for _, entityID := range []string{"hero", "ghost"} {
 				err := controller.MoveEntity(ctx, other, "tv", entityID, vectors.Vector2D{X: 2, Y: 3})
 				Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED))
@@ -205,7 +206,7 @@ var _ = Describe("Controller", func() {
 		})
 
 		It("refuses players while movement is locked, but not the GM", func(ctx SpecContext) {
-			gm := &screens.ConnectionInfo{ID: "gm-1", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
+			gm := &access.ConnectionInfo{ID: "gm-1", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
 			_, err := svc.SetMovementLock(ctx, true)
 			Expect(err).ToNot(HaveOccurred())
 
@@ -222,7 +223,7 @@ var _ = Describe("Controller", func() {
 			err := controller.MoveEntity(ctx, device, "tv", "hero", vectors.Vector2D{X: 2, Y: 3})
 			Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED))
 
-			viewer := &screens.ConnectionInfo{ID: "user-2", Type: devices.DeviceTypeUser, Roles: []string{roles.Viewer.String()}}
+			viewer := &access.ConnectionInfo{ID: "user-2", Type: devices.DeviceTypeUser, Roles: []string{roles.Viewer.String()}}
 			err = controller.MoveEntity(ctx, viewer, "tv", "hero", vectors.Vector2D{X: 2, Y: 3})
 			Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED))
 		})
@@ -233,7 +234,7 @@ var _ = Describe("Controller", func() {
 		})
 
 		It("refuses unknown entities and invalid positions", func(ctx SpecContext) {
-			gm := &screens.ConnectionInfo{ID: "gm-1", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
+			gm := &access.ConnectionInfo{ID: "gm-1", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
 			err := controller.MoveEntity(ctx, gm, "tv", "ghost", vectors.Vector2D{})
 			Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_NOT_FOUND))
 
@@ -244,7 +245,7 @@ var _ = Describe("Controller", func() {
 
 	Describe("SetCamera", func() {
 		It("lets the GM and the screen's own device pan and zoom", func(ctx SpecContext) {
-			gm := &screens.ConnectionInfo{ID: "gm-1", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
+			gm := &access.ConnectionInfo{ID: "gm-1", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
 			Expect(refusedCode(controller.SetCamera(ctx, user, "tv", state.Camera{Zoom: 2}))).
 				To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED))
 			Expect(controller.SetCamera(ctx, gm, "tv", state.Camera{Zoom: 2})).To(Succeed())
@@ -255,7 +256,7 @@ var _ = Describe("Controller", func() {
 		})
 
 		It("refuses invalid cameras and screens without a battle map", func(ctx SpecContext) {
-			gm := &screens.ConnectionInfo{ID: "gm-1", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
+			gm := &access.ConnectionInfo{ID: "gm-1", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
 			err := controller.SetCamera(ctx, gm, "tv", state.Camera{Zoom: 0})
 			Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_INVALID_ARGUMENT))
 
@@ -334,7 +335,7 @@ var _ = Describe("Controller", func() {
 			Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_FAILED_PRECONDITION))
 			err = controller.MoveEntity(ctx, device, "tv", "hero", position)
 			Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_FAILED_PRECONDITION))
-			Expect(controller.SetCamera(ctx, &screens.ConnectionInfo{ID: "gm-1", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}, "tv", camera)).To(Succeed())
+			Expect(controller.SetCamera(ctx, &access.ConnectionInfo{ID: "gm-1", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}, "tv", camera)).To(Succeed())
 			Expect(controller.MoveEntity(ctx, user, "tv", "hero", position)).To(Succeed())
 
 			_, err = svc.SetTouchLock(ctx, false)

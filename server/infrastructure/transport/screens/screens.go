@@ -6,8 +6,9 @@ import (
 	"net"
 	"sync"
 
+	access "github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/engine/devices"
-	"github.com/DaanV2/mechanus/server/engine/screens/state"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens/state"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xsync"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
@@ -221,8 +222,8 @@ func isClosed(err error) bool {
 }
 
 // Connections returns the connection info of every listener of this screen.
-func (s *ScreenHandler) Connections() []*ConnectionInfo {
-	var result []*ConnectionInfo
+func (s *ScreenHandler) Connections() []*access.ConnectionInfo {
+	var result []*access.ConnectionInfo
 	for _, listener := range s.listeners.Items() {
 		result = append(result, listener.info)
 	}

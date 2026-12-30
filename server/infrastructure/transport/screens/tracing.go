@@ -11,7 +11,7 @@ import (
 	"go.opentelemetry.io/otel/trace/noop"
 )
 
-var tracer = otel.Tracer("github.com/DaanV2/mechanus/server/engine/screens")
+var tracer = otel.Tracer("github.com/DaanV2/mechanus/server/infrastructure/transport/screens")
 
 // traceMessage starts the span of a client message, the caller ends it. A connection lasts for hours, so every
 // message is a trace of its own, linked to the trace of the connection. Pings and unknown messages aren't

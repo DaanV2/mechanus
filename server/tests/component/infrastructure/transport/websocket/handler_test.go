@@ -13,7 +13,8 @@ import (
 	. "github.com/onsi/gomega"
 
 	"github.com/DaanV2/mechanus/server/engine/devices"
-	"github.com/DaanV2/mechanus/server/engine/screens"
+	access "github.com/DaanV2/mechanus/server/engine/screens"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/keyvalue"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/websocket"
@@ -277,8 +278,8 @@ var _ = Describe("WebsocketHandler", func() {
 		}
 
 		// connectionsOf returns the connections the server has registered on the screen
-		connectionsOf := func(screenID string) func() []*screens.ConnectionInfo {
-			return func() []*screens.ConnectionInfo {
+		connectionsOf := func(screenID string) func() []*access.ConnectionInfo {
+			return func() []*access.ConnectionInfo {
 				screen, ok := screenManager.Get(screenID)
 				if !ok {
 					return nil

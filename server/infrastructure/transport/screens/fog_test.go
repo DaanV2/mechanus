@@ -7,8 +7,9 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/engine/screens"
-	"github.com/DaanV2/mechanus/server/engine/screens/state"
+	access "github.com/DaanV2/mechanus/server/engine/screens"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens/state"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 )
@@ -49,7 +50,7 @@ var _ = Describe("Fog of war", func() {
 	var (
 		handler        *screens.ScreenHandler
 		gm, player     *screenClient
-		gmInfo, plInfo *screens.ConnectionInfo
+		gmInfo, plInfo *access.ConnectionInfo
 		manager        *screens.ScreenManager
 	)
 
@@ -57,8 +58,8 @@ var _ = Describe("Fog of war", func() {
 		manager = screens.NewScreenManager()
 		handler = manager.GetOrCreate("tv")
 		handler.SetState(ctx, fogState())
-		gmInfo = &screens.ConnectionInfo{ID: "gm", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
-		plInfo = &screens.ConnectionInfo{ID: "player", Type: devices.DeviceTypeUser, Roles: []string{roles.User.String()}}
+		gmInfo = &access.ConnectionInfo{ID: "gm", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
+		plInfo = &access.ConnectionInfo{ID: "player", Type: devices.DeviceTypeUser, Roles: []string{roles.User.String()}}
 		gm = connectScreen(ctx, manager, "tv", gmInfo)
 		player = connectScreen(ctx, manager, "tv", plInfo)
 	})

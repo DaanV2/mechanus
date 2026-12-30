@@ -4,7 +4,7 @@ import (
 	"context"
 
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/engine/screens/state"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens/state"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 )
 

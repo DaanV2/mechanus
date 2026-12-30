@@ -14,15 +14,16 @@ import (
 
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/engine/screens"
-	"github.com/DaanV2/mechanus/server/engine/screens/state"
+	access "github.com/DaanV2/mechanus/server/engine/screens"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens/state"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 	"github.com/coder/websocket"
 )
 
 type move struct {
-	conn     *screens.ConnectionInfo
+	conn     *access.ConnectionInfo
 	screenID string
 	entityID string
 	position vectors.Vector2D
@@ -38,7 +39,7 @@ type fakeController struct {
 	err          error
 }
 
-func (c *fakeController) MoveEntity(_ context.Context, conn *screens.ConnectionInfo, screenID, entityID string, position vectors.Vector2D) error {
+func (c *fakeController) MoveEntity(_ context.Context, conn *access.ConnectionInfo, screenID, entityID string, position vectors.Vector2D) error {
 	c.lock.Lock()
 	defer c.lock.Unlock()
 	c.moves = append(c.moves, move{conn, screenID, entityID, position})
@@ -46,7 +47,7 @@ func (c *fakeController) MoveEntity(_ context.Context, conn *screens.ConnectionI
 	return c.err
 }
 
-func (c *fakeController) SetCamera(_ context.Context, _ *screens.ConnectionInfo, _ string, camera state.Camera) error {
+func (c *fakeController) SetCamera(_ context.Context, _ *access.ConnectionInfo, _ string, camera state.Camera) error {
 	c.lock.Lock()
 	defer c.lock.Unlock()
 	c.cameras = append(c.cameras, camera)
@@ -54,7 +55,7 @@ func (c *fakeController) SetCamera(_ context.Context, _ *screens.ConnectionInfo,
 	return c.err
 }
 
-func (c *fakeController) Ping(_ context.Context, _ *screens.ConnectionInfo, _ string, position vectors.Vector2D) error {
+func (c *fakeController) Ping(_ context.Context, _ *access.ConnectionInfo, _ string, position vectors.Vector2D) error {
 	c.lock.Lock()
 	defer c.lock.Unlock()
 	c.pings = append(c.pings, position)
@@ -62,7 +63,7 @@ func (c *fakeController) Ping(_ context.Context, _ *screens.ConnectionInfo, _ st
 	return c.err
 }
 
-func (c *fakeController) Measure(_ context.Context, _ *screens.ConnectionInfo, _ string, m scenes.Measurement) error {
+func (c *fakeController) Measure(_ context.Context, _ *access.ConnectionInfo, _ string, m scenes.Measurement) error {
 	c.lock.Lock()
 	defer c.lock.Unlock()
 	c.measurements = append(c.measurements, m)
@@ -70,7 +71,7 @@ func (c *fakeController) Measure(_ context.Context, _ *screens.ConnectionInfo, _
 	return c.err
 }
 
-func (c *fakeController) ChangeFog(_ context.Context, _ *screens.ConnectionInfo, _ string, change screens.FogChange) error {
+func (c *fakeController) ChangeFog(_ context.Context, _ *access.ConnectionInfo, _ string, change screens.FogChange) error {
 	c.lock.Lock()
 	defer c.lock.Unlock()
 	c.fog = append(c.fog, change)
@@ -83,7 +84,7 @@ type screenClient struct {
 	conn *websocket.Conn
 }
 
-func connectScreen(ctx context.Context, manager *screens.ScreenManager, screenID string, info *screens.ConnectionInfo) *screenClient {
+func connectScreen(ctx context.Context, manager *screens.ScreenManager, screenID string, info *access.ConnectionInfo) *screenClient {
 	GinkgoHelper()
 	connected := make(chan struct{})
 
@@ -161,14 +162,14 @@ var _ = Describe("Play actions", func() {
 	var (
 		manager    *screens.ScreenManager
 		controller *fakeController
-		user       *screens.ConnectionInfo
+		user       *access.ConnectionInfo
 	)
 
 	BeforeEach(func() {
 		manager = screens.NewScreenManager()
 		controller = &fakeController{}
 		manager.SetController(controller)
-		user = &screens.ConnectionInfo{ID: "user-1", Type: devices.DeviceTypeUser}
+		user = &access.ConnectionInfo{ID: "user-1", Type: devices.DeviceTypeUser}
 	})
 
 	It("hands token moves to the controller, with the connection and screen", func(ctx SpecContext) {

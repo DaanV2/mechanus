@@ -9,7 +9,7 @@ import (
 	"go.opentelemetry.io/otel/metric"
 )
 
-var meter = otel.Meter("github.com/DaanV2/mechanus/server/engine/screens")
+var meter = otel.Meter("github.com/DaanV2/mechanus/server/infrastructure/transport/screens")
 
 // connections counts the open screen connections. Creating it only fails for an invalid name, which the tests
 // would catch.

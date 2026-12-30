@@ -9,8 +9,9 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/engine/screens"
-	"github.com/DaanV2/mechanus/server/engine/screens/state"
+	access "github.com/DaanV2/mechanus/server/engine/screens"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens/state"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
@@ -44,7 +45,7 @@ func NewController(sceneService *appscenes.SceneService, rooms appscenes.RoomCon
 }
 
 // MoveEntity implements screens.SceneController.
-func (c *Controller) MoveEntity(ctx context.Context, conn *screens.ConnectionInfo, screenID, entityID string, position vectors.Vector2D) error {
+func (c *Controller) MoveEntity(ctx context.Context, conn *access.ConnectionInfo, screenID, entityID string, position vectors.Vector2D) error {
 	move, actor, err := c.mover(ctx, conn)
 	if err != nil {
 		return err
@@ -64,7 +65,7 @@ func (c *Controller) MoveEntity(ctx context.Context, conn *screens.ConnectionInf
 type moveFunc func(ctx context.Context, screenID, entityID string, position vectors.Vector2D) (appscenes.Change, error)
 
 // mover returns how the connection may move tokens, and the user or role it acts as.
-func (c *Controller) mover(ctx context.Context, conn *screens.ConnectionInfo) (moveFunc, string, error) {
+func (c *Controller) mover(ctx context.Context, conn *access.ConnectionInfo) (moveFunc, string, error) {
 	switch {
 	case isUser(conn) && conn.IsGM():
 		return c.scenes.MoveEntityOn, conn.ID, nil
@@ -99,7 +100,7 @@ func (c *Controller) moveAs(userID string) moveFunc {
 
 // touchDevice returns the settings of a connected device that wants to use its touch screen, and refuses while
 // the GM locked them or the room ignores its touch screen. A device the room doesn't know has the defaults.
-func (c *Controller) touchDevice(ctx context.Context, conn *screens.ConnectionInfo) (*devices.Device, error) {
+func (c *Controller) touchDevice(ctx context.Context, conn *access.ConnectionInfo) (*devices.Device, error) {
 	room, err := c.rooms.CurrentRoom(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("loading the room: %w", err)
@@ -121,7 +122,7 @@ func (c *Controller) touchDevice(ctx context.Context, conn *screens.ConnectionIn
 }
 
 // Ping implements screens.SceneController.
-func (c *Controller) Ping(ctx context.Context, conn *screens.ConnectionInfo, screenID string, position vectors.Vector2D) error {
+func (c *Controller) Ping(ctx context.Context, conn *access.ConnectionInfo, screenID string, position vectors.Vector2D) error {
 	name, err := c.pointer(ctx, conn)
 	if err != nil {
 		return err
@@ -133,7 +134,7 @@ func (c *Controller) Ping(ctx context.Context, conn *screens.ConnectionInfo, scr
 }
 
 // Measure implements screens.SceneController.
-func (c *Controller) Measure(ctx context.Context, conn *screens.ConnectionInfo, screenID string, measurement scenes.Measurement) error {
+func (c *Controller) Measure(ctx context.Context, conn *access.ConnectionInfo, screenID string, measurement scenes.Measurement) error {
 	name, err := c.pointer(ctx, conn)
 	if err != nil {
 		return err
@@ -147,7 +148,7 @@ func (c *Controller) Measure(ctx context.Context, conn *screens.ConnectionInfo, 
 
 // pointer returns the name under which the connection may point things out to others: logged in users, and paired
 // devices whose touch screen may be used.
-func (c *Controller) pointer(ctx context.Context, conn *screens.ConnectionInfo) (string, error) {
+func (c *Controller) pointer(ctx context.Context, conn *access.ConnectionInfo) (string, error) {
 	switch {
 	case isUser(conn):
 		return conn.Name, nil
@@ -177,7 +178,7 @@ func (c *Controller) shown(ctx context.Context, screenID string, change appscene
 
 // SetCamera implements screens.SceneController. A paired screen moves its camera, and so may the GM. Other users
 // look around on their own device, which is not sent.
-func (c *Controller) SetCamera(ctx context.Context, conn *screens.ConnectionInfo, screenID string, camera state.Camera) error {
+func (c *Controller) SetCamera(ctx context.Context, conn *access.ConnectionInfo, screenID string, camera state.Camera) error {
 	if conn != nil && conn.Type == devices.DeviceTypeDevice {
 		if _, err := c.touchDevice(ctx, conn); err != nil {
 			return err
@@ -199,7 +200,7 @@ func (c *Controller) SetCamera(ctx context.Context, conn *screens.ConnectionInfo
 }
 
 // ChangeFog implements screens.SceneController. Only GMs change the fog of war.
-func (c *Controller) ChangeFog(ctx context.Context, conn *screens.ConnectionInfo, screenID string, change screens.FogChange) error {
+func (c *Controller) ChangeFog(ctx context.Context, conn *access.ConnectionInfo, screenID string, change screens.FogChange) error {
 	if conn == nil || !conn.IsGM() {
 		return screens.Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED,
 			fmt.Errorf("changing the fog: %w, only the GM can", ErrNotAllowed))
@@ -209,7 +210,7 @@ func (c *Controller) ChangeFog(ctx context.Context, conn *screens.ConnectionInfo
 }
 
 // changeFog carries out the change, the caller has done the checks.
-func (c *Controller) changeFog(ctx context.Context, conn *screens.ConnectionInfo, screenID string, change screens.FogChange) error {
+func (c *Controller) changeFog(ctx context.Context, conn *access.ConnectionInfo, screenID string, change screens.FogChange) error {
 	var made appscenes.Change
 	var err error
 	var what string
@@ -261,7 +262,7 @@ func refusal(err error) error {
 	}
 }
 
-func isUser(conn *screens.ConnectionInfo) bool {
+func isUser(conn *access.ConnectionInfo) bool {
 	if conn == nil || conn.Type != devices.DeviceTypeUser {
 		return false
 	}

@@ -13,8 +13,9 @@ import (
 
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/engine/screens"
-	"github.com/DaanV2/mechanus/server/engine/screens/state"
+	access "github.com/DaanV2/mechanus/server/engine/screens"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens/state"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 	"github.com/coder/websocket"
 )
@@ -42,14 +43,14 @@ var _ = Describe("Delivery order", func() {
 	var (
 		manager *screens.ScreenManager
 		handler *screens.ScreenHandler
-		user    *screens.ConnectionInfo
+		user    *access.ConnectionInfo
 	)
 
 	BeforeEach(func(ctx SpecContext) {
 		manager = screens.NewScreenManager()
 		handler = manager.GetOrCreate("tv")
 		handler.SetState(ctx, numberedState(0))
-		user = &screens.ConnectionInfo{ID: "user-1", Type: devices.DeviceTypeUser}
+		user = &access.ConnectionInfo{ID: "user-1", Type: devices.DeviceTypeUser}
 	})
 
 	It("delivers rapid state changes in the order they were made", func(ctx SpecContext) {

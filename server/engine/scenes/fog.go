@@ -62,6 +62,12 @@ func (f *Fog) Hides(p vectors.Vector2D) bool {
 	return true
 }
 
+// HidesToken reports whether the fog hides a token from everyone but the GM: its center is fogged, and it is not
+// above the fog, as the tokens players control are. Position and size are in grid units.
+func (f *Fog) HidesToken(position, size vectors.Vector2D, aboveFog bool) bool {
+	return !aboveFog && f.Hides(vectors.Vector2D{X: position.X + size.X/2, Y: position.Y + size.Y/2})
+}
+
 // Clone returns a copy that doesn't change with the original, nil for nil. The points of a shape are never changed, so
 // they are shared.
 func (f *Fog) Clone() *Fog {

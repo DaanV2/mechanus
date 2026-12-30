@@ -5,6 +5,7 @@ import (
 	"sync"
 	"sync/atomic"
 
+	access "github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xsync"
 )
 
@@ -54,8 +55,8 @@ func (sm *ScreenManager) GetOrCreate(id string) *ScreenHandler {
 }
 
 // Connections returns the connection info of every connection on every screen.
-func (sm *ScreenManager) Connections() []*ConnectionInfo {
-	var result []*ConnectionInfo
+func (sm *ScreenManager) Connections() []*access.ConnectionInfo {
+	var result []*access.ConnectionInfo
 	for _, h := range sm.screens.Items() {
 		result = append(result, h.Connections()...)
 	}

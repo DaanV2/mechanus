@@ -2,12 +2,12 @@
 
 ## 1. Split off the rules
 
-- [ ] 1.1 Separate the access and fog rules from the connection and proto code, with unit tests next to them in `engine`
-- [ ] 1.2 Add a port in `application/services/devices` for listing and closing the connections of a device, used by its `Service`
+- [x] 1.1 Separate the access and fog rules from the connection and proto code, with unit tests next to them in `engine`
+- [x] 1.2 Add a port in `application/services/devices` for listing and closing the connections of a device, used by its `Service`
 
 ## 2. Move the transport code
 
-- [ ] 2.1 Move the rest to `infrastructure/transport/screens`; `go list` shows no import of `infrastructure` or `proto` in `engine`
+- [x] 2.1 Move the rest to `infrastructure/transport/screens`; `go list` shows no import of `infrastructure` or `proto` in `engine`
 - [ ] 2.2 Update the tracer and meter scope names, and the docs in docs/architecture and docs/configuration/opentelemetry.md
 - [ ] 2.3 Run `just server checks` and the browser tests
 

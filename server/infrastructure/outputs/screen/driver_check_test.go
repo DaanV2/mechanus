@@ -7,7 +7,8 @@ import (
 	"testing/fstest"
 
 	"github.com/DaanV2/mechanus/server/engine/devices"
-	"github.com/DaanV2/mechanus/server/engine/screens"
+	access "github.com/DaanV2/mechanus/server/engine/screens"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/screen"
 	"github.com/coder/websocket"
@@ -16,7 +17,7 @@ import (
 )
 
 // openScreen connects to the screen of screenID as the given connection and returns a function that closes it again.
-func openScreen(ctx context.Context, manager *screens.ScreenManager, screenID string, info *screens.ConnectionInfo) func() {
+func openScreen(ctx context.Context, manager *screens.ScreenManager, screenID string, info *access.ConnectionInfo) func() {
 	GinkgoHelper()
 	connected := make(chan struct{})
 
@@ -62,13 +63,13 @@ var _ = Describe("Driver.CheckDevice", func() {
 
 	It("is offline when only a user looks at the device's screen", func(ctx SpecContext) {
 		manager.GetOrCreate(tv.ID)
-		openScreen(ctx, manager, tv.ID, &screens.ConnectionInfo{ID: "user-1", Type: devices.DeviceTypeUser})
+		openScreen(ctx, manager, tv.ID, &access.ConnectionInfo{ID: "user-1", Type: devices.DeviceTypeUser})
 
 		Expect(driver.CheckDevice(ctx, tv)).To(MatchError(screen.ErrNotConnected))
 	})
 
 	It("is online while the device has its screen open, and offline once it closes", func(ctx SpecContext) {
-		closeScreen := openScreen(ctx, manager, tv.ID, &screens.ConnectionInfo{ID: tv.ID, Type: devices.DeviceTypeDevice, DeviceID: tv.ID})
+		closeScreen := openScreen(ctx, manager, tv.ID, &access.ConnectionInfo{ID: tv.ID, Type: devices.DeviceTypeDevice, DeviceID: tv.ID})
 
 		Expect(driver.CheckDevice(ctx, tv)).To(Succeed())
 

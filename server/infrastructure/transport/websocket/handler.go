@@ -11,7 +11,8 @@ import (
 
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
-	"github.com/DaanV2/mechanus/server/engine/screens"
+	access "github.com/DaanV2/mechanus/server/engine/screens"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 )
@@ -135,15 +136,15 @@ func (handler *WebsocketHandler) ServeHTTP(w http.ResponseWriter, r *http.Reques
 
 // watchSession closes a connection once its token expires, or its session (JTI) gets revoked,
 // so a long lived connection doesn't outlive the credential it was opened with.
-func (handler *WebsocketHandler) watchSession(h *screens.ScreenConn, auth *screens.ConnectionInfo) {
+func (handler *WebsocketHandler) watchSession(h *screens.ScreenConn, auth *access.ConnectionInfo) {
 	if err := handler.sessions.Watch(h.Context(), auth.Token, auth.ExpiresAt); err != nil {
 		h.CloseWith(cwebsocket.StatusPolicyViolation, err.Error())
 	}
 }
 
 // connectionInfo describes the connection of the identity.
-func connectionInfo(identity *authentication.Identity) *screens.ConnectionInfo {
-	info := &screens.ConnectionInfo{
+func connectionInfo(identity *authentication.Identity) *access.ConnectionInfo {
+	info := &access.ConnectionInfo{
 		Token:     identity.Token,
 		ID:        identity.ID,
 		ExpiresAt: identity.ExpiresAt,

@@ -5,8 +5,9 @@ import (
 	"errors"
 	"fmt"
 
+	access "github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/engine/screens/state"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens/state"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
@@ -19,11 +20,11 @@ import (
 // [RefusedError], which is sent back to the client; any other error is reported as an internal error.
 // Neither closes the connection.
 type SceneController interface {
-	MoveEntity(ctx context.Context, conn *ConnectionInfo, screenID, entityID string, position vectors.Vector2D) error
-	SetCamera(ctx context.Context, conn *ConnectionInfo, screenID string, camera state.Camera) error
-	ChangeFog(ctx context.Context, conn *ConnectionInfo, screenID string, change FogChange) error
-	Ping(ctx context.Context, conn *ConnectionInfo, screenID string, position vectors.Vector2D) error
-	Measure(ctx context.Context, conn *ConnectionInfo, screenID string, measurement scenes.Measurement) error
+	MoveEntity(ctx context.Context, conn *access.ConnectionInfo, screenID, entityID string, position vectors.Vector2D) error
+	SetCamera(ctx context.Context, conn *access.ConnectionInfo, screenID string, camera state.Camera) error
+	ChangeFog(ctx context.Context, conn *access.ConnectionInfo, screenID string, change FogChange) error
+	Ping(ctx context.Context, conn *access.ConnectionInfo, screenID string, position vectors.Vector2D) error
+	Measure(ctx context.Context, conn *access.ConnectionInfo, screenID string, measurement scenes.Measurement) error
 }
 
 // RefusedError is an action that was refused, with the reason the client is told.
