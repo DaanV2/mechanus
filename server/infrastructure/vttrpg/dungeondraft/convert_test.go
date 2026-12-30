@@ -88,6 +88,33 @@ var _ = Describe("Map", func() {
 		Expect(total).To(Equal(57))
 	})
 
+	It("draws the doors and windows of all walls as one layer above them", func() {
+		m, err := dungeondraft.Open(tavern, dungeondraft.MaxFileSize, every)
+		Expect(err).ToNot(HaveOccurred())
+		bm, err := m.BattleMap("tavern", "")
+		Expect(err).ToNot(HaveOccurred())
+
+		isDoors := func(l scenes.MapLayer) bool { return l.ID == "doors" }
+		doors := slices.IndexFunc(bm.Layers, isDoors)
+		lastWall := 0
+		for i, l := range bm.Layers {
+			if l.Kind == scenes.MapLayerPath {
+				lastWall = i
+			}
+		}
+		Expect(doors).To(Equal(lastWall + 1))
+
+		// One group for each texture, whatever wall the door is in
+		assets := make([]string, 0, len(bm.Layers[doors].InstanceGroups))
+		total := 0
+		for _, g := range bm.Layers[doors].InstanceGroups {
+			Expect(assets).ToNot(ContainElement(g.Asset))
+			assets = append(assets, g.Asset)
+			total += len(g.Instances)
+		}
+		Expect(total).To(Equal(6))
+	})
+
 	It("converts to a map that is valid when no texture is ported, and lists them", func() {
 		m, err := dungeondraft.Open(tavern, dungeondraft.MaxFileSize, none)
 		Expect(err).ToNot(HaveOccurred())

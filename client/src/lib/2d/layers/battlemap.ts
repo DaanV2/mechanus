@@ -12,7 +12,7 @@ import { createEntityLayer } from './entity-layer';
 import { createFogGuides, createFogLayer } from './fog-layer';
 import { createGridLayer } from './grid-layer';
 import { createImageLayer } from './image-layer';
-import { createPathLayer, createPolygonLayer } from './shape-layer';
+import { createPathLayer, createPolygonLayer, pathRuns } from './shape-layer';
 import { MapSpace, type ScreenSize, type ViewContent } from './layer';
 import type { TextureCache } from './textures';
 
@@ -27,7 +27,8 @@ export interface GridPoint {
  * images and below the first entity layer. Layout fits that map to the screen, then applies the camera.
  */
 export class BattleMapView implements ViewContent {
-  readonly root = new Container({ label: 'battlemap' });
+  // A render group, so panning and zooming don't update every sprite of the map
+  readonly root = new Container({ label: 'battlemap', isRenderGroup: true });
   private screen: ScreenSize = { width: 0, height: 0 };
   // Center of the screen in map pixels, and the zoom on top of fitting the map to the screen
   private focus = { x: 0, y: 0 };
@@ -215,8 +216,10 @@ export async function createBattleMap(
   if (!grid || grid.cellSize <= 0) return { root: new Container(), layout: () => {} };
 
   const space = new MapSpace(grid);
+  const runs = pathRuns(state.layer);
   const layers = await Promise.all(
-    state.layer.map(async (layer) => {
+    runs.map(async (run) => {
+      const [layer] = run;
       switch (layer.kind) {
         case LayerKind.IMAGE:
           return createImageLayer(layer, space, textures);
@@ -225,7 +228,7 @@ export async function createBattleMap(
         case LayerKind.POLYGON:
           return createPolygonLayer(layer, space, textures);
         case LayerKind.PATH:
-          return createPathLayer(layer, space, textures);
+          return createPathLayer(run, space, textures);
         default:
           return undefined;
       }
@@ -234,7 +237,7 @@ export async function createBattleMap(
 
   const size = mapSize(grid, layers);
   const view = new BattleMapView(space, size);
-  const firstEntityLayer = state.layer.findIndex((l) => l.kind === LayerKind.ENTITIES);
+  const firstEntityLayer = runs.findIndex(([l]) => l.kind === LayerKind.ENTITIES);
   layers.forEach((layer, i) => {
     if (i === firstEntityLayer && grid.show) view.root.addChild(createGridLayer(grid, size));
     if (layer) view.root.addChild(layer);

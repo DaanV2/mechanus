@@ -12,11 +12,11 @@ Instancing is already used where it was easiest: props of one texture in one lay
 
 ## What Changes
 
-- The converter merges the door and prop groups of neighbouring layers that share a texture, and draws all doors below the walls
+- The converter merges the door and prop groups of neighbouring layers that share a texture, and draws the doors and windows of all walls as one layer above the walls
 - The client draws props as sprites in one container, so Pixi batches them across textures, instead of one `ParticleContainer` for each group
 - Walls of one texture are drawn as one mesh instead of one `TilingSprite` for each segment
 
-The map still looks the same, apart from doors now being drawn below the walls: no change to what a map file can say.
+The map still looks the same, apart from a door now also covering a wall that crosses it: no change to what a map file can say.
 
 Polygon batching is left for later and recorded in `add-terrain-blending`.
 
