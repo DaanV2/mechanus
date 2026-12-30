@@ -13,6 +13,15 @@ Dependabot has open alerts on `main` that `govulncheck` doesn't report, so the s
 - Commit the `go fix` rewrites of embedded struct literals in `server/infrastructure/transport/http/servers/config.go`
   and `server/tests/component/infrastructure/authentication/jwt_service_test.go`.
 
+## Outcome
+
+The Go alerts, the `@sveltejs/*` and `cookie` alerts and the `go fix` rewrites were already resolved on `main`.
+This change updated the rest:
+
+- `client/`: `cross-spawn` and `minimatch`, plus `typescript-eslint` (it pulled in an old `minimatch`) and `semver` (flagged by `npm audit`).
+- `docs/site/`: `minimatch` and `postcss-selector-parser`. `package.json` has an `overrides` entry for the latter, because
+  `@tailwindcss/typography` 0.5.20, the latest, pins it to 6.0.10. Remove the override once it allows a patched version.
+
 ## Impact
 
 Dependencies and code style only, no behaviour changes.
