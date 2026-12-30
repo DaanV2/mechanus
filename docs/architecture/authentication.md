@@ -138,11 +138,9 @@ Handlers check who is calling with:
 | ---------------------------------------- | -------------------------------------------------------- | -------------------------------- |
 | `grpc.requireRole`, `grpc.requireAuthenticated` | services only users call; reads the claims the `Authenticator` put on the context | counts as no credential          |
 | `grpc.requirePolicy`                     | `DeviceService`, which devices and anonymous callers use too; resolves the identity from the request headers and applies an `authentication.Policy` | is refused, also on a procedure that needs no credential |
-| `authentication.Policy` in the handler   | the asset upload (plain HTTP)                            | is refused                       |
+| `authentication.Policy` in the handler   | the asset upload and both WebSockets      | is refused                       |
 
 Interceptors can put who is calling on the context, but don't decide whether the call may proceed. So nothing guards a new procedure until its handler does. The component specs of `DeviceService` go through every procedure in its proto definition, and fail when one has no authorization specs.
-
-The screen WebSocket is the exception: `http.RequirePolicy` applies its policy around the handler. It will move into the handler, see the [`move-security-checks-into-handlers`](../openspec/changes/move-security-checks-into-handlers/design.md) change.
 
 ## Device authentication
 
@@ -160,7 +158,7 @@ Authentication on the WebSocket (and on device-facing ConnectRPC routes) is **op
 
 A credential that is present but invalid (bad signature, expired, revoked, an unknown `Authorization` scheme) is **rejected** with `401`, never downgraded to anonymous, on every route including `anonymous` ones — otherwise the client cannot tell "log in / pair again" from "not allowed". The scope keeps the two kinds of token apart: a device token doesn't pass as a user, a user JWT doesn't pass as a device, and refresh tokens pass as neither.
 
-The WebSocket registers its policy alongside the route, with `http.RequirePolicy` (`websocket.NewWebsocketRouter`). Every `DeviceService` handler applies its own with `grpc.requirePolicy` before doing anything else: `Pair` and `Refresh` are `anonymous`, `Confirm`, `List`, `Revoke` and `Bind` are `role:admin`. The asset upload checks the `gm` role in its own handler and ignores cookies. ConnectRPC answers `Unauthenticated` for `401` and `PermissionDenied` for `403`. One difference follows from checking in the handler: ConnectRPC reads the request before it calls the handler, so a `Pair` request that can't be decoded is answered with the decoding error, whatever its credential.
+Both WebSockets apply theirs at the start of the handler's `ServeHTTP`, before anything else is checked: screens are `device`, the pages WebSocket is `role:viewer`. Every `DeviceService` handler applies its own with `grpc.requirePolicy` before doing anything else: `Pair` and `Refresh` are `anonymous`, `Confirm`, `List`, `Revoke` and `Bind` are `role:admin`. The asset upload checks the `gm` role in its own handler and ignores cookies. ConnectRPC answers `Unauthenticated` for `401` and `PermissionDenied` for `403`. One difference follows from checking in the handler: ConnectRPC reads the request before it calls the handler, so a `Pair` request that can't be decoded is answered with the decoding error, whatever its credential.
 
 | Policy        | Accepts                                   | Example                                    |
 | ------------- | ----------------------------------------- | ------------------------------------------ |

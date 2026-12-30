@@ -14,7 +14,6 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
-	mhttp "github.com/DaanV2/mechanus/server/infrastructure/transport/http"
 )
 
 var (
@@ -52,13 +51,13 @@ func NewWebsocketHandler(handler *screens.ScreenManager, identities *authenticat
 	}
 }
 
-// Route returns the handler guarded by the policy, the route's identity ends up on the request's context.
-func (handler *WebsocketHandler) Route(policy authentication.Policy) http.Handler {
-	return mhttp.RequirePolicy(handler.identities, policy, handler)
-}
-
-// ServeHTTP implements http.Handler.
+// ServeHTTP implements http.Handler. Paired devices and users may connect, to the screens they have access to.
 func (handler *WebsocketHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	identity, ok := requirePolicy(w, r, handler.identities, authentication.PolicyDevice)
+	if !ok {
+		return
+	}
+
 	id := r.PathValue("id")
 	screenid := r.PathValue("screenid")
 	if id == "" || screenid == "" {
@@ -67,7 +66,6 @@ func (handler *WebsocketHandler) ServeHTTP(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	identity := authentication.IdentityFromContext(r.Context())
 	deviceID, hardware := deviceIdentity(r)
 	// For a paired device the ID in its token is authoritative
 	if identity.Kind == authentication.IdentityDevice {

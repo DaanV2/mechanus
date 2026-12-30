@@ -105,7 +105,7 @@ A screen has one state but not every connection gets the same of it: while fog o
 
 `infrastructure/transport/http.WebsocketSplitter` intercepts HTTP requests with `Upgrade: websocket` before they reach the ConnectRPC router, handing them to `infrastructure/transport/websocket.WebsocketHandler`.
 
-The route's policy (`http.RequirePolicy`) resolves the connection's identity and checks it. The handler then checks the device ID against a device token, resolves the screen ID (the device ID), and registers the connection with `engine/screens.ScreenManager`. The `ScreenHandler` for that screen ID manages the listener set and broadcasts state to all connected clients for that screen.
+The handler first resolves the connection's identity and checks it against its policy, then checks the device ID against a device token, resolves the screen ID (the device ID), and registers the connection with `engine/screens.ScreenManager`. The `ScreenHandler` for that screen ID manages the listener set and broadcasts state to all connected clients for that screen.
 
 Every connection gets its messages in the order they were produced. `Broadcast` and `ScreenConn.Send` only queue a message, which a single writer per connection then writes, so a slow client never holds up the sender. The `ScreenHandler` queues state changes under the same lock that guards the state, including the `InitialSetupResponse`, so an older state can't overtake a newer one. A connection that has 256 messages waiting is closed with `1013` (try again later), and one whose write fails or takes longer than 10 seconds is dropped; the client reconnects and gets the current state with its initial setup.
 

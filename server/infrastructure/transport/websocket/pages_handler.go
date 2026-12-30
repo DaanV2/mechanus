@@ -11,7 +11,6 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
-	mhttp "github.com/DaanV2/mechanus/server/infrastructure/transport/http"
 )
 
 const (
@@ -45,14 +44,13 @@ func NewPagesHandler(updateService *updates.Service, identities *authentication.
 	return &PagesHandler{updates: updateService, identities: identities, sessions: sessions, campaigns: campaigns, keepAlive: keepAlive}
 }
 
-// Route returns the handler guarded by its policy: signed-in users. What they may follow is checked per topic.
-func (h *PagesHandler) Route() http.Handler {
-	return mhttp.RequirePolicy(h.identities, authentication.PolicyRole(roles.Viewer), h)
-}
-
-// ServeHTTP implements http.Handler. It returns when the connection ended.
+// ServeHTTP implements http.Handler. Only signed-in users may connect, what they may follow is checked per topic.
+// It returns when the connection ended.
 func (h *PagesHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	identity := authentication.IdentityFromContext(r.Context())
+	identity, ok := requirePolicy(w, r, h.identities, authentication.PolicyRole(roles.Viewer))
+	if !ok {
+		return
+	}
 	logger, ctx := PagesLogger.With("connectionId", r.PathValue("id"), "userId", identity.ID).FromUpdate(r.Context())
 
 	conn, err := accept(w, r)

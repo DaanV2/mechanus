@@ -12,10 +12,10 @@
 
 ## 3. Screen WebSocket
 
-- [ ] 3.1 Check the policy at the start of the WebSocket handler's `ServeHTTP`, before the `400` answers, and remove `http.RequirePolicy`
-- [ ] 3.2 Move the `RequirePolicy` component specs to the WebSocket handler; verify the `401` / `403` answers are unchanged
-- [ ] 3.3 Update docs/architecture/authentication.md
-- [ ] 3.4 Run `just server lint` and `just server test` and fix every reported issue
+- [x] 3.1 Check the policy at the start of the WebSocket handler's `ServeHTTP`, before the `400` answers, and remove `http.RequirePolicy`
+- [x] 3.2 Move the `RequirePolicy` component specs to the WebSocket handler; verify the `401` / `403` answers are unchanged
+- [x] 3.3 Update docs/architecture/authentication.md
+- [x] 3.4 Run `just server lint` and `just server test` and fix every reported issue
 
 ## Workflow follow-up
 

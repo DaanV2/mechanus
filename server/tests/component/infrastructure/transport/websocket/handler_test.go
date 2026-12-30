@@ -30,11 +30,12 @@ var _ = Describe("WebsocketHandler", func() {
 		screenManager *screens.ScreenManager
 		config        websocket.WebsocketConfig
 		rooms         *fakeRooms
+		handler       *websocket.WebsocketHandler
 		router        http.Handler
 	)
 
 	setup := func() {
-		handler := websocket.NewWebsocketHandler(screenManager, authentication.NewIdentityResolver(jwtService),
+		handler = websocket.NewWebsocketHandler(screenManager, authentication.NewIdentityResolver(jwtService),
 			authentication.NewSessionWatcher(jwtService, config.SessionCheckInterval), rooms)
 		router = websocket.NewWebsocketRouter(handler, &websocket.PagesHandler{})
 	}
@@ -142,6 +143,44 @@ var _ = Describe("WebsocketHandler", func() {
 
 		It("rejects a device refresh token", func(ctx SpecContext) {
 			Expect(call(ctx, "/api/v1/screen/tv-1/conn", viaDeviceAuthorization(createDeviceTokens(ctx, "tv-1").Refresh))).To(Equal(http.StatusUnauthorized))
+		})
+
+		DescribeTable("rejects an empty credential",
+			func(ctx SpecContext, scheme string) {
+				Expect(call(ctx, "/api/v1/screen/tv-1/conn", func(h http.Header) { h.Set("Authorization", scheme+" ") })).To(Equal(http.StatusUnauthorized))
+			},
+			Entry("bearer", "Bearer"),
+			Entry("device token", authentication.DeviceTokenType),
+		)
+
+		It("rejects an expired device token", func(ctx SpecContext) {
+			// Beyond the leeway on the time claims
+			jwtService = jwtService.WithOptions(authentication.JWTOptions{DeviceTokenDuration: -authentication.JWT_LEEWAY - time.Minute, DeviceRefreshTokenDuration: time.Hour})
+			setup()
+
+			Expect(call(ctx, "/api/v1/screen/tv-1/conn", viaDeviceAuthorization(createDeviceTokens(ctx, "tv-1").Access))).To(Equal(http.StatusUnauthorized))
+		})
+
+		It("prefers a device token over the user cookie of the browser it runs on", func(ctx SpecContext) {
+			token := createDeviceTokens(ctx, "tv-1").Access
+
+			Expect(call(ctx, "/api/v1/screen/tv-1/conn", func(h http.Header) {
+				viaCookie("not-a-jwt")(h)
+				viaDeviceAuthorization(token)(h)
+			})).To(Equal(http.StatusUpgradeRequired))
+		})
+
+		It("checks who is calling before the path", func(ctx SpecContext) {
+			// The router never leaves the IDs out, so the handler is called directly
+			rec := httptest.NewRecorder()
+			handler.ServeHTTP(rec, httptest.NewRequestWithContext(ctx, http.MethodGet, "/api/v1/screen", nil))
+			Expect(rec.Code).To(Equal(http.StatusUnauthorized))
+
+			req := httptest.NewRequestWithContext(ctx, http.MethodGet, "/api/v1/screen", nil)
+			viaAuthorization(createToken(ctx, authentication.ScopeAll))(req.Header)
+			rec = httptest.NewRecorder()
+			handler.ServeHTTP(rec, req)
+			Expect(rec.Code).To(Equal(http.StatusBadRequest))
 		})
 
 		It("rejects a device token passed as a user token", func(ctx SpecContext) {
