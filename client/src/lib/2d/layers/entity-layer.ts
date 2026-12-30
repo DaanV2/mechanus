@@ -1,4 +1,4 @@
-import { Container, Graphics, Particle, ParticleContainer, Sprite, Text } from 'pixi.js';
+import { Container, Graphics, Sprite, Text } from 'pixi.js';
 import {
   EntityKind,
   type Entity,
@@ -24,58 +24,41 @@ export async function createEntityLayer(
   const root = new Container({ label: layer.id });
 
   const groups = await Promise.all(
-    layer.instanceGroup.map((group) => createInstanceGroup(group, space, textures))
+    layer.instanceGroup.map((group) => createInstances(group, space, textures))
   );
+  // One container for every group: Pixi batches sprites across textures, so a run of them is one draw call
+  const instances = new Container();
+  for (const sprite of groups.flat()) instances.addChild(sprite);
   const tokens = await Promise.all(layer.entity.map((e) => createToken(e, space, textures)));
-  root.addChild(...groups.filter((g) => g !== undefined), ...tokens);
+  root.addChild(instances, ...tokens);
 
   return root;
 }
 
-/**
- * All instances of a group share one texture, so a particle container draws them together: this is
- * what allows a map to hold thousands of them. They don't move, so nothing is updated per frame.
- */
-async function createInstanceGroup(
+/** A sprite for each instance of a group, all of the group's texture. */
+async function createInstances(
   group: InstanceGroup,
   space: MapSpace,
   textures: TextureCache
-): Promise<ParticleContainer | undefined> {
+): Promise<Sprite[]> {
   const texture = await textures.load(group.asset);
-  if (!texture) return undefined;
+  if (!texture) return [];
 
   const width = (group.size?.x ?? 1) * space.cell;
   const height = (group.size?.y ?? 1) * space.cell;
 
-  const container = new ParticleContainer({
-    label: group.id,
-    texture,
-    dynamicProperties: {
-      position: false,
-      rotation: false,
-      vertex: false,
-      uvs: false,
-      color: false
-    },
-    particles: group.instance.map(
-      (i) =>
-        new Particle({
-          texture,
-          x: space.x(i.x) + width / 2,
-          y: space.y(i.y) + height / 2,
-          anchorX: 0.5,
-          anchorY: 0.5,
-          scaleX: ((i.mirror ? -1 : 1) * (i.scaleX || 1) * width) / texture.width,
-          scaleY: ((i.scaleY || 1) * height) / texture.height,
-          rotation: degreesToRadians(i.rotation),
-          tint: i.color ? parseInt(i.color.slice(1), 16) : 0xffffff
-        })
-    )
-  });
-  // Static properties are only uploaded after an update, passing particles to the constructor does not trigger one
-  container.update();
+  return group.instance.map((i) => {
+    const sprite = new Sprite({ texture, anchor: 0.5 });
+    sprite.position.set(space.x(i.x) + width / 2, space.y(i.y) + height / 2);
+    sprite.scale.set(
+      ((i.mirror ? -1 : 1) * (i.scaleX || 1) * width) / texture.width,
+      ((i.scaleY || 1) * height) / texture.height
+    );
+    sprite.rotation = degreesToRadians(i.rotation);
+    sprite.tint = i.color ? parseInt(i.color.slice(1), 16) : 0xffffff;
 
-  return container;
+    return sprite;
+  });
 }
 
 /** Draws a token centred on its cells, so it rotates around its center. */

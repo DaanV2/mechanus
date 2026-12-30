@@ -28,3 +28,6 @@ func MaskRegions(mask []bool, w, h int) []Region {
 
 	return result
 }
+
+// MergeEntities is exported for the tests: the tavern only has props on one layer.
+var MergeEntities = mergeEntities

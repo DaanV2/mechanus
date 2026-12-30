@@ -25,14 +25,14 @@ What the converter emits (`server/infrastructure/vttrpg/dungeondraft/convert.go`
 ## Decisions
 
 - **Merge where the order allows.** Two groups of the same texture can be one when nothing drawn between them overlaps in a way that shows. The converter knows the layer order (`z`, then `rank`), so it is the place to merge: groups of the same texture in layers that are next to each other in that order become one group in one layer
-- **Doors below walls.** All doors and windows of walls become one layer drawn below the walls, instead of one layer after each wall. Today a door is drawn right after its wall, so this changes the picture where a door and a wall overlap
+- **Doors in one layer above the walls.** All doors and windows, those of walls and free standing ones, become one layer drawn above the walls, instead of one layer after each wall. Below the walls was tried first: a wall has no gap for its doors, so it hid them. The picture changes where a door overlaps a wall drawn after its own: on the tavern, one door frame end at a junction (32 by 16 pixels with the map drawn 4480 wide). Keeping that exact would give the door its own layer between the walls, which splits both the door layer and the wall mesh, so it isn't done
+- **A group joins one below only when nothing between them overlaps it.** Otherwise it stays a group of its own, judged on the box around each scaled and rotated instance
 - **Props as sprites.** Instances are `Sprite`s in one `Container`, so Pixi batches runs of them across textures, where a `ParticleContainer` is one texture and so one draw call for each group. Position, scale, rotation, mirroring and tint are set once, as the particles do now. Sprites are heavier than particles to build, so `cullable` and `isRenderGroup` are left to the implementation to try
 - **Walls as one mesh.** Segments of one path layer share a texture and tile along their length. One mesh with a quad for each segment (UVs tiled with the texture set to repeat, as `repeating` already does) draws a wall in one call. Walls of the same texture next to each other in the layer order can share a mesh the same way
 - **Keep the texture cache as the single owner of textures.** Nothing creates its own copy; merged groups use the same cached texture
 
 ## Risks / Trade-offs
 
-- Doors below walls: a wall drawn over a door may hide part of it, depending on the wall's width and the door's size. The tavern is the check, and the client has no pixel test, so this is compared by eye. If it looks wrong, doors go back above the walls
 - Sprites are heavier than particles when there are thousands of instances of one texture. The tavern has at most 16 of one texture. If a large map is slower, a long run of one texture can stay a `ParticleContainer`
 - Many different textures stay many draw calls beyond Pixi's per-batch texture limit; reducing that needs an atlas, which this change doesn't do
 
