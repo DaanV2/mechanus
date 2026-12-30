@@ -167,14 +167,14 @@ var _ = Describe("Autosaver", func() {
 	})
 
 	It("saves nothing more once it is shut down", func(ctx SpecContext) {
-		saver := watch(20 * time.Millisecond)
+		saver := watch(200 * time.Millisecond)
 		before := states.written()
 		move(ctx, 3)
 
 		Expect(saver.BeforeShutdown(ctx)).To(Succeed())
 		move(ctx, 4)
 
-		Consistently(states.written, "100ms").Should(Equal(before))
+		Consistently(states.written, "400ms").Should(Equal(before))
 	})
 
 	It("saves nothing under another campaign when that is switched to", func(ctx SpecContext) {

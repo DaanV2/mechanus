@@ -94,7 +94,7 @@ failed. The caller doesn't hold the lock.
 	                   │
 	                   │ without the lock
 	                   ├──► Sessions.AfterSwitch         when another campaign is being played
-	                   ├──► Scenes.AfterLiveChange ────► pages
+	                   ├──► Scenes.AfterLiveChange ────► pages, and the [Autosaver]
 	                   │
 	                   │ wait for the devices of this change
 	                   ├──► Scenes.AfterSceneChange ───► MQTT broker, when the scene or variant changed

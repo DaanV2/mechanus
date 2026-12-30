@@ -49,6 +49,10 @@ State only records what differs from or adds to the configuration. That keeps th
 2. **Play**: switching variants, live adjustments and entity changes only mutate the `State`, which is [saved shortly after](#saving-during-play).
 3. **Exit** (activating another scene, switching campaign, or `SceneService.Exit` on shutdown): save the `State` to the database. If anything fails before the devices are told, the switch is refused and the scene stays active as it was.
 
+#### Saving during play
+
+So that a crash or power cut loses at most the last few seconds, the `Autosaver` saves the state of the active scene 2 seconds after a change (`Scenes.AfterLiveChange`). Further changes within that time don't postpone the save: a token that is dragged around is written once per 2 seconds, also while it keeps moving. A save that fails is logged and tried again. On shutdown the autosaver stops, and `Exit` does the last save.
+
 ### Campaigns and sessions
 
 Scenes are authored independently of campaigns, but played by one. Every campaign has one session (`scenes.Session`) without a start or end: the scene it is playing, plus its own `State` of every scene it has visited. So two campaigns can use the same `tavern` scene without seeing each other's tokens.
@@ -57,10 +61,6 @@ Scenes are authored independently of campaigns, but played by one. Every campaig
 - Switching saves the active scene and resumes the other campaign's scene, instructing every device. A campaign that never activated a scene has none, and devices keep showing what they showed until one is activated (see [`handle-released-targets`](../openspec/changes/handle-released-targets/)).
 - Deleting the campaign being played leaves no campaign selected.
 - On startup (`AfterInitialize`) the current campaign's scene is restored and the devices are instructed again. A scene that is no longer configured is skipped, a failure is logged and never stops the server.
-
-#### Saving during play
-
-So that a crash or power cut loses at most the last few seconds, the `Autosaver` saves the state of the active scene 2 seconds after a change (`Scenes.AfterLiveChange`). Further changes within that time don't postpone the save: a token that is dragged around is written once per 2 seconds, also while it keeps moving. A save that fails is logged and tried again. On shutdown the autosaver stops, and `Exit` does the last save.
 
 ## Concepts
 
