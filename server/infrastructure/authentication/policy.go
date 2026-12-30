@@ -13,8 +13,8 @@ var (
 	ErrNotAllowed = errors.New("not allowed")
 )
 
-// Policy says which identities may use a route. Every route registers one alongside its handler:
-// authentication is optional when connecting, and enforced by the route.
+// Policy says which identities may use a route. Authentication is optional when connecting, each handler applies
+// its policy before doing anything else.
 type Policy struct {
 	name   string
 	device bool       // Paired devices are allowed
