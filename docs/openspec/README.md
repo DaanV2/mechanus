@@ -109,6 +109,8 @@ Changes that don't belong to a milestone yet.
 - [`extend-observability`](./changes/extend-observability/): own metrics and a dashboard, tests that fail on browser errors, one user key in the logs
 - [`speed-up-ci`](./changes/speed-up-ci/): CI redesign: one required PR gate, jobs run by changed path, faster Playwright and image builds
 - [`push-changes-to-pages`](./changes/push-changes-to-pages/): an open GM page misses what other GMs change; one event per live change, and a signal to open pages instead of polling. Comes after groups 1 to 3 of `untangle-server-flow`, its device tasks after `move-screens-out-of-engine`
+- [`add-light-provider-groundwork`](./changes/add-light-provider-groundwork/): light providers, light capabilities, one shared light driver and virtual lights, which the native light drivers build on
+- [`add-light-picker`](./changes/add-light-picker/): choose a room device's light from the list of its integration
 - [`add-custom-overlay`](./changes/add-custom-overlay/): draw `custom` overlays on screens
 - [`add-hue-light-driver`](./changes/add-hue-light-driver/), [`add-home-assistant-light-driver`](./changes/add-home-assistant-light-driver/), [`add-matter-light-driver`](./changes/add-matter-light-driver/): native light integrations, moved out of M4 to be built later
 - [`update-vulnerable-dependencies`](./changes/update-vulnerable-dependencies/): open Dependabot alerts and pending `go fix` rewrites
