@@ -75,7 +75,7 @@ Alternative: let `SceneService` react to `AfterSwitch`. A hook returns nothing, 
 
 ### Layer rules in the linter
 
-`depguard` already runs. Written rules alone didn't hold: `engine/screens` imports `infrastructure`, and `ScreenManager.SetController` is a setter. Known violations are listed as exceptions with the change that removes them.
+`depguard` already runs. Written rules alone didn't hold: `engine/screens` imported `infrastructure`, and `ScreenManager.SetController` was a setter, until `move-screens-out-of-engine`. Known violations are listed as exceptions with the change that removes them.
 
 ### Wording of the rules
 

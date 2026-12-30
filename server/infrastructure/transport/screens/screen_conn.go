@@ -12,6 +12,9 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
+// ReadFunc handles a batch of messages a connection sent. An error ends the connection.
+type ReadFunc func(ctx context.Context, conn *ScreenConn, msg *screensv1.ClientMessages) error
+
 // ScreenConn represents a WebSocket connection to a screen.
 type ScreenConn struct {
 	id       string // user / device id
@@ -81,7 +84,7 @@ func (connh *ScreenConn) Close(err error) {
 	connh.CloseWith(websocket.StatusNormalClosure, "connection closed by server")
 }
 
-func (connh *ScreenConn) startReadLoop(handleMessage func(ctx context.Context, connh *ScreenConn, msg *screensv1.ClientMessages) error) {
+func (connh *ScreenConn) startReadLoop(handleMessage ReadFunc) {
 	// However the loop ends, the connection is over: release whoever waits on its context
 	defer connh.cancelfn()
 
@@ -154,4 +157,22 @@ func (connh *ScreenConn) CloseWith(code websocket.StatusCode, reason string) {
 	if crr != nil {
 		connh.logger.From(connh.connctx).Error("Could not close websocket connection", "error", crr)
 	}
+}
+
+// reply queues the responses to the client message with the given ID, which may be empty.
+func (sconn *ScreenConn) reply(ctx context.Context, id string, response []*screensv1.ServerMessage) error {
+	if len(response) == 0 {
+		return nil
+	}
+	if id != "" {
+		for _, resp := range response {
+			resp.Id = &id
+		}
+	}
+	// A connection that closed in the meantime doesn't need the response
+	if err := sconn.Send(ctx, &screensv1.ServerMessages{Action: response}); err != nil && !isClosed(err) {
+		return err
+	}
+
+	return nil
 }

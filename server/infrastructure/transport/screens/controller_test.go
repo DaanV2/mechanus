@@ -1,4 +1,4 @@
-package screen_test
+package screens_test
 
 import (
 	"context"
@@ -12,10 +12,10 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	access "github.com/DaanV2/mechanus/server/engine/screens"
-	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
-	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens/state"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/screen"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens/state"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 	. "github.com/onsi/ginkgo/v2"
@@ -82,7 +82,7 @@ func refusedCode(err error) screensv1.ActionErrorCode {
 var _ = Describe("Controller", func() {
 	var (
 		manager    *screens.ScreenManager
-		controller *screen.Controller
+		controller *screens.Controller
 		user       *access.ConnectionInfo
 		device     *access.ConnectionInfo
 		svc        *appscenes.SceneService
@@ -106,7 +106,7 @@ var _ = Describe("Controller", func() {
 		_, err = svc.Activate(ctx, "tavern", "")
 		Expect(err).ToNot(HaveOccurred())
 
-		controller = screen.NewController(svc, roomConfig)
+		controller = screens.NewController(svc)
 		user = &access.ConnectionInfo{ID: "user-1", Type: devices.DeviceTypeUser, Roles: []string{roles.User.String()}}
 		device = &access.ConnectionInfo{ID: "tv", DeviceID: "tv", Type: devices.DeviceTypeDevice, Roles: []string{roles.Device.String()}}
 		_, err = svc.SetEntityControllers(ctx, "hero", []string{user.ID})
@@ -140,6 +140,31 @@ var _ = Describe("Controller", func() {
 		}),
 		Entry("a ruler", func(ctx context.Context, _ *access.ConnectionInfo) error {
 			return controller.Measure(ctx, user, "tv", scenes.Measurement{ID: "drag-1"})
+		}),
+	)
+
+	DescribeTable("reads the room once for a touch screen with",
+		func(ctx SpecContext, action func(ctx context.Context) error) {
+			room, err := roomConfig.CurrentRoom(ctx)
+			Expect(err).ToNot(HaveOccurred())
+			room.Devices["tv"].Touch, room.Devices["tv"].TouchRole = devices.TouchControl, roles.GM
+			for range 2 {
+				roomConfig.reads.Store(0)
+				Expect(action(ctx)).To(Succeed())
+				Expect(roomConfig.reads.Load()).To(Equal(int32(1)))
+			}
+		},
+		Entry("a moved token", func(ctx context.Context) error {
+			return controller.MoveEntity(ctx, device, "tv", "hero", vectors.Vector2D{X: 2, Y: 3})
+		}),
+		Entry("a camera", func(ctx context.Context) error {
+			return controller.SetCamera(ctx, device, "tv", state.Camera{Zoom: 2})
+		}),
+		Entry("a ping", func(ctx context.Context) error {
+			return controller.Ping(ctx, device, "tv", vectors.Vector2D{X: 2, Y: 3})
+		}),
+		Entry("a ruler", func(ctx context.Context) error {
+			return controller.Measure(ctx, device, "tv", scenes.Measurement{ID: "drag-1"})
 		}),
 	)
 
@@ -323,6 +348,23 @@ var _ = Describe("Controller", func() {
 			enabled := true
 			err := controller.ChangeFog(ctx, device, "tv", screens.FogChange{Enabled: &enabled})
 			Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED))
+		})
+
+		It("refuses a locked or ignored touch screen before looking at what it sends", func(ctx SpecContext) {
+			_, err := svc.SetTouchLock(ctx, true)
+			Expect(err).ToNot(HaveOccurred())
+
+			err = controller.SetCamera(ctx, device, "tv", state.Camera{Zoom: 0})
+			Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_FAILED_PRECONDITION))
+			Expect(err).To(MatchError(ContainSubstring("not allowed: touch is locked")))
+
+			_, err = svc.SetTouchLock(ctx, false)
+			Expect(err).ToNot(HaveOccurred())
+			tv.Touch = devices.TouchNone
+
+			err = controller.Ping(ctx, device, "wall", vectors.Vector2D{X: scenes.MaxCoordinate * 2})
+			Expect(refusedCode(err)).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED))
+			Expect(err).To(MatchError(ContainSubstring("not allowed: touch is off for this device")))
 		})
 
 		It("is locked for devices, and only for them", func(ctx SpecContext) {

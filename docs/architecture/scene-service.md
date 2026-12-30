@@ -205,7 +205,8 @@ server/
 └── infrastructure/
     ├── assets/             Resolves scene / shared asset references to hashed URLs, serves /assets/, manages the files
     ├── outputs/            Settings shared by all integrations
-    ├── outputs/screen/     Screen driver: ScreenInstruction → ScreenState on the device's screen, live token / camera moves; Controller for screen play actions
+    ├── outputs/screen/     Screen driver: ScreenInstruction → ScreenState on the device's screen, live token / camera moves
+    ├── transport/screens/  The screen connections, and the play actions they send
     ├── outputs/mqtt/       MQTT driver: CustomInstruction → retained envelope on the device's topic
     ├── outputs/virtual/    Virtual lights: a light provider without hardware
     ├── persistence/stores/scenestore/  ConfigStore (file storage, written only by the editor), StateStore (database)

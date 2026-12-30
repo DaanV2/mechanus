@@ -12,9 +12,9 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	access "github.com/DaanV2/mechanus/server/engine/screens"
-	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
 )
 
 var (
@@ -33,6 +33,7 @@ const (
 // WebsocketHandler accepts the WebSocket of screens, and hands it to the screen manager.
 type WebsocketHandler struct {
 	screenManager *screens.ScreenManager
+	messages      *screens.MessageHandler
 	identities    *authentication.IdentityResolver
 	sessions      *authentication.SessionWatcher
 	rooms         RoomStore
@@ -43,9 +44,10 @@ type RoomStore interface {
 	CurrentRoom(ctx context.Context) (*devices.Room, error)
 }
 
-func NewWebsocketHandler(handler *screens.ScreenManager, identities *authentication.IdentityResolver, sessions *authentication.SessionWatcher, rooms RoomStore) *WebsocketHandler {
+func NewWebsocketHandler(handler *screens.ScreenManager, messages *screens.MessageHandler, identities *authentication.IdentityResolver, sessions *authentication.SessionWatcher, rooms RoomStore) *WebsocketHandler {
 	return &WebsocketHandler{
 		screenManager: handler,
+		messages:      messages,
 		identities:    identities,
 		sessions:      sessions,
 		rooms:         rooms,
@@ -125,7 +127,7 @@ func (handler *WebsocketHandler) ServeHTTP(w http.ResponseWriter, r *http.Reques
 	// accepted, so failed or unauthenticated requests don't leave screens behind.
 	screenHandler := handler.screenManager.GetOrCreate(screenid)
 	h := screens.NewScreenConn(id, screenid, connCtx, conn, auth)
-	screenHandler.AddListener(connCtx, h)
+	handler.messages.Connect(connCtx, screenHandler, h)
 	if auth.Token != "" {
 		go handler.watchSession(h, auth) //nolint:contextcheck // It watches the connection, and takes its context from h
 	}

@@ -1,4 +1,4 @@
-package screen_test
+package screens_test
 
 import (
 	"context"
@@ -11,10 +11,10 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	access "github.com/DaanV2/mechanus/server/engine/screens"
-	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
-	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens/state"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/screen"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens/state"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 	. "github.com/onsi/ginkgo/v2"
@@ -54,7 +54,7 @@ func (c *campaignRuler) Ruler(context.Context, string) (scenes.Ruler, error) { r
 var _ = Describe("Pointing at the map", func() {
 	var (
 		manager    *screens.ScreenManager
-		controller *screen.Controller
+		controller *screens.Controller
 		svc        *appscenes.SceneService
 		shown      *shownMaps
 		rulers     *campaignRuler
@@ -86,7 +86,7 @@ var _ = Describe("Pointing at the map", func() {
 		_, err = svc.Activate(ctx, "tavern", "")
 		Expect(err).ToNot(HaveOccurred())
 
-		controller = screen.NewController(svc, fixedRoom{room})
+		controller = screens.NewController(svc)
 	})
 
 	It("shows a ping on every screen showing the same map, under the name of who pinged", func(ctx SpecContext) {

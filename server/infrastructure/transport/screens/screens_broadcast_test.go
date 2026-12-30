@@ -33,7 +33,7 @@ var _ = Describe("ScreenHandler.SetState", func() {
 			info := &access.ConnectionInfo{}
 			// The connection outlives the upgrade request
 			connCtx := context.WithoutCancel(r.Context())
-			handler.AddListener(connCtx, screens.NewScreenConn("conn", "tv", connCtx, conn, info))
+			screens.NewMessageHandler(nil).Connect(connCtx, handler, screens.NewScreenConn("conn", "tv", connCtx, conn, info))
 			close(connected)
 		}))
 		DeferCleanup(server.Close)

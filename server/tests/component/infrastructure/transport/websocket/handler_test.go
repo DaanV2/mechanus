@@ -14,9 +14,9 @@ import (
 
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	access "github.com/DaanV2/mechanus/server/engine/screens"
-	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/keyvalue"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/websocket"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xos"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
@@ -36,7 +36,7 @@ var _ = Describe("WebsocketHandler", func() {
 	)
 
 	setup := func() {
-		handler = websocket.NewWebsocketHandler(screenManager, authentication.NewIdentityResolver(jwtService),
+		handler = websocket.NewWebsocketHandler(screenManager, screens.NewMessageHandler(nil), authentication.NewIdentityResolver(jwtService),
 			authentication.NewSessionWatcher(jwtService, config.SessionCheckInterval), rooms)
 		router = websocket.NewWebsocketRouter(handler, &websocket.PagesHandler{})
 	}

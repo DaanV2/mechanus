@@ -25,4 +25,4 @@ None.
 
 ## Impact
 
-- server/application, server/engine/screens, server/infrastructure/transport/grpc, client/tests, tests/, docker/grafana/dashboards
+- server/application, server/infrastructure/transport/screens, server/infrastructure/transport/grpc, client/tests, tests/, docker/grafana/dashboards

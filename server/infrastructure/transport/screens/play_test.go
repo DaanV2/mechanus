@@ -86,6 +86,13 @@ type screenClient struct {
 
 func connectScreen(ctx context.Context, manager *screens.ScreenManager, screenID string, info *access.ConnectionInfo) *screenClient {
 	GinkgoHelper()
+
+	return connectWith(ctx, &fakeController{}, manager, screenID, info)
+}
+
+// connectWith is connectScreen with the controller that gets what the client sends.
+func connectWith(ctx context.Context, controller screens.SceneController, manager *screens.ScreenManager, screenID string, info *access.ConnectionInfo) *screenClient {
+	GinkgoHelper()
 	connected := make(chan struct{})
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -95,7 +102,7 @@ func connectScreen(ctx context.Context, manager *screens.ScreenManager, screenID
 		Expect(err).ToNot(HaveOccurred())
 
 		sc := screens.NewScreenConn("conn-"+screenID+"-"+info.ID, screenID, r.Context(), conn, info)
-		manager.GetOrCreate(screenID).AddListener(r.Context(), sc)
+		screens.NewMessageHandler(controller).Connect(r.Context(), manager.GetOrCreate(screenID), sc)
 		close(connected)
 		<-sc.Context().Done()
 	}))
@@ -168,12 +175,11 @@ var _ = Describe("Play actions", func() {
 	BeforeEach(func() {
 		manager = screens.NewScreenManager()
 		controller = &fakeController{}
-		manager.SetController(controller)
 		user = &access.ConnectionInfo{ID: "user-1", Type: devices.DeviceTypeUser}
 	})
 
 	It("hands token moves to the controller, with the connection and screen", func(ctx SpecContext) {
-		client := connectScreen(ctx, manager, "tv", user)
+		client := connectWith(ctx, controller, manager, "tv", user)
 		client.send(ctx, moveMessage("1", "hero", 3, 4))
 
 		Eventually(func() []move {
@@ -185,7 +191,7 @@ var _ = Describe("Play actions", func() {
 	})
 
 	It("hands camera moves to the controller", func(ctx SpecContext) {
-		client := connectScreen(ctx, manager, "tv", user)
+		client := connectWith(ctx, controller, manager, "tv", user)
 		client.send(ctx, &screensv1.ClientMessage{Action: &screensv1.ClientMessage_SetCamera{SetCamera: &screensv1.SetCamera{
 			Camera: &screensv1.Camera{Center: &screensv1.Vector2{X: 2, Y: 3}, Zoom: 1.5},
 		}}})
@@ -200,7 +206,7 @@ var _ = Describe("Play actions", func() {
 
 	It("tells the client why an action was refused, keeping the connection open", func(ctx SpecContext) {
 		controller.err = screens.Refuse(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED, errors.New("not yours"))
-		client := connectScreen(ctx, manager, "tv", user)
+		client := connectWith(ctx, controller, manager, "tv", user)
 
 		client.send(ctx, moveMessage("42", "hero", 3, 4))
 		msg := client.read(ctx)
@@ -213,13 +219,6 @@ var _ = Describe("Play actions", func() {
 		msg = client.read(ctx)
 		Expect(msg.GetActionError().GetCode()).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_INTERNAL))
 		Expect(msg.GetActionError().GetMessage()).To(Equal("internal error"), "internal errors are not shown to clients")
-	})
-
-	It("refuses play actions without a controller", func(ctx SpecContext) {
-		client := connectScreen(ctx, screens.NewScreenManager(), "tv", user)
-		client.send(ctx, moveMessage("1", "hero", 3, 4))
-
-		Expect(client.read(ctx).GetActionError().GetCode()).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_FAILED_PRECONDITION))
 	})
 
 	Describe("ScreenHandler.MoveEntity", func() {

@@ -8,9 +8,9 @@ import (
 
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	access "github.com/DaanV2/mechanus/server/engine/screens"
-	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/screen"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
 	"github.com/coder/websocket"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -28,7 +28,7 @@ func openScreen(ctx context.Context, manager *screens.ScreenManager, screenID st
 		Expect(err).ToNot(HaveOccurred())
 
 		sc := screens.NewScreenConn("conn-"+info.ID, screenID, r.Context(), conn, info)
-		manager.GetOrCreate(screenID).AddListener(r.Context(), sc) // forgets the listener once the connection ends
+		screens.NewMessageHandler(nil).Connect(r.Context(), manager.GetOrCreate(screenID), sc) // forgets the listener once the connection ends
 		close(connected)
 		<-sc.Context().Done()
 	}))

@@ -12,12 +12,16 @@ import (
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/assets"
+	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens/state"
-	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 )
+
+// DriverLogger logs what the screen driver could not draw.
+const DriverLogger logging.Prefixed = "screen-control"
 
 var (
 	_ appscenes.OutputDriver    = &Driver{}
@@ -64,7 +68,7 @@ func (d *Driver) Apply(ctx context.Context, scene scenes.Ref, _ string, device *
 		return err
 	}
 	if board := st.View.InfoBoard; board != nil && board.Handout != nil && board.Handout.Image == nil && ins.InfoBoard.Handout.Image != "" {
-		ControllerLogger.From(ctx, "sceneId", scene.SceneID, "deviceId", device.ID, "entryId", board.Handout.ID).
+		DriverLogger.From(ctx, "sceneId", scene.SceneID, "deviceId", device.ID, "entryId", board.Handout.ID).
 			Warn("handout shown without its image, the asset is not available")
 	}
 	// Per device, where the instruction is per target
@@ -87,7 +91,7 @@ func warnMissingArt(ctx context.Context, sceneID, deviceID string, st *state.Scr
 		}
 		for _, layer := range st.Layers {
 			if token, ok := layer.Entities[e.ID]; ok && token.Asset == nil {
-				ControllerLogger.From(ctx, "sceneId", sceneID, "deviceId", deviceID, "entityId", e.ID, "asset", e.Art.Asset).
+				DriverLogger.From(ctx, "sceneId", sceneID, "deviceId", deviceID, "entityId", e.ID, "asset", e.Art.Asset).
 					Warn("token drawn as a placeholder, its image is not available")
 			}
 		}

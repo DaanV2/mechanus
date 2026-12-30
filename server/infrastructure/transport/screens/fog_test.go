@@ -52,6 +52,7 @@ var _ = Describe("Fog of war", func() {
 		gm, player     *screenClient
 		gmInfo, plInfo *access.ConnectionInfo
 		manager        *screens.ScreenManager
+		controller     *fakeController
 	)
 
 	BeforeEach(func(ctx SpecContext) {
@@ -60,7 +61,8 @@ var _ = Describe("Fog of war", func() {
 		handler.SetState(ctx, fogState())
 		gmInfo = &access.ConnectionInfo{ID: "gm", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
 		plInfo = &access.ConnectionInfo{ID: "player", Type: devices.DeviceTypeUser, Roles: []string{roles.User.String()}}
-		gm = connectScreen(ctx, manager, "tv", gmInfo)
+		controller = &fakeController{}
+		gm = connectWith(ctx, controller, manager, "tv", gmInfo)
 		player = connectScreen(ctx, manager, "tv", plInfo)
 	})
 
@@ -123,8 +125,6 @@ var _ = Describe("Fog of war", func() {
 	})
 
 	It("hands fog changes to the controller, and refuses an empty one", func(ctx SpecContext) {
-		controller := &fakeController{}
-		manager.SetController(controller)
 
 		gm.send(ctx, &screensv1.ClientMessage{Action: &screensv1.ClientMessage_ChangeFog{ChangeFog: &screensv1.ChangeFog{}}})
 		Expect(gm.read(ctx).GetActionError().GetCode()).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_INVALID_ARGUMENT))
