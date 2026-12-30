@@ -1,11 +1,10 @@
 <script lang="ts">
-  import CharacterToken from '#lib/components/campaigns/character-token.svelte';
   import ActionButton from '#lib/components/buttons/action-button.svelte';
   import ErrorMessage from '#lib/components/error-message.svelte';
   import type { MechanusError } from '#lib/components/errors.ts';
   import { createCharacterClient } from '#lib/stores/clients.ts';
   import { ConnectError } from '@connectrpc/connect';
-  import { Button, Heading, Input, Label, Listgroup, ListgroupItem, Select } from 'flowbite-svelte';
+  import { Heading, Input, Label, Listgroup, ListgroupItem, Select } from 'flowbite-svelte';
   import { onMount } from 'svelte';
   import type { Campaign } from '../../../proto/campaigns/v1/campaign_pb';
   import type { Character } from '../../../proto/campaigns/v1/character_pb';
@@ -23,10 +22,6 @@
   let errorObj = $state<MechanusError>(null);
   let name = $state('');
   let ownerId = $state('');
-  let renaming = $state('');
-  let newName = $state('');
-  // The character of which the token is being edited
-  let tokenOf = $state('');
 
   let isMember = $derived(campaign.members.some((member) => member.id === currentUserId));
   let owners = $derived(
@@ -62,14 +57,6 @@
     });
   }
 
-  async function rename(event: Event) {
-    event.preventDefault();
-    await run(async () => {
-      await createCharacterClient().rename({ id: renaming, name: newName.trim() });
-      renaming = '';
-    });
-  }
-
   onMount(() => {
     ownerId = isMember ? currentUserId : (campaign.members[0]?.id ?? '');
 
@@ -85,52 +72,16 @@
   >
     {#each characters as character (character.id)}
       <ListgroupItem class="text-ink block min-w-0">
-        {#if renaming === character.id}
-          <form class="flex w-full items-center gap-2" onsubmit={rename}>
-            <Input class="grow" aria-label="New name" bind:value={newName} required />
-            <Button size="xs" type="submit" disabled={newName.trim() === ''}>Save</Button>
-            <Button size="xs" color="alternative" onclick={() => (renaming = '')}>Cancel</Button>
-          </form>
-        {:else}
-          <div class="flex w-full flex-wrap items-center justify-between gap-2">
-            <span class="min-w-0 break-words">
-              <span>{character.name}</span>
-              <span class="text-muted text-sm">({playerName(character.ownerId)})</span>
-            </span>
-            {#if character.canManage}
-              <span class="flex gap-1">
-                <Button
-                  size="xs"
-                  color="alternative"
-                  aria-label={`Edit the token of ${character.name}`}
-                  aria-expanded={tokenOf === character.id}
-                  onclick={() => (tokenOf = tokenOf === character.id ? '' : character.id)}
-                >
-                  Token
-                </Button>
-                <Button
-                  size="xs"
-                  color="alternative"
-                  aria-label={`Rename ${character.name}`}
-                  onclick={() => ((renaming = character.id), (newName = character.name))}
-                >
-                  Rename
-                </Button>
-                <ActionButton
-                  intent="delete"
-                  size="xs"
-                  aria-label={`Delete ${character.name}`}
-                  onclick={() => run(() => createCharacterClient().delete({ id: character.id }))}
-                >
-                  Delete
-                </ActionButton>
-              </span>
-            {/if}
-          </div>
-          {#if tokenOf === character.id}
-            <CharacterToken {character} {isGM} onsaved={() => run(async () => {})} />
+        <span class="min-w-0 break-words">
+          {#if character.canManage}
+            <a href="/characters/edit/?id={encodeURIComponent(character.id)}" class="link">
+              {character.name}
+            </a>
+          {:else}
+            <span>{character.name}</span>
           {/if}
-        {/if}
+          <span class="text-muted text-sm">({playerName(character.ownerId)})</span>
+        </span>
       </ListgroupItem>
     {:else}
       <ListgroupItem class="text-muted">No characters yet</ListgroupItem>

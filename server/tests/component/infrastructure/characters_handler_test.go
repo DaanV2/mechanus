@@ -140,6 +140,87 @@ var _ = Describe("CharacterServiceHandler", func() {
 		Expect(list(asGM(ctx), "")).To(BeEmpty(), "characters of deleted campaigns are left out")
 	})
 
+	listOwn := func(ctx context.Context, campaignID string) ([]string, error) {
+		resp, err := handler.List(ctx, connect.NewRequest(&campaignsv1.ListCharactersRequest{CampaignId: campaignID, Own: true}))
+		if err != nil {
+			return nil, err
+		}
+
+		names := []string{}
+		for _, character := range resp.Msg.GetCharacters() {
+			names = append(names, character.GetName())
+		}
+
+		return names, nil
+	}
+	get := func(ctx context.Context, id string) (*campaignsv1.Character, error) {
+		resp, err := handler.Get(ctx, connect.NewRequest(&campaignsv1.GetCharacterRequest{Id: id}))
+		if err != nil {
+			return nil, err
+		}
+
+		return resp.Msg.GetCharacter(), nil
+	}
+
+	It("lets the members and gms of a campaign read a character", func(ctx SpecContext) {
+		character, err := create(asAlice(ctx), "Frodo", "")
+		Expect(err).ToNot(HaveOccurred())
+
+		read, err := get(asBob(ctx), character.GetId())
+		Expect(err).ToNot(HaveOccurred())
+		Expect(read.GetName()).To(Equal("Frodo"))
+		Expect(read.GetCanManage()).To(BeFalse(), "bob doesn't play it")
+
+		read, err = get(asAlice(ctx), character.GetId())
+		Expect(err).ToNot(HaveOccurred())
+		Expect(read.GetCanManage()).To(BeTrue())
+
+		read, err = get(asGM(ctx), character.GetId())
+		Expect(err).ToNot(HaveOccurred())
+		Expect(read.GetCanManage()).To(BeTrue())
+
+		_, err = get(asSomeoneOutside(ctx), character.GetId())
+		Expect(connect.CodeOf(err)).To(Equal(connect.CodeNotFound))
+		_, err = get(asGM(ctx), "unknown")
+		Expect(connect.CodeOf(err)).To(Equal(connect.CodeNotFound))
+
+		Expect(camps.Delete(ctx, campaign.ID)).To(Succeed())
+		_, err = get(asGM(ctx), character.GetId())
+		Expect(connect.CodeOf(err)).To(Equal(connect.CodeNotFound), "its campaign is deleted")
+	})
+
+	It("lists only the caller's own characters, over every campaign", func(ctx SpecContext) {
+		other := &models.Campaign{Name: "Council"}
+		Expect(camps.CreateWithUser(ctx, other, bob)).To(Succeed())
+		_, err := create(asAlice(ctx), "Frodo", "")
+		Expect(err).ToNot(HaveOccurred())
+		_, err = create(asBob(ctx), "Sam", "")
+		Expect(err).ToNot(HaveOccurred())
+		_, err = handler.Create(asBob(ctx), connect.NewRequest(&campaignsv1.CreateCharacterRequest{CampaignId: other.ID, Name: "Boromir"}))
+		Expect(err).ToNot(HaveOccurred())
+
+		Expect(listOwn(asBob(ctx), "")).To(Equal([]string{"Boromir", "Sam"}))
+		Expect(listOwn(asBob(ctx), campaign.ID)).To(Equal([]string{"Sam"}))
+		Expect(listOwn(asGM(ctx), "")).To(BeEmpty(), "the gm plays none")
+		Expect(listOwn(asGM(ctx), campaign.ID)).To(BeEmpty())
+		_, err = listOwn(asSomeoneOutside(ctx), campaign.ID)
+		Expect(connect.CodeOf(err)).To(Equal(connect.CodeNotFound))
+
+		Expect(camps.Delete(ctx, other.ID)).To(Succeed())
+		Expect(listOwn(asBob(ctx), "")).To(Equal([]string{"Sam"}), "characters of deleted campaigns are left out")
+	})
+
+	It("leaves out the own characters of a campaign the player left, until they are added again", func(ctx SpecContext) {
+		_, err := create(asBob(ctx), "Sam", "")
+		Expect(err).ToNot(HaveOccurred())
+
+		Expect(camps.RemoveUser(ctx, campaign, bob)).To(Succeed())
+		Expect(listOwn(asBob(ctx), "")).To(BeEmpty())
+
+		Expect(camps.AddUsers(ctx, campaign, bob)).To(Succeed())
+		Expect(listOwn(asBob(ctx), "")).To(Equal([]string{"Sam"}))
+	})
+
 	setToken := func(ctx context.Context, id string, looks ...*campaignsv1.TokenLook) (*campaignsv1.Character, error) {
 		resp, err := handler.SetToken(ctx, connect.NewRequest(&campaignsv1.SetCharacterTokenRequest{Id: id, Looks: looks}))
 		if err != nil {

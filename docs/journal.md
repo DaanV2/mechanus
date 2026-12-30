@@ -24,9 +24,12 @@ An open page follows what others change: an entry the GM reveals shows up withou
 ## Journals page
 
 **Journals** in the menu lists what can be read per campaign: the campaign journal and a journal per character. A
-character's journal holds the notes its player wrote under the campaign's entries. New notes are written in the campaign
-journal; an existing note can be changed or deleted in either place, by whoever may do so. Two characters of the same
-player have the same journal.
+character's journal holds the notes its player wrote under the campaign's entries. The player can add a note there to one
+of the listed entries; a first note on another entry is written in the campaign journal, and nobody else adds notes on a
+character's journal. An existing note can be changed or deleted in either place, by whoever may do so. Two characters of the
+same player have the same journal.
+
+A character's journal can also be opened with **Open journal** on its page under **Characters**.
 
 You only see the notes you may see anyway, and a character without any of those is not listed.
 

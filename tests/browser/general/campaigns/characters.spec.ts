@@ -22,7 +22,7 @@ test.describe("characters", { tag: ["@campaigns"] }, () => {
       },
       { times: 1 },
     );
-    await page.getByRole("button", { name: "Edit the token of Aragorn" }).click();
+    await page.getByRole("list", { name: "Characters" }).getByRole("link", { name: "Aragorn" }).click();
     const editor = page.getByRole("form", { name: "Token of Aragorn" });
 
     await test.step("by uploading an image", async () => {
@@ -47,7 +47,6 @@ test.describe("characters", { tag: ["@campaigns"] }, () => {
 
     await test.step("which is still there after reloading", async () => {
       await page.reload();
-      await page.getByRole("button", { name: "Edit the token of Aragorn" }).click();
       await expect(editor.getByLabel("Look name")).toHaveValue("normal");
       await expect(editor.getByRole("img", { name: "Look normal" })).toBeVisible();
     });
@@ -71,11 +70,13 @@ test.describe("characters", { tag: ["@campaigns"] }, () => {
     });
 
     await test.step("by renaming it", async () => {
-      await characters.getByRole("button", { name: "Rename Aragorn" }).click();
-      await characters.getByRole("textbox", { name: "New name" }).fill("Strider");
-      await characters.getByRole("button", { name: "Save" }).click();
-      await expect(characters).toContainText("Strider");
+      await characters.getByRole("link", { name: "Aragorn" }).click();
+      const form = page.getByRole("form", { name: "Rename character" });
+      await form.getByRole("textbox", { name: "Name" }).fill("Strider");
+      await form.getByRole("button", { name: "Rename" }).click();
+      await expect(page.getByRole("heading", { name: "Strider" })).toBeVisible();
     });
+    const editUrl = page.url();
 
     await test.step("by another player only seeing it", async () => {
       const other = await openPage();
@@ -84,11 +85,54 @@ test.describe("characters", { tag: ["@campaigns"] }, () => {
       const list = other.getByRole("list", { name: "Characters" });
       await expect(list).toContainText("Strider");
       await expect(list.getByRole("button")).toHaveCount(0);
+      await expect(list.getByRole("link")).toHaveCount(0);
+
+      await other.goto(editUrl);
+      await expect(other.getByRole("heading", { name: "Strider" })).toBeVisible();
+      await expect(other.getByRole("link", { name: "Open journal" })).toBeVisible();
+      await expect(other.getByRole("form")).toHaveCount(0);
+      await expect(other.getByRole("button", { name: "Delete character" })).toHaveCount(0);
+    });
+
+    await test.step("by opening its journal", async () => {
+      await page.getByRole("link", { name: "Open journal" }).click();
+      await expect(page.getByRole("heading", { name: "Journal of Strider" })).toBeVisible();
+      await page.goBack();
     });
 
     await test.step("by deleting it", async () => {
-      await characters.getByRole("button", { name: "Delete Strider" }).click();
-      await expect(characters).toContainText("No characters yet");
+      await page.getByRole("button", { name: "Delete character" }).click();
+      await expect(page.getByRole("heading", { name: "Your characters" })).toBeVisible();
+      await expect(page.getByText("You have no characters yet.")).toBeVisible();
     });
+  });
+
+  test("the characters page lists only your own, of the campaigns you are in", async ({ page, newActor }) => {
+    const owner = await newActor();
+    const player = await newActor();
+    const first = await Campaign.create(owner);
+    const second = await Campaign.create(owner);
+    for (const campaign of [first, second]) await Campaign.addPlayer(owner, campaign.id, player.name);
+    await Character.create(player, first.id, "Aragorn");
+    await Character.create(player, second.id, "Boromir");
+    await Character.create(owner, first.id, "Elrond");
+
+    await login(page, player);
+    await page.goto("/characters/");
+    const list = page.getByRole("list", { name: "Characters" });
+    await expect(list.getByRole("link")).toHaveCount(2);
+    await expect(list.getByRole("link", { name: /Aragorn/ })).toContainText(first.name);
+    await expect(list.getByRole("link", { name: /Boromir/ })).toContainText(second.name);
+
+    await page.goto(`/campaigns/view/?id=${second.id}`);
+    await page.getByRole("button", { name: "Leave campaign" }).click();
+    await expect(page).toHaveURL(/\/campaigns\/$/);
+    await page.goto("/characters/");
+    await expect(list.getByRole("link")).toHaveCount(1);
+    await expect(list).not.toContainText("Boromir");
+
+    await Campaign.addPlayer(owner, second.id, player.name);
+    await page.reload();
+    await expect(list.getByRole("link")).toHaveCount(2);
   });
 });

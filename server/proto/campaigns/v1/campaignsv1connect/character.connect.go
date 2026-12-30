@@ -37,6 +37,8 @@ const (
 	CharacterServiceCreateProcedure = "/campaigns.v1.CharacterService/Create"
 	// CharacterServiceListProcedure is the fully-qualified name of the CharacterService's List RPC.
 	CharacterServiceListProcedure = "/campaigns.v1.CharacterService/List"
+	// CharacterServiceGetProcedure is the fully-qualified name of the CharacterService's Get RPC.
+	CharacterServiceGetProcedure = "/campaigns.v1.CharacterService/Get"
 	// CharacterServiceRenameProcedure is the fully-qualified name of the CharacterService's Rename RPC.
 	CharacterServiceRenameProcedure = "/campaigns.v1.CharacterService/Rename"
 	// CharacterServiceDeleteProcedure is the fully-qualified name of the CharacterService's Delete RPC.
@@ -57,8 +59,11 @@ type CharacterServiceClient interface {
 	// Create a character. Members create their own, GMs and admins also for another member
 	Create(context.Context, *connect.Request[v1.CreateCharacterRequest]) (*connect.Response[v1.CreateCharacterResponse], error)
 	// List the characters of a campaign, only available to GMs, admins and members of the campaign.
-	// Without a campaign it lists every character, which requires the gm role
+	// Without a campaign it lists every character, which requires the gm role. With own it lists only the
+	// characters of the caller, of one campaign or of every campaign they can see
 	List(context.Context, *connect.Request[v1.ListCharactersRequest]) (*connect.Response[v1.ListCharactersResponse], error)
+	// Read a character, available to whoever can see its campaign. Not found for everyone else
+	Get(context.Context, *connect.Request[v1.GetCharacterRequest]) (*connect.Response[v1.GetCharacterResponse], error)
 	// Rename a character, only available to its player, GMs and admins
 	Rename(context.Context, *connect.Request[v1.RenameCharacterRequest]) (*connect.Response[v1.RenameCharacterResponse], error)
 	// Delete a character, only available to its player, GMs and admins
@@ -93,6 +98,12 @@ func NewCharacterServiceClient(httpClient connect.HTTPClient, baseURL string, op
 			httpClient,
 			baseURL+CharacterServiceListProcedure,
 			connect.WithSchema(characterServiceMethods.ByName("List")),
+			connect.WithClientOptions(opts...),
+		),
+		get: connect.NewClient[v1.GetCharacterRequest, v1.GetCharacterResponse](
+			httpClient,
+			baseURL+CharacterServiceGetProcedure,
+			connect.WithSchema(characterServiceMethods.ByName("Get")),
 			connect.WithClientOptions(opts...),
 		),
 		rename: connect.NewClient[v1.RenameCharacterRequest, v1.RenameCharacterResponse](
@@ -132,6 +143,7 @@ func NewCharacterServiceClient(httpClient connect.HTTPClient, baseURL string, op
 type characterServiceClient struct {
 	create      *connect.Client[v1.CreateCharacterRequest, v1.CreateCharacterResponse]
 	list        *connect.Client[v1.ListCharactersRequest, v1.ListCharactersResponse]
+	get         *connect.Client[v1.GetCharacterRequest, v1.GetCharacterResponse]
 	rename      *connect.Client[v1.RenameCharacterRequest, v1.RenameCharacterResponse]
 	delete      *connect.Client[v1.DeleteCharacterRequest, v1.DeleteCharacterResponse]
 	setToken    *connect.Client[v1.SetCharacterTokenRequest, v1.SetCharacterTokenResponse]
@@ -147,6 +159,11 @@ func (c *characterServiceClient) Create(ctx context.Context, req *connect.Reques
 // List calls campaigns.v1.CharacterService.List.
 func (c *characterServiceClient) List(ctx context.Context, req *connect.Request[v1.ListCharactersRequest]) (*connect.Response[v1.ListCharactersResponse], error) {
 	return c.list.CallUnary(ctx, req)
+}
+
+// Get calls campaigns.v1.CharacterService.Get.
+func (c *characterServiceClient) Get(ctx context.Context, req *connect.Request[v1.GetCharacterRequest]) (*connect.Response[v1.GetCharacterResponse], error) {
+	return c.get.CallUnary(ctx, req)
 }
 
 // Rename calls campaigns.v1.CharacterService.Rename.
@@ -179,8 +196,11 @@ type CharacterServiceHandler interface {
 	// Create a character. Members create their own, GMs and admins also for another member
 	Create(context.Context, *connect.Request[v1.CreateCharacterRequest]) (*connect.Response[v1.CreateCharacterResponse], error)
 	// List the characters of a campaign, only available to GMs, admins and members of the campaign.
-	// Without a campaign it lists every character, which requires the gm role
+	// Without a campaign it lists every character, which requires the gm role. With own it lists only the
+	// characters of the caller, of one campaign or of every campaign they can see
 	List(context.Context, *connect.Request[v1.ListCharactersRequest]) (*connect.Response[v1.ListCharactersResponse], error)
+	// Read a character, available to whoever can see its campaign. Not found for everyone else
+	Get(context.Context, *connect.Request[v1.GetCharacterRequest]) (*connect.Response[v1.GetCharacterResponse], error)
 	// Rename a character, only available to its player, GMs and admins
 	Rename(context.Context, *connect.Request[v1.RenameCharacterRequest]) (*connect.Response[v1.RenameCharacterResponse], error)
 	// Delete a character, only available to its player, GMs and admins
@@ -211,6 +231,12 @@ func NewCharacterServiceHandler(svc CharacterServiceHandler, opts ...connect.Han
 		CharacterServiceListProcedure,
 		svc.List,
 		connect.WithSchema(characterServiceMethods.ByName("List")),
+		connect.WithHandlerOptions(opts...),
+	)
+	characterServiceGetHandler := connect.NewUnaryHandler(
+		CharacterServiceGetProcedure,
+		svc.Get,
+		connect.WithSchema(characterServiceMethods.ByName("Get")),
 		connect.WithHandlerOptions(opts...),
 	)
 	characterServiceRenameHandler := connect.NewUnaryHandler(
@@ -249,6 +275,8 @@ func NewCharacterServiceHandler(svc CharacterServiceHandler, opts ...connect.Han
 			characterServiceCreateHandler.ServeHTTP(w, r)
 		case CharacterServiceListProcedure:
 			characterServiceListHandler.ServeHTTP(w, r)
+		case CharacterServiceGetProcedure:
+			characterServiceGetHandler.ServeHTTP(w, r)
 		case CharacterServiceRenameProcedure:
 			characterServiceRenameHandler.ServeHTTP(w, r)
 		case CharacterServiceDeleteProcedure:
@@ -274,6 +302,10 @@ func (UnimplementedCharacterServiceHandler) Create(context.Context, *connect.Req
 
 func (UnimplementedCharacterServiceHandler) List(context.Context, *connect.Request[v1.ListCharactersRequest]) (*connect.Response[v1.ListCharactersResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("campaigns.v1.CharacterService.List is not implemented"))
+}
+
+func (UnimplementedCharacterServiceHandler) Get(context.Context, *connect.Request[v1.GetCharacterRequest]) (*connect.Response[v1.GetCharacterResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("campaigns.v1.CharacterService.Get is not implemented"))
 }
 
 func (UnimplementedCharacterServiceHandler) Rename(context.Context, *connect.Request[v1.RenameCharacterRequest]) (*connect.Response[v1.RenameCharacterResponse], error) {

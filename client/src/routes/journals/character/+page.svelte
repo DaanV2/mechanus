@@ -8,6 +8,7 @@
   import Notes from '#lib/components/journal/notes.svelte';
   import NavBar from '#lib/components/nav-bar.svelte';
   import Page from '#lib/components/page.svelte';
+  import { hasRole } from '#lib/authentication/roles.ts';
   import { userHandler } from '#lib/handlers/user.ts';
   import {
     createCampaignClient,
@@ -28,8 +29,12 @@
   let loaded = $state(false);
   let loadError = $state<MechanusError>(null);
   let actionError = $state<MechanusError>(null);
+  // Who is logged in, empty when they may not write
+  let writerId = $state('');
 
   let journal = $derived(character ? characterJournal(entries, character.ownerId) : []);
+  // Only the player of the character adds notes here, those of others would not be listed
+  let canWrite = $derived(writerId !== '' && character?.ownerId === writerId);
 
   // A read that was overtaken by a later one is dropped, it may be from before a change
   let latestRead = 0;
@@ -78,6 +83,7 @@
   onMount(async () => {
     const current = await userHandler.restore();
     if (!current.loggedin) return goto('/users/login');
+    writerId = hasRole(current.data.user.roles, 'user') ? current.data.user.id : '';
 
     // The page is prerendered, so the ids are read client side from the query string
     const query = new URLSearchParams(window.location.search);
@@ -130,7 +136,12 @@
 
     {#if loaded}
       <p class="text-muted text-sm">
-        The notes of this character's player. New notes are written in the
+        {#if canWrite}
+          The notes of this character's player. Add to an entry here, a first note on another entry
+          is written in the
+        {:else}
+          The notes of this character's player. New notes are written in the
+        {/if}
         <a href="/campaigns/journal/?id={campaignId}" class="link">campaign journal</a>.
       </p>
     {/if}
@@ -138,7 +149,7 @@
     {#each journal as entry (entry.id)}
       <article class="panel space-y-3" aria-label={entry.title}>
         <Heading tag="h3" class="text-ink dark:text-ink text-lg break-words">{entry.title}</Heading>
-        <Notes {entry} canWrite={false} {run} />
+        <Notes {entry} {canWrite} {run} />
       </article>
     {:else}
       {#if loaded}

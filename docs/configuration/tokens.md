@@ -51,7 +51,7 @@ The GM view reports token files that can't be loaded. Changes show the next time
 
 ## Character tokens
 
-The player of a character, and GMs, edit its token on the campaign page: **Token** next to the character. A change shows on the battle maps right away.
+The player of a character, and GMs, edit its token on the character's page: open it under **Characters** (your own), or select the character's name on the campaign page. A change shows on the battle maps right away.
 
 Images uploaded there are stored in `shared/characters/<user id>/<character id>/`, one folder per character, with the same file types and size limit as [other assets](../architecture/communication/assets.md). A player's looks can only use images from that folder; a GM's can use any shared image. Deleting a character leaves its images, the GM removes them in the asset browser.
 

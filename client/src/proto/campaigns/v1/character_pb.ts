@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file campaigns/v1/character.proto.
  */
 export const file_campaigns_v1_character: GenFile = /*@__PURE__*/
-  fileDesc("ChxjYW1wYWlnbnMvdjEvY2hhcmFjdGVyLnByb3RvEgxjYW1wYWlnbnMudjEiKAoaTGlzdENoYXJhY3RlckltYWdlc1JlcXVlc3QSCgoCaWQYASABKAkiSwobTGlzdENoYXJhY3RlckltYWdlc1Jlc3BvbnNlEiwKBmltYWdlcxgBIAMoCzIcLmNhbXBhaWducy52MS5DaGFyYWN0ZXJJbWFnZSI6Cg5DaGFyYWN0ZXJJbWFnZRIMCgRuYW1lGAEgASgJEg0KBWFzc2V0GAIgASgJEgsKA3VybBgDIAEoCSI3ChtEZWxldGVDaGFyYWN0ZXJJbWFnZVJlcXVlc3QSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCSIeChxEZWxldGVDaGFyYWN0ZXJJbWFnZVJlc3BvbnNlIk4KGFNldENoYXJhY3RlclRva2VuUmVxdWVzdBIKCgJpZBgBIAEoCRImCgVsb29rcxgCIAMoCzIXLmNhbXBhaWducy52MS5Ub2tlbkxvb2siRwoZU2V0Q2hhcmFjdGVyVG9rZW5SZXNwb25zZRIqCgljaGFyYWN0ZXIYASABKAsyFy5jYW1wYWlnbnMudjEuQ2hhcmFjdGVyIkcKCVRva2VuTG9vaxIMCgRuYW1lGAEgASgJEg0KBWFzc2V0GAIgASgJEg0KBXdpZHRoGAMgASgBEg4KBmhlaWdodBgEIAEoASJNChZDcmVhdGVDaGFyYWN0ZXJSZXF1ZXN0EhMKC2NhbXBhaWduX2lkGAEgASgJEgwKBG5hbWUYAiABKAkSEAoIb3duZXJfaWQYAyABKAkiRQoXQ3JlYXRlQ2hhcmFjdGVyUmVzcG9uc2USKgoJY2hhcmFjdGVyGAEgASgLMhcuY2FtcGFpZ25zLnYxLkNoYXJhY3RlciIsChVMaXN0Q2hhcmFjdGVyc1JlcXVlc3QSEwoLY2FtcGFpZ25faWQYASABKAkiRQoWTGlzdENoYXJhY3RlcnNSZXNwb25zZRIrCgpjaGFyYWN0ZXJzGAEgAygLMhcuY2FtcGFpZ25zLnYxLkNoYXJhY3RlciIyChZSZW5hbWVDaGFyYWN0ZXJSZXF1ZXN0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkiRQoXUmVuYW1lQ2hhcmFjdGVyUmVzcG9uc2USKgoJY2hhcmFjdGVyGAEgASgLMhcuY2FtcGFpZ25zLnYxLkNoYXJhY3RlciIkChZEZWxldGVDaGFyYWN0ZXJSZXF1ZXN0EgoKAmlkGAEgASgJIhkKF0RlbGV0ZUNoYXJhY3RlclJlc3BvbnNlIogBCglDaGFyYWN0ZXISCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRITCgtjYW1wYWlnbl9pZBgDIAEoCRIQCghvd25lcl9pZBgEIAEoCRISCgpjYW5fbWFuYWdlGAUgASgIEiYKBWxvb2tzGAYgAygLMhcuY2FtcGFpZ25zLnYxLlRva2VuTG9vazKeBQoQQ2hhcmFjdGVyU2VydmljZRJXCgZDcmVhdGUSJC5jYW1wYWlnbnMudjEuQ3JlYXRlQ2hhcmFjdGVyUmVxdWVzdBolLmNhbXBhaWducy52MS5DcmVhdGVDaGFyYWN0ZXJSZXNwb25zZSIAElMKBExpc3QSIy5jYW1wYWlnbnMudjEuTGlzdENoYXJhY3RlcnNSZXF1ZXN0GiQuY2FtcGFpZ25zLnYxLkxpc3RDaGFyYWN0ZXJzUmVzcG9uc2UiABJXCgZSZW5hbWUSJC5jYW1wYWlnbnMudjEuUmVuYW1lQ2hhcmFjdGVyUmVxdWVzdBolLmNhbXBhaWducy52MS5SZW5hbWVDaGFyYWN0ZXJSZXNwb25zZSIAElcKBkRlbGV0ZRIkLmNhbXBhaWducy52MS5EZWxldGVDaGFyYWN0ZXJSZXF1ZXN0GiUuY2FtcGFpZ25zLnYxLkRlbGV0ZUNoYXJhY3RlclJlc3BvbnNlIgASXQoIU2V0VG9rZW4SJi5jYW1wYWlnbnMudjEuU2V0Q2hhcmFjdGVyVG9rZW5SZXF1ZXN0GicuY2FtcGFpZ25zLnYxLlNldENoYXJhY3RlclRva2VuUmVzcG9uc2UiABJjCgpMaXN0SW1hZ2VzEiguY2FtcGFpZ25zLnYxLkxpc3RDaGFyYWN0ZXJJbWFnZXNSZXF1ZXN0GikuY2FtcGFpZ25zLnYxLkxpc3RDaGFyYWN0ZXJJbWFnZXNSZXNwb25zZSIAEmYKC0RlbGV0ZUltYWdlEikuY2FtcGFpZ25zLnYxLkRlbGV0ZUNoYXJhY3RlckltYWdlUmVxdWVzdBoqLmNhbXBhaWducy52MS5EZWxldGVDaGFyYWN0ZXJJbWFnZVJlc3BvbnNlIgBCQlpAZ2l0aHViLmNvbS9EYWFuVjIvbWVjaGFudXMvc2VydmVyL3Byb3RvL2NhbXBhaWducy92MTtjYW1wYWlnbnN2MWIGcHJvdG8z");
+  fileDesc("ChxjYW1wYWlnbnMvdjEvY2hhcmFjdGVyLnByb3RvEgxjYW1wYWlnbnMudjEiKAoaTGlzdENoYXJhY3RlckltYWdlc1JlcXVlc3QSCgoCaWQYASABKAkiSwobTGlzdENoYXJhY3RlckltYWdlc1Jlc3BvbnNlEiwKBmltYWdlcxgBIAMoCzIcLmNhbXBhaWducy52MS5DaGFyYWN0ZXJJbWFnZSI6Cg5DaGFyYWN0ZXJJbWFnZRIMCgRuYW1lGAEgASgJEg0KBWFzc2V0GAIgASgJEgsKA3VybBgDIAEoCSI3ChtEZWxldGVDaGFyYWN0ZXJJbWFnZVJlcXVlc3QSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCSIeChxEZWxldGVDaGFyYWN0ZXJJbWFnZVJlc3BvbnNlIk4KGFNldENoYXJhY3RlclRva2VuUmVxdWVzdBIKCgJpZBgBIAEoCRImCgVsb29rcxgCIAMoCzIXLmNhbXBhaWducy52MS5Ub2tlbkxvb2siRwoZU2V0Q2hhcmFjdGVyVG9rZW5SZXNwb25zZRIqCgljaGFyYWN0ZXIYASABKAsyFy5jYW1wYWlnbnMudjEuQ2hhcmFjdGVyIkcKCVRva2VuTG9vaxIMCgRuYW1lGAEgASgJEg0KBWFzc2V0GAIgASgJEg0KBXdpZHRoGAMgASgBEg4KBmhlaWdodBgEIAEoASJNChZDcmVhdGVDaGFyYWN0ZXJSZXF1ZXN0EhMKC2NhbXBhaWduX2lkGAEgASgJEgwKBG5hbWUYAiABKAkSEAoIb3duZXJfaWQYAyABKAkiRQoXQ3JlYXRlQ2hhcmFjdGVyUmVzcG9uc2USKgoJY2hhcmFjdGVyGAEgASgLMhcuY2FtcGFpZ25zLnYxLkNoYXJhY3RlciI5ChVMaXN0Q2hhcmFjdGVyc1JlcXVlc3QSEwoLY2FtcGFpZ25faWQYASABKAkSCwoDb3duGAIgASgIIkUKFkxpc3RDaGFyYWN0ZXJzUmVzcG9uc2USKwoKY2hhcmFjdGVycxgBIAMoCzIXLmNhbXBhaWducy52MS5DaGFyYWN0ZXIiIQoTR2V0Q2hhcmFjdGVyUmVxdWVzdBIKCgJpZBgBIAEoCSJCChRHZXRDaGFyYWN0ZXJSZXNwb25zZRIqCgljaGFyYWN0ZXIYASABKAsyFy5jYW1wYWlnbnMudjEuQ2hhcmFjdGVyIjIKFlJlbmFtZUNoYXJhY3RlclJlcXVlc3QSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCSJFChdSZW5hbWVDaGFyYWN0ZXJSZXNwb25zZRIqCgljaGFyYWN0ZXIYASABKAsyFy5jYW1wYWlnbnMudjEuQ2hhcmFjdGVyIiQKFkRlbGV0ZUNoYXJhY3RlclJlcXVlc3QSCgoCaWQYASABKAkiGQoXRGVsZXRlQ2hhcmFjdGVyUmVzcG9uc2UiiAEKCUNoYXJhY3RlchIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhMKC2NhbXBhaWduX2lkGAMgASgJEhAKCG93bmVyX2lkGAQgASgJEhIKCmNhbl9tYW5hZ2UYBSABKAgSJgoFbG9va3MYBiADKAsyFy5jYW1wYWlnbnMudjEuVG9rZW5Mb29rMu4FChBDaGFyYWN0ZXJTZXJ2aWNlElcKBkNyZWF0ZRIkLmNhbXBhaWducy52MS5DcmVhdGVDaGFyYWN0ZXJSZXF1ZXN0GiUuY2FtcGFpZ25zLnYxLkNyZWF0ZUNoYXJhY3RlclJlc3BvbnNlIgASUwoETGlzdBIjLmNhbXBhaWducy52MS5MaXN0Q2hhcmFjdGVyc1JlcXVlc3QaJC5jYW1wYWlnbnMudjEuTGlzdENoYXJhY3RlcnNSZXNwb25zZSIAEk4KA0dldBIhLmNhbXBhaWducy52MS5HZXRDaGFyYWN0ZXJSZXF1ZXN0GiIuY2FtcGFpZ25zLnYxLkdldENoYXJhY3RlclJlc3BvbnNlIgASVwoGUmVuYW1lEiQuY2FtcGFpZ25zLnYxLlJlbmFtZUNoYXJhY3RlclJlcXVlc3QaJS5jYW1wYWlnbnMudjEuUmVuYW1lQ2hhcmFjdGVyUmVzcG9uc2UiABJXCgZEZWxldGUSJC5jYW1wYWlnbnMudjEuRGVsZXRlQ2hhcmFjdGVyUmVxdWVzdBolLmNhbXBhaWducy52MS5EZWxldGVDaGFyYWN0ZXJSZXNwb25zZSIAEl0KCFNldFRva2VuEiYuY2FtcGFpZ25zLnYxLlNldENoYXJhY3RlclRva2VuUmVxdWVzdBonLmNhbXBhaWducy52MS5TZXRDaGFyYWN0ZXJUb2tlblJlc3BvbnNlIgASYwoKTGlzdEltYWdlcxIoLmNhbXBhaWducy52MS5MaXN0Q2hhcmFjdGVySW1hZ2VzUmVxdWVzdBopLmNhbXBhaWducy52MS5MaXN0Q2hhcmFjdGVySW1hZ2VzUmVzcG9uc2UiABJmCgtEZWxldGVJbWFnZRIpLmNhbXBhaWducy52MS5EZWxldGVDaGFyYWN0ZXJJbWFnZVJlcXVlc3QaKi5jYW1wYWlnbnMudjEuRGVsZXRlQ2hhcmFjdGVySW1hZ2VSZXNwb25zZSIAQkJaQGdpdGh1Yi5jb20vRGFhblYyL21lY2hhbnVzL3NlcnZlci9wcm90by9jYW1wYWlnbnMvdjE7Y2FtcGFpZ25zdjFiBnByb3RvMw");
 
 /**
  * @generated from message campaigns.v1.ListCharacterImagesRequest
@@ -263,6 +263,13 @@ export type ListCharactersRequest = Message<"campaigns.v1.ListCharactersRequest"
    * @generated from field: string campaign_id = 1;
    */
   campaignId: string;
+
+  /**
+   * Only the characters of the caller
+   *
+   * @generated from field: bool own = 2;
+   */
+  own: boolean;
 };
 
 /**
@@ -290,6 +297,42 @@ export const ListCharactersResponseSchema: GenMessage<ListCharactersResponse> = 
   messageDesc(file_campaigns_v1_character, 11);
 
 /**
+ * @generated from message campaigns.v1.GetCharacterRequest
+ */
+export type GetCharacterRequest = Message<"campaigns.v1.GetCharacterRequest"> & {
+  /**
+   * The character UUID
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message campaigns.v1.GetCharacterRequest.
+ * Use `create(GetCharacterRequestSchema)` to create a new message.
+ */
+export const GetCharacterRequestSchema: GenMessage<GetCharacterRequest> = /*@__PURE__*/
+  messageDesc(file_campaigns_v1_character, 12);
+
+/**
+ * @generated from message campaigns.v1.GetCharacterResponse
+ */
+export type GetCharacterResponse = Message<"campaigns.v1.GetCharacterResponse"> & {
+  /**
+   * @generated from field: campaigns.v1.Character character = 1;
+   */
+  character?: Character | undefined;
+};
+
+/**
+ * Describes the message campaigns.v1.GetCharacterResponse.
+ * Use `create(GetCharacterResponseSchema)` to create a new message.
+ */
+export const GetCharacterResponseSchema: GenMessage<GetCharacterResponse> = /*@__PURE__*/
+  messageDesc(file_campaigns_v1_character, 13);
+
+/**
  * @generated from message campaigns.v1.RenameCharacterRequest
  */
 export type RenameCharacterRequest = Message<"campaigns.v1.RenameCharacterRequest"> & {
@@ -313,7 +356,7 @@ export type RenameCharacterRequest = Message<"campaigns.v1.RenameCharacterReques
  * Use `create(RenameCharacterRequestSchema)` to create a new message.
  */
 export const RenameCharacterRequestSchema: GenMessage<RenameCharacterRequest> = /*@__PURE__*/
-  messageDesc(file_campaigns_v1_character, 12);
+  messageDesc(file_campaigns_v1_character, 14);
 
 /**
  * @generated from message campaigns.v1.RenameCharacterResponse
@@ -330,7 +373,7 @@ export type RenameCharacterResponse = Message<"campaigns.v1.RenameCharacterRespo
  * Use `create(RenameCharacterResponseSchema)` to create a new message.
  */
 export const RenameCharacterResponseSchema: GenMessage<RenameCharacterResponse> = /*@__PURE__*/
-  messageDesc(file_campaigns_v1_character, 13);
+  messageDesc(file_campaigns_v1_character, 15);
 
 /**
  * @generated from message campaigns.v1.DeleteCharacterRequest
@@ -349,7 +392,7 @@ export type DeleteCharacterRequest = Message<"campaigns.v1.DeleteCharacterReques
  * Use `create(DeleteCharacterRequestSchema)` to create a new message.
  */
 export const DeleteCharacterRequestSchema: GenMessage<DeleteCharacterRequest> = /*@__PURE__*/
-  messageDesc(file_campaigns_v1_character, 14);
+  messageDesc(file_campaigns_v1_character, 16);
 
 /**
  * @generated from message campaigns.v1.DeleteCharacterResponse
@@ -362,7 +405,7 @@ export type DeleteCharacterResponse = Message<"campaigns.v1.DeleteCharacterRespo
  * Use `create(DeleteCharacterResponseSchema)` to create a new message.
  */
 export const DeleteCharacterResponseSchema: GenMessage<DeleteCharacterResponse> = /*@__PURE__*/
-  messageDesc(file_campaigns_v1_character, 15);
+  messageDesc(file_campaigns_v1_character, 17);
 
 /**
  * @generated from message campaigns.v1.Character
@@ -416,7 +459,7 @@ export type Character = Message<"campaigns.v1.Character"> & {
  * Use `create(CharacterSchema)` to create a new message.
  */
 export const CharacterSchema: GenMessage<Character> = /*@__PURE__*/
-  messageDesc(file_campaigns_v1_character, 16);
+  messageDesc(file_campaigns_v1_character, 18);
 
 /**
  * Characters belong to a campaign and to one of its players
@@ -436,7 +479,8 @@ export const CharacterService: GenService<{
   },
   /**
    * List the characters of a campaign, only available to GMs, admins and members of the campaign.
-   * Without a campaign it lists every character, which requires the gm role
+   * Without a campaign it lists every character, which requires the gm role. With own it lists only the
+   * characters of the caller, of one campaign or of every campaign they can see
    *
    * @generated from rpc campaigns.v1.CharacterService.List
    */
@@ -444,6 +488,16 @@ export const CharacterService: GenService<{
     methodKind: "unary";
     input: typeof ListCharactersRequestSchema;
     output: typeof ListCharactersResponseSchema;
+  },
+  /**
+   * Read a character, available to whoever can see its campaign. Not found for everyone else
+   *
+   * @generated from rpc campaigns.v1.CharacterService.Get
+   */
+  get: {
+    methodKind: "unary";
+    input: typeof GetCharacterRequestSchema;
+    output: typeof GetCharacterResponseSchema;
   },
   /**
    * Rename a character, only available to its player, GMs and admins

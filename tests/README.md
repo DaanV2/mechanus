@@ -97,7 +97,7 @@ device. They are Gherkin scenarios in `business-rules/features`, run with
 [playwright-bdd](https://vitalets.github.io/playwright-bdd/). Name each `Rule:` block after the requirement in
 [`docs/openspec/specs`](../docs/openspec/specs) it checks. The steps in `business-rules/steps` only call the API, so
 the scenarios need a server but no browser or web client. They cover the `campaigns` requirements "Owner and admin
-manage a campaign", "Distance setting" and "Owner cannot be removed", the `battle-maps` requirement "Touch lock", the
+manage a campaign", "Distance setting", "Owner cannot be removed", "Read a character" and "List own characters", the `battle-maps` requirement "Touch lock", the
 `live-updates` requirements "Updates say what changed, not how" and "Updates end with access", and the
 `scene-authoring` requirement "Only the GM authors scenes". New or changed permission and visibility rules get their scenarios here.
 

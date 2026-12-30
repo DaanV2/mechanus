@@ -8,8 +8,11 @@ service CharacterService {
   // Create a character. Members create their own, GMs and admins also for another member
   rpc Create(CreateCharacterRequest) returns (CreateCharacterResponse) {}
   // List the characters of a campaign, only available to GMs, admins and members of the campaign.
-  // Without a campaign it lists every character, which requires the gm role
+  // Without a campaign it lists every character, which requires the gm role. With own it lists only the
+  // characters of the caller, of one campaign or of every campaign they can see
   rpc List(ListCharactersRequest) returns (ListCharactersResponse) {}
+  // Read a character, available to whoever can see its campaign. Not found for everyone else
+  rpc Get(GetCharacterRequest) returns (GetCharacterResponse) {}
   // Rename a character, only available to its player, GMs and admins
   rpc Rename(RenameCharacterRequest) returns (RenameCharacterResponse) {}
   // Delete a character, only available to its player, GMs and admins
@@ -73,10 +76,19 @@ message CreateCharacterResponse {
 
 message ListCharactersRequest {
   string campaign_id = 1; // The campaign UUID, empty for every campaign
+  bool own = 2; // Only the characters of the caller
 }
 
 message ListCharactersResponse {
   repeated Character characters = 1;
+}
+
+message GetCharacterRequest {
+  string id = 1; // The character UUID
+}
+
+message GetCharacterResponse {
+  Character character = 1;
 }
 
 message RenameCharacterRequest {

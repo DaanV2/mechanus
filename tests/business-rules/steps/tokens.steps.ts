@@ -1,12 +1,6 @@
-import { Character } from "../../lib/api/characters";
-import { Given, When, type ActorName } from "./fixtures";
+import { When, type ActorName } from "./fixtures";
 
 const CHARACTERS = "campaigns.v1.CharacterService";
-
-Given("the member has a character", async ({ world }) => {
-  const member = await world.actor("member");
-  world.characterId = (await Character.create(member, world.campaignId, "Aragorn")).id;
-});
 
 When("the {word} tries to change the token of the character", async ({ world }, name: ActorName) => {
   const actor = await world.actor(name);
