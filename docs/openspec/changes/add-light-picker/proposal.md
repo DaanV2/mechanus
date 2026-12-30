@@ -2,7 +2,7 @@
 
 ## Why
 
-Parking lot (no milestone): a GM has to type a light's ID into the room device's settings by hand, and can't see which lights an integration has or what they can do. Comes after `add-light-provider-groundwork`, and is worth it once a native light driver exists.
+Parking lot (no milestone): a GM has to type a light's ID into the room device's settings by hand, and can't see which lights an integration has or what they can do. Builds on the [light providers](../../../architecture/scene-service.md#light-providers), and is worth it once a native light driver exists.
 
 ## What Changes
 

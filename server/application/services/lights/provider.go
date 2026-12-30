@@ -18,7 +18,8 @@ type Provider interface {
 	// instruction and status read, so answer from memory and refresh that in the background. An error means the
 	// integration itself cannot be reached. Must be safe for concurrent use and return when ctx is done.
 	Lights(ctx context.Context) ([]lights.Light, error)
-	// Set carries out an action on a light. The action only holds what the light has the capabilities for. Must be safe
+	// Set carries out an action on a light. The action only holds what the light has the capabilities for; a
+	// temperature still has to be clamped to the range of the light itself. Must be safe
 	// for concurrent use and return when ctx is done. Rate limits of the integration are the provider's to keep.
 	Set(ctx context.Context, lightID string, action lights.Action) error
 }

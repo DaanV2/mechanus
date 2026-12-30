@@ -90,6 +90,8 @@ variants:                           # Override the base instructions per target
 
 `view: infoboard` shows the [journal](../journal.md) of the campaign being played. Add `handout: <entry id>` to start with that entry shown in full; the journal page shows each entry's ID to GMs. An entry that is hidden, deleted or of another campaign is not shown.
 
+A light without a `brightness` is off, also with `on: true`. A `color` it leaves out keeps the light's colour. See [lights](./integrations.md#lights).
+
 Durations (`fade` on lights, `cross_fade` on music) are in nanoseconds: `fade: 2000000000` is two seconds.
 
 ## Presets

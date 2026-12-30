@@ -129,7 +129,7 @@ Light integrations don't implement `OutputDriver` themselves. They implement `li
 
 Capabilities are `brightness`, `color`, `color_temperature`, `fade` and `effects` (with their names); every light can turn on and off. A light with colour temperature but no colour gets the white closest to the colour, 2000 to 6500 K. A nil field of an `Action` leaves the light as it is, an empty `Effect` stops a running effect.
 
-A provider answers `Lights` from memory and refreshes it itself, as it is called for every instruction and status read, and the driver keeps no copy. It gives each call to a device its own span, keeps within the rate limits of its system and converts colours to its own colour space. `infrastructure/outputs/virtual` is the example.
+A provider clamps `Temperature` to the range of the light itself, as `Fit` only keeps it between 2000 and 6500 K. It answers `Lights` from memory and refreshes it itself, as it is called for every instruction and status read, and the driver keeps no copy. It gives each call to a device its own span, keeps within the rate limits of its system and converts colours to its own colour space. `infrastructure/outputs/virtual` is the example.
 
 How the planned integrations fit, none of them built yet:
 

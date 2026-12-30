@@ -2,11 +2,11 @@
 
 ## Why
 
-Parking lot (no milestone): moved out of M4, to be built later. Scenes can describe lighting but nothing drives real lights yet. Lights: Philips Hue is one of three separate native light integrations (Hue, Home Assistant, Matter), built on the light providers of `add-light-provider-groundwork`, which has the shared driver, capabilities and status.
+Parking lot (no milestone): moved out of M4, to be built later. Scenes can describe lighting but nothing drives real lights yet. Lights: Philips Hue is one of three separate native light integrations (Hue, Home Assistant, Matter), built on the [light providers](../../../architecture/scene-service.md#light-providers), which have the shared driver, capabilities and status.
 
 ## What Changes
 
-- Light provider (`add-light-provider-groundwork`) for lights through a Philips Hue bridge
+- [Light provider](../../../architecture/scene-service.md#light-providers) for lights through a Philips Hue bridge
 - Integration config set `integrations.hue` with a Hue bridge address and app key
 - Device status reported to the GM
 
