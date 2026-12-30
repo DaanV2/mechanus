@@ -57,8 +57,6 @@ type (
 	IdentityResolver struct {
 		jwts *JWTService
 	}
-
-	identity_context_key struct{}
 )
 
 // Anonymous returns the identity of a connection without a credential.
@@ -123,18 +121,4 @@ func scopeAllows(claims *JWTClaims, kind IdentityKind) bool {
 	}
 
 	return false
-}
-
-// ContextWithIdentity adds the identity to the context.
-func ContextWithIdentity(ctx context.Context, identity *Identity) context.Context {
-	return context.WithValue(ctx, identity_context_key{}, identity)
-}
-
-// IdentityFromContext returns the identity on the context, or [Anonymous] when there is none.
-func IdentityFromContext(ctx context.Context) *Identity {
-	if identity, ok := ctx.Value(identity_context_key{}).(*Identity); ok && identity != nil {
-		return identity
-	}
-
-	return Anonymous()
 }

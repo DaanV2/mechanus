@@ -49,9 +49,7 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 ### M0 — Foundation
 
-**Goal**: the building blocks every later milestone relies on: server, auth, transport, the scene model. Done, except:
-
-- [`move-security-checks-into-handlers`](./changes/move-security-checks-into-handlers/): move the screen WebSocket's policy into its handler (the rest is done)
+**Goal**: the building blocks every later milestone relies on: server, auth, transport, the scene model. **Done.**
 
 ### M1 — First scene on the table
 

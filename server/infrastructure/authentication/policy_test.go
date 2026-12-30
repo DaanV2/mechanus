@@ -62,14 +62,3 @@ var _ = Describe("Policy", func() {
 		Entry("role", authentication.PolicyRole(roles.Admin), "role:admin"),
 	)
 })
-
-var _ = Describe("IdentityFromContext", func() {
-	It("is anonymous without an identity on the context", func(ctx SpecContext) {
-		Expect(authentication.IdentityFromContext(ctx).Kind).To(Equal(authentication.IdentityAnonymous))
-	})
-
-	It("returns the identity on the context", func(ctx SpecContext) {
-		identity := &authentication.Identity{Kind: authentication.IdentityDevice, ID: "tv-1"}
-		Expect(authentication.IdentityFromContext(authentication.ContextWithIdentity(ctx, identity))).To(BeIdenticalTo(identity))
-	})
-})
