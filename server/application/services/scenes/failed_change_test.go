@@ -124,7 +124,7 @@ var _ = Describe("A scene change that fails", func() {
 		Expect(svc.CurrentCampaign()).To(Equal(campaign))
 		Expect(svc.Active()).To(Equal(scenes.Ref{SceneID: "cave"}))
 		Expect(positionOf(ctx, "hero")).To(Equal(&vectors.Vector2D{X: 1, Y: 1}))
-		Expect(svc.TouchLocked()).To(BeTrue())
+		Expect(svc.Snapshot(ctx).Scene.TouchLocked).To(BeTrue())
 		Expect(states.current).To(Equal(campaign), "resumed after a restart")
 		Expect(states.sessions[campaign].SceneID).To(Equal("cave"), "resumed after a restart")
 		Expect(listener.transitions).To(BeEmpty())

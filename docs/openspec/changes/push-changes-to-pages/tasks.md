@@ -25,7 +25,7 @@ Start after task groups 1 to 3 of `untangle-server-flow`: a failed change must n
 - [x] 3.2 GM page: follow the scene; verify with a Playwright test that a variant and a hidden entity changed in one tab show in another, that a form being filled in keeps its input, and that a slow read doesn't undo the answer of an action
 - [x] 3.3 Journal page: replace the polling, for the entries and the info board controls; verify with Playwright that a revealed entry shows, a hidden one goes away, and a removed member loses the page
 
-## 4. Devices, after `move-screens-out-of-engine`
+## 4. Devices
 
 - [ ] 4.1 Raise an event on the event bus when a screen connected or disconnected, after the list of connections changed
 - [ ] 4.2 Let `devices.Monitor` signal differences: on connections, on the outcome of an instruction, and every 10 seconds while somebody is subscribed; verify with specs, also that it doesn't check without subscribers

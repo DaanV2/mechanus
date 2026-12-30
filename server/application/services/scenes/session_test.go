@@ -98,18 +98,18 @@ var _ = Describe("SceneService campaigns", func() {
 		Expect(err).ToNot(HaveOccurred())
 		_, err = svc.Activate(ctx, "tavern", "")
 		Expect(err).ToNot(HaveOccurred())
-		Expect(svc.TouchLocked()).To(BeFalse(), "coming back to the scene")
+		Expect(svc.Snapshot(ctx).Scene.TouchLocked).To(BeFalse(), "coming back to the scene")
 
 		lock()
 		play(ctx, svc, "b")
 		play(ctx, svc, "a")
-		Expect(svc.TouchLocked()).To(BeFalse(), "coming back to the campaign")
+		Expect(svc.Snapshot(ctx).Scene.TouchLocked).To(BeFalse(), "coming back to the campaign")
 
 		lock()
 		Expect(svc.Exit(ctx)).To(Succeed())
 		_, err = svc.Activate(ctx, "tavern", "")
 		Expect(err).ToNot(HaveOccurred())
-		Expect(svc.TouchLocked()).To(BeTrue(), "the server shutting down is no switch")
+		Expect(svc.Snapshot(ctx).Scene.TouchLocked).To(BeTrue(), "the server shutting down is no switch")
 	})
 
 	It("keeps the live state when switching to the campaign already being played", func(ctx SpecContext) {

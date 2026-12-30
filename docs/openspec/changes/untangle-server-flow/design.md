@@ -55,7 +55,7 @@ Methods return a result with the transition and the errors per device. `error` o
 
 `showOnMap`, `SetCamera` and moving an entity pass the room they read on to `updateBattleMaps`. The check that a screen shows a battle map becomes part of the move and fog change, under the same lock, instead of a call before it.
 
-The touch settings of a paired device are checked before that, in the screen controller, with a read of their own: a touch device reads the room 2 times instead of 3. The controller moves in `move-screens-out-of-engine`, which removes that read too.
+The touch settings of a paired device are checked before that, in the screen controller, with a read of their own: a touch device reads the room 2 times instead of 3. `move-screens-out-of-engine` moved the check into the use case, so it now reads the room once.
 
 ### A package per service
 

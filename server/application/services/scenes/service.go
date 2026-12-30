@@ -226,14 +226,6 @@ func (s *SceneService) SetEntityCharacter(ctx context.Context, entityID, charact
 	return s.update(ctx, func(sc *scenes.Scene) error { return sc.State.SetCharacter(entityID, characterID, ownerID) })
 }
 
-// TouchLocked reports whether the GM locked the touch screens in the active scene.
-func (s *SceneService) TouchLocked() bool {
-	s.lock.Lock()
-	defer s.lock.Unlock()
-
-	return s.active != nil && s.active.State.TouchLocked
-}
-
 // SetTouchLock makes paired devices ignore their touch screens in the active scene, or lets them use them again.
 func (s *SceneService) SetTouchLock(ctx context.Context, locked bool) (Change, error) {
 	ctx, span := startSpan(ctx, "scenes.SetTouchLock")
