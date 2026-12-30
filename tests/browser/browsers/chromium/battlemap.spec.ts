@@ -152,6 +152,30 @@ test.describe("battle map on a TV", { tag: ["@scenes", "@battlemap"] }, () => {
   });
 });
 
+declare global {
+  interface Window {
+    frameGate: { hold(): void; step(): void; release(): void };
+  }
+}
+
+/** Lets the test hold back the frames of a page, and then draw them one at a time. Call it before the page loads. */
+async function holdableFrames(page: Page) {
+  await page.addInitScript(() => {
+    const request = window.requestAnimationFrame.bind(window);
+    let held: FrameRequestCallback[] | undefined;
+    window.requestAnimationFrame = (frame) => (held ? held.push(frame) : request(frame));
+    window.frameGate = {
+      hold: () => (held = []),
+      step: () => held?.splice(0).forEach((frame) => frame(performance.now())),
+      release: () => {
+        const waiting = held ?? [];
+        held = undefined;
+        waiting.forEach((frame) => request(frame));
+      },
+    };
+  });
+}
+
 test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] }, () => {
   /** Opens the screen of the TV as a logged in user, who can move tokens on it. */
   async function openTV(page: Page) {
@@ -213,6 +237,29 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
 
     await test.step("the position is kept in the scene state", async () => {
       expect(await Scene.position(admin, "hero")).toEqual({ x: 6, y: 6 });
+    });
+  });
+
+  test("a token can be dragged as soon as the map is redrawn", async ({ page, admin }) => {
+    await holdableFrames(page);
+    await login(page, User.createAdmin());
+    const frames = watchFrames(page);
+    const socket = page.waitForEvent("websocket");
+    await openTV(page);
+
+    await test.step("by drawing one frame after a new state arrived, which rebuilds the map", async () => {
+      await page.evaluate(() => window.frameGate.hold());
+      const arrived = (await socket).waitForEvent("framereceived");
+      await Scene.setVariant(admin, "night");
+      await arrived;
+      await page.evaluate(() => window.frameGate.step());
+    });
+
+    await test.step("and dragging the hero before the next one", async () => {
+      await drag(page, [4, 4], [6, 6]);
+      await page.evaluate(() => window.frameGate.release());
+      // Not a pan of the map
+      await expect.poll(() => frames.sent, SLOW).toEqual(["move"]);
     });
   });
 

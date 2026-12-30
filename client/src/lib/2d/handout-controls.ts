@@ -1,12 +1,20 @@
 import type { Container, FederatedPointerEvent, FederatedWheelEvent, Rectangle } from 'pixi.js';
 import type { InfoBoardView } from './layers/info-board';
 
-/** Lets a finger or the mouse drag a handout, and the wheel scroll it. Returns what detaches it. */
+/**
+ * Lets a finger or the mouse drag a handout, and the wheel scroll it, telling changed after a scroll. Returns what
+ * detaches it.
+ */
 export function attachHandoutControls(
   stage: Container,
   screen: Rectangle,
-  view: InfoBoardView
+  view: InfoBoardView,
+  changed: () => void
 ): () => void {
+  const scroll = (distance: number) => {
+    view.scrollBy(distance);
+    changed();
+  };
   let dragging: { pointerId: number; y: number } | undefined;
 
   const down = (e: FederatedPointerEvent) => {
@@ -18,14 +26,14 @@ export function attachHandoutControls(
     if (dragging?.pointerId !== e.pointerId) return;
 
     // The text follows the finger
-    view.scrollBy(dragging.y - e.global.y);
+    scroll(dragging.y - e.global.y);
     dragging.y = e.global.y;
   };
   const up = (e: { pointerId: number }) => {
     if (dragging?.pointerId === e.pointerId) dragging = undefined;
   };
   const wheel = (e: FederatedWheelEvent) => {
-    if (view.scrollsAt(e.global.x, e.global.y)) view.scrollBy(e.deltaY);
+    if (view.scrollsAt(e.global.x, e.global.y)) scroll(e.deltaY);
   };
 
   stage.eventMode = 'static';
