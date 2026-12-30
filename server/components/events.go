@@ -15,6 +15,8 @@ import (
 //	             AfterNotesChange   ──┤
 //	Scenes       AfterLiveChange    ──┘
 //
+//	Scenes       AfterLiveChange    ─────► Autosaver ──► database: the state of the active scene
+//
 //	Campaigns    AfterUpdate        ──┐
 //	             AfterDelete        ──┤
 //	Journals     AfterChange        ──┼──► SceneService ──► Dispatcher ──► devices: screens, lights, ...
@@ -31,7 +33,7 @@ import (
 // order and returns errors.
 //
 //documentit:markdown docs/architecture/server.md "#### Who listens to which event"
-func ConnectEvents(bus *appevents.EventBus, updateService *updates.Service, sceneService *appscenes.SceneService) {
+func ConnectEvents(bus *appevents.EventBus, updateService *updates.Service, sceneService *appscenes.SceneService, autosaver *appscenes.Autosaver) {
 	// The open pages follow the scene and the journals, over their WebSocket. Before the devices below: a change waits
 	// for those, and the pages shouldn't
 	bus.Scenes.AfterLiveChange.Register(updateService.SceneChanged)
@@ -39,6 +41,9 @@ func ConnectEvents(bus *appevents.EventBus, updateService *updates.Service, scen
 	bus.Journals.AfterNotesChange.Register(updateService.JournalChanged)
 	bus.Campaigns.AfterMembersChange.Register(updateService.JournalReadersChanged)
 	bus.Campaigns.AfterDelete.Register(updateService.JournalReadersChanged)
+
+	// Only schedules the save, so it holds up nothing
+	bus.Scenes.AfterLiveChange.Register(autosaver.SceneChanged)
 
 	// The devices follow what the scene shows of the campaign
 	bus.Campaigns.AfterDelete.Register(sceneService.CampaignDeleted)

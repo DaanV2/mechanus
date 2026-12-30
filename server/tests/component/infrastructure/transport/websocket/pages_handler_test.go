@@ -104,7 +104,9 @@ var _ = Describe("PagesHandler", func() {
 		Expect(err).ToNot(HaveOccurred())
 		sceneService = appscenes.NewSceneService(configs, states, appscenes.NewSessionHandler(states, bus.Sessions), bus.Scenes, nil,
 			appscenes.NewComposer(nil, nil, nil), appscenes.NewDispatcher(configs, nil))
-		components.ConnectEvents(bus, service, sceneService)
+		autosaver := appscenes.NewAutosaver(sceneService, appscenes.DefaultSaveDelay)
+		DeferCleanup(autosaver.BeforeShutdown)
+		components.ConnectEvents(bus, service, sceneService, autosaver)
 		checkInterval, keepAlive = time.Minute, time.Minute
 
 		owner := createUser(ctx, roles.User)

@@ -112,7 +112,8 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		appscenes.NewComposer(journalService, campaignService, characterService), dispatcher)
 	screenManager.SetController(screen.NewController(sceneService, rooms))
 	updateService := updates.NewService(updates.DefaultInterval)
-	ConnectEvents(eventBus, updateService, sceneService)
+	autosaver := appscenes.NewAutosaver(sceneService, appscenes.DefaultSaveDelay)
+	ConnectEvents(eventBus, updateService, sceneService, autosaver)
 
 	// Servers
 	identities := authentication.NewIdentityResolver(jwtService)
@@ -167,7 +168,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		Components: lfManager,
 	}
 	// sceneService before screenManager: the active scene is saved while screens are still connected
-	lfManager.Add(updateService, sceneService, deviceService, screenManager, keyManager, jwtService, db, otelmanager, server.Server, eventBus)
+	lfManager.Add(updateService, autosaver, sceneService, deviceService, screenManager, keyManager, jwtService, db, otelmanager, server.Server, eventBus)
 
 	return server, nil
 }

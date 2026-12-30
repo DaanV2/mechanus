@@ -99,6 +99,8 @@ ConnectEvents lets the services listen to the event bus. Output drivers that lis
 	             AfterNotesChange   ──┤
 	Scenes       AfterLiveChange    ──┘
 
+	Scenes       AfterLiveChange    ─────► Autosaver ──► database: the state of the active scene
+
 	Campaigns    AfterUpdate        ──┐
 	             AfterDelete        ──┤
 	Journals     AfterChange        ──┼──► SceneService ──► Dispatcher ──► devices: screens, lights, ...

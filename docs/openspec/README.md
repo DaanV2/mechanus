@@ -82,9 +82,7 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 ### M5 — Sessions & campaigns
 
-**Goal**: campaigns, players and sessions are managed in the app, and a campaign's session continues exactly where it left off. Campaign management and campaign sessions are done.
-
-- [`save-state-during-play`](./changes/save-state-during-play/): a crash or power cut doesn't lose the play since the scene was loaded. Uses the event of `push-changes-to-pages`
+**Goal**: campaigns, players and sessions are managed in the app, and a campaign's session continues exactly where it left off. Campaign management, campaign sessions and saving during play are done.
 
 ### M6 — Polish & release
 
