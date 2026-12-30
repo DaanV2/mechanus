@@ -12,8 +12,10 @@ Light instructions (`scenes.LightInstruction`), live adjustment, per device sett
 
 ## Decisions
 
-- **Domain in `engine/lights`**: `Light{ID, Name, Reachable, Capabilities, Effects}`, `Action{On, Brightness *float64, Color *RGB, Effect, Fade}` and the function that fits a `LightInstruction` to a light. A nil or empty field means "leave as it is". The hex colour is parsed here once; converting to a vendor's colour space stays in that provider.
-- **Capabilities are a list**: `brightness`, `color`, `fade`, `effects`; on / off needs none. `Effects` names the effects of a light with `effects`. They come from the provider at runtime and are not added to the room file, which is authored configuration.
+- **Domain in `engine/lights`**: `Light{ID, Name, Reachable, Capabilities, Effects}`, `Action{On, Brightness *float64, Color *RGB, Temperature *int, Effect, Fade}` and the function that fits a `LightInstruction` to a light. A nil field means "leave as it is"; an empty `Effect` means no effect, so a running one is stopped. The hex colour is parsed here once; converting to a vendor's colour space stays in that provider.
+- **Capabilities are a list**: `brightness`, `color`, `color_temperature`, `fade`, `effects`; on / off needs none. `Effects` names the effects of a light with `effects`. They come from the provider at runtime and are not added to the room file, which is authored configuration.
+- **Colour temperature**: a light with `color_temperature` but no `color` gets the temperature (kelvin, 2000 to 6500) closest to the scene's colour; a light with both gets the colour. Scenes can't set a temperature themselves. Hue and Matter both have such white lights.
+- **Vendor behaviour stays in the provider**: Hue writes brightness 0 as its minimum, so `On: false` is what turns a light off; rate limits, colour spaces and reachability (not yet verified for either) are the provider's business.
 - **Off**: an instruction that is off or has brightness 0 becomes `On: false`, keeping only the fade.
 - **Port** in `application/services/lights`: `Provider{ Integration(); Lights(ctx); Set(ctx, lightID, Action) }`. One listing method serves discovery and lookup. Connecting and configuring use the existing `lifecycle` hooks and `integrations.<name>` config sets, so the interface has no methods for them.
 - **One driver** in the same package wraps a provider as an `OutputDriver` and `devices.Checker`, registered through `devices.Monitor.Track` like any other. The device's light is `Config["light"]`.

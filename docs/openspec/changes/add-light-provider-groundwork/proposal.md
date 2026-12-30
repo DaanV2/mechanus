@@ -7,7 +7,7 @@ Parking lot (groundwork for the native light drivers). Scenes can describe light
 ## What Changes
 
 - A **light provider** interface: the integration lists its lights and carries out an action on one of them
-- A **light** has an ID, a name, whether it can be reached, and a list of **capabilities** (brightness, colour, fade, effects)
+- A **light** has an ID, a name, whether it can be reached, and a list of **capabilities** (brightness, colour, colour temperature, fade, effects)
 - One shared driver on top of the existing driver framework: it finds the light a room device names, fits the scene's instruction to the light's capabilities, and reports the device status
 - A **virtual light integration**, off by default, with a few pretend lights that log what they are told
 - No Hue, Home Assistant or Matter code; those stay in their own changes, which now build a light provider

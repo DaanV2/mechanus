@@ -106,7 +106,7 @@ version: 1
 name: Living room
 devices:                            # Device ID -> device
   table-tv: { id: table-tv, name: Table TV, kind: screen, integration: screen, player_access: true }
-  ceiling: { id: ceiling, name: Ceiling light, kind: light, integration: mqtt }
+  ceiling: { id: ceiling, name: Ceiling light, kind: light, integration: virtual, config: { light: color } }
 bindings:                           # Target -> device IDs
   table: [table-tv]
   ambient: [ceiling]

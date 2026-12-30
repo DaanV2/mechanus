@@ -117,12 +117,26 @@ Everything an integration needs is the same for screens, lights, music and custo
 
 `devices.Monitor.Statuses` returns `unknown`, `online` or `offline` with a reason for every device in the room. A device whose integration is not configured is `offline` with `ErrNoDriver`. Status is runtime information and is not stored. Each status also carries the device's name, kind and the targets it is bound to. The screen driver checks a screen device by its connection: `online` while the device itself has its screen open (a user looking at the same screen doesn't count), otherwise `offline` with `screen.ErrNotConnected`. The GM reads the statuses through `SceneService.ListDeviceStatuses` (`scenes/v1`), shown in the GM view's Devices table, refreshed after every action of that GM and every 10 seconds.
 
-How the planned integrations fit, none of them built yet (the tests of `devices.Monitor` run fake light and music drivers through the real `SceneService` to prove this):
+### Light providers
 
-| Integration    | Instruction        | `Device.Config`    | Config set                 | `CheckDevice`                  |
+Light integrations don't implement `OutputDriver` themselves. They implement `lights.Provider` (`application/services/lights`), and share one driver:
+
+| Piece             | What it does |
+| ----------------- | --- |
+| `Provider`        | `Lights` lists every light with its capabilities and whether it can be reached; `Set` carries out an `Action` on one. Connecting and settings are the usual lifecycle hooks and config set |
+| `lights.Fit` (`engine/lights`) | Turns a `LightInstruction` into an `Action` that holds only what the light supports, and says what was left out |
+| `lights.Driver`   | Finds the light in the device's `light` setting, fits the instruction to it, and checks its status |
+
+Capabilities are `brightness`, `color`, `color_temperature`, `fade` and `effects` (with their names); every light can turn on and off. A light with colour temperature but no colour gets the white closest to the colour, 2000 to 6500 K. A nil field of an `Action` leaves the light as it is, an empty `Effect` stops a running effect.
+
+A provider answers `Lights` from memory and refreshes it itself, as it is called for every instruction and status read, and the driver keeps no copy. It gives each call to a device its own span, keeps within the rate limits of its system and converts colours to its own colour space. `infrastructure/outputs/virtual` is the example.
+
+How the planned integrations fit, none of them built yet:
+
+| Integration    | Instruction        | `Device.Config`    | Config set                 | Status                         |
 | -------------- | ------------------ | ------------------ | -------------------------- | ------------------------------ |
-| Philips Hue    | `LightInstruction` | light / group ID   | `integrations.hue`         | bridge up, light reachable     |
-| Home Assistant | `LightInstruction` | entity ID          | `integrations.homeassistant` | connected, entity available  |
+| Philips Hue    | `LightInstruction` | `light`: light / group ID | `integrations.hue`  | bridge up, light reachable     |
+| Home Assistant | `LightInstruction` | `light`: entity ID | `integrations.homeassistant` | connected, entity available  |
 | Spotify        | `MusicInstruction` | speaker ID         | `integrations.spotify`     | token valid, speaker available |
 
 Not covered by the framework: the Spotify OAuth flow on a LAN-only server is still an open question (see [`add-spotify-music-driver`](../openspec/changes/add-spotify-music-driver/design.md)), and Matter commissioning would need its own setup flow.
@@ -153,6 +167,7 @@ A [content pack](../configuration/content-packs.md) is a folder `packs/<pack id>
 server/
 ├── engine/
 │   ├── devices/            Device, Kind, Room (target → device bindings), integration identifiers   [config]
+│   ├── lights/             Light, capabilities, actions and fitting an instruction to a light
 │   ├── resources/          Content pack IDs, references to shared assets                                 [config]
 │   ├── scenes/
 │   │   ├── config.go       Config, Entity, Variant                                                    [config]
@@ -165,6 +180,7 @@ server/
 │   │   └── transition.go   Ref, Transition, NewTransition
 │   └── screens/            Screen WebSocket fan-out — the transport for the "screen" integration; play.go: SceneController port for token / camera moves
 ├── application/
+│   ├── services/lights/    Light driver and the Provider port
 │   ├── services/scenes/
 │   │   ├── service.go      SceneService: activating and changing the scene
 │   │   ├── interfaces.go   Ports: SceneConfigStore, RoomConfigStore, SceneStateStore, SessionStore, OutputDriver, BattleMapDriver, BattleMapReader
@@ -191,6 +207,7 @@ server/
     ├── outputs/            Settings shared by all integrations
     ├── outputs/screen/     Screen driver: ScreenInstruction → ScreenState on the device's screen, live token / camera moves; Controller for screen play actions
     ├── outputs/mqtt/       MQTT driver: CustomInstruction → retained envelope on the device's topic
+    ├── outputs/virtual/    Virtual lights: a light provider without hardware
     ├── persistence/stores/scenestore/  ConfigStore (file storage, written only by the editor), StateStore (database)
     └── persistence/stores/keyvalue/    Generic key-value storage in the database
 ```
@@ -199,7 +216,7 @@ server/
 
 **Adding something to a scene**: first decide whether it is configuration (prepared before play, read from files) or state (changes during play, saved to the database). Configuration goes on `Config` / `Variant`; state goes on `State`, storing only the difference from the config. Never mutate a `Config` at runtime.
 
-**Adding an integration driver**
+**Adding an integration driver** (for lights, implement a [light provider](#light-providers) and register `applights.NewDriver(provider)`)
 
 1. Implement `OutputDriver` (`application/services/scenes`) in `server/infrastructure/outputs/<integration>/` (type-switch on the `scenes.Instruction`; ignore kinds you do not handle). See [Driver framework](#driver-framework) for the optional parts, `infrastructure/outputs/mqtt` is the example.
 2. Read device specific settings from `Device.Config` (light ID, entity ID, MQTT topic, ...). Global settings (credentials, bridge / broker address) go in a Viper config set named `integrations.<integration>`, registered in `cmd/server.go`.

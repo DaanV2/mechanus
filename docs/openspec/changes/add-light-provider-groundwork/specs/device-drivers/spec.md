@@ -22,15 +22,23 @@ The system SHALL apply a scene's light instruction to the light that a room devi
 - **THEN** the instruction fails for that device only, and its status shows it as offline with the reason
 
 ### Requirement: Instructions are fitted to what a light can do
-Each light SHALL have a list of capabilities (brightness, colour, fade, effects). The system SHALL send a light only what it supports and SHALL NOT report the rest as a failure.
+Each light SHALL have a list of capabilities (brightness, colour, colour temperature, fade, effects). The system SHALL send a light only what it supports and SHALL NOT report the rest as a failure.
 
 #### Scenario: Colour for a white light
 - **WHEN** a scene sets a colour and brightness on a light without the colour capability
 - **THEN** the light gets the brightness and no error is reported
 
+#### Scenario: Colour on a white light with a temperature
+- **WHEN** a scene sets a warm orange on a light with colour temperature but no colour
+- **THEN** the light gets a warm white
+
 #### Scenario: Plain switch
 - **WHEN** a scene dims a light without the brightness capability to 30%
 - **THEN** the light is turned on
+
+#### Scenario: Effect ends
+- **WHEN** an instruction without an effect follows one with an effect
+- **THEN** the light stops the effect
 
 #### Scenario: Unknown effect
 - **WHEN** a scene asks for an effect the light does not have
@@ -44,7 +52,7 @@ The system SHALL report a light device as `online` when its integration can be r
 - **THEN** the GM's Devices table shows the device as `offline`
 
 ### Requirement: Virtual lights
-The system SHALL offer a virtual light integration, off unless `integrations.virtual.lights` is enabled, with the lights `color` (all capabilities), `dimmable` (brightness, fade) and `switch` (none), and SHALL log what each is told.
+The system SHALL offer a virtual light integration, off unless `integrations.virtual.lights` is enabled, with the lights `color` (all capabilities), `white` (brightness, colour temperature, fade), `dimmable` (brightness, fade) and `switch` (none), and SHALL log what each is told.
 
 #### Scenario: Trying a scene without hardware
 - **WHEN** virtual lights are enabled and a scene instructs a device with integration `virtual` and light `color`

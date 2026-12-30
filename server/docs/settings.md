@@ -60,6 +60,7 @@
 |------|------|-------------|---------|-----|
 | apply-timeout | duration | How long a device gets to process an instruction before it counts as failed. 0 means no limit | 5s | INTEGRATIONS_APPLY_TIMEOUT |
 | mqtt | object | see: [mqtt](#mqtt) |  |  |
+| virtual | object | see: [virtual](#virtual) |  |  |
 
 ### Mqtt
 
@@ -69,6 +70,12 @@
 | client-id | string | Client ID on the MQTT broker, has to be unique per broker | mechanus | INTEGRATIONS_MQTT_CLIENT_ID |
 | password | string | Password for the MQTT broker |  | INTEGRATIONS_MQTT_PASSWORD |
 | username | string | Username for the MQTT broker |  | INTEGRATIONS_MQTT_USERNAME |
+
+### Virtual
+
+| Name | Type | Description | Default | Env |
+|------|------|-------------|---------|-----|
+| lights | bool | Adds pretend lights (color, white, dimmable, switch) that log what they are told, to try scenes without hardware | false | INTEGRATIONS_VIRTUAL_LIGHTS |
 
 ## Log
 

@@ -8,9 +8,11 @@ import (
 
 	appevents "github.com/DaanV2/mechanus/server/application/events"
 	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
+	applights "github.com/DaanV2/mechanus/server/application/services/lights"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/outputs/virtual"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 )
@@ -254,5 +256,37 @@ var _ = Describe("Monitor", func() {
 			Expect(lights.applied).To(HaveLen(2))
 			Expect(statusOf(ctx, monitor, "speaker").State).To(Equal(devices.StateOffline))
 		})
+	})
+})
+
+var _ = Describe("Light drivers", func() {
+	It("brings a scene's lights to the lights the devices name", func(ctx SpecContext) {
+		room := devices.NewRoom("room", "Living room")
+		room.AddDevice(&devices.Device{
+			ID: "lamp", Kind: devices.KindLight, Integration: devices.IntegrationVirtual,
+			Config: map[string]string{applights.DeviceConfigLight: "white"},
+		})
+		Expect(room.Bind("ambient", "lamp")).To(Succeed())
+
+		configs := configStore{"tavern": {ID: "tavern", Instructions: scenes.Instructions{
+			Lights: map[string]scenes.LightInstruction{"ambient": {On: true, Color: "#ffaa55", Brightness: 0.6}},
+		}}}
+		states := &stateStore{saved: map[string]scenes.State{}}
+		provider := virtual.NewLights()
+		monitor := appdevices.NewMonitor(staticRoom{room}, 0)
+		svc := appscenes.NewSceneService(configs, states, appscenes.NewSessionHandler(states, &appevents.SessionEvents{}), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
+			appscenes.NewDispatcher(staticRoom{room}, nil, monitor.Track(applights.NewDriver(provider))))
+		play(ctx, svc, campaign)
+
+		change, err := svc.Activate(ctx, "tavern", "")
+		Expect(err).ToNot(HaveOccurred())
+		Expect(change.DeviceErrors).To(BeEmpty())
+
+		action, ok := provider.Action("white")
+		Expect(ok).To(BeTrue())
+		Expect(*action.Brightness).To(Equal(0.6))
+		Expect(action.Color).To(BeNil())
+		Expect(action.Temperature).ToNot(BeNil())
+		Expect(statusOf(ctx, monitor, "lamp").State).To(Equal(devices.StateOnline))
 	})
 })

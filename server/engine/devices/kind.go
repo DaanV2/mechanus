@@ -23,4 +23,5 @@ const (
 	IntegrationSpotify       = "spotify"       // Spotify Connect.
 	IntegrationITunes        = "itunes"        // iTunes / Apple Music.
 	IntegrationMQTT          = "mqtt"          // MQTT broker, for custom devices.
+	IntegrationVirtual       = "virtual"       // Pretend lights without hardware.
 )
