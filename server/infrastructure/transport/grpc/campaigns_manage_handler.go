@@ -3,6 +3,7 @@ package grpc
 import (
 	"context"
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 
@@ -250,9 +251,8 @@ func (c *CampaignServiceHandler) visibleCampaign(ctx context.Context, jwt authen
 		if persistence.IsNotExist(err) {
 			return nil, connect.NewError(connect.CodeNotFound, xerrors.ErrNotExist)
 		}
-		CampaignLogger.From(ctx, "campaignId", id).Error("error during retrieve of campaign", "error", err)
 
-		return nil, connect.NewError(connect.CodeInternal, err)
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("retrieving campaign %q: %w", id, err))
 	}
 
 	if !jwt.IsAuthenicatedWithRole(roles.GM) && !isMember(campaign, jwt.Claims.User.ID) {
