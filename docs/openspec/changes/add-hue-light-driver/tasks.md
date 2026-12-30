@@ -3,7 +3,7 @@
 ## 1. Philips Hue
 
 - [ ] 1.1 Add the `integrations.hue` config set and register it in `cmd/server.go`; verify config docs are generated
-- [ ] 1.2 Implement the Philips Hue output driver and register it with `devices.Monitor.Track`; verify with tests against a fake
+- [ ] 1.2 Implement a Philips Hue `lights.Provider` (list lights with their capabilities, carry out actions, answer listings from memory, a span per call to it) and register it through the shared light driver; verify with tests against a fake Philips Hue
 - [ ] 1.3 Document setup in docs/configuration/integrations.md
 - [ ] 1.4 Run `just server lint` and `just server test` and fix every reported issue
 

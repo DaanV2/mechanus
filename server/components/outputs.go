@@ -3,11 +3,13 @@ package components
 import (
 	appevents "github.com/DaanV2/mechanus/server/application/events"
 	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
+	applights "github.com/DaanV2/mechanus/server/application/services/lights"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/lifecycle"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/mqtt"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/screen"
+	"github.com/DaanV2/mechanus/server/infrastructure/outputs/virtual"
 )
 
 // createDispatcher wires the output drivers of the configured integrations into a dispatcher. New integrations are
@@ -29,6 +31,12 @@ func createDispatcher(
 		lfManager.Add(driver)
 		drivers = append(drivers, monitor.Track(driver))
 		events.AfterSceneChange.Register(driver.SceneChanged)
+	}
+
+	if virtual.GetConfig().Lights {
+		lights := virtual.NewLights()
+		lfManager.Add(lights)
+		drivers = append(drivers, monitor.Track(applights.NewDriver(lights)))
 	}
 
 	// Token and camera moves reach the screens without re-sending the whole battle map

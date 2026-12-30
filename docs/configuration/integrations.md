@@ -2,6 +2,8 @@
 
 - [Integrations](#integrations)
   - [Shared settings](#shared-settings)
+  - [Lights](#lights)
+  - [Virtual lights](#virtual-lights)
   - [MQTT](#mqtt)
     - [Example](#example)
     - [What a device receives](#what-a-device-receives)
@@ -15,6 +17,32 @@ An integration without its settings is disabled. A room that uses a device of a 
 | Flag                         | Env var                      | Default | Description                                                               |
 | ---------------------------- | ---------------------------- | ------- | ------------------------------------------------------------------------- |
 | `--integrations.apply-timeout` | `INTEGRATIONS_APPLY_TIMEOUT` | `5s`    | How long a device gets to process an instruction, `0` means no limit |
+
+## Lights
+
+A room device of kind `light` names its light in its `config`, in the `light` setting. What the light is called depends on the integration.
+
+```yaml
+devices:
+  ceiling: { id: ceiling, kind: light, integration: virtual, config: { light: color } }
+```
+
+A light only gets what it can do: a scene's colour becomes a warm or cool white on a light that has colour temperature but no colour, and is left out on a light with neither.
+
+## Virtual lights
+
+Pretend lights to try scenes without hardware. They log what they are told. No real light integration (Philips Hue, Home Assistant, Matter) exists yet.
+
+| Flag                            | Env var                       | Default | Description                            |
+| ------------------------------- | ----------------------------- | ------- | -------------------------------------- |
+| `--integrations.virtual.lights` | `INTEGRATIONS_VIRTUAL_LIGHTS` | `false` | Adds the lights below, integration `virtual` |
+
+| `light`    | Can do                                                  |
+| ---------- | ------------------------------------------------------- |
+| `color`    | brightness, colour, colour temperature, fade, effects (`candle`, `fire`) |
+| `white`    | brightness, colour temperature, fade                    |
+| `dimmable` | brightness, fade                                        |
+| `switch`   | on and off                                              |
 
 ## MQTT
 

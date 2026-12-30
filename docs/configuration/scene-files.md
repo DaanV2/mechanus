@@ -90,6 +90,8 @@ variants:                           # Override the base instructions per target
 
 `view: infoboard` shows the [journal](../journal.md) of the campaign being played. Add `handout: <entry id>` to start with that entry shown in full; the journal page shows each entry's ID to GMs. An entry that is hidden, deleted or of another campaign is not shown.
 
+A light without a `brightness` is off, also with `on: true`. A `color` it leaves out keeps the light's colour. See [lights](./integrations.md#lights).
+
 Durations (`fade` on lights, `cross_fade` on music) are in nanoseconds: `fade: 2000000000` is two seconds.
 
 ## Presets
@@ -106,7 +108,7 @@ version: 1
 name: Living room
 devices:                            # Device ID -> device
   table-tv: { id: table-tv, name: Table TV, kind: screen, integration: screen, player_access: true }
-  ceiling: { id: ceiling, name: Ceiling light, kind: light, integration: mqtt }
+  ceiling: { id: ceiling, name: Ceiling light, kind: light, integration: virtual, config: { light: color } }
 bindings:                           # Target -> device IDs
   table: [table-tv]
   ambient: [ceiling]
