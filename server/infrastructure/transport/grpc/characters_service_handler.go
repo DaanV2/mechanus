@@ -113,12 +113,19 @@ func (h *CharacterServiceHandler) List(ctx context.Context, req *connect.Request
 	}
 
 	id := req.Msg.GetCampaignId()
-	if id == "" {
+	switch {
+	case id != "":
+		if _, err := h.campaigns.visibleCampaign(ctx, jwt, id); err != nil {
+			return nil, err
+		}
+	case !req.Msg.GetOwn():
 		if _, err := requireRole(ctx, roles.GM); err != nil {
 			return nil, err
 		}
-	} else if _, err := h.campaigns.visibleCampaign(ctx, jwt, id); err != nil {
-		return nil, err
+	}
+
+	if req.Msg.GetOwn() {
+		return h.listOwn(ctx, jwt, id)
 	}
 
 	return h.list(ctx, jwt, id)
@@ -131,12 +138,43 @@ func (h *CharacterServiceHandler) list(ctx context.Context, jwt authentication.J
 		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("listing characters of campaign %q: %w", campaignID, err))
 	}
 
+	return charactersResponse(jwt, found), nil
+}
+
+// listOwn returns the characters of the caller, the caller has done the checks. Without the gm role only those
+// of campaigns the caller is in, as they can't see the others.
+func (h *CharacterServiceHandler) listOwn(ctx context.Context, jwt authentication.JWTContext, campaignID string) (*connect.Response[campaignsv1.ListCharactersResponse], error) {
+	userID := jwt.Claims.User.ID
+	found, err := h.characters.ListOwn(ctx, userID, campaignID, !jwt.IsAuthenicatedWithRole(roles.GM))
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("listing characters of user %q in campaign %q: %w", userID, campaignID, err))
+	}
+
+	return charactersResponse(jwt, found), nil
+}
+
+func charactersResponse(jwt authentication.JWTContext, found []*models.Character) *connect.Response[campaignsv1.ListCharactersResponse] {
 	result := make([]*campaignsv1.Character, 0, len(found))
 	for _, character := range found {
 		result = append(result, toCharacter(jwt, character))
 	}
 
-	return connect.NewResponse(&campaignsv1.ListCharactersResponse{Characters: result}), nil
+	return connect.NewResponse(&campaignsv1.ListCharactersResponse{Characters: result})
+}
+
+// Get implements campaignsv1connect.CharacterServiceHandler.
+func (h *CharacterServiceHandler) Get(ctx context.Context, req *connect.Request[campaignsv1.GetCharacterRequest]) (*connect.Response[campaignsv1.GetCharacterResponse], error) {
+	jwt, err := requireRole(ctx, roles.Viewer)
+	if err != nil {
+		return nil, err
+	}
+
+	character, err := h.visibleCharacter(ctx, jwt, req.Msg.GetId())
+	if err != nil {
+		return nil, err
+	}
+
+	return connect.NewResponse(&campaignsv1.GetCharacterResponse{Character: toCharacter(jwt, character)}), nil
 }
 
 // Rename implements campaignsv1connect.CharacterServiceHandler.
@@ -362,9 +400,22 @@ func (h *CharacterServiceHandler) deleteImage(ctx context.Context, jwt authentic
 	return connect.NewResponse(&campaignsv1.DeleteCharacterImageResponse{}), nil
 }
 
-// manageableCharacter looks up a character the caller may change. A character of a campaign the caller can't
-// see answers not found, so character ids can't be probed.
+// manageableCharacter looks up a character the caller may change, see [CharacterServiceHandler.visibleCharacter].
 func (h *CharacterServiceHandler) manageableCharacter(ctx context.Context, jwt authentication.JWTContext, id string) (*models.Character, error) {
+	character, err := h.visibleCharacter(ctx, jwt, id)
+	if err != nil {
+		return nil, err
+	}
+	if !canManageCharacter(jwt, character) {
+		return nil, connect.NewError(connect.CodePermissionDenied, ErrNotCharacterOwner)
+	}
+
+	return character, nil
+}
+
+// visibleCharacter looks up a character the caller may see. A character of a campaign the caller can't see
+// answers not found, so character ids can't be probed.
+func (h *CharacterServiceHandler) visibleCharacter(ctx context.Context, jwt authentication.JWTContext, id string) (*models.Character, error) {
 	if id == "" {
 		return nil, connect.NewError(connect.CodeInvalidArgument, xerrors.ErrNotExist)
 	}
@@ -378,9 +429,6 @@ func (h *CharacterServiceHandler) manageableCharacter(ctx context.Context, jwt a
 	}
 	if _, err := h.campaigns.visibleCampaign(ctx, jwt, character.CampaignID); err != nil {
 		return nil, err
-	}
-	if !canManageCharacter(jwt, character) {
-		return nil, connect.NewError(connect.CodePermissionDenied, ErrNotCharacterOwner)
 	}
 
 	return character, nil

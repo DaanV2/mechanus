@@ -41,6 +41,31 @@ func (repo *CharacterRepository) Get(ctx context.Context, id string) (*models.Ch
 func (repo *CharacterRepository) List(ctx context.Context, campaignID string) ([]*models.Character, error) {
 	CharacterLogger.From(ctx, "campaignId", campaignID).Debug("listing characters")
 
+	var characters []*models.Character
+	err := repo.list(ctx, campaignID).Find(&characters).Error
+
+	return characters, err
+}
+
+// ListOwn returns the characters of the player, of a campaign or of every campaign when campaignID is empty,
+// ordered by name. Characters of deleted campaigns are left out, and with membersOnly also those of campaigns
+// the player is no longer in.
+func (repo *CharacterRepository) ListOwn(ctx context.Context, ownerID, campaignID string, membersOnly bool) ([]*models.Character, error) {
+	CharacterLogger.From(ctx, "ownerId", ownerID, "campaignId", campaignID).Debug("listing the characters of a player")
+
+	tx := repo.list(ctx, campaignID).Where("characters.owner_id = ?", ownerID)
+	if membersOnly {
+		tx = tx.Joins("JOIN user_campaigns ON user_campaigns.campaign_id = characters.campaign_id AND user_campaigns.user_id = characters.owner_id")
+	}
+
+	var characters []*models.Character
+	err := tx.Find(&characters).Error
+
+	return characters, err
+}
+
+// list is the query of the characters of a campaign, or of every campaign when campaignID is empty.
+func (repo *CharacterRepository) list(ctx context.Context, campaignID string) *gorm.DB {
 	tx := repo.db.WithContext(ctx).
 		Joins("JOIN campaigns ON campaigns.id = characters.campaign_id AND campaigns.deleted_at IS NULL").
 		Order("characters.name, characters.created_at")
@@ -48,10 +73,7 @@ func (repo *CharacterRepository) List(ctx context.Context, campaignID string) ([
 		tx = tx.Where("characters.campaign_id = ?", campaignID)
 	}
 
-	var characters []*models.Character
-	err := tx.Find(&characters).Error
-
-	return characters, err
+	return tx
 }
 
 // Create stores a new character, setting its ID.

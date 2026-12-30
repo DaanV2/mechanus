@@ -33,4 +33,37 @@ var _ = Describe("CharacterService", func() {
 		Expect(service.SetLooks(ctx, character.ID, nil)).To(Succeed())
 		Expect(service.CharacterLooks(ctx, character.ID)).To(BeEmpty())
 	})
+
+	It("lists the characters of a player, with membersOnly only of the campaigns they are in", func(ctx SpecContext) {
+		db := util_test.CreateIntegrationDatabase(ctx)
+		service := characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{})
+		users := repositories.NewUserRepository(db)
+		campaigns := repositories.NewCampaignRepository(db)
+
+		player := util_test.CreateUser()
+		Expect(users.Create(ctx, player)).To(Succeed())
+		joined, left, deleted := &models.Campaign{Name: "joined"}, &models.Campaign{Name: "left"}, &models.Campaign{Name: "deleted"}
+		for _, campaign := range []*models.Campaign{joined, left, deleted} {
+			Expect(campaigns.Create(ctx, campaign)).To(Succeed())
+			Expect(campaigns.LinkUser(ctx, campaign, player)).To(Succeed())
+			Expect(service.Create(ctx, &models.Character{Name: campaign.Name, CampaignID: campaign.ID, OwnerID: player.ID})).To(Succeed())
+		}
+		Expect(service.Create(ctx, &models.Character{Name: "someone else", CampaignID: joined.ID, OwnerID: "other"})).To(Succeed())
+		Expect(campaigns.UnlinkUser(ctx, left, player)).To(Succeed())
+		Expect(campaigns.Delete(ctx, deleted.ID)).To(Succeed())
+
+		names := func(campaignID string, membersOnly bool) []string {
+			found, err := service.ListOwn(ctx, player.ID, campaignID, membersOnly)
+			Expect(err).ToNot(HaveOccurred())
+			result := make([]string, 0, len(found))
+			for _, character := range found {
+				result = append(result, character.Name)
+			}
+
+			return result
+		}
+		Expect(names("", true)).To(Equal([]string{"joined"}))
+		Expect(names("", false)).To(Equal([]string{"joined", "left"}))
+		Expect(names(left.ID, true)).To(BeEmpty())
+	})
 })

@@ -57,3 +57,43 @@ Feature: Campaigns
       When the admin removes the owner from the campaign
       Then the request is failed_precondition
       And the owner still sees the campaign
+
+  Rule: Read a character
+
+    Scenario Outline: The <actor> reads the member's character
+      Given the member has a character
+      When the <actor> tries to read the character
+      Then the request is <outcome>
+
+      Examples:
+        | actor    | outcome   |
+        | member   | allowed   |
+        | owner    | allowed   |
+        | gm       | allowed   |
+        | admin    | allowed   |
+        | outsider | not_found |
+
+    Scenario: Another member can't manage it
+      Given the member has a character
+      Then the owner can't manage the character
+      And the member can manage the character
+
+  Rule: List own characters
+
+    Scenario Outline: The <actor> lists their own characters
+      Given the member has a character
+      Then the character <is listed> among the own characters of the <actor>
+
+      Examples:
+        | actor    | is listed     |
+        | member   | is listed     |
+        | owner    | is not listed |
+        | gm       | is not listed |
+        | admin    | is not listed |
+
+    Scenario: A member who left
+      Given the member has a character
+      When the member leaves the campaign
+      Then the character is not listed among the own characters of the member
+      When the owner adds the member to the campaign again
+      Then the character is listed among the own characters of the member

@@ -61,6 +61,12 @@ func (s *Service) List(ctx context.Context, campaignID string) ([]*models.Charac
 	return s.repo.List(ctx, campaignID)
 }
 
+// ListOwn returns the characters of a player, of a campaign or of every campaign when campaignID is empty. With
+// membersOnly it leaves out those of campaigns the player is no longer in.
+func (s *Service) ListOwn(ctx context.Context, ownerID, campaignID string, membersOnly bool) ([]*models.Character, error) {
+	return s.repo.ListOwn(ctx, ownerID, campaignID, membersOnly)
+}
+
 // Create stores a new character.
 func (s *Service) Create(ctx context.Context, character *models.Character) error {
 	return s.repo.Create(ctx, character)

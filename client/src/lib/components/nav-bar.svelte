@@ -94,6 +94,9 @@
         <NavLi activeClass={navActive} nonActiveClass={navInactive} href="/campaigns">
           Campaigns
         </NavLi>
+        <NavLi activeClass={navActive} nonActiveClass={navInactive} href="/characters">
+          Characters
+        </NavLi>
         <NavLi activeClass={navActive} nonActiveClass={navInactive} href="/journals">
           Journals
         </NavLi>
