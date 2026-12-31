@@ -2,13 +2,15 @@
 
 ## Why
 
-Parking lot (no milestone). Secrets a person types, such as the MQTT password or a Home Assistant token, can only be set with a flag, an environment variable or `config.yaml`, where they are plain text. Entering them in the web app is easier. Builds on [`add-secret-storage`](../add-secret-storage/proposal.md).
+Parking lot (no milestone). The Philips Hue bridge and the MQTT broker can only be set with a flag, an environment variable or `config.yaml`, where their secrets are plain text, and getting a Hue application key means sending a request by hand. An integrations page in the web app does both. Builds on [`add-secret-storage`](../add-secret-storage/proposal.md).
 
 ## What Changes
 
-- A page in the web app to set and remove integration secrets, stored in secret storage
-- A flag, environment variable or `config.yaml` value still wins over a stored one
-- Stored values are never sent back to the browser
+- An integrations page for operators and admins, to set up and remove Philips Hue and MQTT
+- Philips Hue can be set up by typing the bridge address and application key, or with a guided setup: find the bridge, press its button, and the server gets and saves the key
+- What is saved is kept in secret storage and applies without a restart
+- Flags, environment variables and `config.yaml` still win over what is saved
+- Stored secrets are never sent back to the browser
 
 ## Capabilities
 
@@ -19,9 +21,10 @@ None.
 ### Modified Capabilities
 
 - `secret-storage`: secrets can be entered in the web app (the capability is added by `add-secret-storage`)
+- `device-drivers`: integrations can be set up in the web app, Philips Hue with a guided setup
 
 ## Impact
 
-- A service and handler for secrets, proto, a client page
-- The integrations that read a secret setting
-- docs/configuration/integrations.md
+- `application/services/integrations`, `infrastructure/outputs/connections`, proto `integrations/v1`, a client page
+- Hue bridge discovery and pairing in `infrastructure/outputs/hue`
+- docs/configuration/integrations

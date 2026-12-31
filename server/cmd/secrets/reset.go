@@ -34,7 +34,7 @@ func resetWorkload(cmd *cobra.Command, args []string) error {
 		return err
 	}
 	if !yes {
-		cmd.Print("This deletes every encrypted secret: everyone has to log in again, screens have to be paired again and API tokens created again. Type 'yes' to go on: ")
+		cmd.Print("This deletes every encrypted secret: everyone has to log in again, screens have to be paired again, integrations set up again and API tokens created again. Type 'yes' to go on: ")
 		// Anything but "yes" cancels, so does no input at all
 		answer, _ := bufio.NewReader(cmd.InOrStdin()).ReadString('\n')
 		if strings.TrimSpace(answer) != "yes" {

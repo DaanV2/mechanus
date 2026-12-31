@@ -346,3 +346,11 @@ func (p *Provider) refresh(ctx context.Context) error {
 
 	return nil
 }
+
+// State returns whether the bridge was read, and why it could not be. Neither means it is still connecting.
+func (p *Provider) State() (connected bool, err error) {
+	p.lock.Lock()
+	defer p.lock.Unlock()
+
+	return p.err == nil && p.inventory != nil, p.err
+}

@@ -1,0 +1,98 @@
+syntax = "proto3";
+package integrations.v1;
+
+option go_package = "github.com/DaanV2/mechanus/server/proto/integrations/v1;integrationsv1";
+
+// The integrations set up in the web app: Philips Hue and MQTT. Every call requires the operator role.
+// Secrets are only ever sent to the server, never back
+service IntegrationService {
+  // The integrations, with where their settings come from and how their connection is doing
+  rpc List(ListIntegrationsRequest) returns (ListIntegrationsResponse) {}
+  // Saves the Hue bridge and application key, and connects
+  rpc SaveHue(SaveHueRequest) returns (SaveHueResponse) {}
+  // Saves the MQTT broker and login, and connects
+  rpc SaveMqtt(SaveMqttRequest) returns (SaveMqttResponse) {}
+  // Forgets what was saved for an integration and disconnects it
+  rpc Remove(RemoveIntegrationRequest) returns (RemoveIntegrationResponse) {}
+  // Searches for Hue bridges, on the local network first
+  rpc DiscoverHueBridges(DiscoverHueBridgesRequest) returns (DiscoverHueBridgesResponse) {}
+  // Tries once to get an application key from a bridge, whose button has to be pressed, and saves it
+  rpc PairHue(PairHueRequest) returns (PairHueResponse) {}
+}
+
+enum IntegrationSource {
+  INTEGRATION_SOURCE_UNSPECIFIED = 0;
+  INTEGRATION_SOURCE_NONE = 1; // Not set up
+  INTEGRATION_SOURCE_SAVED = 2; // Saved in the web app
+  INTEGRATION_SOURCE_SERVER = 3; // Flags, environment variables or the config file, read only here
+}
+
+enum IntegrationState {
+  INTEGRATION_STATE_UNSPECIFIED = 0;
+  INTEGRATION_STATE_NOT_CONFIGURED = 1;
+  INTEGRATION_STATE_CONNECTING = 2;
+  INTEGRATION_STATE_CONNECTED = 3;
+  INTEGRATION_STATE_UNREACHABLE = 4;
+}
+
+message Integration {
+  string id = 1; // hue or mqtt
+  IntegrationSource source = 2;
+  IntegrationState state = 3;
+  string error = 4; // Why it is unreachable
+  string address = 5; // Of the bridge or broker
+  string username = 6; // MQTT only
+  bool has_secret = 7; // Whether there is an application key or password
+}
+
+message HueBridge {
+  string id = 1;
+  string name = 2; // Empty when found by the online discovery
+  string address = 3;
+}
+
+message ListIntegrationsRequest {}
+
+message ListIntegrationsResponse {
+  repeated Integration integrations = 1;
+}
+
+message SaveHueRequest {
+  string bridge = 1; // IP address or host name, without scheme
+  string app_key = 2; // Empty keeps the saved one, for the same bridge only
+}
+
+message SaveHueResponse {
+  Integration integration = 1;
+}
+
+message SaveMqttRequest {
+  string broker = 1; // Such as tcp://192.168.1.10:1883
+  string username = 2;
+  string password = 3; // Empty keeps the saved one, for the same broker and username only
+}
+
+message SaveMqttResponse {
+  Integration integration = 1;
+}
+
+message RemoveIntegrationRequest {
+  string id = 1;
+}
+
+message RemoveIntegrationResponse {}
+
+message DiscoverHueBridgesRequest {}
+
+message DiscoverHueBridgesResponse {
+  repeated HueBridge bridges = 1;
+}
+
+message PairHueRequest {
+  string bridge = 1; // The address of the bridge
+}
+
+message PairHueResponse {
+  bool button_not_pressed = 1; // Nothing was saved, press the button and try again
+  Integration integration = 2; // Set once paired
+}

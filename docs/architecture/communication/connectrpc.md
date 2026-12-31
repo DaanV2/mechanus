@@ -18,6 +18,7 @@ Current services:
 | `DeviceService`   | `devices/v1`   | Pair a device (server stream) and refresh its tokens without a login; confirm a pairing, list, revoke and bind devices as an admin |
 | `AuthoringService` | `scenes/v1`   | Read and write the scene and room files, delete scenes, and preview a scene without instructing devices (GM) |
 | `AssetService`    | `assets/v1`    | List, rename and delete scene and shared assets (GM). Uploads are plain HTTP, see [scene assets](./assets.md) |
+| `IntegrationService` | `integrations/v1` | Set up Philips Hue and MQTT: list, save and remove them, find Hue bridges and pair with one (operator). No response holds a secret |
 
 ConnectRPC is called from the browser using either the Connect protocol or gRPC-web over HTTP/2. A gRPC reflection endpoint and gRPC health endpoint are available for tooling and infrastructure probes.
 

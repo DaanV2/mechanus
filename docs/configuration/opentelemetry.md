@@ -152,6 +152,8 @@ Spans worth searching for:
 | `mdns.announce`, `mdns.answer` | Announcing the server on the LAN every 30 seconds, answering a query (`network.peer.address`) |
 | `mqtt.Connected`, `mqtt.PublishSceneEvent` | (Re)connecting to the broker, announcing a scene change |
 | `hue.Refresh`, `hue.SetLight` | Reading the lights of the Hue bridge (every 10 seconds, a trace of its own), telling a light, room, zone or area what to do |
+| `hue.Discover`, `hue.Pair` | Searching for bridges, asking a bridge for an application key |
+| `integrations.Save`, `integrations.Remove`, `integrations.Pair`, `integrations.Discover` | Setting up an integration in the web app |
 | `secrets.prepare` | Finding the secrets key at startup, checking the stored secrets and encrypting plain ones. Failed when they can't be read |
 | `server.build`, `server.start`, `lifecycle.*` | Startup and shutdown |
 

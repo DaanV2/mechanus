@@ -110,13 +110,19 @@ Everything an integration needs is the same for screens, lights, music and custo
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
 | Deliver an instruction      | `OutputDriver.Apply`: type-switch on the instruction, must be safe for concurrent use and return when `ctx` is done                                   | `services/scenes.OutputDriver`              |
 | Per-device settings         | `Device.Config` from the room file (light ID, entity ID, topic, speaker, ...)                                                                        | `devices.Device`                            |
-| Global settings and secrets | A Viper config set `integrations.<integration>` next to the driver, an empty address / credential disables the integration                          | `infrastructure/outputs/<integration>`      |
+| Global settings and secrets | A Viper config set `integrations.<integration>` next to the driver, an empty address / credential disables the integration. Hue and MQTT can also be [set up while running](#integrations-set-up-while-running) | `infrastructure/outputs/<integration>`      |
 | A shared connection         | Optional `lifecycle` hooks on the driver: connect in `AfterInitialize` without waiting for it, close in `AfterShutDown`                              | `infrastructure/lifecycle`                  |
 | Health per device           | `devices.Monitor.Track` records the outcome of every instruction. A driver that knows better implements `devices.Checker`, whose answer is authoritative | `services/devices.Monitor`, `devices.Status` |
 | A time limit                | `devices.Monitor.Track` gives every instruction at most `integrations.apply-timeout`                                                                   | `services/devices.Monitor`                 |
 | Reacting to scene changes   | A function registered with `Scenes.AfterSceneChange` of the event bus, in `createDispatcher` | `components/outputs.go`                     |
 
 `devices.Monitor.Statuses` returns `unknown`, `online` or `offline` with a reason for every device in the room. A device whose integration is not configured is `offline` with `ErrNoDriver`. Status is runtime information and is not stored. Each status also carries the device's name, kind and the targets it is bound to. The screen driver checks a screen device by its connection: `online` while the device itself has its screen open (a user looking at the same screen doesn't count), otherwise `offline` with `screen.ErrNotConnected`. The GM reads the statuses through `SceneService.ListDeviceStatuses` (`scenes/v1`), shown in the GM view's Devices table, refreshed after every action of that GM and every 10 seconds.
+
+### Integrations set up while running
+
+Hue and MQTT can change while the server runs. `integrations.Service` (`application/services/integrations`) owns their settings: from the server configuration, else from secret storage. `connections.Manager` (`infrastructure/outputs/connections`) has one driver per integration registered in the dispatcher for as long as the server runs, which forwards to the connection of the current settings. Without settings it answers like a missing driver (`ErrNoDriver`).
+
+Replacing a connection closes the old one before it starts the new one, as two MQTT connections with one client ID push each other off. Instructions sent in between fail, and an MQTT instruction that had not reached the old broker is not carried over.
 
 ### Light providers
 
@@ -200,6 +206,7 @@ server/
 │   │   ├── touch.go        The play actions of a paired touch screen, and their rules
 │   │   ├── fog.go          Fog of war
 │   │   └── preview.go      What the targets of a scene would be instructed with, without instructing them
+│   ├── services/integrations/ Settings of the integrations set up in the web app + ports: Connections, Bridges
 │   ├── services/authoring/  Editing the scene and room files + port: ConfigAuthor
 │   ├── services/devices/
 │   │   ├── service.go      Pairing devices, and the room with the paired devices bound in it
@@ -208,9 +215,10 @@ server/
 └── infrastructure/
     ├── assets/             Resolves scene / shared asset references to hashed URLs, serves /assets/, manages the files
     ├── outputs/            Settings shared by all integrations
+    ├── outputs/connections/ The connections of Hue and MQTT, replaced when their settings change
     ├── outputs/screen/     Screen driver: ScreenInstruction → ScreenState on the device's screen, live token / camera moves
     ├── transport/screens/  The screen connections, and the play actions they send
-    ├── outputs/hue/        Philips Hue: a light provider for one bridge
+    ├── outputs/hue/        Philips Hue: a light provider for one bridge, finding and pairing bridges
     ├── outputs/mqtt/       MQTT driver: CustomInstruction → retained envelope on the device's topic
     ├── outputs/virtual/    Virtual lights: a light provider without hardware
     ├── persistence/stores/scenestore/  ConfigStore (file storage, written only by the editor), StateStore (database)

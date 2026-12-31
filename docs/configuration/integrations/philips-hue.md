@@ -4,7 +4,17 @@
   - [Getting an application key](#getting-an-application-key)
   - [Naming a light](#naming-a-light)
 
-Drives the lights of one Philips Hue bridge (the square one, with current firmware), integration `hue`. It talks to the bridge on your network, no Hue account or internet is needed.
+Drives the lights of one Philips Hue bridge (the square one, with current firmware), integration `hue`. It talks to the bridge on your network, no Hue account is needed.
+
+The easiest way to set it up is the [Integrations page](../integrations.md#set-up-in-the-web-app):
+
+1. Choose **Guided setup** and **Search for bridges**. The server searches your network. Only when that finds nothing, it asks `discovery.meethue.com` for the bridges seen on your internet connection, which needs internet.
+2. Pick your bridge, or type its address.
+3. Choose **Pair** and press the button on top of the bridge within 30 seconds.
+
+With an application key you already have, choose **I have an application key** instead. The settings below do the same from the server configuration.
+
+The search on your network uses multicast, which does not reach a server in a Docker container on a bridge network. Type the address there.
 
 | Flag                         | Env var                    | Default | Description                                                          |
 | ---------------------------- | -------------------------- | ------- | -------------------------------------------------------------------- |
@@ -14,6 +24,8 @@ Drives the lights of one Philips Hue bridge (the square one, with current firmwa
 Both are needed, the integration is disabled without them.
 
 ## Getting an application key
+
+The guided setup does this for you. By hand:
 
 Find the address of the bridge in the Hue app (Settings, Bridges, then the info button). Press the button on top of the bridge, and within 30 seconds run one of:
 

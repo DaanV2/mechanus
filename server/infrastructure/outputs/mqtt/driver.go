@@ -339,3 +339,15 @@ func wait(ctx context.Context, token paho.Token) error {
 		return ctx.Err()
 	}
 }
+
+// State returns whether the broker is connected, and why it could not be. Neither means it is still connecting.
+func (d *Driver) State() (connected bool, err error) {
+	if d.client.IsConnectionOpen() {
+		return true, nil
+	}
+
+	d.lock.Lock()
+	defer d.lock.Unlock()
+
+	return false, d.lastErr
+}
