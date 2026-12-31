@@ -24,4 +24,4 @@ None.
 
 - `server/infrastructure/outputs/matter`
 - `components/outputs.go`
-- docs/configuration/integrations.md
+- docs/configuration/integrations/matter.md, linked from docs/configuration/integrations.md

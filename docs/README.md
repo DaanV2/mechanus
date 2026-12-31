@@ -15,7 +15,7 @@ Published at <https://daanv2.github.io/mechanus/>, built by [`site/`](./site) fr
 - [Content packs](./configuration/content-packs.md): drop-in folders with scenes and assets
 - [Tokens](./configuration/tokens.md): how entities look on battle maps
 - [Campaign journal](./journal.md): entries, notes and who sees them
-- [Integrations](./configuration/integrations.md)
+- [Integrations](./configuration/integrations.md): [Philips Hue](./configuration/integrations/philips-hue.md), [virtual lights](./configuration/integrations/virtual-lights.md), [MQTT](./configuration/integrations/mqtt.md)
 - [Database](./configuration/database.md)
 
 ## Tools

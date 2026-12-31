@@ -24,4 +24,4 @@ None.
 
 - `server/infrastructure/outputs/spotify`
 - GM account linking UI
-- docs/configuration/integrations.md
+- docs/configuration/integrations/spotify.md, linked from docs/configuration/integrations.md

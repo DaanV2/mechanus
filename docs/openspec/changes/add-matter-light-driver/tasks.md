@@ -4,7 +4,7 @@
 
 - [ ] 1.1 Add the `integrations.matter` config set and register it in `cmd/server.go`; verify config docs are generated
 - [ ] 1.2 Implement a Matter `lights.Provider` (list lights with their capabilities, carry out actions, answer listings from memory, a span per call to it) and register it through the shared light driver; verify with tests against a fake Matter
-- [ ] 1.3 Document setup in docs/configuration/integrations.md
+- [ ] 1.3 Document setup in docs/configuration/integrations/matter.md
 - [ ] 1.4 Run `just server lint` and `just server test` and fix every reported issue
 
 ## Workflow follow-up

@@ -208,7 +208,7 @@ The `infrastructure/transport/screens` package (`ScreenHandler`, `ScreenManager`
 
 `LightInstruction`: `On`, `Color` (hex), `Brightness` (0–1), `Effect` (integration specific, e.g. `candle`), `Fade`. Off, or brightness 0, turns the light off; no colour keeps the light's colour; no effect stops a running one.
 
-What a light can do differs, so each has a list of capabilities and only gets what it supports (see [light providers](./scene-service.md#light-providers)). The integrations are [Philips Hue](../configuration/integrations.md#philips-hue) and the [virtual lights](../configuration/integrations.md#virtual-lights). Planned: Matter, Home Assistant, custom.
+What a light can do differs, so each has a list of capabilities and only gets what it supports (see [light providers](./scene-service.md#light-providers)). The integrations are [Philips Hue](../configuration/integrations/philips-hue.md) and the [virtual lights](../configuration/integrations/virtual-lights.md). Planned: Matter, Home Assistant, custom.
 
 ### Music
 
@@ -218,7 +218,7 @@ What a light can do differs, so each has a list of capabilities and only gets wh
 
 `CustomInstruction`: an opaque JSON `Payload` per target, passed through untouched. Intended for MQTT first (fog machines, rumble packs, Arduino props), but any event bus can implement a driver.
 
-The MQTT driver (`infrastructure/outputs/mqtt`, set up in [configuration/integrations.md](../configuration/integrations.md)) publishes each custom instruction, retained, to the device's topic (default `mechanus/devices/<device-id>/set`), announces scene changes on `mechanus/events/scene` and its availability on `mechanus/status`. Topics, payloads and reconnect behaviour are in [communication/mqtt.md](./communication/mqtt.md). The retained message of a released target stays on the broker until `Transition.Released` is handled.
+The MQTT driver (`infrastructure/outputs/mqtt`, set up in [configuration/integrations/mqtt.md](../configuration/integrations/mqtt.md)) publishes each custom instruction, retained, to the device's topic (default `mechanus/devices/<device-id>/set`), announces scene changes on `mechanus/events/scene` and its availability on `mechanus/status`. Topics, payloads and reconnect behaviour are in [communication/mqtt.md](./communication/mqtt.md). The retained message of a released target stays on the broker until `Transition.Released` is handled.
 
 ## Status
 

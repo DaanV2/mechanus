@@ -2,7 +2,7 @@
 
 MQTT is how Mechanus reaches custom devices — fog machines, rumble packs, Arduino props — and how other software on the network can follow what the scene is doing. The server is an MQTT **client**: it connects to a broker you run yourself (Mosquitto, EMQX, ...) and only publishes. It does not subscribe to anything, so a device cannot send anything back over MQTT yet.
 
-Setup (broker address, credentials, room and scene files) is in [configuration/integrations.md](../../configuration/integrations.md#mqtt). This page describes the protocol and how the driver behaves. The driver is `infrastructure/outputs/mqtt`; how drivers fit into scenes is in [scenes.md](../scene-service.md#driver-framework).
+Setup (broker address, credentials, room and scene files) is in [configuration/integrations/mqtt.md](../../configuration/integrations/mqtt.md). This page describes the protocol and how the driver behaves. The driver is `infrastructure/outputs/mqtt`; how drivers fit into scenes is in [scenes.md](../scene-service.md#driver-framework).
 
 ## Topics
 
