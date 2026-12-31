@@ -23,19 +23,18 @@ var _ = Describe("User Service", func() {
 	BeforeEach(func(setupCtx SpecContext) {
 		db = util_test.CreateIntegrationDatabase(setupCtx)
 		repo = repositories.NewUserRepository(db)
-		service = users.NewService(repo)
+		service = users.NewService(repo, nil)
 	})
 
 	Context("create", func() {
 		It("can create a new user", func(ctx SpecContext) {
 			user := &models.User{
-				Username:     "gandalf",
-				Roles:        []string{"wizard"},
-				PasswordHash: []byte("the-one-ring"),
+				Username: "gandalf",
+				Roles:    []string{"wizard"},
 			}
 
 			By("creating a new user")
-			Expect(service.Create(ctx, user)).To(Succeed())
+			Expect(service.Create(ctx, user, []byte("the-one-ring"))).To(Succeed())
 			Expect(user.ID).ToNot(BeEmpty())
 
 			By("trying to retrieve the user")
@@ -53,12 +52,11 @@ var _ = Describe("User Service", func() {
 	Context("Get", func() {
 		It("can get a user by name", func(ctx SpecContext) {
 			user := &models.User{
-				Username:     "gandalf",
-				PasswordHash: []byte("the-one-ring"),
+				Username: "gandalf",
 			}
 
 			By("creating a new user")
-			Expect(service.Create(ctx, user)).To(Succeed())
+			Expect(service.Create(ctx, user, []byte("the-one-ring"))).To(Succeed())
 			Expect(user.ID).ToNot(BeEmpty())
 
 			By("trying to retrieve the user")
@@ -76,7 +74,7 @@ var _ = Describe("User Service", func() {
 
 			By("creating new users")
 			for _, name := range names {
-				Expect(service.Create(ctx, &models.User{Username: name, PasswordHash: []byte(name)})).To(Succeed())
+				Expect(service.Create(ctx, &models.User{Username: name}, []byte(name))).To(Succeed())
 			}
 
 			By("listing the users")
@@ -94,13 +92,12 @@ var _ = Describe("User Service", func() {
 	Context("Update", func() {
 		It("can update the user, but will skip the password and name", func(ctx SpecContext) {
 			user := &models.User{
-				Username:     "first",
-				Roles:        []string{"first"},
-				PasswordHash: []byte("first"),
+				Username: "first",
+				Roles:    []string{"first"},
 			}
 
 			By("creating a new user")
-			Expect(service.Create(ctx, user)).To(Succeed())
+			Expect(service.Create(ctx, user, []byte("first"))).To(Succeed())
 			Expect(user.ID).ToNot(BeEmpty())
 
 			updateduser := &models.User{
@@ -131,13 +128,12 @@ var _ = Describe("User Service", func() {
 
 		It("can update the user's password but nothing else", func(ctx SpecContext) {
 			user := &models.User{
-				Username:     "first",
-				Roles:        []string{"first"},
-				PasswordHash: []byte("first"),
+				Username: "first",
+				Roles:    []string{"first"},
 			}
 
 			By("creating a new user")
-			Expect(service.Create(ctx, user)).To(Succeed())
+			Expect(service.Create(ctx, user, []byte("first"))).To(Succeed())
 			Expect(user.ID).ToNot(BeEmpty())
 
 			// Wait a bit so the UpdateAt timestamp can be increased
@@ -167,10 +163,9 @@ var _ = Describe("User Service", func() {
 
 		It("refuses to set an empty password", func(ctx SpecContext) {
 			user := &models.User{
-				Username:     "first",
-				PasswordHash: []byte("first"),
+				Username: "first",
 			}
-			Expect(service.Create(ctx, user)).To(Succeed())
+			Expect(service.Create(ctx, user, []byte("first"))).To(Succeed())
 
 			Expect(service.UpdatePassword(ctx, user.ID, []byte{})).To(MatchError(users.ErrEmptyPassword))
 		})

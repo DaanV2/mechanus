@@ -18,14 +18,21 @@ var (
 	ErrEmptyPassword = authentication.ErrEmptyPassword
 )
 
-// Service provides operations for managing users in the application.
-type Service struct {
-	repo *repositories.UserRepository
+// SessionRevoker signs users out.
+type SessionRevoker interface {
+	// RevokeUser revokes every session of the user but those in except, and returns how many.
+	RevokeUser(ctx context.Context, userID string, except ...string) (int64, error)
 }
 
-// NewService creates a new UserService with the provided repository.
-func NewService(repo *repositories.UserRepository) *Service {
-	return &Service{repo}
+// Service provides operations for managing users in the application.
+type Service struct {
+	repo     *repositories.UserRepository
+	sessions SessionRevoker
+}
+
+// NewService creates a new UserService with the provided repository, sessions are signed out on password changes.
+func NewService(repo *repositories.UserRepository, sessions SessionRevoker) *Service {
+	return &Service{repo: repo, sessions: sessions}
 }
 
 // Get retrieves a user by their ID.
@@ -38,9 +45,9 @@ func (s *Service) FindByUsername(ctx context.Context, username string) (*models.
 	return s.repo.FindByUsername(ctx, username)
 }
 
-// Create makes a new entry in the database, assumes the password is set in the PasswordHash field as plain bytes, will hash that field first
-// It updates the user with the new password hash and sets the ID to a new UUID
-func (s *Service) Create(ctx context.Context, user *models.User) error {
+// Create makes a new account with the password. It sets the password hash of the user and gives it a new ID.
+func (s *Service) Create(ctx context.Context, user *models.User, password []byte) error {
+	user.PasswordHash = password
 	err := updatePassword(user)
 	if err != nil {
 		return err
@@ -89,6 +96,8 @@ func (s *Service) Find(ctx context.Context, queries *models.User) ([]*models.Use
 func updatePassword(user *models.User) error {
 	pwhash, err := authentication.HashPassword(user.PasswordHash)
 	if err != nil {
+		user.PasswordHash = nil
+
 		return fmt.Errorf("error hashing the password: %w", err)
 	}
 

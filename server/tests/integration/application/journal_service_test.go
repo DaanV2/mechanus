@@ -101,4 +101,14 @@ var _ = Describe("Journal Service", func() {
 		Expect(persistence.IsNotExist(err)).To(BeTrue())
 		Expect(persistence.IsNotExist(service.DeleteEntry(ctx, first))).To(BeTrue())
 	})
+
+	It("stores nothing that breaks the limits of texts", func(ctx SpecContext) {
+		entry := &models.JournalEntry{CampaignID: "campaign", Title: " "}
+		Expect(service.CreateEntry(ctx, entry)).To(MatchError(journals.ErrInvalidTitle))
+		Expect(service.CreateNote(ctx, entry, &models.JournalNote{Text: " "})).To(MatchError(journals.ErrInvalidNote))
+
+		journal, err := service.Get(ctx, "campaign")
+		Expect(err).ToNot(HaveOccurred())
+		Expect(journal.Entries).To(BeEmpty())
+	})
 })

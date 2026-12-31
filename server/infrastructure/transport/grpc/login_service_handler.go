@@ -4,11 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"sync"
 
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/application/services/users"
-	passwords "github.com/DaanV2/mechanus/server/engine/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
@@ -20,9 +18,8 @@ import (
 var _ usersv1connect.LoginServiceHandler = &LoginServiceHandler{}
 
 var (
-	ErrInvalidUserPassword = errors.New("username/password is invalid")
-	// ErrTooManyLoginAttempts is returned when a username is locked out after too many failed logins.
-	ErrTooManyLoginAttempts = errors.New("too many failed login attempts, try again later")
+	// ErrInvalidUserPassword is returned for missing, unknown or wrong credentials.
+	ErrInvalidUserPassword = users.ErrInvalidCredentials
 )
 
 const (
@@ -30,28 +27,20 @@ const (
 )
 
 type LoginServiceHandler struct {
-	users   *users.Service
-	jwts    *authentication.JWTService
-	jtis    *authentication.JTIService
-	limiter *loginLimiter
+	authenticator *users.Authenticator
+	users         *users.Service
+	jwts          *authentication.JWTService
+	jtis          *authentication.JTIService
 }
 
-func NewLoginServiceHandler(userService *users.Service, jwts *authentication.JWTService, jtis *authentication.JTIService) *LoginServiceHandler {
+func NewLoginServiceHandler(authenticator *users.Authenticator, userService *users.Service, jwts *authentication.JWTService, jtis *authentication.JTIService) *LoginServiceHandler {
 	return &LoginServiceHandler{
-		users:   userService,
-		jwts:    jwts,
-		jtis:    jtis,
-		limiter: newLoginLimiter(),
+		authenticator: authenticator,
+		users:         userService,
+		jwts:          jwts,
+		jtis:          jtis,
 	}
 }
-
-// dummyPasswordHash is compared against when the username doesn't exist,
-// so an unknown username takes as long as a wrong password and doesn't reveal which usernames exist.
-var dummyPasswordHash = sync.OnceValue(func() []byte {
-	hash, _ := passwords.HashPassword([]byte("mechanus-dummy-password"))
-
-	return hash
-})
 
 // Login implements usersv1connect.LoginServiceHandler.
 func (l *LoginServiceHandler) Login(ctx context.Context, req *connect.Request[usersv1.LoginRequest]) (*connect.Response[usersv1.LoginResponse], error) {
@@ -61,33 +50,25 @@ func (l *LoginServiceHandler) Login(ctx context.Context, req *connect.Request[us
 		return nil, connect.NewError(connect.CodeUnauthenticated, ErrInvalidUserPassword)
 	}
 
-	if !l.limiter.Allowed(username) {
+	u, err := l.authenticator.Authenticate(ctx, username, password)
+	if errors.Is(err, users.ErrTooManyLoginAttempts) {
 		LoginLogger.From(ctx).Warn("login rejected, too many failed attempts", "username", username)
 		countLoginFailure(ctx, loginLockedOut)
 
-		return nil, connect.NewError(connect.CodeResourceExhausted, ErrTooManyLoginAttempts)
+		return nil, connect.NewError(connect.CodeResourceExhausted, err)
 	}
-
-	u, err := l.users.FindByUsername(ctx, username)
-	reason := loginInvalidCredentials
-	hash := dummyPasswordHash()
-	if err == nil {
-		hash = u.PasswordHash
-	} else if !persistence.IsNotExist(err) {
-		// The caller is told the same as for a wrong password, so this is the only trace of it
-		reason = loginServerError
-		LoginLogger.From(ctx).Error("could not look up the user", "username", username, "error", err)
-	}
-
-	ok, cerr := passwords.ComparePassword(hash, []byte(password))
-	if err != nil || cerr != nil || !ok {
-		l.limiter.Failed(username)
+	if err != nil {
+		reason := loginInvalidCredentials
+		if lookup, ok := errors.AsType[*users.LookupError](err); ok {
+			// The caller is told the same as for a wrong password, so this is the only trace of it
+			reason = loginServerError
+			LoginLogger.From(ctx).Error("could not look up the user", "username", username, "error", lookup.Err)
+		}
 		LoginLogger.From(ctx).Warn("login failed", "username", username)
 		countLoginFailure(ctx, reason)
 
 		return nil, connect.NewError(connect.CodeUnauthenticated, ErrInvalidUserPassword)
 	}
-	l.limiter.Succeeded(username)
 
 	return l.login(ctx, u)
 }

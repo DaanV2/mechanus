@@ -31,8 +31,8 @@ var _ = Describe("CheckAdminAcount", func() {
 	createUser := func(ctx context.Context, username string, roles ...string) *models.User {
 		GinkgoHelper()
 
-		user := &models.User{Username: username, Roles: roles, PasswordHash: []byte("the-one-ring")}
-		Expect(service.Create(ctx, user)).To(Succeed())
+		user := &models.User{Username: username, Roles: roles}
+		Expect(service.Create(ctx, user, []byte("the-one-ring"))).To(Succeed())
 
 		return user
 	}
@@ -55,7 +55,7 @@ var _ = Describe("CheckAdminAcount", func() {
 	}
 
 	BeforeEach(func(setupCtx SpecContext) {
-		service = users.NewService(repositories.NewUserRepository(util_test.CreateDatabase(setupCtx)))
+		service = users.NewService(repositories.NewUserRepository(util_test.CreateDatabase(setupCtx)), nil)
 
 		// The settings are global: start and end every spec without any
 		configure("", "")

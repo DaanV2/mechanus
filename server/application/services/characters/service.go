@@ -5,6 +5,7 @@ import (
 
 	appevents "github.com/DaanV2/mechanus/server/application/events"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
+	"github.com/DaanV2/mechanus/server/engine/resources"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
@@ -15,6 +16,7 @@ import (
 type Service struct {
 	repo   *repositories.CharacterRepository
 	events *appevents.CharacterEvents
+	images scenes.ImageLibrary
 }
 
 var _ appscenes.CharacterLookReader = &Service{}
@@ -46,9 +48,9 @@ func (s *Service) changed(ctx context.Context, id string, err error) error {
 	return err
 }
 
-// NewService creates a new Service.
-func NewService(repo *repositories.CharacterRepository, events *appevents.CharacterEvents) *Service {
-	return &Service{repo: repo, events: events}
+// NewService creates a new Service, images checks the art of tokens.
+func NewService(repo *repositories.CharacterRepository, events *appevents.CharacterEvents, images scenes.ImageLibrary) *Service {
+	return &Service{repo: repo, events: events, images: images}
 }
 
 // Get returns the character, the error of an unknown one is the not found of the database.
@@ -80,4 +82,15 @@ func (s *Service) Rename(ctx context.Context, id, name string) error {
 // Delete removes a character.
 func (s *Service) Delete(ctx context.Context, id string) error {
 	return s.changed(ctx, id, s.repo.Delete(ctx, id))
+}
+
+// CheckLooks checks the looks a character is about to get, see [scenes.CheckLookArt]. With anyShared every shared
+// image can be used, as a GM may, else only the images of the character itself.
+func (s *Service) CheckLooks(character *models.Character, looks []scenes.Look, anyShared bool) error {
+	within := ""
+	if !anyShared {
+		within = resources.SharedAssetPrefix + scenes.CharacterImageFolder(character.OwnerID, character.ID) + "/"
+	}
+
+	return scenes.CheckLookArt(s.images, looks, character.Looks, within)
 }

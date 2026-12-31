@@ -6,13 +6,14 @@ import (
 	"io"
 	"net/http"
 
-	"connectrpc.com/connect"
+	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	"github.com/DaanV2/mechanus/server/application/services/characters"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
+	"github.com/DaanV2/mechanus/server/engine/resources"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
-	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
 	assetsv1 "github.com/DaanV2/mechanus/server/proto/assets/v1"
 	"google.golang.org/protobuf/encoding/protojson"
 )
@@ -32,10 +33,10 @@ const (
 
 var _ http.Handler = &AssetUploadHandler{}
 
-// CharacterImages decides who may add images to a character, and where they go.
+// CharacterImages decides who may add images to a character, and where they go, see [characters.Access].
 type CharacterImages interface {
-	// ImagePath returns the path of the image in the shared folder. The errors are connect errors.
-	ImagePath(ctx context.Context, jwt authentication.JWTContext, characterID, name string) (string, error)
+	// NewImagePath returns the path of the image in the shared folder.
+	NewImagePath(ctx context.Context, caller campaigns.Caller, characterID, name string) (string, error)
 }
 
 // AssetSaver stores uploaded assets, see [assets.Manager.Save].
@@ -58,8 +59,8 @@ type AssetUploadHandler struct {
 }
 
 // NewAssetUploadHandler creates a new AssetUploadHandler.
-func NewAssetUploadHandler(identities *authentication.IdentityResolver, saver AssetSaver, characters CharacterImages) *AssetUploadHandler {
-	return &AssetUploadHandler{identities: identities, assets: saver, characters: characters}
+func NewAssetUploadHandler(identities *authentication.IdentityResolver, saver AssetSaver, images CharacterImages) *AssetUploadHandler {
+	return &AssetUploadHandler{identities: identities, assets: saver, characters: images}
 }
 
 // ServeHTTP implements http.Handler.
@@ -105,7 +106,8 @@ func (h *AssetUploadHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	jwt := authentication.JWTContext{Valid: true, Claims: identity.Claims}
-	p, err := h.characters.ImagePath(r.Context(), jwt, characterID, query.Get(AssetUploadPathQuery))
+	caller := campaigns.Caller{UserID: identity.Claims.User.ID, GM: jwt.IsAuthenicatedWithRole(roles.GM)}
+	p, err := h.characters.NewImagePath(r.Context(), caller, characterID, query.Get(AssetUploadPathQuery))
 	if err != nil {
 		h.refuseCharacter(w, r, identity, characterID, err)
 
@@ -118,15 +120,7 @@ func (h *AssetUploadHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 func (h *AssetUploadHandler) refuseCharacter(w http.ResponseWriter, r *http.Request, identity *authentication.Identity, characterID string, err error) {
 	logger := assetUploadLogger.From(r.Context(), "userId", identity.ID, "characterId", characterID)
 
-	status, known := map[connect.Code]int{
-		connect.CodeNotFound:         http.StatusNotFound,
-		connect.CodePermissionDenied: http.StatusForbidden,
-		connect.CodeInvalidArgument:  http.StatusBadRequest,
-	}[connect.CodeOf(err)]
-	if !known {
-		status = http.StatusInternalServerError
-	}
-	message := err.Error()
+	status, message := characterStatus(err), err.Error()
 	if status == http.StatusInternalServerError {
 		logger.Error("could not check the upload of a character image", "error", err)
 		message = "could not save the file"
@@ -135,6 +129,20 @@ func (h *AssetUploadHandler) refuseCharacter(w http.ResponseWriter, r *http.Requ
 	}
 	_, _ = io.Copy(io.Discard, io.LimitReader(r.Body, h.assets.MaxUploadSize()))
 	http.Error(w, message, status)
+}
+
+// characterStatus is the HTTP status of an error of the check on a character image.
+func characterStatus(err error) int {
+	switch {
+	case errors.Is(err, campaigns.ErrNotFound):
+		return http.StatusNotFound
+	case errors.Is(err, characters.ErrNotOwner):
+		return http.StatusForbidden
+	case errors.Is(err, campaigns.ErrMissingID), errors.Is(err, characters.ErrInvalidImageName):
+		return http.StatusBadRequest
+	default:
+		return http.StatusInternalServerError
+	}
 }
 
 // upload saves the body as a new asset, the caller has done the checks.
@@ -181,7 +189,7 @@ func uploadStatus(err error) int {
 	switch {
 	case errors.Is(err, assets.ErrUnsupportedType):
 		return http.StatusUnsupportedMediaType
-	case errors.Is(err, assets.ErrInvalidAsset), errors.Is(err, scenestore.ErrInvalidID):
+	case errors.Is(err, assets.ErrInvalidAsset), errors.Is(err, resources.ErrInvalidID):
 		return http.StatusBadRequest
 	case errors.Is(err, scenes.ErrSceneNotFound), errors.Is(err, assets.ErrPackNotFound):
 		return http.StatusNotFound

@@ -68,10 +68,10 @@ var _ = Describe("SceneServiceHandler", func() {
 		monitor := appdevices.NewMonitor(configStore, 0)
 		sceneService := appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), &appevents.SceneEvents{}, assetStore, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(configStore, nil, monitor.Track(screen.NewDriver(screenManager, assetStore))))
-		characterService := characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{})
+		characterService := characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{}, nil)
 		_, err = sceneService.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
-		handler = grpc.NewSceneServiceHandler(sceneService, monitor, configStore, characterService, users.NewService(repositories.NewUserRepository(db)), campaigns.NewService(repositories.NewCampaignRepository(db), &appevents.CampaignEvents{}))
+		handler = grpc.NewSceneServiceHandler(sceneService, monitor, configStore, characterService, users.NewService(repositories.NewUserRepository(db), nil), campaigns.NewService(repositories.NewCampaignRepository(db), &appevents.CampaignEvents{}))
 		userContext = withUser(util_test.CreateGM())
 	})
 
@@ -335,7 +335,7 @@ presets:
 		_, err = sceneService.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 		handler = grpc.NewSceneServiceHandler(sceneService, monitor, configStore,
-			characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{}), users.NewService(repositories.NewUserRepository(db)), campaigns.NewService(repositories.NewCampaignRepository(db), &appevents.CampaignEvents{}))
+			characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{}, nil), users.NewService(repositories.NewUserRepository(db), nil), campaigns.NewService(repositories.NewCampaignRepository(db), &appevents.CampaignEvents{}))
 		userContext = withUser(util_test.CreateGM())
 	})
 

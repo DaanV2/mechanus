@@ -12,6 +12,7 @@ import (
 	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/application/services/characters"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
+	apptokens "github.com/DaanV2/mechanus/server/application/services/tokens"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -57,7 +58,7 @@ var _ = Describe("tokens", func() {
 	BeforeEach(func(ctx SpecContext) {
 		db := util_test.CreateDatabase(ctx)
 		bus := appevents.NewEventBus()
-		characterService = characters.NewService(repositories.NewCharacterRepository(db), bus.Characters)
+		characterService = characters.NewService(repositories.NewCharacterRepository(db), bus.Characters, nil)
 		druid = &models.Character{Name: "Robin", CampaignID: "campaign"}
 		Expect(characterService.Create(ctx, druid)).To(Succeed())
 
@@ -348,15 +349,15 @@ var _ = Describe("shared tokens edited in the app", func() {
 
 		Expect(store.DeleteToken(ctx, "monsters/goblin")).To(Succeed())
 		Expect(list(ctx)).To(BeEmpty())
-		Expect(store.DeleteToken(ctx, "monsters/goblin")).To(MatchError(scenestore.ErrTokenNotFound))
+		Expect(store.DeleteToken(ctx, "monsters/goblin")).To(MatchError(scenes.ErrTokenNotFound))
 	})
 
 	It("refuses to create over an existing token, or to change a missing one", func(ctx SpecContext) {
-		Expect(store.SaveToken(ctx, token("goblin"), false)).To(MatchError(scenestore.ErrTokenNotFound))
+		Expect(store.SaveToken(ctx, token("goblin"), false)).To(MatchError(scenes.ErrTokenNotFound))
 		Expect(store.SaveToken(ctx, token("goblin"), true)).To(Succeed())
 		other := token("goblin")
 		other.Name = "Other"
-		Expect(store.SaveToken(ctx, other, true)).To(MatchError(scenestore.ErrTokenExists))
+		Expect(store.SaveToken(ctx, other, true)).To(MatchError(scenes.ErrTokenExists))
 		tokens, err := store.ListTokens(ctx)
 		Expect(err).ToNot(HaveOccurred())
 		Expect(tokens[0].Token.Name).To(Equal("Goblin"))
@@ -364,7 +365,7 @@ var _ = Describe("shared tokens edited in the app", func() {
 
 	It("is only for a GM, with images that exist", func(ctx SpecContext) {
 		util_test.WriteRawFile(dir, "shared/goblin.png", "png")
-		handler := grpc.NewTokenServiceHandler(store, assets.NewStore(os.DirFS(dir)))
+		handler := grpc.NewTokenServiceHandler(apptokens.NewService(store, assets.NewStore(os.DirFS(dir))))
 		gm := util_test.CreateGM()
 		gm.ID = "gm"
 		player := util_test.CreateGM()
@@ -395,7 +396,7 @@ var _ = Describe("shared tokens edited in the app", func() {
 		util_test.WriteRawFile(dir, "packs/caves/tokens/boss.yaml",
 			"version: 1\nname: Boss\nlooks:\n  - { name: normal, asset: \"shared:/boss.png\" }\n")
 		Expect(list(ctx)).To(Equal([]string{"caves:boss"}))
-		Expect(store.DeleteToken(ctx, "caves:boss")).To(MatchError(scenestore.ErrTokenNotFound))
+		Expect(store.DeleteToken(ctx, "caves:boss")).To(MatchError(scenes.ErrTokenNotFound))
 		Expect(store.SaveToken(ctx, token("caves:boss"), false)).To(MatchError(scenes.ErrInvalidToken))
 	})
 

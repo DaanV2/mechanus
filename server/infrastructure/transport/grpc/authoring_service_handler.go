@@ -15,7 +15,6 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/resources"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
-	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens/state"
 	scenesv1 "github.com/DaanV2/mechanus/server/proto/scenes/v1"
 	"github.com/DaanV2/mechanus/server/proto/scenes/v1/scenesv1connect"
@@ -164,7 +163,7 @@ func (h *AuthoringServiceHandler) PreviewScene(ctx context.Context, req *connect
 func (h *AuthoringServiceHandler) previewScene(ctx context.Context, cfg *scenes.Config, variantID string) (*connect.Response[scenesv1.PreviewSceneResponse], error) {
 	// The ID names the folder assets are looked up in
 	if pack, id := resources.SplitID(cfg.ID); !resources.ValidID(id) || (pack != "" && !resources.ValidID(pack)) {
-		return nil, connect.NewError(connect.CodeInvalidArgument, scenestore.ErrInvalidID)
+		return nil, connect.NewError(connect.CodeInvalidArgument, resources.ErrInvalidID)
 	}
 
 	ref, ins, err := h.scenes.Preview(ctx, cfg, variantID)
@@ -198,7 +197,7 @@ func (h *AuthoringServiceHandler) fail(ctx context.Context, what string, err err
 func authoringError(err error) error {
 	code := connect.CodeInternal
 	switch {
-	case errors.Is(err, scenes.ErrInvalidConfig), errors.Is(err, devices.ErrInvalidRoom), errors.Is(err, scenestore.ErrInvalidID):
+	case errors.Is(err, scenes.ErrInvalidConfig), errors.Is(err, devices.ErrInvalidRoom), errors.Is(err, resources.ErrInvalidID):
 		code = connect.CodeInvalidArgument
 	case errors.Is(err, scenes.ErrSceneNotFound), errors.Is(err, scenes.ErrVariantNotFound):
 		code = connect.CodeNotFound

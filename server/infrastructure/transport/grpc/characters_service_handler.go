@@ -5,20 +5,17 @@ import (
 	"errors"
 	"fmt"
 	"path"
-	"slices"
 	"strings"
 
 	"connectrpc.com/connect"
+	campaignservice "github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/application/services/characters"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
-	"github.com/DaanV2/mechanus/server/engine/resources"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
-	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
-	"github.com/DaanV2/mechanus/server/pkg/extensions/xerrors"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	campaignsv1 "github.com/DaanV2/mechanus/server/proto/campaigns/v1"
 	"github.com/DaanV2/mechanus/server/proto/campaigns/v1/campaignsv1connect"
@@ -31,23 +28,17 @@ const (
 )
 
 var (
-	// ErrInvalidImageName is returned for the name of a character image that is a path or not an image.
-	ErrInvalidImageName = errors.New("give the name of an image file (avif, gif, jpg, png, svg, webp)")
 	// ErrInvalidCharacterName is returned when a character has no name.
 	ErrInvalidCharacterName = errors.New("character name cannot be empty")
-	// ErrNotCharacterOwner is returned when someone else than its player or a GM changes a character.
-	ErrNotCharacterOwner = errors.New("only the player of the character, a GM or an admin can do this")
-	// ErrInvalidTokenImage is returned when the art of a look is not a shared image asset.
-	ErrInvalidTokenImage = errors.New("the image has to be an existing image, for a player one of the character's own")
 )
 
 // CharacterServiceHandler implements the characters gRPC service.
 type CharacterServiceHandler struct {
 	characters *characters.Service
+	// access decides who can see and change a character
+	access *characters.Access
 	// campaigns decides who can see a campaign
 	campaigns *CampaignServiceHandler
-	// assets checks the art of a token exists
-	assets AssetReferences
 	// images are the files a character's own images are among
 	images CharacterImageStore
 }
@@ -59,8 +50,8 @@ type CharacterImageStore interface {
 }
 
 // NewCharacterServiceHandler creates a new CharacterServiceHandler.
-func NewCharacterServiceHandler(characterService *characters.Service, campaigns *CampaignServiceHandler, assetReferences AssetReferences, images CharacterImageStore) *CharacterServiceHandler {
-	return &CharacterServiceHandler{characters: characterService, campaigns: campaigns, assets: assetReferences, images: images}
+func NewCharacterServiceHandler(characterService *characters.Service, access *characters.Access, campaigns *CampaignServiceHandler, images CharacterImageStore) *CharacterServiceHandler {
+	return &CharacterServiceHandler{characters: characterService, access: access, campaigns: campaigns, images: images}
 }
 
 // Create implements campaignsv1connect.CharacterServiceHandler.
@@ -84,9 +75,9 @@ func (h *CharacterServiceHandler) Create(ctx context.Context, req *connect.Reque
 		ownerID = jwt.Claims.User.ID
 	}
 	if ownerID != jwt.Claims.User.ID && !jwt.IsAuthenicatedWithRole(roles.GM) {
-		return nil, connect.NewError(connect.CodePermissionDenied, ErrNotCharacterOwner)
+		return nil, connect.NewError(connect.CodePermissionDenied, characters.ErrNotOwner)
 	}
-	if !isMember(campaign, ownerID) {
+	if !campaignservice.IsMember(campaign, ownerID) {
 		return nil, connect.NewError(connect.CodeFailedPrecondition, ErrPlayerNotFound)
 	}
 
@@ -247,11 +238,7 @@ func (h *CharacterServiceHandler) SetToken(ctx context.Context, req *connect.Req
 	}
 	looks := toLooks(req.Msg.GetLooks())
 	// A player only uses the images of the character, a GM any shared one
-	within := ""
-	if !jwt.IsAuthenicatedWithRole(roles.GM) {
-		within = resources.SharedAssetPrefix + scenes.CharacterImageFolder(character.OwnerID, character.ID) + "/"
-	}
-	if err := checkLooks(h.assets, looks, character.Looks, within); err != nil {
+	if err := h.characters.CheckLooks(character, looks, jwt.IsAuthenicatedWithRole(roles.GM)); err != nil {
 		return nil, connect.NewError(connect.CodeInvalidArgument, err)
 	}
 
@@ -268,29 +255,6 @@ func (h *CharacterServiceHandler) setToken(ctx context.Context, jwt authenticati
 		"characterId", character.ID, "userId", jwt.Claims.User.ID, "looks", len(looks))
 
 	return connect.NewResponse(&campaignsv1.SetCharacterTokenResponse{Character: toCharacter(jwt, character)}), nil
-}
-
-// checkLooks accepts usable looks of which the art is a shared image whose reference starts with within. Art the
-// character already has stays usable, also when it was removed from the assets since or was chosen by a GM, so it
-// doesn't block editing the other looks.
-func checkLooks(references AssetReferences, looks, current []scenes.Look, within string) error {
-	if err := scenes.ValidateLooks(looks); err != nil {
-		return err
-	}
-	for _, look := range looks {
-		if slices.ContainsFunc(current, func(c scenes.Look) bool { return c.Asset == look.Asset }) {
-			continue
-		}
-		if !resources.IsSharedAsset(look.Asset) || !strings.HasPrefix(look.Asset, within) {
-			return fmt.Errorf("look %q: %w", look.Name, ErrInvalidTokenImage)
-		}
-		resolved, err := references.Resolve("", look.Asset)
-		if err != nil || !strings.HasPrefix(resolved.MediaType, "image/") {
-			return fmt.Errorf("look %q: %w", look.Name, ErrInvalidTokenImage)
-		}
-	}
-
-	return nil
 }
 
 func toLooks(looks []*campaignsv1.TokenLook) []scenes.Look {
@@ -317,26 +281,6 @@ func fromLooks(looks []scenes.Look) []*campaignsv1.TokenLook {
 	}
 
 	return result
-}
-
-// ImagePath returns where an image of the character is stored, relative to the shared folder, when the caller may
-// add one. The errors are those of the API.
-func (h *CharacterServiceHandler) ImagePath(ctx context.Context, jwt authentication.JWTContext, characterID, name string) (string, error) {
-	character, err := h.manageableCharacter(ctx, jwt, characterID)
-	if err != nil {
-		return "", err
-	}
-
-	return imagePath(character, name)
-}
-
-// imagePath returns the path of an image of the character: one file, in the character's folder.
-func imagePath(character *models.Character, name string) (string, error) {
-	if strings.ContainsAny(name, `/\`) || !assets.IsImage(name) {
-		return "", connect.NewError(connect.CodeInvalidArgument, ErrInvalidImageName)
-	}
-
-	return path.Join(scenes.CharacterImageFolder(character.OwnerID, character.ID), name), nil
 }
 
 // ListImages implements campaignsv1connect.CharacterServiceHandler.
@@ -382,9 +326,9 @@ func (h *CharacterServiceHandler) DeleteImage(ctx context.Context, req *connect.
 	if err != nil {
 		return nil, err
 	}
-	p, err := imagePath(character, req.Msg.GetName())
+	p, err := h.access.ImagePath(character, req.Msg.GetName())
 	if err != nil {
-		return nil, err
+		return nil, accessError(err)
 	}
 
 	return h.deleteImage(ctx, jwt, character, p)
@@ -400,43 +344,24 @@ func (h *CharacterServiceHandler) deleteImage(ctx context.Context, jwt authentic
 	return connect.NewResponse(&campaignsv1.DeleteCharacterImageResponse{}), nil
 }
 
-// manageableCharacter looks up a character the caller may change, see [CharacterServiceHandler.visibleCharacter].
+// manageableCharacter looks up a character the caller may change, see [characters.Access.Manageable].
 func (h *CharacterServiceHandler) manageableCharacter(ctx context.Context, jwt authentication.JWTContext, id string) (*models.Character, error) {
-	character, err := h.visibleCharacter(ctx, jwt, id)
+	character, err := h.access.Manageable(ctx, callerOf(jwt), id)
 	if err != nil {
-		return nil, err
-	}
-	if !canManageCharacter(jwt, character) {
-		return nil, connect.NewError(connect.CodePermissionDenied, ErrNotCharacterOwner)
+		return nil, accessError(err)
 	}
 
 	return character, nil
 }
 
-// visibleCharacter looks up a character the caller may see. A character of a campaign the caller can't see
-// answers not found, so character ids can't be probed.
+// visibleCharacter looks up a character the caller may see, see [characters.Access.Visible].
 func (h *CharacterServiceHandler) visibleCharacter(ctx context.Context, jwt authentication.JWTContext, id string) (*models.Character, error) {
-	if id == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, xerrors.ErrNotExist)
-	}
-	character, err := h.characters.Get(ctx, id)
+	character, err := h.access.Visible(ctx, callerOf(jwt), id)
 	if err != nil {
-		if persistence.IsNotExist(err) {
-			return nil, connect.NewError(connect.CodeNotFound, xerrors.ErrNotExist)
-		}
-
-		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("retrieving character %q: %w", id, err))
-	}
-	if _, err := h.campaigns.visibleCampaign(ctx, jwt, character.CampaignID); err != nil {
-		return nil, err
+		return nil, accessError(err)
 	}
 
 	return character, nil
-}
-
-// canManageCharacter tells whenever the caller may rename, delete and set the token of the character: its player, GMs and admins.
-func canManageCharacter(jwt authentication.JWTContext, character *models.Character) bool {
-	return jwt.IsAuthenicatedWithRole(roles.GM) || character.OwnerID == jwt.Claims.User.ID
 }
 
 func toCharacter(jwt authentication.JWTContext, character *models.Character) *campaignsv1.Character {
@@ -445,7 +370,7 @@ func toCharacter(jwt authentication.JWTContext, character *models.Character) *ca
 		Name:       character.Name,
 		CampaignId: character.CampaignID,
 		OwnerId:    character.OwnerID,
-		CanManage:  canManageCharacter(jwt, character),
+		CanManage:  characters.CanManage(callerOf(jwt), character),
 		Looks:      fromLooks(character.Looks),
 	}
 }

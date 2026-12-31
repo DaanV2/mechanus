@@ -18,7 +18,6 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
-	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	scenesv1 "github.com/DaanV2/mechanus/server/proto/scenes/v1"
 	"github.com/DaanV2/mechanus/server/proto/scenes/v1/scenesv1connect"
@@ -41,9 +40,9 @@ type DeviceStatuses interface {
 	Statuses(ctx context.Context) ([]devices.Status, error)
 }
 
-// ConfigErrors reports authored config files that could not be loaded, see [scenestore.ConfigStore.Errors].
+// ConfigErrors reports authored config files that could not be loaded, see the config store.
 type ConfigErrors interface {
-	Errors() []scenestore.FileError
+	Errors() []appscenes.FileError
 }
 
 // SceneServiceHandler implements the scenes gRPC service, the GM's control over the active scene.
@@ -244,7 +243,7 @@ func sceneError(err error) error {
 		return connect.NewError(connect.CodeNotFound, err)
 	case errors.Is(err, scenes.ErrEntityExists), errors.Is(err, scenes.ErrCharacterPlaced):
 		return connect.NewError(connect.CodeAlreadyExists, err)
-	case errors.Is(err, scenestore.ErrInvalidID), errors.Is(err, scenes.ErrInvalidEntity), errors.Is(err, scenes.ErrInvalidPosition), errors.Is(err, scenes.ErrInvalidLayerGroup), errors.Is(err, scenes.ErrInvalidAdjustment):
+	case errors.Is(err, resources.ErrInvalidID), errors.Is(err, scenes.ErrInvalidEntity), errors.Is(err, scenes.ErrInvalidPosition), errors.Is(err, scenes.ErrInvalidLayerGroup), errors.Is(err, scenes.ErrInvalidAdjustment):
 		return connect.NewError(connect.CodeInvalidArgument, err)
 	case errors.Is(err, appscenes.ErrNoActiveScene), errors.Is(err, appscenes.ErrNoCampaign):
 		return connect.NewError(connect.CodeFailedPrecondition, err)

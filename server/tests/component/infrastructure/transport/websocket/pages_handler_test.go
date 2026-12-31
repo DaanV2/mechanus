@@ -82,8 +82,8 @@ var _ = Describe("PagesHandler", func() {
 	}
 	createUser := func(ctx context.Context, role roles.Role) *models.User {
 		GinkgoHelper()
-		user := &models.User{Username: "user_" + util_test.CreateUserID(), PasswordHash: []byte("password"), Roles: []string{role.String()}}
-		Expect(userService.Create(ctx, user)).To(Succeed())
+		user := &models.User{Username: "user_" + util_test.CreateUserID(), Roles: []string{role.String()}}
+		Expect(userService.Create(ctx, user, []byte("password"))).To(Succeed())
 
 		return user
 	}
@@ -94,7 +94,7 @@ var _ = Describe("PagesHandler", func() {
 		Expect(err).ToNot(HaveOccurred())
 		jtis = authentication.NewJTIService(db)
 		jwts = authentication.NewJWTService(jtis, keys)
-		userService = users.NewService(repositories.NewUserRepository(db))
+		userService = users.NewService(repositories.NewUserRepository(db), nil)
 		bus := appevents.NewEventBus()
 		campaignService = campaigns.NewService(repositories.NewCampaignRepository(db), bus.Campaigns)
 		service = updates.NewService(10 * time.Millisecond)

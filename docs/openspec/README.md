@@ -107,5 +107,4 @@ Changes that don't belong to a milestone yet.
 - [`add-hue-light-driver`](./changes/add-hue-light-driver/), [`add-home-assistant-light-driver`](./changes/add-home-assistant-light-driver/), [`add-matter-light-driver`](./changes/add-matter-light-driver/): native light integrations, moved out of M4. Hue is built and waits for a check on real hardware, the others are to be built later
 - [`add-hue-entertainment-streaming`](./changes/add-hue-entertainment-streaming/): fast effects on Hue entertainment areas
 - [`unpin-otelhttp`](./changes/unpin-otelhttp/): `otelhttp` is held at 0.72.0, as newer versions record query strings in traces
-- [`move-rules-out-of-handlers`](./changes/move-rules-out-of-handlers/): business rules in gRPC handlers, shared tokens skip `application`
 - [`untangle-server-flow`](./changes/untangle-server-flow/): package leftovers and layer rules in the linter. A failed change leaving everything as it was, one form of result for changes and one snapshot of the active scene are done

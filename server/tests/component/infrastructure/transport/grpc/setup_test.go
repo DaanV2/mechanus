@@ -37,7 +37,7 @@ func newAuthEnv(ctx context.Context) *authEnv {
 
 	return &authEnv{
 		db:        db,
-		users:     users.NewService(repositories.NewUserRepository(db)),
+		users:     users.NewService(repositories.NewUserRepository(db), jtis),
 		jtis:      jtis,
 		jwts:      authentication.NewJWTService(jtis, keys),
 		campaigns: campaigns.NewService(repositories.NewCampaignRepository(db), &appevents.CampaignEvents{}),
@@ -49,11 +49,10 @@ func (e *authEnv) createUser(ctx context.Context, password string, roles ...stri
 	GinkgoHelper()
 
 	user := &models.User{
-		Username:     "user_" + util_test.CreateUserID(),
-		PasswordHash: []byte(password),
-		Roles:        roles,
+		Username: "user_" + util_test.CreateUserID(),
+		Roles:    roles,
 	}
-	Expect(e.users.Create(ctx, user)).To(Succeed())
+	Expect(e.users.Create(ctx, user, []byte(password))).To(Succeed())
 
 	return user
 }

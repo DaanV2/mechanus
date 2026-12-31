@@ -47,7 +47,7 @@ var _ = Describe("Logging a failed scene call", func() {
 		_, err = service.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 		handler = grpc.NewSceneServiceHandler(service, brokenStatuses{}, configStore,
-			characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{}), users.NewService(repositories.NewUserRepository(db)), campaigns.NewService(repositories.NewCampaignRepository(db), &appevents.CampaignEvents{}))
+			characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{}, nil), users.NewService(repositories.NewUserRepository(db), nil), campaigns.NewService(repositories.NewCampaignRepository(db), &appevents.CampaignEvents{}))
 		asUser = withUser(util_test.CreateGM())
 	})
 
@@ -119,7 +119,7 @@ var _ = Describe("Logging a failed campaign call", func() {
 		userRepo := repositories.NewUserRepository(db)
 		handler = grpc.NewCampaignServiceHandler(
 			campaigns.NewService(repositories.NewCampaignRepository(db), &appevents.CampaignEvents{}),
-			users.NewService(userRepo),
+			users.NewService(userRepo, nil),
 		)
 		user := util_test.CreateUser()
 		Expect(userRepo.Create(setupCtx, user)).To(Succeed())

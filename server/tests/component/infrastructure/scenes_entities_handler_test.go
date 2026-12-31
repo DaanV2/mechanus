@@ -61,10 +61,10 @@ var _ = Describe("SceneServiceHandler entity controls", func() {
 
 		sceneService = appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
 			appscenes.NewDispatcher(configStore, []appscenes.BattleMapDriver{driver}, driver))
-		characterService = characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{})
+		characterService = characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{}, nil)
 		_, err = sceneService.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
-		handler = grpc.NewSceneServiceHandler(sceneService, appdevices.NewMonitor(configStore, 0), configStore, characterService, users.NewService(repositories.NewUserRepository(db)), campaigns.NewService(repositories.NewCampaignRepository(db), &appevents.CampaignEvents{}))
+		handler = grpc.NewSceneServiceHandler(sceneService, appdevices.NewMonitor(configStore, 0), configStore, characterService, users.NewService(repositories.NewUserRepository(db), nil), campaigns.NewService(repositories.NewCampaignRepository(db), &appevents.CampaignEvents{}))
 		userContext = withUser(util_test.CreateGM())
 
 		_, err = handler.Activate(userContext(setupCtx), connect.NewRequest(&scenesv1.ActivateSceneRequest{SceneId: "cave"}))

@@ -42,8 +42,8 @@ var _ = Describe("content packs", func() {
 		_, err = sceneService.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 		handler = grpc.NewSceneServiceHandler(sceneService, monitor, store,
-			characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{}),
-			users.NewService(repositories.NewUserRepository(db)),
+			characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{}, nil),
+			users.NewService(repositories.NewUserRepository(db), nil),
 			campaigns.NewService(repositories.NewCampaignRepository(db), &appevents.CampaignEvents{}))
 		userContext = withUser(util_test.CreateGM())
 	})

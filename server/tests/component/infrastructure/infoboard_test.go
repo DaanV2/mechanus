@@ -119,9 +119,9 @@ var _ = Describe("Info board", func() {
 		Expect(err).ToNot(HaveOccurred())
 
 		sceneHandler = grpc.NewSceneServiceHandler(sceneService, appdevices.NewMonitor(configStore, 0), configStore,
-			characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{}), users.NewService(userRepo), camps)
+			characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{}, nil), users.NewService(userRepo, nil), camps)
 		journalHandler = grpc.NewJournalServiceHandler(journalService,
-			grpc.NewCampaignServiceHandler(camps, users.NewService(userRepo)), assetStore)
+			grpc.NewCampaignServiceHandler(camps, users.NewService(userRepo, nil)), assetStore)
 	})
 
 	entryIn := func(ctx context.Context, campaignID, title string, hidden bool) string {
