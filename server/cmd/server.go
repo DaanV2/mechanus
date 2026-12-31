@@ -17,6 +17,7 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/telemetry"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/cors"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/http/servers"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/mdns"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/websocket"
 	"github.com/charmbracelet/log"
 	"github.com/spf13/cobra"
@@ -57,6 +58,7 @@ func init() {
 	authentication.AuthConfigSet.AddToSet(serverCmd.Flags())
 	outputs.IntegrationsConfigSet.AddToSet(serverCmd.Flags())
 	mqtt.MQTTConfigSet.AddToSet(serverCmd.Flags())
+	mdns.MDNSConfig.AddToSet(serverCmd.Flags())
 	virtual.ConfigSet.AddToSet(serverCmd.Flags())
 	assets.ConfigSet.AddToSet(serverCmd.Flags())
 }

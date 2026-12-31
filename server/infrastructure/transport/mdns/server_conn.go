@@ -5,34 +5,38 @@ import (
 	"errors"
 	"fmt"
 	"net"
-	"strings"
 	"sync"
 	"time"
 
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
-	"github.com/DaanV2/mechanus/server/mechanus"
+	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/trace"
 	"golang.org/x/net/dns/dnsmessage"
+	"golang.org/x/net/ipv4"
 )
 
-const (
-	QUERY_OPCODE = dnsmessage.OpCode(0)
-)
+var tracer = otel.Tracer("github.com/DaanV2/mechanus/server/infrastructure/transport/mdns")
 
 type serverConn struct {
-	ctx      context.Context
-	conf     *ServerConfig
-	logger   logging.Enriched
-	conn     *net.UDPConn
-	hostname dnsmessage.Name
+	ctx    context.Context
+	conf   *ServerConfig
+	logger logging.Enriched
+	conn   *net.UDPConn
+	// group is the multicast address this connection listens on
+	group *net.UDPAddr
+	// sending guards the outgoing multicast interface, which is a setting of the connection
+	sending sync.Mutex
 }
 
-func newServerCon(ctx context.Context, conf *ServerConfig, logger logging.Enriched, conn *net.UDPConn) *serverConn {
+func newServerCon(ctx context.Context, conf *ServerConfig, logger logging.Enriched, conn *net.UDPConn, group *net.UDPAddr) *serverConn {
 	return &serverConn{
-		ctx:      ctx,
-		conf:     conf,
-		logger:   logger,
-		conn:     conn,
-		hostname: dnsmessage.MustNewName(conf.HostName + "."),
+		ctx:    ctx,
+		conf:   conf,
+		logger: logger,
+		conn:   conn,
+		group:  group,
 	}
 }
 
@@ -42,8 +46,8 @@ func (s *serverConn) Listen() {
 	buffer := make([]byte, 2048)
 	logger := s.logger.From(s.ctx)
 
-	n := s.conn.LocalAddr().Network()
-	if n == "udp" || n == "udp4" {
+	// The addresses announced are IPv4 ones, so only that group is told
+	if s.group.IP.To4() != nil {
 		go s.announceLoop()
 	}
 
@@ -84,9 +88,8 @@ func (s *serverConn) handlePacket(data []byte, src *net.UDPAddr) {
 	logger := s.logger.With("source", src).From(s.ctx)
 
 	var msg dnsmessage.Message
-	err := msg.Unpack(data)
-	if err != nil {
-		logger.Error("couldn't read message", "error", err)
+	if err := msg.Unpack(data); err != nil {
+		logger.Debug("couldn't read message", "error", err) // Anything on the LAN can send nonsense
 
 		return
 	}
@@ -95,74 +98,62 @@ func (s *serverConn) handlePacket(data []byte, src *net.UDPAddr) {
 		return // ignore
 	}
 
-	// Ensure trailing dot
-	var answers []dnsmessage.Resource
-
-	for _, q := range msg.Questions { //nolint:gocritic // mdns isn't performed that much
-		ans, cerr := s.checkQuestion(&q)
-		if cerr != nil {
-			logger.Error("couldn't make answer to error", "error", cerr, "question", q)
-		} else if len(ans) > 0 {
-			logger.Debug("question", "name", q.Name.String(), "class", q.Class.String(), "type", q.Type.String())
-			logger.Debug("answers", "answers", answers)
-			answers = append(answers, ans...)
-		}
+	// The address on the network of the one asking, a link local IPv6 source has no IPv4 route
+	var ip net.IP
+	if src.IP.To4() != nil {
+		ip = localAddressFor(src)
+	}
+	if ip == nil {
+		ip = LANAddress()
 	}
 
-	if len(answers) == 0 {
+	resp, err := respond(*s.conf, &msg, src, ip)
+	if err != nil {
+		logger.Error("couldn't make an answer", "error", err)
+
+		return
+	}
+	if resp == nil {
 		return // nothing to answer
 	}
 
-	// Send answers
-	resp := dnsmessage.Message{
-		ID:            msg.ID,
-		Response:      true,
-		Authoritative: true,
-		Questions:     msg.Questions,
-		Answers:       answers,
+	ctx, span := tracer.Start(s.ctx, "mdns.answer", trace.WithAttributes(
+		attribute.String("network.peer.address", src.IP.String()),
+		attribute.Bool("mdns.multicast", resp.multicast),
+	))
+	defer span.End()
+
+	receiver := src
+	if resp.multicast {
+		// An IPv6 link local group only exists per interface, the zone says which
+		receiver = &net.UDPAddr{IP: s.group.IP, Port: s.group.Port, Zone: src.Zone}
 	}
-	err = s.sendMsg(src, &resp)
-	if err != nil {
-		logger.Error("failed to send mDNS response", "error", err)
+
+	if err = s.sendMsg(ctx, receiver, &resp.msg, ip); err != nil {
+		xtrace.Fail(span, err)
+		s.logger.With("source", src).From(ctx).Error("failed to send mDNS response", "error", err)
 	}
 }
 
-func (s *serverConn) checkQuestion(q *dnsmessage.Question) ([]dnsmessage.Resource, error) {
-	var answers []dnsmessage.Resource
-
-	serviceType := dnsmessage.MustNewName(s.conf.ServiceType + ".")
-	instanceName := dnsmessage.MustNewName(s.conf.HostName + "." + s.conf.ServiceType + ".")
-	hostname := s.hostname
-
-	switch {
-	case q.Name == serviceType && q.Type == dnsmessage.TypePTR:
-		answers = append(answers, BuildPTRRecord(serviceType, instanceName))
-
-	case q.Name == instanceName && q.Type == dnsmessage.TypeSRV:
-		answers = append(answers, BuildSRVRecord(instanceName, hostname, s.conf.Port))
-
-	case q.Name == instanceName && q.Type == dnsmessage.TypeTXT:
-		answers = append(answers, BuildTXTRecord(instanceName, []string{"path=/", "version=1.0"}))
-
-	case q.Name == hostname && q.Type == dnsmessage.TypeA:
-		ip := getIPBytes()
-		answers = append(answers, BuildARecord(hostname, ip))
-
-	case strings.Contains(q.Name.String(), mechanus.SERVICE_NAME):
-		s.logger.From(s.ctx).Debug("unknown question", "question", q)
-	}
-
-	return answers, nil
-}
-
-func (s *serverConn) sendMsg(receiver *net.UDPAddr, msg *dnsmessage.Message) error {
-	s.logger.From(s.ctx).Debug("sending a dns message", "msgId", msg.ID)
+// sendMsg sends the message, a multicast one leaves from the interface that has the address ip
+func (s *serverConn) sendMsg(ctx context.Context, receiver *net.UDPAddr, msg *dnsmessage.Message, ip net.IP) error {
+	s.logger.From(ctx).Debug("sending a dns message", "msgId", msg.ID, "receiver", receiver)
 	packed, err := msg.Pack()
 	if err != nil {
 		return fmt.Errorf("error packing dns message: %w", err)
 	}
 
-	// Send the message
+	s.sending.Lock()
+	defer s.sending.Unlock()
+
+	if receiver.IP.IsMulticast() && receiver.IP.To4() != nil {
+		if iface := interfaceWith(ip); iface != nil {
+			if err := ipv4.NewPacketConn(s.conn).SetMulticastInterface(iface); err != nil {
+				s.logger.From(ctx).Debug("couldn't pick the multicast interface", "interface", iface.Name, "error", err)
+			}
+		}
+	}
+
 	_, err = s.conn.WriteToUDP(packed, receiver)
 	if err != nil {
 		return fmt.Errorf("error writing dns message: %w", err)
@@ -177,13 +168,8 @@ func (s *serverConn) announceLoop() {
 
 	// Announce every 30 seconds (or on startup/change)
 	for {
-		err := s.sendAnnouncement()
-		if err != nil {
-			if errors.Is(err, net.ErrClosed) {
-				return
-			} else {
-				s.logger.From(s.ctx).Error("couldn't send mdns annoucment", "error", err)
-			}
+		if errors.Is(s.sendAnnouncement(), net.ErrClosed) {
+			return
 		}
 
 		select {
@@ -194,77 +180,21 @@ func (s *serverConn) announceLoop() {
 	}
 }
 
-// sendAnnouncement make a UPD broadcast to all who want to listen about this service.
-// This should be able
+// sendAnnouncement tells everyone on the LAN who wants to listen about this service
 func (s *serverConn) sendAnnouncement() error {
-	s.logger.From(s.ctx).Debug("sending a mdns announcement")
-	serviceType := dnsmessage.MustNewName(s.conf.ServiceType + ".")
-	instanceName := dnsmessage.MustNewName(s.conf.HostName + "." + s.conf.ServiceType + ".")
-	hostname := s.hostname
+	ctx, span := tracer.Start(s.ctx, "mdns.announce")
+	defer span.End()
 
-	ip := getIPBytes()
+	ip := LANAddress()
 
-	records := []dnsmessage.Resource{
-		BuildPTRRecord(serviceType, instanceName),
-		BuildSRVRecord(instanceName, hostname, s.conf.Port),
-		BuildTXTRecord(instanceName, []string{"path=/", "version=1.0"}),
-		BuildARecord(hostname, ip),
+	msg, err := announcement(*s.conf, ip)
+	if err == nil {
+		err = s.sendMsg(ctx, s.group, msg, ip)
+	}
+	if err != nil && !errors.Is(err, net.ErrClosed) {
+		xtrace.Fail(span, err)
+		s.logger.From(ctx).Error("couldn't send mdns announcement", "error", err)
 	}
 
-	msg := dnsmessage.Message{
-		Response:      true,
-		Authoritative: true,
-		Answers:       records,
-	}
-
-	// Multicast address for mDNS
-	addr := &net.UDPAddr{
-		IP:   net.ParseIP(MDNS_ADDRESS_IPV4),
-		Port: MDNS_PORT,
-	}
-
-	return s.sendMsg(addr, &msg)
-}
-
-func getIPBytes() [4]byte {
-	ip := getLocalIPv4()
-	var ipd [4]byte
-	copy(ipd[:], ip)
-
-	return ipd
-}
-
-// getLocalIPv4 is a helper to get the first non-loopback IPv4 address
-func getLocalIPv4() net.IP {
-	ifaces, err := net.Interfaces()
-	if err != nil {
-		return nil
-	}
-	for _, iface := range ifaces {
-		if iface.Flags&net.FlagUp == 0 {
-			continue
-		}
-		addrs, err := iface.Addrs()
-		if err != nil {
-			continue
-		}
-		for _, addr := range addrs {
-			var ip net.IP
-			switch v := addr.(type) {
-			case *net.IPNet:
-				ip = v.IP
-			case *net.IPAddr:
-				ip = v.IP
-			}
-			if ip == nil || ip.IsLoopback() {
-				continue
-			}
-			ip = ip.To4()
-			if ip != nil {
-				return ip
-			}
-		}
-	}
-
-	return nil
+	return err
 }

@@ -12,7 +12,7 @@ func BuildPTRRecord(serviceType, instanceName dnsmessage.Name) dnsmessage.Resour
 			Name:  serviceType,
 			Type:  dnsmessage.TypePTR,
 			Class: dnsmessage.ClassINET,
-			TTL:   120,
+			TTL:   recordTTL,
 		},
 		Body: &dnsmessage.PTRResource{PTR: instanceName},
 	}
@@ -25,7 +25,7 @@ func BuildSRVRecord(instanceName, hostname dnsmessage.Name, port uint16) dnsmess
 			Name:  instanceName,
 			Type:  dnsmessage.TypeSRV,
 			Class: dnsmessage.ClassINET,
-			TTL:   120,
+			TTL:   recordTTL,
 		},
 		Body: &dnsmessage.SRVResource{
 			Priority: 0,
@@ -43,7 +43,7 @@ func BuildTXTRecord(instanceName dnsmessage.Name, txt []string) dnsmessage.Resou
 			Name:  instanceName,
 			Type:  dnsmessage.TypeTXT,
 			Class: dnsmessage.ClassINET,
-			TTL:   120,
+			TTL:   recordTTL,
 		},
 		Body: &dnsmessage.TXTResource{TXT: txt},
 	}
@@ -56,7 +56,7 @@ func BuildARecord(hostname dnsmessage.Name, ip [4]byte) dnsmessage.Resource {
 			Name:  hostname,
 			Type:  dnsmessage.TypeA,
 			Class: dnsmessage.ClassINET,
-			TTL:   120,
+			TTL:   recordTTL,
 		},
 		Body: &dnsmessage.AResource{A: ip},
 	}

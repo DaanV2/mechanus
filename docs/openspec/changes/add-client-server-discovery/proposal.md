@@ -2,11 +2,12 @@
 
 ## Why
 
-Milestone M6 (Polish & release). The server already announces itself over mDNS, but clients still need its address typed in.
+Milestone M6 (Polish & release). Clients need the server's IP address typed in, and `mechanus server` doesn't announce itself over mDNS although the spec says it does.
 
 ## What Changes
 
-- Clients find the server on the LAN via mDNS
+- The server announces itself over mDNS and answers for `mechanus.local`
+- The devices page shows the addresses other devices can open, with a QR code
 
 ## Capabilities
 
@@ -16,8 +17,9 @@ None.
 
 ### Modified Capabilities
 
-- `distribution`: adds client-side discovery
+- `distribution`: the LAN announcement resolves `mechanus.local`, and the app shows how to connect
 
 ## Impact
 
-- client startup / connection flow; browsers cannot browse mDNS directly, so this may need a helper or native shell
+- server: mDNS responder and lifecycle, `DeviceService.ListAddresses`
+- client: devices page

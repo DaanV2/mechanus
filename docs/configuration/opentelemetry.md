@@ -148,6 +148,7 @@ Spans worth searching for:
 | `authentication.CheckSession` | The periodic check of the token of a screen or page connection |
 | `pages.Follow` | An open page that wants to hear about topics (`update.topics`), a trace of its own linked to the connection. A refused one has `pages.refused` |
 | `updates.Signal` | Telling an open page what changed (`update.topics`), a trace of its own linked to the connection |
+| `mdns.announce`, `mdns.answer` | Announcing the server on the LAN every 30 seconds, answering a query (`network.peer.address`) |
 | `mqtt.Connected`, `mqtt.PublishSceneEvent` | (Re)connecting to the broker, announcing a scene change |
 | `server.build`, `server.start`, `lifecycle.*` | Startup and shutdown |
 
