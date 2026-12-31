@@ -21,3 +21,7 @@ The client SHALL show admins the addresses other devices can open the app on, th
 #### Scenario: On the server machine
 - **WHEN** an admin opens the devices page on `localhost`
 - **THEN** it lists the `.local` name and the LAN address of the server, with a QR code of the chosen one
+
+#### Scenario: Opened by name
+- **WHEN** an admin opens the devices page on the `.local` name
+- **THEN** it lists the name and the LAN address of the server

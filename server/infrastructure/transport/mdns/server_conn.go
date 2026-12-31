@@ -19,6 +19,9 @@ import (
 
 var tracer = otel.Tracer("github.com/DaanV2/mechanus/server/infrastructure/transport/mdns")
 
+// maxMessageSize is the largest mDNS message (RFC 6762 §17), reading a bigger one is an error on Windows
+const maxMessageSize = 9000
+
 type serverConn struct {
 	ctx    context.Context
 	conf   *ServerConfig
@@ -43,7 +46,7 @@ func newServerCon(ctx context.Context, conf *ServerConfig, logger logging.Enrich
 func (s *serverConn) Listen() {
 	s.logger.From(s.ctx).Debug("starting mdns server")
 
-	buffer := make([]byte, 2048)
+	buffer := make([]byte, maxMessageSize)
 	logger := s.logger.From(s.ctx)
 
 	// The addresses announced are IPv4 ones, so only that group is told
@@ -117,7 +120,8 @@ func (s *serverConn) handlePacket(data []byte, src *net.UDPAddr) {
 		return // nothing to answer
 	}
 
-	ctx, span := tracer.Start(s.ctx, "mdns.answer", trace.WithAttributes(
+	// The context is the one of startup, without a new root every answer would join that trace
+	ctx, span := tracer.Start(s.ctx, "mdns.answer", trace.WithNewRoot(), trace.WithAttributes(
 		attribute.String("network.peer.address", src.IP.String()),
 		attribute.Bool("mdns.multicast", resp.multicast),
 	))
@@ -182,7 +186,7 @@ func (s *serverConn) announceLoop() {
 
 // sendAnnouncement tells everyone on the LAN who wants to listen about this service
 func (s *serverConn) sendAnnouncement() error {
-	ctx, span := tracer.Start(s.ctx, "mdns.announce")
+	ctx, span := tracer.Start(s.ctx, "mdns.announce", trace.WithNewRoot())
 	defer span.End()
 
 	ip := LANAddress()

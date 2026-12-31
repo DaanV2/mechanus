@@ -13,11 +13,14 @@ function isLoopback(hostname: string): boolean {
 
 /**
  * The addresses another device can open the app on: the announced name first. The second is where this page was
- * opened, which is proven to work, and only on the server machine itself the addresses the server reports
+ * opened, which is proven to work. The addresses the server reports take its place when the page was opened on the
+ * server machine itself or on the name
  */
 export function connectUrls(hosts: string[], location: PageLocation): string[] {
   const [name, ...addresses] = hosts;
-  const others = isLoopback(location.hostname) ? addresses : [location.hostname];
+  // The browser lower cases the hostname, the configured name may have capitals
+  const onName = location.hostname === name?.toLowerCase();
+  const others = isLoopback(location.hostname) || onName ? addresses : [location.hostname];
   const port = location.port ? `:${location.port}` : '';
 
   const urls = [name, ...others]

@@ -20,7 +20,7 @@ The server starts without mDNS when it can't listen on port 5353, and logs a war
 
 ## Addresses shown in the app
 
-The devices page shows the addresses other devices can open, each with a QR code. `DeviceService.ListAddresses` (admins) gives the hosts: the announced name, then the LAN address (the one the default route leaves from). The client adds the scheme and port it was opened on itself, and replaces the server's LAN address with the host of the page unless that is a loopback one, as it is proven to work.
+The devices page shows the addresses other devices can open, each with a QR code. `DeviceService.ListAddresses` (admins) gives the hosts: the announced name, then the LAN address (the one the default route leaves from). The client adds the scheme and port it was opened on itself, and replaces the server's LAN address with the host of the page, as that is proven to work, unless the page was opened on a loopback host or on the announced name.
 
 ## Configuration
 
