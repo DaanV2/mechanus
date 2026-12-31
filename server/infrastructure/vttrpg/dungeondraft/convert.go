@@ -106,6 +106,7 @@ func (m *Map) BattleMap(name, _ string) (*scenes.BattleMap, error) {
 	for i := range lv.Walls {
 		parts = append(parts, m.wall(&lv.Walls[i]))
 	}
+	parts = append(parts, m.doors(&lv))
 	parts = append(parts, m.objects(&lv)...)
 	parts = append(parts, m.roofs(&lv)...)
 	m.noteDropped(&lv)
@@ -132,6 +133,7 @@ func (m *Map) BattleMap(name, _ string) (*scenes.BattleMap, error) {
 	for _, p := range parts {
 		result.Layers = append(result.Layers, p.layers...)
 	}
+	result.Layers = mergeEntities(result.Layers)
 	if err := result.Validate(); err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrInvalidMap, err)
 	}
@@ -257,7 +259,7 @@ func (m *Map) pattern(p *pattern) drawn {
 	return drawn{z: p.Layer, rank: rankPattern, layers: []scenes.MapLayer{layer}}
 }
 
-// wall draws a wall as a path, as thick as its texture is high, and its doors and windows as props on it.
+// wall draws a wall as a path, as thick as its texture is high.
 func (m *Map) wall(wl *wall) drawn {
 	layer := m.shape(scenes.MapLayerPath, "wall-"+wl.NodeID, wl.Texture, wl.Color, "#303030", 1, 0)
 	layer.Loop = wl.Loop
@@ -272,16 +274,24 @@ func (m *Map) wall(wl *wall) drawn {
 		return drawn{}
 	}
 
-	result := drawn{z: zWalls, rank: rankWall, layers: []scenes.MapLayer{layer}}
-	var props []prop
-	for _, portal := range wl.Portals {
-		props = append(props, prop{texture: portal.Texture, position: portal.Position, rotation: portal.Rotation, scale: portal.Scale})
-	}
-	if doors := m.props("door-"+wl.NodeID, props); len(doors) > 0 {
-		result.layers = append(result.layers, doors...)
-	}
+	return drawn{z: zWalls, rank: rankWall, layers: []scenes.MapLayer{layer}}
+}
 
-	return result
+// doors draws the doors and windows, those of walls and the free standing ones, as one layer above the walls: a wall has
+// no gap for them. One layer for each wall would draw the same door with a group, and so a draw call, for each of them.
+func (m *Map) doors(lv *level) drawn {
+	var props []prop
+	add := func(portals []portal) {
+		for _, p := range portals {
+			props = append(props, prop{texture: p.Texture, position: p.Position, rotation: p.Rotation, scale: p.Scale})
+		}
+	}
+	for i := range lv.Walls {
+		add(lv.Walls[i].Portals)
+	}
+	add(lv.Portals)
+
+	return drawn{z: zPortals, rank: rankPortal, layers: m.props("doors", props)}
 }
 
 // prop is one texture placed on the map.
@@ -354,14 +364,6 @@ func (m *Map) objects(lv *level) []drawn {
 		if len(layers) > 0 {
 			result = append(result, drawn{z: z, rank: rankObjects, layers: layers})
 		}
-	}
-	// Free standing doors and windows go with the doors of walls
-	portals := make([]prop, 0, len(lv.Portals))
-	for _, p := range lv.Portals {
-		portals = append(portals, prop{texture: p.Texture, position: p.Position, rotation: p.Rotation, scale: p.Scale})
-	}
-	if layers := m.props("portals", portals); len(layers) > 0 {
-		result = append(result, drawn{z: zPortals, rank: rankPortal, layers: layers})
 	}
 
 	return result

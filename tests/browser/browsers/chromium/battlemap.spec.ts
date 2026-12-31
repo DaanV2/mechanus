@@ -152,6 +152,44 @@ test.describe("battle map on a TV", { tag: ["@scenes", "@battlemap"] }, () => {
   });
 });
 
+declare global {
+  interface Window {
+    frameGate: { messages: number; hold(): Promise<void>; step(): void; release(): void };
+  }
+}
+
+/**
+ * Lets the test hold back the frames of a page, and then draw them one at a time, and count the messages the page
+ * got from its WebSockets. Call it before the page loads.
+ */
+async function holdableFrames(page: Page) {
+  await page.addInitScript(() => {
+    const request = window.requestAnimationFrame.bind(window);
+    let held: FrameRequestCallback[] | undefined;
+    window.requestAnimationFrame = (frame) => (held ? held.push(frame) : request(frame));
+    window.WebSocket = class extends WebSocket {
+      constructor(url: string | URL, protocols?: string | string[]) {
+        super(url, protocols);
+        this.addEventListener("message", () => window.frameGate.messages++);
+      }
+    };
+    window.frameGate = {
+      messages: 0,
+      // Resolves once the frames that were asked for before have run
+      hold: () => {
+        held = [];
+        return new Promise((done) => request(() => done()));
+      },
+      step: () => held?.splice(0).forEach((frame) => frame(performance.now())),
+      release: () => {
+        const waiting = held ?? [];
+        held = undefined;
+        waiting.forEach((frame) => request(frame));
+      },
+    };
+  });
+}
+
 test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] }, () => {
   /** Opens the screen of the TV as a logged in user, who can move tokens on it. */
   async function openTV(page: Page) {
@@ -213,6 +251,32 @@ test.describe("live play on the battle map", { tag: ["@scenes", "@battlemap"] },
 
     await test.step("the position is kept in the scene state", async () => {
       expect(await Scene.position(admin, "hero")).toEqual({ x: 6, y: 6 });
+    });
+  });
+
+  test("a token can be dragged as soon as the map is redrawn", async ({ page, admin, newActor }) => {
+    const player = await newActor();
+    await holdableFrames(page);
+    await login(page, User.createAdmin());
+    const frames = watchFrames(page);
+    await openTV(page);
+
+    // Who controls a token is part of the screen state. It changes no image, so the rebuild takes no loading
+    await test.step("by drawing one frame after a new state arrived, which rebuilds the map", async () => {
+      await page.evaluate(() => window.frameGate.hold());
+      const before = await page.evaluate(() => window.frameGate.messages);
+      const userIds = [await admin.userId(player.name)];
+      await admin.call("scenes.v1.SceneService/SetEntityControllers", { entityId: "hero", userIds });
+      // Polled with a timer, as the frames are held. Once counted, the page has handled the message as well
+      await page.waitForFunction((n) => window.frameGate.messages > n, before, { polling: 50 });
+      await page.evaluate(() => window.frameGate.step());
+    });
+
+    await test.step("and dragging the hero before the next one", async () => {
+      await drag(page, [4, 4], [6, 6]);
+      await page.evaluate(() => window.frameGate.release());
+      await expect.poll(() => frames.sent, SLOW).toEqual(["move"]);
+      await expect(page.getByRole("button", { name: "Follow table" }), "the map was not panned").toHaveCount(0);
     });
   });
 

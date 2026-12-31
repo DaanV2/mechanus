@@ -28,6 +28,9 @@ Parking lot (no milestone). Small problems noted in pull requests and not fixed 
 - The `campaign_id` of a scene file is read by nothing since info boards follow the campaign being played: remove it from `scenes.Config`, the scene file format and its docs (found while merging the campaign journal with campaign sessions)
 - `npm run check` reports Svelte deprecation warnings in the client and the docs site: `{@const}`, a component in legacy mode and a `class:` directive (found while moving to SvelteKit 3)
 - The admin account is created on start when there are users but no admin among them: `UserRepository.Find` ignores the roles in its query, so any user counts as an admin (found while testing `CheckAdminAcount`)
+- The battle map screenshot tests run close to the 30 second limit on CI, as the screen redraws an unchanged map every frame (found while refactoring the Playwright tests)
+- A press right after the map is rebuilt misses the token and pans the map (found while saving scene state during play)
+- A screen state that arrives during a drag or pan drops the gesture (found while fixing the press right after a rebuild)
 
 ## Capabilities
 
