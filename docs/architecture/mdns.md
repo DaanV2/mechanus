@@ -4,14 +4,23 @@ Mechanus implements a [Multicast DNS (RFC 6762)](https://datatracker.ietf.org/do
 
 ## How it works
 
-On startup the server joins the mDNS multicast groups and begins responding to DNS-SD queries. When a browser or device queries for services of the configured type (default `_http._tcp.local`), the server responds with:
+`mechanus server` joins the mDNS multicast group on every interface that can multicast, announces itself every 30 seconds and answers queries for:
 
-- a **PTR record** pointing to the service instance name
-- an **SRV record** with the hostname and port
-- a **TXT record** with optional metadata
-- an **A record** mapping the hostname to the server's IPv4 address
+| Query | Answer |
+| --- | --- |
+| PTR of the service type (`_http._tcp.local`) | the instance, `mechanus._http._tcp.local` |
+| SRV and TXT of the instance | the host `mechanus.local` with the web port, and `path` / `version` |
+| A of `mechanus.local` | the IPv4 address the server reaches the querier from |
 
-This is the standard DNS-SD pattern, compatible with browsers and OS-level service browsers (e.g. Bonjour on macOS).
+Browsers can't browse for services, but most operating systems resolve `.local` names, so `http://mechanus.local:<port>/` is how a browser finds the server. The configured hostname may be given with or without `.local`.
+
+Replies follow [RFC 6762](https://datatracker.ietf.org/doc/html/rfc6762): to the multicast group, or directly to the sender when it asks for that (§5.4) or is a plain DNS resolver on another port (§6.7).
+
+The server starts without mDNS when it can't listen on port 5353, and logs a warning.
+
+## Addresses shown in the app
+
+The devices page shows the addresses other devices can open, each with a QR code. `DeviceService.ListAddresses` (admins) gives the hosts: the announced name, then the LAN address (the one the default route leaves from). The client adds the scheme and port it was opened on itself, and replaces the server's LAN address with the host of the page, as that is proven to work, unless the page was opened on a loopback host or on the announced name.
 
 ## Configuration
 
@@ -34,16 +43,6 @@ The port advertised is whatever port the HTTP server is listening on — it is p
 
 ## Implementation
 
-`infrastructure/transport/mdns.Server` binds to the multicast UDP address on startup and spawns a goroutine per connection (`serverConn`) to listen for incoming queries. Each query is matched against the configured service type; matching queries receive the PTR / SRV / TXT / A response bundle.
+`infrastructure/transport/mdns.Server` holds one connection per address family. It is part of the lifecycle of the application: it starts listening after initialization and stops before shutdown. `respond` (`responder.go`) decides what to answer and where to, without touching the network.
 
-The mDNS server follows the same lifecycle as the rest of the application — `Server.Listen()` is called after initialization and `Server.Shutdown(ctx)` is called during graceful shutdown.
-
-## Usage
-
-When mDNS is active, any browser or device on the same LAN should be able to reach the server at:
-
-```text
-http://mechanus.local:<port>/
-```
-
-(assuming the default hostname). No manual IP configuration needed.
+`mechanus mdns server` runs only the mDNS server, to test a network.

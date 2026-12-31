@@ -29,6 +29,7 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/http"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/http/servers"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/http/web"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/mdns"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/websocket"
 )
@@ -125,6 +126,13 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	sessions := authentication.NewSessionWatcher(jwtService, websocketCfg.SessionCheckInterval)
 	websocketHandler := websocket.NewWebsocketHandler(screenManager, screenMessages, identities, sessions, deviceService.Room(sceneConfigs))
 
+	mdnsCfg := mdns.GetServerConfig(serverCfg.Port)
+	// Without mDNS the server is still reachable by its address, so failing to listen only warns
+	mdnsServer, mdnsErr := CreateMDNSServer(setupCtx, mdnsCfg)
+	if mdnsErr != nil {
+		mdns.ServerLogger.From(setupCtx).Warn("couldn't listen for mDNS, the server isn't announced on the LAN", "error", mdnsErr)
+	}
+
 	routerConfig := RouterConfig{
 		CORS:    corsCfg,
 		Server:  serverCfg,
@@ -158,7 +166,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		Authoring: grpc.NewAuthoringServiceHandler(authoring.NewService(sceneConfigs, sceneService), sceneService, screenDriver),
 		User:      grpc.NewUserServiceHandler(userService, jtiService, grpc.UserServiceOptions{SignupEnabled: authCfg.SignupEnabled}),
 		Invite:    grpc.NewInviteServiceHandler(inviteService),
-		Device:    grpc.NewDeviceServiceHandler(identities, deviceService),
+		Device:    grpc.NewDeviceServiceHandler(identities, deviceService, mdns.NewAddresses(mdnsCfg)),
 		EventAPI:  grpc.NewEventAPIServiceHandler(apiTokens, externalMessages),
 	}
 
@@ -175,7 +183,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		Components: lfManager,
 	}
 	// sceneService before screenManager: the active scene is saved while screens are still connected
-	lfManager.Add(updateService, eventHub, autosaver, sceneService, deviceService, screenManager, keyManager, jwtService, db, otelmanager, server.Server, eventBus)
+	lfManager.Add(updateService, eventHub, autosaver, sceneService, deviceService, screenManager, keyManager, jwtService, db, otelmanager, server.Server, mdnsServer, eventBus)
 
 	return server, nil
 }

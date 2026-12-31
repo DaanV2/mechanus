@@ -149,6 +149,7 @@ Spans worth searching for:
 | `pages.Follow` | An open page that wants to hear about topics (`update.topics`), a trace of its own linked to the connection. A refused one has `pages.refused` |
 | `updates.Signal` | Telling an open page what changed (`update.topics`), a trace of its own linked to the connection |
 | `eventapi.Command` | A command of an event API client (`event_api.command`, `event_api.token.id`), a trace of its own linked to the connection |
+| `mdns.announce`, `mdns.answer` | Announcing the server on the LAN every 30 seconds, answering a query (`network.peer.address`) |
 | `mqtt.Connected`, `mqtt.PublishSceneEvent` | (Re)connecting to the broker, announcing a scene change |
 | `hue.Refresh`, `hue.SetLight` | Reading the lights of the Hue bridge (every 10 seconds, a trace of its own), telling a light, room, zone or area what to do |
 | `server.build`, `server.start`, `lifecycle.*` | Startup and shutdown |

@@ -52,7 +52,7 @@ var _ = Describe("DeviceService", func() {
 
 	start := func(options appdevices.PairingOptions) {
 		service = appdevices.NewService(repositories.NewDeviceRepository(env.db), env.jwts, env.jtis, manager).WithPairingOptions(options)
-		_, handler := devicesv1connect.NewDeviceServiceHandler(grpc.NewDeviceServiceHandler(authentication.NewIdentityResolver(env.jwts), service))
+		_, handler := devicesv1connect.NewDeviceServiceHandler(grpc.NewDeviceServiceHandler(authentication.NewIdentityResolver(env.jwts), service, addressList{"mechanus.local", "192.168.1.20"}))
 		server := httptest.NewServer(handler)
 		DeferCleanup(server.Close)
 
@@ -129,6 +129,13 @@ var _ = Describe("DeviceService", func() {
 		tokens, err := env.jwts.CreateSession(setupCtx, env.createUser(setupCtx, "password", roles.Admin.String()), authentication.GrantPassword)
 		Expect(err).ShouldNot(HaveOccurred())
 		admin = "Bearer " + tokens.Access
+	})
+
+	It("tells an admin where devices can reach the server", func(ctx SpecContext) {
+		resp, err := client.ListAddresses(asUser(ctx, roles.Admin), connect.NewRequest(&devicesv1.ListAddressesRequest{}))
+
+		Expect(err).ShouldNot(HaveOccurred())
+		Expect(resp.Msg.GetHosts()).To(Equal([]string{"mechanus.local", "192.168.1.20"}))
 	})
 
 	Describe("the pairing flow", func() {
@@ -566,3 +573,8 @@ func authorizationFromContext() connect.ClientOption {
 		}
 	}))
 }
+
+// addressList is the addresses of a server, as [grpc.AddressProvider] gives them
+type addressList []string
+
+func (a addressList) Hosts() []string { return a }

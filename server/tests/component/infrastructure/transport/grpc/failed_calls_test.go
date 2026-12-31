@@ -150,7 +150,7 @@ var _ = Describe("Logging a failed call", func() {
 
 	It("logs a failed device call once", func(ctx SpecContext) {
 		service := appdevices.NewService(repositories.NewDeviceRepository(env.db), env.jwts, env.jtis, screens.NewScreenManager())
-		handler := grpc.NewDeviceServiceHandler(authentication.NewIdentityResolver(env.jwts), service)
+		handler := grpc.NewDeviceServiceHandler(authentication.NewIdentityResolver(env.jwts), service, addressList{})
 		req := connect.NewRequest(&devicesv1.ListDevicesRequest{})
 		bearer(ctx, req, authentication.ScopeAll)
 		dropTable(ctx, &models.Device{})
