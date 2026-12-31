@@ -132,11 +132,11 @@ Capabilities are `brightness`, `color`, `color_temperature`, `fade` and `effects
 
 A provider clamps `Temperature` to the range of the light itself, as `Fit` only keeps it between 2000 and 6500 K. It answers `Lights` from memory and refreshes it itself, as it is called for every instruction and status read, and the driver keeps no copy. It gives each call to a device its own span, keeps within the rate limits of its system and converts colours to its own colour space. `infrastructure/outputs/virtual` is the example.
 
-How the planned integrations fit, none of them built yet:
+How the integrations fit, of these only Philips Hue is built (`infrastructure/outputs/hue`):
 
 | Integration    | Instruction        | `Device.Config`    | Config set                 | Status                         |
 | -------------- | ------------------ | ------------------ | -------------------------- | ------------------------------ |
-| Philips Hue    | `LightInstruction` | `light`: light / group ID | `integrations.hue`  | bridge up, light reachable     |
+| Philips Hue    | `LightInstruction` | `light`: light, room, zone or entertainment area ID | `integrations.hue` | bridge up, light reachable |
 | Home Assistant | `LightInstruction` | `light`: entity ID | `integrations.homeassistant` | connected, entity available  |
 | Spotify        | `MusicInstruction` | speaker ID         | `integrations.spotify`     | token valid, speaker available |
 
@@ -168,6 +168,7 @@ A [content pack](../configuration/content-packs.md) is a folder `packs/<pack id>
 server/
 ├── engine/
 │   ├── devices/            Device, Kind, Room (target → device bindings), integration identifiers   [config]
+│   ├── color/              RGB, CIE xy and white temperatures
 │   ├── lights/             Light, capabilities, actions and fitting an instruction to a light
 │   ├── resources/          Content pack IDs, references to shared assets                                 [config]
 │   ├── scenes/
@@ -209,6 +210,7 @@ server/
     ├── outputs/            Settings shared by all integrations
     ├── outputs/screen/     Screen driver: ScreenInstruction → ScreenState on the device's screen, live token / camera moves
     ├── transport/screens/  The screen connections, and the play actions they send
+    ├── outputs/hue/        Philips Hue: a light provider for one bridge
     ├── outputs/mqtt/       MQTT driver: CustomInstruction → retained envelope on the device's topic
     ├── outputs/virtual/    Virtual lights: a light provider without hardware
     ├── persistence/stores/scenestore/  ConfigStore (file storage, written only by the editor), StateStore (database)

@@ -59,8 +59,16 @@
 | Name | Type | Description | Default | Env |
 |------|------|-------------|---------|-----|
 | apply-timeout | duration | How long a device gets to process an instruction before it counts as failed. 0 means no limit | 5s | INTEGRATIONS_APPLY_TIMEOUT |
+| hue | object | see: [hue](#hue) |  |  |
 | mqtt | object | see: [mqtt](#mqtt) |  |  |
 | virtual | object | see: [virtual](#virtual) |  |  |
+
+### Hue
+
+| Name | Type | Description | Default | Env |
+|------|------|-------------|---------|-----|
+| app-key | string | Application key of the Philips Hue bridge, see the integrations documentation on how to get one. Empty disables the Philips Hue integration |  | INTEGRATIONS_HUE_APP_KEY |
+| bridge | string | IP address or host name of the Philips Hue bridge, e.g. 192.168.1.20. Empty disables the Philips Hue integration |  | INTEGRATIONS_HUE_BRIDGE |
 
 ### Mqtt
 

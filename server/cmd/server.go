@@ -11,6 +11,7 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs"
+	"github.com/DaanV2/mechanus/server/infrastructure/outputs/hue"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/mqtt"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/virtual"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
@@ -57,6 +58,7 @@ func init() {
 	authentication.AuthConfigSet.AddToSet(serverCmd.Flags())
 	outputs.IntegrationsConfigSet.AddToSet(serverCmd.Flags())
 	mqtt.MQTTConfigSet.AddToSet(serverCmd.Flags())
+	hue.ConfigSet.AddToSet(serverCmd.Flags())
 	virtual.ConfigSet.AddToSet(serverCmd.Flags())
 	assets.ConfigSet.AddToSet(serverCmd.Flags())
 }
