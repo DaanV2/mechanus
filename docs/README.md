@@ -29,6 +29,7 @@ Published at <https://daanv2.github.io/mechanus/>, built by [`site/`](./site) fr
 - [OpenTelemetry](./configuration/opentelemetry.md)
 - [Web server API](./api/webserver.md)
 - [Screen WebSocket](./api/websocket.md)
+- [Event API](./api/events.md)
 
 ## Concepts
 

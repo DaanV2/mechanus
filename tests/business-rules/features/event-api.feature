@@ -19,6 +19,11 @@ Feature: Event API
       When the API token tries to list the API tokens
       Then the request is unauthenticated
 
+    Scenario: The gm tries to revoke an API token
+      Given an API token of the admin
+      When the gm tries to revoke the API token
+      Then the request is permission_denied
+
     Scenario Outline: A token that expires <when>
       When the admin tries to create an API token that expires <when>
       Then the request is invalid_argument
@@ -27,3 +32,14 @@ Feature: Event API
         | when           |
         | in the past    |
         | after 3 years  |
+
+  Rule: Messages to the GM
+
+    Scenario Outline: The <actor> tries to read the messages
+      When the <actor> tries to read the messages
+      Then the request is <outcome>
+
+      Examples:
+        | actor  | outcome           |
+        | gm     | allowed           |
+        | member | permission_denied |

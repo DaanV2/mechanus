@@ -19,7 +19,10 @@
   const dismiss = (id: string) => (toasts = toasts.filter((toast) => toast.id !== id));
 
   $effect(() => {
-    if (!messages) return;
+    if (!messages) {
+      toasts = []; // Also when they may not be seen anymore
+      return;
+    }
     const current = messages;
     untrack(() => {
       const fresh = seen ? current.filter((message) => !seen!.has(message.id)) : [];

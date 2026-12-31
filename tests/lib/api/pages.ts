@@ -14,15 +14,16 @@ const CHANGED = 3;
 /** The field number of the message in a ServerMessage */
 const kind = (payload: string | Buffer) => Buffer.from(payload)[0] >> 3;
 
-export type Topic = "scene" | { journal: string };
+export type Topic = "scene" | "messages" | { journal: string };
 
 /** Asks the server to follow the topic, without a browser. Returns `following`, or why it was refused */
 export async function follow(baseURL: string, token: string, topic: Topic): Promise<string> {
   const url = baseURL.replace(/^http/, "ws") + PATH + "test";
   const socket = new WebSocket(url, ["mechanus.v1", `mechanus.bearer.${token}`]);
   socket.binaryType = "arraybuffer";
-  // ClientMessage{follow: Follow{topics: [Topic{scene: {}}]}}, or Topic{journal: {campaign_id}}
-  const wanted = topic === "scene" ? field(1) : field(2, ...field(1, ...Buffer.from(topic.journal)));
+  // ClientMessage{follow: Follow{topics: [Topic{scene: {}}]}}, Topic{messages: {}} or Topic{journal: {campaign_id}}
+  const wanted =
+    typeof topic === "string" ? field(topic === "scene" ? 1 : 3) : field(2, ...field(1, ...Buffer.from(topic.journal)));
 
   try {
     return await new Promise<string>((resolve, reject) => {

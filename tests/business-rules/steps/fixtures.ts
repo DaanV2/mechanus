@@ -12,6 +12,7 @@ export interface World {
   characterId: string;
   /** The API token of the scenario */
   apiToken?: string;
+  apiTokenId?: string;
   /** The answer to the last `When` step */
   response?: APIResponse;
   /** What a page was told that tried to follow something */

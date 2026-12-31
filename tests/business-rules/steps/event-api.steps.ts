@@ -26,9 +26,13 @@ When("the admin tries to create an API token that expires after 3 years", async 
 
 Given("an API token of the admin", async ({ world }) => {
   const admin = await world.actor("admin");
-  const { token } = await admin.call<{ token: string }>(`${SERVICE}/CreateToken`, request(30));
+  const { token, apiToken } = await admin.call<{ token: string; apiToken: { id: string } }>(
+    `${SERVICE}/CreateToken`,
+    request(30),
+  );
   expect(token).toBeTruthy();
   world.apiToken = token;
+  world.apiTokenId = apiToken.id;
 });
 
 When("the API token tries to list the API tokens", async ({ world, request: api }) => {
@@ -36,4 +40,14 @@ When("the API token tries to list the API tokens", async ({ world, request: api 
     data: {},
     headers: { authorization: `Bearer ${world.apiToken}` },
   });
+});
+
+When("the {word} tries to revoke the API token", async ({ world }, name: ActorName) => {
+  const actor = await world.actor(name);
+  world.response = await actor.send(`${SERVICE}/RevokeToken`, { id: world.apiTokenId });
+});
+
+When("the {word} tries to read the messages", async ({ world }, name: ActorName) => {
+  const actor = await world.actor(name);
+  world.response = await actor.send(`${SERVICE}/ListMessages`);
 });

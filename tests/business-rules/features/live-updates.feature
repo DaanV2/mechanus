@@ -21,6 +21,8 @@ Feature: Live updates
         | outsider | scene   | permission_denied |
         | gm       | journal | following         |
         | member   | journal | following         |
+        | gm       | messages | following         |
+        | member   | messages | permission_denied |
         # To someone outside the campaign it doesn't exist
         | outsider | journal | not_found         |
 

@@ -12,7 +12,6 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
-	"github.com/google/uuid"
 )
 
 const (
@@ -72,9 +71,8 @@ func (t *Tokens) Create(ctx context.Context, name string, scopes []string, expir
 		return Token{}, "", ErrExpiryInvalid
 	}
 
-	// The row comes first: it sets the ID, which is the subject of the token
+	// The row comes first: storing it sets the ID, which is the subject of the token
 	model := &models.APIToken{Name: name, Scopes: parsed.String(), CreatedBy: createdBy, ExpiresAt: expiresAt}
-	model.ID = uuid.NewString()
 	if err := t.repo.Create(ctx, model); err != nil {
 		return Token{}, "", fmt.Errorf("error storing the api token: %w", err)
 	}

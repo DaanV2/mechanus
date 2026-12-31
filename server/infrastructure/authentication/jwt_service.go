@@ -95,7 +95,7 @@ func (s *JWTService) Cleanup(ctx context.Context) error {
 	return err
 }
 
-// MaxTokenLifetime returns the longest time any token issued by this service stays valid.
+// MaxTokenLifetime returns the longest time any session token stays valid. API tokens have an expiry of their own.
 func (s *JWTService) MaxTokenLifetime() time.Duration {
 	return max(s.options.TokenDuration, s.options.RefreshTokenDuration, s.options.DeviceTokenDuration, s.options.DeviceRefreshTokenDuration) + JWT_LEEWAY
 }

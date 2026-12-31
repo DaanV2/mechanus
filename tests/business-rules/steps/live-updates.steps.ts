@@ -4,7 +4,7 @@ import { Then, When, type ActorName } from "./fixtures";
 
 When("the {word} tries to follow the {word}", async ({ baseURL, world }, name: ActorName, topic: string) => {
   const { token } = await world.actor(name);
-  world.answer = await follow(baseURL!, token, topic === "scene" ? "scene" : { journal: world.campaignId });
+  world.answer = await follow(baseURL!, token, topic === "scene" || topic === "messages" ? topic : { journal: world.campaignId });
 });
 
 /** `following`, or why the server refused */

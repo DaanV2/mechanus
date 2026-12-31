@@ -98,6 +98,13 @@
     try {
       messages = (await createEventApiClient().listMessages({})).messages;
     } catch (err) {
+      if (
+        err instanceof ConnectError &&
+        [Code.Unauthenticated, Code.PermissionDenied].includes(err.code)
+      ) {
+        messages = undefined;
+        return;
+      }
       console.warn('could not read the messages', err);
     }
   }

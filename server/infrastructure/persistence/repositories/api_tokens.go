@@ -17,7 +17,7 @@ func NewAPITokenRepository(db *persistence.DB) *APITokenRepository {
 	return &APITokenRepository{db: db}
 }
 
-// Create stores a new token, keeping the ID it was given.
+// Create stores a new token, which sets its ID.
 func (r *APITokenRepository) Create(ctx context.Context, token *models.APIToken) error {
 	return r.db.WithContext(ctx).Create(token).Error
 }

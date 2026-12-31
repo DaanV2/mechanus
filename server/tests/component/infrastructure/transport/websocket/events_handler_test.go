@@ -30,6 +30,7 @@ import (
 var _ = Describe("EventsHandler", func() {
 	var (
 		jwts    *authentication.JWTService
+		jtis    *authentication.JTIService
 		tokens  *eventapi.Tokens
 		bus     *appevents.EventBus
 		session *appscenes.SessionHandler
@@ -41,7 +42,7 @@ var _ = Describe("EventsHandler", func() {
 		db := util_test.CreateDatabase(ctx)
 		keys, err := authentication.NewKeyManager(keyvalue.DBStorage[*authentication.KeyData](db))
 		Expect(err).ToNot(HaveOccurred())
-		jtis := authentication.NewJTIService(db)
+		jtis = authentication.NewJTIService(db)
 		jwts = authentication.NewJWTService(jtis, keys)
 		bus = appevents.NewEventBus()
 		configs, _ := util_test.CreateConfigStore(ctx, devices.NewRoom(scenestore.RoomID, "Living room"),
@@ -247,12 +248,18 @@ var _ = Describe("EventsHandler", func() {
 
 		It("survive the cleanup of sessions", func(ctx SpecContext) {
 			_, credential := create(ctx, "*:events")
-			jtis := jwts.WithOptions(authentication.JWTOptions{})
-
-			Expect(jtis.Cleanup(ctx)).To(Succeed())
-
-			_, err := tokens.Authenticate(ctx, credential)
+			userToken, err := jwts.Create(ctx, util_test.CreateGM(), authentication.GrantPassword, authentication.ScopeAll)
 			Expect(err).ToNot(HaveOccurred())
+
+			// A negative age puts the cutoff in the future: every session counts as unused
+			deleted, err := jtis.Cleanup(ctx, -time.Minute)
+			Expect(err).ToNot(HaveOccurred())
+			Expect(deleted).To(BeNumerically("==", 1))
+
+			_, err = tokens.Authenticate(ctx, credential)
+			Expect(err).ToNot(HaveOccurred())
+			_, err = jwts.Validate(ctx, userToken)
+			Expect(err).To(HaveOccurred())
 		})
 	})
 })
