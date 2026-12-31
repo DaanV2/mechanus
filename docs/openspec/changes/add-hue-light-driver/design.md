@@ -6,6 +6,7 @@ The provider interface, capabilities and shared driver exist, see [light provide
 
 ## Decisions
 
+- A Hue app key the server obtains itself goes in secret storage ([`add-secret-storage`](../add-secret-storage/proposal.md)), not in a file it writes
 - Writing `dimming.brightness` 0 gives the lowest brightness rather than off, so `Action.On == false` has to write `on: false`
 - `color_temperature` is in mirek, 153 to 500, narrower per light (`mirek_schema`): convert from kelvin and clamp
 - A transition is `dynamics.duration`, in milliseconds with 100 ms steps
