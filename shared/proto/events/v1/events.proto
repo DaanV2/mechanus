@@ -17,17 +17,31 @@ service EventApiService {
   rpc ListMessages(ListMessagesRequest) returns (ListMessagesResponse) {}
 }
 
+// What an API token may do. The event WebSocket and the database name a scope as <resource>:<action>
+enum Scope {
+  SCOPE_UNSPECIFIED = 0;
+  SCOPE_ALL_EVENTS = 1; // *:events, receive the events of every resource
+  SCOPE_SCENES_EVENTS = 2; // scenes:events
+  SCOPE_CAMPAIGNS_EVENTS = 3; // campaigns:events
+  SCOPE_CHARACTERS_EVENTS = 4; // characters:events
+  SCOPE_JOURNALS_EVENTS = 5; // journals:events
+  SCOPE_SESSIONS_EVENTS = 6; // sessions:events
+  SCOPE_MESSAGES_EVENTS = 7; // messages:events
+  SCOPE_SCENES_EXECUTE = 8; // scenes:execute, change the scene being played
+  SCOPE_MESSAGES_EXECUTE = 9; // messages:execute, send messages to the GM
+}
+
 message ApiToken {
   string id = 1;
   string name = 2;
-  repeated string scopes = 3; // eg: scenes:events, *:events, scenes:execute
+  repeated Scope scopes = 3;
   google.protobuf.Timestamp created_at = 4;
   google.protobuf.Timestamp expires_at = 5;
 }
 
 message CreateTokenRequest {
   string name = 1;
-  repeated string scopes = 2;
+  repeated Scope scopes = 2;
   google.protobuf.Timestamp expires_at = 3; // Required, at most 2 years from now
 }
 

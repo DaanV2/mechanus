@@ -2,8 +2,8 @@
 // @generated from file events/v1/events.proto (package events.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Message } from "@bufbuild/protobuf";
@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file events/v1/events.proto.
  */
 export const file_events_v1_events: GenFile = /*@__PURE__*/
-  fileDesc("ChZldmVudHMvdjEvZXZlbnRzLnByb3RvEglldmVudHMudjEilAEKCEFwaVRva2VuEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDgoGc2NvcGVzGAMgAygJEi4KCmNyZWF0ZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmV4cGlyZXNfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wImIKEkNyZWF0ZVRva2VuUmVxdWVzdBIMCgRuYW1lGAEgASgJEg4KBnNjb3BlcxgCIAMoCRIuCgpleHBpcmVzX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJMChNDcmVhdGVUb2tlblJlc3BvbnNlEiYKCWFwaV90b2tlbhgBIAEoCzITLmV2ZW50cy52MS5BcGlUb2tlbhINCgV0b2tlbhgCIAEoCSITChFMaXN0VG9rZW5zUmVxdWVzdCI5ChJMaXN0VG9rZW5zUmVzcG9uc2USIwoGdG9rZW5zGAEgAygLMhMuZXZlbnRzLnYxLkFwaVRva2VuIiAKElJldm9rZVRva2VuUmVxdWVzdBIKCgJpZBgBIAEoCSIVChNSZXZva2VUb2tlblJlc3BvbnNlIhUKE0xpc3RNZXNzYWdlc1JlcXVlc3QiRAoUTGlzdE1lc3NhZ2VzUmVzcG9uc2USLAoIbWVzc2FnZXMYASADKAsyGi5ldmVudHMudjEuRXh0ZXJuYWxNZXNzYWdlImgKD0V4dGVybmFsTWVzc2FnZRIKCgJpZBgBIAEoCRIOCgZzZW5kZXIYAiABKAkSDAoEdGV4dBgDIAEoCRIrCgdzZW50X2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcDLRAgoPRXZlbnRBcGlTZXJ2aWNlEk4KC0NyZWF0ZVRva2VuEh0uZXZlbnRzLnYxLkNyZWF0ZVRva2VuUmVxdWVzdBoeLmV2ZW50cy52MS5DcmVhdGVUb2tlblJlc3BvbnNlIgASSwoKTGlzdFRva2VucxIcLmV2ZW50cy52MS5MaXN0VG9rZW5zUmVxdWVzdBodLmV2ZW50cy52MS5MaXN0VG9rZW5zUmVzcG9uc2UiABJOCgtSZXZva2VUb2tlbhIdLmV2ZW50cy52MS5SZXZva2VUb2tlblJlcXVlc3QaHi5ldmVudHMudjEuUmV2b2tlVG9rZW5SZXNwb25zZSIAElEKDExpc3RNZXNzYWdlcxIeLmV2ZW50cy52MS5MaXN0TWVzc2FnZXNSZXF1ZXN0Gh8uZXZlbnRzLnYxLkxpc3RNZXNzYWdlc1Jlc3BvbnNlIgBCPFo6Z2l0aHViLmNvbS9EYWFuVjIvbWVjaGFudXMvc2VydmVyL3Byb3RvL2V2ZW50cy92MTtldmVudHN2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("ChZldmVudHMvdjEvZXZlbnRzLnByb3RvEglldmVudHMudjEipgEKCEFwaVRva2VuEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSIAoGc2NvcGVzGAMgAygOMhAuZXZlbnRzLnYxLlNjb3BlEi4KCmNyZWF0ZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmV4cGlyZXNfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wInQKEkNyZWF0ZVRva2VuUmVxdWVzdBIMCgRuYW1lGAEgASgJEiAKBnNjb3BlcxgCIAMoDjIQLmV2ZW50cy52MS5TY29wZRIuCgpleHBpcmVzX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJMChNDcmVhdGVUb2tlblJlc3BvbnNlEiYKCWFwaV90b2tlbhgBIAEoCzITLmV2ZW50cy52MS5BcGlUb2tlbhINCgV0b2tlbhgCIAEoCSITChFMaXN0VG9rZW5zUmVxdWVzdCI5ChJMaXN0VG9rZW5zUmVzcG9uc2USIwoGdG9rZW5zGAEgAygLMhMuZXZlbnRzLnYxLkFwaVRva2VuIiAKElJldm9rZVRva2VuUmVxdWVzdBIKCgJpZBgBIAEoCSIVChNSZXZva2VUb2tlblJlc3BvbnNlIhUKE0xpc3RNZXNzYWdlc1JlcXVlc3QiRAoUTGlzdE1lc3NhZ2VzUmVzcG9uc2USLAoIbWVzc2FnZXMYASADKAsyGi5ldmVudHMudjEuRXh0ZXJuYWxNZXNzYWdlImgKD0V4dGVybmFsTWVzc2FnZRIKCgJpZBgBIAEoCRIOCgZzZW5kZXIYAiABKAkSDAoEdGV4dBgDIAEoCRIrCgdzZW50X2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCqNAgoFU2NvcGUSFQoRU0NPUEVfVU5TUEVDSUZJRUQQABIUChBTQ09QRV9BTExfRVZFTlRTEAESFwoTU0NPUEVfU0NFTkVTX0VWRU5UUxACEhoKFlNDT1BFX0NBTVBBSUdOU19FVkVOVFMQAxIbChdTQ09QRV9DSEFSQUNURVJTX0VWRU5UUxAEEhkKFVNDT1BFX0pPVVJOQUxTX0VWRU5UUxAFEhkKFVNDT1BFX1NFU1NJT05TX0VWRU5UUxAGEhkKFVNDT1BFX01FU1NBR0VTX0VWRU5UUxAHEhgKFFNDT1BFX1NDRU5FU19FWEVDVVRFEAgSGgoWU0NPUEVfTUVTU0FHRVNfRVhFQ1VURRAJMtECCg9FdmVudEFwaVNlcnZpY2USTgoLQ3JlYXRlVG9rZW4SHS5ldmVudHMudjEuQ3JlYXRlVG9rZW5SZXF1ZXN0Gh4uZXZlbnRzLnYxLkNyZWF0ZVRva2VuUmVzcG9uc2UiABJLCgpMaXN0VG9rZW5zEhwuZXZlbnRzLnYxLkxpc3RUb2tlbnNSZXF1ZXN0Gh0uZXZlbnRzLnYxLkxpc3RUb2tlbnNSZXNwb25zZSIAEk4KC1Jldm9rZVRva2VuEh0uZXZlbnRzLnYxLlJldm9rZVRva2VuUmVxdWVzdBoeLmV2ZW50cy52MS5SZXZva2VUb2tlblJlc3BvbnNlIgASUQoMTGlzdE1lc3NhZ2VzEh4uZXZlbnRzLnYxLkxpc3RNZXNzYWdlc1JlcXVlc3QaHy5ldmVudHMudjEuTGlzdE1lc3NhZ2VzUmVzcG9uc2UiAEI8WjpnaXRodWIuY29tL0RhYW5WMi9tZWNoYW51cy9zZXJ2ZXIvcHJvdG8vZXZlbnRzL3YxO2V2ZW50c3YxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message events.v1.ApiToken
@@ -29,11 +29,9 @@ export type ApiToken = Message<"events.v1.ApiToken"> & {
   name: string;
 
   /**
-   * eg: scenes:events, *:events, scenes:execute
-   *
-   * @generated from field: repeated string scopes = 3;
+   * @generated from field: repeated events.v1.Scope scopes = 3;
    */
-  scopes: string[];
+  scopes: Scope[];
 
   /**
    * @generated from field: google.protobuf.Timestamp created_at = 4;
@@ -63,9 +61,9 @@ export type CreateTokenRequest = Message<"events.v1.CreateTokenRequest"> & {
   name: string;
 
   /**
-   * @generated from field: repeated string scopes = 2;
+   * @generated from field: repeated events.v1.Scope scopes = 2;
    */
-  scopes: string[];
+  scopes: Scope[];
 
   /**
    * Required, at most 2 years from now
@@ -229,6 +227,87 @@ export type ExternalMessage = Message<"events.v1.ExternalMessage"> & {
  */
 export const ExternalMessageSchema: GenMessage<ExternalMessage> = /*@__PURE__*/
   messageDesc(file_events_v1_events, 9);
+
+/**
+ * What an API token may do. The event WebSocket and the database name a scope as <resource>:<action>
+ *
+ * @generated from enum events.v1.Scope
+ */
+export enum Scope {
+  /**
+   * @generated from enum value: SCOPE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * *:events, receive the events of every resource
+   *
+   * @generated from enum value: SCOPE_ALL_EVENTS = 1;
+   */
+  ALL_EVENTS = 1,
+
+  /**
+   * scenes:events
+   *
+   * @generated from enum value: SCOPE_SCENES_EVENTS = 2;
+   */
+  SCENES_EVENTS = 2,
+
+  /**
+   * campaigns:events
+   *
+   * @generated from enum value: SCOPE_CAMPAIGNS_EVENTS = 3;
+   */
+  CAMPAIGNS_EVENTS = 3,
+
+  /**
+   * characters:events
+   *
+   * @generated from enum value: SCOPE_CHARACTERS_EVENTS = 4;
+   */
+  CHARACTERS_EVENTS = 4,
+
+  /**
+   * journals:events
+   *
+   * @generated from enum value: SCOPE_JOURNALS_EVENTS = 5;
+   */
+  JOURNALS_EVENTS = 5,
+
+  /**
+   * sessions:events
+   *
+   * @generated from enum value: SCOPE_SESSIONS_EVENTS = 6;
+   */
+  SESSIONS_EVENTS = 6,
+
+  /**
+   * messages:events
+   *
+   * @generated from enum value: SCOPE_MESSAGES_EVENTS = 7;
+   */
+  MESSAGES_EVENTS = 7,
+
+  /**
+   * scenes:execute, change the scene being played
+   *
+   * @generated from enum value: SCOPE_SCENES_EXECUTE = 8;
+   */
+  SCENES_EXECUTE = 8,
+
+  /**
+   * messages:execute, send messages to the GM
+   *
+   * @generated from enum value: SCOPE_MESSAGES_EXECUTE = 9;
+   */
+  MESSAGES_EXECUTE = 9,
+}
+
+/**
+ * Describes the enum events.v1.Scope.
+ */
+export const ScopeSchema: GenEnum<Scope> = /*@__PURE__*/
+  enumDesc(file_events_v1_events, 0);
 
 /**
  * The API tokens of the third party event WebSocket, and the messages sent through it

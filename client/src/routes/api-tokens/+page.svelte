@@ -21,19 +21,26 @@
     TableHeadCell
   } from 'flowbite-svelte';
   import { onMount } from 'svelte';
-  import type { ApiToken } from '../../proto/events/v1/events_pb';
+  import { Scope, type ApiToken } from '../../proto/events/v1/events_pb';
 
-  const SCOPES = [
-    { value: '*:events', label: 'Receive every event' },
-    { value: 'scenes:events', label: 'Receive scene events' },
-    { value: 'campaigns:events', label: 'Receive campaign events' },
-    { value: 'characters:events', label: 'Receive character events' },
-    { value: 'journals:events', label: 'Receive journal events' },
-    { value: 'sessions:events', label: 'Receive session events' },
-    { value: 'messages:events', label: 'Receive messages' },
-    { value: 'scenes:execute', label: 'Change the scene' },
-    { value: 'messages:execute', label: 'Send messages to the GM' }
-  ];
+  // A record, so the type check fails when a scope has no label
+  const SCOPE_LABELS: Record<Exclude<Scope, Scope.UNSPECIFIED>, string> = {
+    [Scope.ALL_EVENTS]: 'Receive every event',
+    [Scope.SCENES_EVENTS]: 'Receive scene events',
+    [Scope.CAMPAIGNS_EVENTS]: 'Receive campaign events',
+    [Scope.CHARACTERS_EVENTS]: 'Receive character events',
+    [Scope.JOURNALS_EVENTS]: 'Receive journal events',
+    [Scope.SESSIONS_EVENTS]: 'Receive session events',
+    [Scope.MESSAGES_EVENTS]: 'Receive messages',
+    [Scope.SCENES_EXECUTE]: 'Change the scene',
+    [Scope.MESSAGES_EXECUTE]: 'Send messages to the GM'
+  };
+  const SCOPES = Object.entries(SCOPE_LABELS).map(([value, label]) => ({
+    value: Number(value) as keyof typeof SCOPE_LABELS,
+    label
+  }));
+  const scopeLabel = (scope: Scope) =>
+    scope === Scope.UNSPECIFIED ? 'Unknown' : SCOPE_LABELS[scope];
 
   const toDateInput = (date: Date) => date.toISOString().slice(0, 10);
   const DAY_MS = 24 * 60 * 60 * 1000;
@@ -43,7 +50,7 @@
 
   let tokens = $state<ApiToken[]>([]);
   let name = $state('');
-  let scopes = $state<string[]>([]);
+  let scopes = $state<Scope[]>([]);
   let expires = $state(toDateInput(daysFromNow(365)));
   let created = $state(''); // The new token, only shown now
   let errorObj = $state<MechanusError>(null);
@@ -170,7 +177,7 @@
         {#each tokens as token (token.id)}
           <TableBodyRow>
             <TableBodyCell>{token.name}</TableBodyCell>
-            <TableBodyCell>{token.scopes.join(', ')}</TableBodyCell>
+            <TableBodyCell>{token.scopes.map(scopeLabel).join(', ')}</TableBodyCell>
             <TableBodyCell>
               {token.expiresAt ? timestampDate(token.expiresAt).toLocaleDateString() : ''}
             </TableBodyCell>

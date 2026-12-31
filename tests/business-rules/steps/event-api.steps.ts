@@ -5,7 +5,7 @@ const SERVICE = "events.v1.EventApiService";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const inDays = (days: number) => new Date(Date.now() + days * DAY_MS).toISOString();
-const request = (days: number) => ({ name: "rules", scopes: ["*:events"], expiresAt: inDays(days) });
+const request = (days: number) => ({ name: "rules", scopes: ["SCOPE_ALL_EVENTS"], expiresAt: inDays(days) });
 
 async function createAs(world: World, name: ActorName, days: number): Promise<void> {
   const actor = await world.actor(name);

@@ -22,11 +22,82 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// What an API token may do. The event WebSocket and the database name a scope as <resource>:<action>
+type Scope int32
+
+const (
+	Scope_SCOPE_UNSPECIFIED       Scope = 0
+	Scope_SCOPE_ALL_EVENTS        Scope = 1 // *:events, receive the events of every resource
+	Scope_SCOPE_SCENES_EVENTS     Scope = 2 // scenes:events
+	Scope_SCOPE_CAMPAIGNS_EVENTS  Scope = 3 // campaigns:events
+	Scope_SCOPE_CHARACTERS_EVENTS Scope = 4 // characters:events
+	Scope_SCOPE_JOURNALS_EVENTS   Scope = 5 // journals:events
+	Scope_SCOPE_SESSIONS_EVENTS   Scope = 6 // sessions:events
+	Scope_SCOPE_MESSAGES_EVENTS   Scope = 7 // messages:events
+	Scope_SCOPE_SCENES_EXECUTE    Scope = 8 // scenes:execute, change the scene being played
+	Scope_SCOPE_MESSAGES_EXECUTE  Scope = 9 // messages:execute, send messages to the GM
+)
+
+// Enum value maps for Scope.
+var (
+	Scope_name = map[int32]string{
+		0: "SCOPE_UNSPECIFIED",
+		1: "SCOPE_ALL_EVENTS",
+		2: "SCOPE_SCENES_EVENTS",
+		3: "SCOPE_CAMPAIGNS_EVENTS",
+		4: "SCOPE_CHARACTERS_EVENTS",
+		5: "SCOPE_JOURNALS_EVENTS",
+		6: "SCOPE_SESSIONS_EVENTS",
+		7: "SCOPE_MESSAGES_EVENTS",
+		8: "SCOPE_SCENES_EXECUTE",
+		9: "SCOPE_MESSAGES_EXECUTE",
+	}
+	Scope_value = map[string]int32{
+		"SCOPE_UNSPECIFIED":       0,
+		"SCOPE_ALL_EVENTS":        1,
+		"SCOPE_SCENES_EVENTS":     2,
+		"SCOPE_CAMPAIGNS_EVENTS":  3,
+		"SCOPE_CHARACTERS_EVENTS": 4,
+		"SCOPE_JOURNALS_EVENTS":   5,
+		"SCOPE_SESSIONS_EVENTS":   6,
+		"SCOPE_MESSAGES_EVENTS":   7,
+		"SCOPE_SCENES_EXECUTE":    8,
+		"SCOPE_MESSAGES_EXECUTE":  9,
+	}
+)
+
+func (x Scope) Enum() *Scope {
+	p := new(Scope)
+	*p = x
+	return p
+}
+
+func (x Scope) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Scope) Descriptor() protoreflect.EnumDescriptor {
+	return file_events_v1_events_proto_enumTypes[0].Descriptor()
+}
+
+func (Scope) Type() protoreflect.EnumType {
+	return &file_events_v1_events_proto_enumTypes[0]
+}
+
+func (x Scope) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Scope.Descriptor instead.
+func (Scope) EnumDescriptor() ([]byte, []int) {
+	return file_events_v1_events_proto_rawDescGZIP(), []int{0}
+}
+
 type ApiToken struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Scopes        []string               `protobuf:"bytes,3,rep,name=scopes,proto3" json:"scopes,omitempty"` // eg: scenes:events, *:events, scenes:execute
+	Scopes        []Scope                `protobuf:"varint,3,rep,packed,name=scopes,proto3,enum=events.v1.Scope" json:"scopes,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -77,7 +148,7 @@ func (x *ApiToken) GetName() string {
 	return ""
 }
 
-func (x *ApiToken) GetScopes() []string {
+func (x *ApiToken) GetScopes() []Scope {
 	if x != nil {
 		return x.Scopes
 	}
@@ -101,7 +172,7 @@ func (x *ApiToken) GetExpiresAt() *timestamppb.Timestamp {
 type CreateTokenRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Scopes        []string               `protobuf:"bytes,2,rep,name=scopes,proto3" json:"scopes,omitempty"`
+	Scopes        []Scope                `protobuf:"varint,2,rep,packed,name=scopes,proto3,enum=events.v1.Scope" json:"scopes,omitempty"`
 	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"` // Required, at most 2 years from now
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -144,7 +215,7 @@ func (x *CreateTokenRequest) GetName() string {
 	return ""
 }
 
-func (x *CreateTokenRequest) GetScopes() []string {
+func (x *CreateTokenRequest) GetScopes() []Scope {
 	if x != nil {
 		return x.Scopes
 	}
@@ -522,18 +593,18 @@ var File_events_v1_events_proto protoreflect.FileDescriptor
 
 const file_events_v1_events_proto_rawDesc = "" +
 	"\n" +
-	"\x16events/v1/events.proto\x12\tevents.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xbc\x01\n" +
+	"\x16events/v1/events.proto\x12\tevents.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xce\x01\n" +
 	"\bApiToken\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
-	"\x06scopes\x18\x03 \x03(\tR\x06scopes\x129\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12(\n" +
+	"\x06scopes\x18\x03 \x03(\x0e2\x10.events.v1.ScopeR\x06scopes\x129\n" +
 	"\n" +
 	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"expires_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"{\n" +
+	"expires_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"\x8d\x01\n" +
 	"\x12CreateTokenRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
-	"\x06scopes\x18\x02 \x03(\tR\x06scopes\x129\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12(\n" +
+	"\x06scopes\x18\x02 \x03(\x0e2\x10.events.v1.ScopeR\x06scopes\x129\n" +
 	"\n" +
 	"expires_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"]\n" +
 	"\x13CreateTokenResponse\x120\n" +
@@ -552,7 +623,18 @@ const file_events_v1_events_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
 	"\x06sender\x18\x02 \x01(\tR\x06sender\x12\x12\n" +
 	"\x04text\x18\x03 \x01(\tR\x04text\x123\n" +
-	"\asent_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\x06sentAt2\xd1\x02\n" +
+	"\asent_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\x06sentAt*\x8d\x02\n" +
+	"\x05Scope\x12\x15\n" +
+	"\x11SCOPE_UNSPECIFIED\x10\x00\x12\x14\n" +
+	"\x10SCOPE_ALL_EVENTS\x10\x01\x12\x17\n" +
+	"\x13SCOPE_SCENES_EVENTS\x10\x02\x12\x1a\n" +
+	"\x16SCOPE_CAMPAIGNS_EVENTS\x10\x03\x12\x1b\n" +
+	"\x17SCOPE_CHARACTERS_EVENTS\x10\x04\x12\x19\n" +
+	"\x15SCOPE_JOURNALS_EVENTS\x10\x05\x12\x19\n" +
+	"\x15SCOPE_SESSIONS_EVENTS\x10\x06\x12\x19\n" +
+	"\x15SCOPE_MESSAGES_EVENTS\x10\a\x12\x18\n" +
+	"\x14SCOPE_SCENES_EXECUTE\x10\b\x12\x1a\n" +
+	"\x16SCOPE_MESSAGES_EXECUTE\x10\t2\xd1\x02\n" +
 	"\x0fEventApiService\x12N\n" +
 	"\vCreateToken\x12\x1d.events.v1.CreateTokenRequest\x1a\x1e.events.v1.CreateTokenResponse\"\x00\x12K\n" +
 	"\n" +
@@ -572,41 +654,45 @@ func file_events_v1_events_proto_rawDescGZIP() []byte {
 	return file_events_v1_events_proto_rawDescData
 }
 
+var file_events_v1_events_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_events_v1_events_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_events_v1_events_proto_goTypes = []any{
-	(*ApiToken)(nil),              // 0: events.v1.ApiToken
-	(*CreateTokenRequest)(nil),    // 1: events.v1.CreateTokenRequest
-	(*CreateTokenResponse)(nil),   // 2: events.v1.CreateTokenResponse
-	(*ListTokensRequest)(nil),     // 3: events.v1.ListTokensRequest
-	(*ListTokensResponse)(nil),    // 4: events.v1.ListTokensResponse
-	(*RevokeTokenRequest)(nil),    // 5: events.v1.RevokeTokenRequest
-	(*RevokeTokenResponse)(nil),   // 6: events.v1.RevokeTokenResponse
-	(*ListMessagesRequest)(nil),   // 7: events.v1.ListMessagesRequest
-	(*ListMessagesResponse)(nil),  // 8: events.v1.ListMessagesResponse
-	(*ExternalMessage)(nil),       // 9: events.v1.ExternalMessage
-	(*timestamppb.Timestamp)(nil), // 10: google.protobuf.Timestamp
+	(Scope)(0),                    // 0: events.v1.Scope
+	(*ApiToken)(nil),              // 1: events.v1.ApiToken
+	(*CreateTokenRequest)(nil),    // 2: events.v1.CreateTokenRequest
+	(*CreateTokenResponse)(nil),   // 3: events.v1.CreateTokenResponse
+	(*ListTokensRequest)(nil),     // 4: events.v1.ListTokensRequest
+	(*ListTokensResponse)(nil),    // 5: events.v1.ListTokensResponse
+	(*RevokeTokenRequest)(nil),    // 6: events.v1.RevokeTokenRequest
+	(*RevokeTokenResponse)(nil),   // 7: events.v1.RevokeTokenResponse
+	(*ListMessagesRequest)(nil),   // 8: events.v1.ListMessagesRequest
+	(*ListMessagesResponse)(nil),  // 9: events.v1.ListMessagesResponse
+	(*ExternalMessage)(nil),       // 10: events.v1.ExternalMessage
+	(*timestamppb.Timestamp)(nil), // 11: google.protobuf.Timestamp
 }
 var file_events_v1_events_proto_depIdxs = []int32{
-	10, // 0: events.v1.ApiToken.created_at:type_name -> google.protobuf.Timestamp
-	10, // 1: events.v1.ApiToken.expires_at:type_name -> google.protobuf.Timestamp
-	10, // 2: events.v1.CreateTokenRequest.expires_at:type_name -> google.protobuf.Timestamp
-	0,  // 3: events.v1.CreateTokenResponse.api_token:type_name -> events.v1.ApiToken
-	0,  // 4: events.v1.ListTokensResponse.tokens:type_name -> events.v1.ApiToken
-	9,  // 5: events.v1.ListMessagesResponse.messages:type_name -> events.v1.ExternalMessage
-	10, // 6: events.v1.ExternalMessage.sent_at:type_name -> google.protobuf.Timestamp
-	1,  // 7: events.v1.EventApiService.CreateToken:input_type -> events.v1.CreateTokenRequest
-	3,  // 8: events.v1.EventApiService.ListTokens:input_type -> events.v1.ListTokensRequest
-	5,  // 9: events.v1.EventApiService.RevokeToken:input_type -> events.v1.RevokeTokenRequest
-	7,  // 10: events.v1.EventApiService.ListMessages:input_type -> events.v1.ListMessagesRequest
-	2,  // 11: events.v1.EventApiService.CreateToken:output_type -> events.v1.CreateTokenResponse
-	4,  // 12: events.v1.EventApiService.ListTokens:output_type -> events.v1.ListTokensResponse
-	6,  // 13: events.v1.EventApiService.RevokeToken:output_type -> events.v1.RevokeTokenResponse
-	8,  // 14: events.v1.EventApiService.ListMessages:output_type -> events.v1.ListMessagesResponse
-	11, // [11:15] is the sub-list for method output_type
-	7,  // [7:11] is the sub-list for method input_type
-	7,  // [7:7] is the sub-list for extension type_name
-	7,  // [7:7] is the sub-list for extension extendee
-	0,  // [0:7] is the sub-list for field type_name
+	0,  // 0: events.v1.ApiToken.scopes:type_name -> events.v1.Scope
+	11, // 1: events.v1.ApiToken.created_at:type_name -> google.protobuf.Timestamp
+	11, // 2: events.v1.ApiToken.expires_at:type_name -> google.protobuf.Timestamp
+	0,  // 3: events.v1.CreateTokenRequest.scopes:type_name -> events.v1.Scope
+	11, // 4: events.v1.CreateTokenRequest.expires_at:type_name -> google.protobuf.Timestamp
+	1,  // 5: events.v1.CreateTokenResponse.api_token:type_name -> events.v1.ApiToken
+	1,  // 6: events.v1.ListTokensResponse.tokens:type_name -> events.v1.ApiToken
+	10, // 7: events.v1.ListMessagesResponse.messages:type_name -> events.v1.ExternalMessage
+	11, // 8: events.v1.ExternalMessage.sent_at:type_name -> google.protobuf.Timestamp
+	2,  // 9: events.v1.EventApiService.CreateToken:input_type -> events.v1.CreateTokenRequest
+	4,  // 10: events.v1.EventApiService.ListTokens:input_type -> events.v1.ListTokensRequest
+	6,  // 11: events.v1.EventApiService.RevokeToken:input_type -> events.v1.RevokeTokenRequest
+	8,  // 12: events.v1.EventApiService.ListMessages:input_type -> events.v1.ListMessagesRequest
+	3,  // 13: events.v1.EventApiService.CreateToken:output_type -> events.v1.CreateTokenResponse
+	5,  // 14: events.v1.EventApiService.ListTokens:output_type -> events.v1.ListTokensResponse
+	7,  // 15: events.v1.EventApiService.RevokeToken:output_type -> events.v1.RevokeTokenResponse
+	9,  // 16: events.v1.EventApiService.ListMessages:output_type -> events.v1.ListMessagesResponse
+	13, // [13:17] is the sub-list for method output_type
+	9,  // [9:13] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_events_v1_events_proto_init() }
@@ -619,13 +705,14 @@ func file_events_v1_events_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_events_v1_events_proto_rawDesc), len(file_events_v1_events_proto_rawDesc)),
-			NumEnums:      0,
+			NumEnums:      1,
 			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_events_v1_events_proto_goTypes,
 		DependencyIndexes: file_events_v1_events_proto_depIdxs,
+		EnumInfos:         file_events_v1_events_proto_enumTypes,
 		MessageInfos:      file_events_v1_events_proto_msgTypes,
 	}.Build()
 	File_events_v1_events_proto = out.File

@@ -44,7 +44,7 @@ func (h *EventAPIServiceHandler) createToken(ctx context.Context, req *eventsv1.
 	if req.GetExpiresAt() == nil {
 		return nil, h.toError(ctx, eventapi.ErrExpiryInvalid)
 	}
-	token, credential, err := h.tokens.Create(ctx, req.GetName(), req.GetScopes(), req.GetExpiresAt().AsTime(), adminID)
+	token, credential, err := h.tokens.Create(ctx, req.GetName(), fromScopes(req.GetScopes()), req.GetExpiresAt().AsTime(), adminID)
 	if err != nil {
 		return nil, h.toError(ctx, err)
 	}
@@ -123,7 +123,41 @@ func (h *EventAPIServiceHandler) toError(ctx context.Context, err error) error {
 
 func toAPIToken(token *eventapi.Token) *eventsv1.ApiToken {
 	return &eventsv1.ApiToken{
-		Id: token.ID, Name: token.Name, Scopes: token.Scopes,
+		Id: token.ID, Name: token.Name, Scopes: toScopes(token.Scopes),
 		CreatedAt: timestamppb.New(token.CreatedAt), ExpiresAt: timestamppb.New(token.ExpiresAt),
 	}
+}
+
+// scopeNames is how each scope of the proto is named everywhere else.
+var scopeNames = map[eventsv1.Scope]string{
+	eventsv1.Scope_SCOPE_ALL_EVENTS:        eventapi.ScopeAllEvents,
+	eventsv1.Scope_SCOPE_SCENES_EVENTS:     eventapi.EventScope(eventapi.ResourceScenes),
+	eventsv1.Scope_SCOPE_CAMPAIGNS_EVENTS:  eventapi.EventScope(eventapi.ResourceCampaigns),
+	eventsv1.Scope_SCOPE_CHARACTERS_EVENTS: eventapi.EventScope(eventapi.ResourceCharacters),
+	eventsv1.Scope_SCOPE_JOURNALS_EVENTS:   eventapi.EventScope(eventapi.ResourceJournals),
+	eventsv1.Scope_SCOPE_SESSIONS_EVENTS:   eventapi.EventScope(eventapi.ResourceSessions),
+	eventsv1.Scope_SCOPE_MESSAGES_EVENTS:   eventapi.EventScope(eventapi.ResourceMessages),
+	eventsv1.Scope_SCOPE_SCENES_EXECUTE:    eventapi.ScopeScenesExecute,
+	eventsv1.Scope_SCOPE_MESSAGES_EXECUTE:  eventapi.ScopeMessagesExecute,
+}
+
+// fromScopes returns the names of the scopes. An unknown one becomes empty, which is refused as any unknown scope.
+func fromScopes(scopes []eventsv1.Scope) []string {
+	result := make([]string, 0, len(scopes))
+	for _, scope := range scopes {
+		result = append(result, scopeNames[scope])
+	}
+
+	return result
+}
+
+func toScopes(names eventapi.Scopes) []eventsv1.Scope {
+	result := make([]eventsv1.Scope, 0, len(names))
+	for scope := eventsv1.Scope(1); int(scope) < len(eventsv1.Scope_name); scope++ {
+		if names.Has(scopeNames[scope]) {
+			result = append(result, scope)
+		}
+	}
+
+	return result
 }
