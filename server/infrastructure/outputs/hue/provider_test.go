@@ -106,6 +106,7 @@ var _ = Describe("Provider", func() {
 		Expect(sent[0].Body["effects_v2"]).To(HaveKeyWithValue("action", SatisfyAll(
 			HaveKeyWithValue("effect", "fire"), HaveKey("parameters"))))
 
+		Eventually(func() []string { return listed(ctx)["color"].Effects }).ShouldNot(BeEmpty())
 		sent = set(ctx, "color", lights.Action{On: true, Color: red})
 		Expect(sent[0].Body).To(HaveKey("color"))
 		Expect(sent[0].Body).To(HaveKeyWithValue("effects_v2", map[string]any{
@@ -145,6 +146,50 @@ var _ = Describe("Provider", func() {
 		Expect(sent[1].Path).To(Equal("light/white"))
 		Expect(sent[1].Body).ToNot(HaveKey("color"))
 		Expect(sent[1].Body).To(HaveKey("color_temperature"))
+	})
+
+	It("leaves effects alone on a light that runs none", func(ctx SpecContext) {
+		sent := set(ctx, "color", lights.Action{On: true, Color: red})
+
+		Expect(sent[0].Body).ToNot(HaveKey("effects_v2"))
+	})
+
+	It("accepts a command a light may not follow", func(ctx SpecContext) {
+		listed(ctx)
+		b.set(func() { b.warning = "device (light) has communication issues, command (on) may not have effect" })
+
+		Expect(provider.Set(ctx, "color", lights.Action{On: true})).To(Succeed())
+	})
+
+	Context("with a light of a room that refuses to stop its effect", func() {
+		BeforeEach(func() {
+			b.effect = "candle"
+			b.refuse = "light/color"
+		})
+
+		It("still changes the room", func(ctx SpecContext) {
+			listed(ctx)
+
+			Expect(provider.Set(ctx, "room", lights.Action{On: true})).To(MatchError(hue.ErrBridge))
+			Expect(b.received()).To(ContainElement(HaveField("Path", "grouped_light/room-grouped")))
+		})
+	})
+
+	Context("with a bridge that does not answer", func() {
+		BeforeEach(func() {
+			b.hang = true
+		})
+
+		It("answers a status read that waits during shutdown with an error", func(ctx SpecContext) {
+			failed := make(chan error)
+			go func() {
+				_, err := provider.Lights(ctx)
+				failed <- err
+			}()
+
+			Expect(provider.AfterShutDown(ctx)).To(Succeed())
+			Eventually(failed).Should(Receive(MatchError(hue.ErrNotConnected)))
+		})
 	})
 
 	It("fails when the bridge carries out only part of a command", func(ctx SpecContext) {

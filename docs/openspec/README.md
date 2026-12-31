@@ -105,7 +105,7 @@ Changes that don't belong to a milestone yet.
 - [`push-changes-to-pages`](./changes/push-changes-to-pages/): an open GM page misses what other GMs change; one event per live change, and a signal to open pages instead of polling. Comes after groups 1 to 3 of `untangle-server-flow`
 - [`add-light-picker`](./changes/add-light-picker/): choose a room device's light from the list of its integration
 - [`add-custom-overlay`](./changes/add-custom-overlay/): draw `custom` overlays on screens
-- [`add-hue-light-driver`](./changes/add-hue-light-driver/), [`add-home-assistant-light-driver`](./changes/add-home-assistant-light-driver/), [`add-matter-light-driver`](./changes/add-matter-light-driver/): native light integrations, moved out of M4 to be built later
+- [`add-hue-light-driver`](./changes/add-hue-light-driver/), [`add-home-assistant-light-driver`](./changes/add-home-assistant-light-driver/), [`add-matter-light-driver`](./changes/add-matter-light-driver/): native light integrations, moved out of M4. Hue is built and waits for a check on real hardware, the others are to be built later
 - [`add-hue-entertainment-streaming`](./changes/add-hue-entertainment-streaming/): fast effects on Hue entertainment areas
 - [`unpin-otelhttp`](./changes/unpin-otelhttp/): `otelhttp` is held at 0.72.0, as newer versions record query strings in traces
 - [`move-rules-out-of-handlers`](./changes/move-rules-out-of-handlers/): business rules in gRPC handlers, shared tokens skip `application`

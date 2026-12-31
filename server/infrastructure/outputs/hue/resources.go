@@ -122,7 +122,7 @@ func fetch(ctx context.Context, client *openhue.ClientWithResponses) (*inventory
 
 // failed is the error for an answer without the expected content.
 func failed(status int, body []byte) error {
-	if err := checkResponse(status, body); err != nil {
+	if _, err := checkResponse(status, body); err != nil {
 		return err
 	}
 

@@ -23,6 +23,8 @@ type bridge struct {
 
 	lock       sync.Mutex
 	down       bool
+	hang       bool
+	refuse     string // Path of commands that are refused
 	warning    string // Error added to the answer of every command
 	effect     string // Effect running on the colour light
 	whiteState string // Connectivity of the white light
@@ -55,6 +57,15 @@ func (b *bridge) received() []command {
 
 func (b *bridge) serve(w http.ResponseWriter, r *http.Request) {
 	b.lock.Lock()
+	hang := b.hang
+	b.lock.Unlock()
+	if hang {
+		<-r.Context().Done()
+
+		return
+	}
+
+	b.lock.Lock()
 	defer b.lock.Unlock()
 
 	w.Header().Set("Content-Type", "application/json")
@@ -76,6 +87,15 @@ func (b *bridge) serve(w http.ResponseWriter, r *http.Request) {
 		body := map[string]any{}
 		_ = json.Unmarshal(raw, &body)
 		b.commands = append(b.commands, command{Path: resource, Body: body})
+		if v2, ok := body["effects_v2"].(map[string]any); ok && resource == "light/color" {
+			b.effect, _ = v2["action"].(map[string]any)["effect"].(string)
+		}
+		if resource == b.refuse {
+			w.WriteHeader(http.StatusInternalServerError)
+			_, _ = w.Write([]byte(`{"errors":[{"description":"internal error"}]}`))
+
+			return
+		}
 		errs := "[]"
 		if b.warning != "" {
 			errs = `[{"description":"` + b.warning + `"}]`

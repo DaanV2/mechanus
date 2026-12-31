@@ -33,14 +33,16 @@ func lightCommand(m *member, action *lights.Action) openhue.LightPut {
 	}
 	color, temperature := white(&m.light, action, m.mirekMin, m.mirekMax)
 
-	if !m.light.Has(lights.CapabilityEffects) {
+	// Stopping an effect on a light that runs none can trip up the bridge, so only tell about effects when there is one
+	starts := slices.Contains(m.light.Effects, action.Effect)
+	if !m.light.Has(lights.CapabilityEffects) || (!starts && !m.effects) {
 		body.Color, body.ColorTemperature = color, temperature
 
 		return body
 	}
 
 	effect := openhue.NoEffect
-	if slices.Contains(m.light.Effects, action.Effect) {
+	if starts {
 		effect = openhue.SupportedEffects(action.Effect)
 	}
 	if !m.effectsV2 {

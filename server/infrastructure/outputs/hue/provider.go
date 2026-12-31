@@ -150,6 +150,9 @@ func (p *Provider) Lights(ctx context.Context) ([]lights.Light, error) {
 	p.lock.Lock()
 	defer p.lock.Unlock()
 
+	if p.inventory == nil && p.err == nil {
+		return nil, ErrNotConnected
+	}
 	if p.err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrNotConnected, p.err)
 	}
@@ -214,26 +217,24 @@ func (p *Provider) target(id string) (target, []member, error) {
 
 // setGroup tells a room or zone what to do in one command.
 func (p *Provider) setGroup(ctx context.Context, t *target, members []member, action *lights.Action) error {
-	// A grouped light has no effects, so running ones have to be stopped per light first
+	// A grouped light has no effects, so running ones have to be stopped per light first. A light that fails to does
+	// not hold back the rest of the group.
+	var errs []error
 	for i := range members {
-		if !members[i].effects {
-			continue
-		}
-		stop := new(stopEffectCommand(&members[i]))
-		if err := p.setLight(ctx, &members[i], stop); err != nil {
-			return err
+		if members[i].effects {
+			errs = append(errs, p.setLight(ctx, &members[i], new(stopEffectCommand(&members[i]))))
 		}
 	}
 
 	if err := p.groups.Wait(ctx); err != nil {
-		return fmt.Errorf("waiting for the rate limit: %w", err)
+		return errors.Join(append(errs, fmt.Errorf("waiting for the rate limit: %w", err))...)
 	}
 	resp, err := p.client.UpdateGroupedLightWithResponse(ctx, t.grouped, groupCommand(&t.light, action))
 	if err != nil {
-		return fmt.Errorf("updating grouped light: %w", err)
+		return errors.Join(append(errs, fmt.Errorf("updating grouped light: %w", err))...)
 	}
 
-	return checkResponse(resp.StatusCode(), resp.Body)
+	return errors.Join(append(errs, p.check(ctx, t.light.ID, resp.StatusCode(), resp.Body))...)
 }
 
 // setLight sends a command to one light and remembers whether an effect is running on it.
@@ -245,7 +246,7 @@ func (p *Provider) setLight(ctx context.Context, m *member, body *openhue.LightP
 	if err != nil {
 		return fmt.Errorf("updating light %q: %w", m.id, err)
 	}
-	if err := checkResponse(resp.StatusCode(), resp.Body); err != nil {
+	if err := p.check(ctx, m.id, resp.StatusCode(), resp.Body); err != nil {
 		return fmt.Errorf("updating light %q: %w", m.id, err)
 	}
 
@@ -259,6 +260,16 @@ func (p *Provider) setLight(ctx context.Context, m *member, body *openhue.LightP
 	}
 
 	return nil
+}
+
+// check turns the answer to a command into an error. Warnings are only logged.
+func (p *Provider) check(ctx context.Context, id string, status int, body []byte) error {
+	warnings, err := checkResponse(status, body)
+	if len(warnings) > 0 {
+		logger.From(ctx).Warn("the hue bridge could not do all of a command", "lightId", id, "warnings", warnings)
+	}
+
+	return err
 }
 
 // effectOf returns whether a command starts an effect (true) or stops one (false), told is false when it does neither.
@@ -311,7 +322,8 @@ func (p *Provider) refresh(ctx context.Context) error {
 
 	if err != nil {
 		xtrace.Fail(span, err)
-		if p.err == nil {
+		// Retried for as long as it fails, so only tell when the reason changes
+		if p.err == nil || p.err.Error() != err.Error() {
 			logger.From(ctx).Warn("could not reach the hue bridge, retrying", "error", err)
 		}
 		p.err = err

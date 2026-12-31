@@ -76,23 +76,33 @@ func newClient(cfg *Config, httpClient *http.Client) (*openhue.ClientWithRespons
 	)
 }
 
-// checkResponse turns what the bridge answered into an error. It answers 200 with a list of errors, or 207, when only
-// part of a request was carried out.
-func checkResponse(status int, body []byte) error {
+// harmless is part of what the bridge says when it took a command that a light may not follow, such as one that is
+// powered off at the wall. Whether a light can be reached is what its status says.
+const harmless = "may not have effect"
+
+// checkResponse turns what the bridge answered into warnings and an error. It answers 200 or 207 with a list of errors
+// when only part of a request was carried out.
+func checkResponse(status int, body []byte) (warnings []string, err error) {
 	var answer openhue.ErrorResponse
 	// Not every refusal has a JSON body, the status says enough then
 	_ = json.Unmarshal(body, &answer)
 
-	descriptions := make([]string, 0, len(answer.Errors))
+	var failures []string
 	for _, e := range answer.Errors {
-		descriptions = append(descriptions, e.Description)
-	}
-	if status == http.StatusOK && len(descriptions) == 0 {
-		return nil
-	}
-	if len(descriptions) == 0 {
-		return fmt.Errorf("%w: %d %s", ErrBridge, status, http.StatusText(status))
+		if strings.Contains(e.Description, harmless) {
+			warnings = append(warnings, e.Description)
+		} else {
+			failures = append(failures, e.Description)
+		}
 	}
 
-	return fmt.Errorf("%w: %d %s", ErrBridge, status, strings.Join(descriptions, "; "))
+	accepted := status == http.StatusOK || status == http.StatusMultiStatus
+	switch {
+	case len(failures) > 0:
+		return warnings, fmt.Errorf("%w: %d %s", ErrBridge, status, strings.Join(failures, "; "))
+	case accepted && (status == http.StatusOK || len(warnings) > 0):
+		return warnings, nil
+	default:
+		return warnings, fmt.Errorf("%w: %d %s", ErrBridge, status, http.StatusText(status))
+	}
 }
