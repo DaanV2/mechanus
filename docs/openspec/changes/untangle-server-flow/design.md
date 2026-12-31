@@ -55,7 +55,7 @@ Methods return a result with the transition and the errors per device. `error` o
 
 `showOnMap`, `SetCamera` and moving an entity pass the room they read on to `updateBattleMaps`. The check that a screen shows a battle map becomes part of the move and fog change, under the same lock, instead of a call before it.
 
-The touch settings of a paired device are checked before that, in the screen controller, with a read of their own: a touch device reads the room 2 times instead of 3. The controller moves in `move-screens-out-of-engine`, which removes that read too.
+The touch settings of a paired device are checked before that, in the screen controller, with a read of their own: a touch device reads the room 2 times instead of 3. `move-screens-out-of-engine` moved the check into the use case, so it now reads the room once.
 
 ### A package per service
 
@@ -75,7 +75,7 @@ Alternative: let `SceneService` react to `AfterSwitch`. A hook returns nothing, 
 
 ### Layer rules in the linter
 
-`depguard` already runs. Written rules alone didn't hold: `engine/screens` imports `infrastructure`, and `ScreenManager.SetController` is a setter. Known violations are listed as exceptions with the change that removes them.
+`depguard` already runs. Written rules alone didn't hold: `engine/screens` imported `infrastructure`, and `ScreenManager.SetController` was a setter, until `move-screens-out-of-engine`. Known violations are listed as exceptions with the change that removes them.
 
 ### Wording of the rules
 

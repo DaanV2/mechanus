@@ -7,8 +7,9 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/engine/screens"
-	"github.com/DaanV2/mechanus/server/engine/screens/state"
+	access "github.com/DaanV2/mechanus/server/engine/screens"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens/state"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 )
@@ -49,17 +50,19 @@ var _ = Describe("Fog of war", func() {
 	var (
 		handler        *screens.ScreenHandler
 		gm, player     *screenClient
-		gmInfo, plInfo *screens.ConnectionInfo
+		gmInfo, plInfo *access.ConnectionInfo
 		manager        *screens.ScreenManager
+		controller     *fakeController
 	)
 
 	BeforeEach(func(ctx SpecContext) {
 		manager = screens.NewScreenManager()
 		handler = manager.GetOrCreate("tv")
 		handler.SetState(ctx, fogState())
-		gmInfo = &screens.ConnectionInfo{ID: "gm", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
-		plInfo = &screens.ConnectionInfo{ID: "player", Type: devices.DeviceTypeUser, Roles: []string{roles.User.String()}}
-		gm = connectScreen(ctx, manager, "tv", gmInfo)
+		gmInfo = &access.ConnectionInfo{ID: "gm", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
+		plInfo = &access.ConnectionInfo{ID: "player", Type: devices.DeviceTypeUser, Roles: []string{roles.User.String()}}
+		controller = &fakeController{}
+		gm = connectWith(ctx, controller, manager, "tv", gmInfo)
 		player = connectScreen(ctx, manager, "tv", plInfo)
 	})
 
@@ -122,8 +125,6 @@ var _ = Describe("Fog of war", func() {
 	})
 
 	It("hands fog changes to the controller, and refuses an empty one", func(ctx SpecContext) {
-		controller := &fakeController{}
-		manager.SetController(controller)
 
 		gm.send(ctx, &screensv1.ClientMessage{Action: &screensv1.ClientMessage_ChangeFog{ChangeFog: &screensv1.ChangeFog{}}})
 		Expect(gm.read(ctx).GetActionError().GetCode()).To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_INVALID_ARGUMENT))

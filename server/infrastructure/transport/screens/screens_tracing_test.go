@@ -13,7 +13,8 @@ import (
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 
 	"github.com/DaanV2/mechanus/server/engine/devices"
-	"github.com/DaanV2/mechanus/server/engine/screens"
+	access "github.com/DaanV2/mechanus/server/engine/screens"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
 	util_test "github.com/DaanV2/mechanus/server/tests/util"
 )
 
@@ -39,7 +40,6 @@ var _ = Describe("Message tracing", func() {
 	BeforeEach(func() {
 		manager = screens.NewScreenManager()
 		controller = &fakeController{}
-		manager.SetController(controller)
 	})
 
 	spansOfScreen := func() tracetest.SpanStubs {
@@ -50,7 +50,7 @@ var _ = Describe("Message tracing", func() {
 
 	It("traces every message on its own, marked as failed when the action failed", func(ctx SpecContext) {
 		controller.err = errors.New("boom")
-		client := connectScreen(ctx, manager, screenID, &screens.ConnectionInfo{Type: devices.DeviceTypeDevice, DeviceID: screenID})
+		client := connectWith(ctx, controller, manager, screenID, &access.ConnectionInfo{Type: devices.DeviceTypeDevice, DeviceID: screenID})
 
 		client.send(ctx, moveMessage("1", "goblin", 1, 2))
 		Expect(client.read(ctx).GetActionError()).ToNot(BeNil())

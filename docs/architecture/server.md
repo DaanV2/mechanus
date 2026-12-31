@@ -22,7 +22,7 @@ Pure domain logic. Zero imports from infrastructure. Current domains:
 - `engine/devices` — devices, device kinds, integration identifiers, and the room (target → device bindings)
 - `engine/resources` — IDs of resources in a content pack, references to shared assets
 - `engine/scenes` — scene model: `Config` (authored, from file storage), `State` (runtime, saved in the database), `Scene` (both), per-target instructions, transitions (see [scenes.md](./scenes.md))
-- `engine/screens` — `ScreenHandler` and `ScreenManager`; manages WebSocket listeners per screen, broadcasts state updates
+- `engine/screens` — who is connected to a screen (`ConnectionInfo`) and who may open it. What fog hides is in `engine/scenes`
 
 ### application — use cases
 
@@ -116,6 +116,32 @@ those.
 The screens don't get their state over the bus. Their WebSocket is an output device, which needs its instructions in
 order and returns errors.
 
+### The path of a play action
+
+What comes in from a screen and what goes out to it don't run through each other. Both sides are in
+`transport/screens`, and the output driver only uses the outgoing one.
+
+```ascii
+ coming in
+
+   screen ──► WebSocket ──► ScreenConn ──► MessageHandler      decodes, a span per message
+                                              │
+                                              ▼
+                                           Controller          role checks, picks the use case
+                                              │
+                                              ▼
+                                           SceneService        under one lock: touch rules, control, the change
+                                              │
+ going out                                    ▼
+                                           Dispatcher          a queue per device
+                                              │
+                                              ▼
+   screen ◄── ScreenConn ◄── ScreenHandler ◄── outputs/screen.Driver
+```
+
+A refused action goes back the same way it came: the use case returns an error, `Controller` turns it into a code, and
+`MessageHandler` queues an `ActionError` for the connection.
+
 ### infrastructure — adapters
 
 All technical adapters. See dedicated sub-docs for detail:
@@ -141,7 +167,8 @@ All technical adapters. See dedicated sub-docs for detail:
 | `transport/http/servers` | `net/http` server wrapper with graceful shutdown               | —                                                                         |
 | `transport/http/web`  | Embedded web client, installed into the static folder          | [communication.md](./communication/README.md)                             |
 | `transport/mdns`      | mDNS LAN discovery                                             | [mdns.md](./mdns.md)                                                      |
-| `transport/websocket` | WebSocket upgrade, screen state streaming, updates for pages    | [communication.md](./communication/README.md)                                    |
+| `transport/screens`   | The screen connections: state going out, messages and play actions coming in | [communication.md](./communication/README.md)                                    |
+| `transport/websocket` | WebSocket upgrade, screen access, updates for pages            | [communication.md](./communication/README.md)                                    |
 | `vttrpg`              | Reads Universal VTT and Dungeondraft maps, and ports Dungeondraft textures       | [../../configuration/battle-maps.md](../configuration/battle-maps.md)     |
 
 ### components — composition root

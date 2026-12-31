@@ -45,7 +45,7 @@ func (s *SceneService) ResetFog(ctx context.Context, deviceID string) (Change, e
 // the maps.
 func (s *SceneService) changeFog(ctx context.Context, deviceID string, mutate func(*scenes.State) error) (Change, error) {
 	return s.tell(ctx, func() (*pending, error) {
-		room, _, err := s.battleMapTargetsOf(ctx, deviceID)
+		room, _, err := s.battleMapTargetsOf(ctx, nil, deviceID)
 		if err != nil {
 			return nil, err
 		}

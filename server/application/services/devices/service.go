@@ -14,7 +14,6 @@ import (
 
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
-	"github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/lifecycle"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
@@ -92,7 +91,7 @@ type (
 		repo    *repositories.DeviceRepository
 		jwts    *authentication.JWTService
 		jtis    *authentication.JTIService
-		screens *screens.ScreenManager
+		screens ScreenConnections
 		options PairingOptions
 
 		lock     sync.Mutex // Guards everything below, and the fields of the sessions
@@ -135,12 +134,12 @@ func DefaultPairingOptions() PairingOptions {
 }
 
 // NewService creates a new Service with the default pairing limits.
-func NewService(repo *repositories.DeviceRepository, jwts *authentication.JWTService, jtis *authentication.JTIService, screenManager *screens.ScreenManager) *Service {
+func NewService(repo *repositories.DeviceRepository, jwts *authentication.JWTService, jtis *authentication.JTIService, connections ScreenConnections) *Service {
 	return &Service{
 		repo:     repo,
 		jwts:     jwts,
 		jtis:     jtis,
-		screens:  screenManager,
+		screens:  connections,
 		options:  DefaultPairingOptions(),
 		byCode:   map[string]*pairingSession{},
 		byDevice: map[string]*pairingSession{},

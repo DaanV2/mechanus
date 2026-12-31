@@ -15,7 +15,6 @@ import (
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/application/services/updates"
 	"github.com/DaanV2/mechanus/server/application/services/users"
-	"github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/lifecycle"
@@ -29,6 +28,7 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/http"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/http/servers"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/http/web"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/websocket"
 )
 
@@ -110,7 +110,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	sessionHandler := appscenes.NewSessionHandler(sceneStates, eventBus.Sessions)
 	sceneService := appscenes.NewSceneService(sceneConfigs, sceneStates, sessionHandler, eventBus.Scenes, assetStore,
 		appscenes.NewComposer(journalService, campaignService, characterService), dispatcher)
-	screenManager.SetController(screen.NewController(sceneService, rooms))
+	screenMessages := screens.NewMessageHandler(screens.NewController(sceneService))
 	updateService := updates.NewService(updates.DefaultInterval)
 	autosaver := appscenes.NewAutosaver(sceneService, appscenes.DefaultSaveDelay)
 	ConnectEvents(eventBus, updateService, sceneService, autosaver)
@@ -118,7 +118,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	// Servers
 	identities := authentication.NewIdentityResolver(jwtService)
 	sessions := authentication.NewSessionWatcher(jwtService, websocketCfg.SessionCheckInterval)
-	websocketHandler := websocket.NewWebsocketHandler(screenManager, identities, sessions, deviceService.Room(sceneConfigs))
+	websocketHandler := websocket.NewWebsocketHandler(screenManager, screenMessages, identities, sessions, deviceService.Room(sceneConfigs))
 
 	routerConfig := RouterConfig{
 		CORS:    corsCfg,

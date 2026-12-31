@@ -11,8 +11,9 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/engine/screens"
-	"github.com/DaanV2/mechanus/server/engine/screens/state"
+	access "github.com/DaanV2/mechanus/server/engine/screens"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens/state"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xos"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 	"github.com/coder/websocket"
@@ -29,10 +30,10 @@ var _ = Describe("ScreenHandler.SetState", func() {
 			conn, err := websocket.Accept(w, r, nil)
 			Expect(err).ToNot(HaveOccurred())
 
-			info := &screens.ConnectionInfo{}
+			info := &access.ConnectionInfo{}
 			// The connection outlives the upgrade request
 			connCtx := context.WithoutCancel(r.Context())
-			handler.AddListener(connCtx, screens.NewScreenConn("conn", "tv", connCtx, conn, info))
+			screens.NewMessageHandler(nil).Connect(connCtx, handler, screens.NewScreenConn("conn", "tv", connCtx, conn, info))
 			close(connected)
 		}))
 		DeferCleanup(server.Close)

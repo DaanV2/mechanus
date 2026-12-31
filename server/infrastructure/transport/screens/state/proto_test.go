@@ -2,7 +2,7 @@ package state_test
 
 import (
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/engine/screens/state"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens/state"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 	. "github.com/onsi/ginkgo/v2"

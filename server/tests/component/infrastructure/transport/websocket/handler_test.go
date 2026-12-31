@@ -13,9 +13,10 @@ import (
 	. "github.com/onsi/gomega"
 
 	"github.com/DaanV2/mechanus/server/engine/devices"
-	"github.com/DaanV2/mechanus/server/engine/screens"
+	access "github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/keyvalue"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/websocket"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xos"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
@@ -35,7 +36,7 @@ var _ = Describe("WebsocketHandler", func() {
 	)
 
 	setup := func() {
-		handler = websocket.NewWebsocketHandler(screenManager, authentication.NewIdentityResolver(jwtService),
+		handler = websocket.NewWebsocketHandler(screenManager, screens.NewMessageHandler(nil), authentication.NewIdentityResolver(jwtService),
 			authentication.NewSessionWatcher(jwtService, config.SessionCheckInterval), rooms)
 		router = websocket.NewWebsocketRouter(handler, &websocket.PagesHandler{})
 	}
@@ -277,8 +278,8 @@ var _ = Describe("WebsocketHandler", func() {
 		}
 
 		// connectionsOf returns the connections the server has registered on the screen
-		connectionsOf := func(screenID string) func() []*screens.ConnectionInfo {
-			return func() []*screens.ConnectionInfo {
+		connectionsOf := func(screenID string) func() []*access.ConnectionInfo {
+			return func() []*access.ConnectionInfo {
 				screen, ok := screenManager.Get(screenID)
 				if !ok {
 					return nil

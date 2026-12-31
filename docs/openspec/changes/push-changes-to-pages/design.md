@@ -110,7 +110,7 @@ Taking a member off a campaign needs an event, `Campaigns.AfterMembersChange`.
 
 That is one check for all pages, instead of one per page. The time of the last instruction alone is not a difference.
 
-The hook for connections belongs to the screen connections, which are in `engine` until `move-screens-out-of-engine` is done. Adding it before that gives `engine` another import of `infrastructure`, so these tasks wait for it.
+The hook for connections belongs to the screen connections, in `infrastructure/transport/screens`. They were moved out of `engine` first, which would otherwise have gained another import of `infrastructure`.
 
 ### Observability
 

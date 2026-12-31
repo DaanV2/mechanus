@@ -20,6 +20,19 @@ var _ = Describe("Fog of war", func() {
 		st = &scenes.State{}
 	})
 
+	It("hides a token by its center, unless it is above the fog", func() {
+		Expect(st.AddFogShape(scenes.FogShape{Reveal: true, Points: square(0, 0, 2)})).To(Succeed())
+		st.SetFogEnabled(true)
+		size := vectors.Vector2D{X: 2, Y: 2}
+
+		Expect(st.Fog.HidesToken(vectors.Vector2D{}, size, false)).To(BeFalse(), "center in the revealed area")
+		Expect(st.Fog.HidesToken(vectors.Vector2D{X: 1.5}, size, false)).To(BeTrue(), "only a corner is revealed")
+		Expect(st.Fog.HidesToken(vectors.Vector2D{X: 1.5}, size, true)).To(BeFalse(), "above the fog")
+
+		var none *scenes.Fog
+		Expect(none.HidesToken(vectors.Vector2D{}, size, false)).To(BeFalse())
+	})
+
 	It("hides nothing while off", func() {
 		var none *scenes.Fog
 		Expect(none.Hides(vectors.Vector2D{})).To(BeFalse())

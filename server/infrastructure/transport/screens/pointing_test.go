@@ -1,4 +1,4 @@
-package screen_test
+package screens_test
 
 import (
 	"context"
@@ -10,10 +10,11 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/engine/screens"
-	"github.com/DaanV2/mechanus/server/engine/screens/state"
+	access "github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/screen"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens/state"
 	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 	. "github.com/onsi/ginkgo/v2"
@@ -53,15 +54,15 @@ func (c *campaignRuler) Ruler(context.Context, string) (scenes.Ruler, error) { r
 var _ = Describe("Pointing at the map", func() {
 	var (
 		manager    *screens.ScreenManager
-		controller *screen.Controller
+		controller *screens.Controller
 		svc        *appscenes.SceneService
 		shown      *shownMaps
 		rulers     *campaignRuler
 		room       *devices.Room
 	)
 	position := vectors.Vector2D{X: 3, Y: 4}
-	user := &screens.ConnectionInfo{ID: "user-1", Name: "Alice", Type: devices.DeviceTypeUser, Roles: []string{roles.User.String()}}
-	device := &screens.ConnectionInfo{ID: "tv", DeviceID: "tv", Type: devices.DeviceTypeDevice, Roles: []string{roles.Device.String()}}
+	user := &access.ConnectionInfo{ID: "user-1", Name: "Alice", Type: devices.DeviceTypeUser, Roles: []string{roles.User.String()}}
+	device := &access.ConnectionInfo{ID: "tv", DeviceID: "tv", Type: devices.DeviceTypeDevice, Roles: []string{roles.Device.String()}}
 	measurement := scenes.Measurement{ID: "drag-1", Start: position, End: vectors.Vector2D{X: 6, Y: 7}}
 
 	BeforeEach(func(ctx SpecContext) {
@@ -85,7 +86,7 @@ var _ = Describe("Pointing at the map", func() {
 		_, err = svc.Activate(ctx, "tavern", "")
 		Expect(err).ToNot(HaveOccurred())
 
-		controller = screen.NewController(svc, fixedRoom{room})
+		controller = screens.NewController(svc)
 	})
 
 	It("shows a ping on every screen showing the same map, under the name of who pinged", func(ctx SpecContext) {
@@ -97,7 +98,7 @@ var _ = Describe("Pointing at the map", func() {
 
 	It("lets only the GM and paired screens move the camera", func(ctx SpecContext) {
 		camera := state.Camera{Center: position, Zoom: 2}
-		gm := &screens.ConnectionInfo{ID: "gm", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
+		gm := &access.ConnectionInfo{ID: "gm", Type: devices.DeviceTypeUser, Roles: []string{roles.GM.String()}}
 
 		Expect(refusedCode(controller.SetCamera(ctx, user, "phone", camera))).
 			To(Equal(screensv1.ActionErrorCode_ACTION_ERROR_CODE_PERMISSION_DENIED))

@@ -2,7 +2,6 @@ package state
 
 import (
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/pkg/math/vectors"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 )
 
@@ -13,14 +12,9 @@ type Fog struct {
 	Rooms []scenes.MapRoom `json:"rooms,omitempty"` // Rooms of the map, only sent to GMs
 }
 
-// Fogged reports whether the fog hides an entity from everyone but the GM: its center is fogged and no player
-// controls it.
+// Fogged reports whether the fog hides an entity from everyone but the GM, see [scenes.Fog.HidesToken].
 func (s *ScreenState) Fogged(e *Entity) bool {
-	if s.Fog == nil || e.AboveFog {
-		return false
-	}
-
-	return s.Fog.Hides(vectors.Vector2D{X: e.Position.X + e.Size.X/2, Y: e.Position.Y + e.Size.Y/2})
+	return s.Fog != nil && s.Fog.HidesToken(e.Position, e.Size, e.AboveFog)
 }
 
 // GMProto converts the fog into the message sent to a GM, who gets the rooms and may change the fog.

@@ -11,9 +11,10 @@ import (
 
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
-	"github.com/DaanV2/mechanus/server/engine/screens"
+	access "github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
 )
 
 var (
@@ -32,6 +33,7 @@ const (
 // WebsocketHandler accepts the WebSocket of screens, and hands it to the screen manager.
 type WebsocketHandler struct {
 	screenManager *screens.ScreenManager
+	messages      *screens.MessageHandler
 	identities    *authentication.IdentityResolver
 	sessions      *authentication.SessionWatcher
 	rooms         RoomStore
@@ -42,9 +44,10 @@ type RoomStore interface {
 	CurrentRoom(ctx context.Context) (*devices.Room, error)
 }
 
-func NewWebsocketHandler(handler *screens.ScreenManager, identities *authentication.IdentityResolver, sessions *authentication.SessionWatcher, rooms RoomStore) *WebsocketHandler {
+func NewWebsocketHandler(handler *screens.ScreenManager, messages *screens.MessageHandler, identities *authentication.IdentityResolver, sessions *authentication.SessionWatcher, rooms RoomStore) *WebsocketHandler {
 	return &WebsocketHandler{
 		screenManager: handler,
+		messages:      messages,
 		identities:    identities,
 		sessions:      sessions,
 		rooms:         rooms,
@@ -124,7 +127,7 @@ func (handler *WebsocketHandler) ServeHTTP(w http.ResponseWriter, r *http.Reques
 	// accepted, so failed or unauthenticated requests don't leave screens behind.
 	screenHandler := handler.screenManager.GetOrCreate(screenid)
 	h := screens.NewScreenConn(id, screenid, connCtx, conn, auth)
-	screenHandler.AddListener(connCtx, h)
+	handler.messages.Connect(connCtx, screenHandler, h)
 	if auth.Token != "" {
 		go handler.watchSession(h, auth) //nolint:contextcheck // It watches the connection, and takes its context from h
 	}
@@ -135,15 +138,15 @@ func (handler *WebsocketHandler) ServeHTTP(w http.ResponseWriter, r *http.Reques
 
 // watchSession closes a connection once its token expires, or its session (JTI) gets revoked,
 // so a long lived connection doesn't outlive the credential it was opened with.
-func (handler *WebsocketHandler) watchSession(h *screens.ScreenConn, auth *screens.ConnectionInfo) {
+func (handler *WebsocketHandler) watchSession(h *screens.ScreenConn, auth *access.ConnectionInfo) {
 	if err := handler.sessions.Watch(h.Context(), auth.Token, auth.ExpiresAt); err != nil {
 		h.CloseWith(cwebsocket.StatusPolicyViolation, err.Error())
 	}
 }
 
 // connectionInfo describes the connection of the identity.
-func connectionInfo(identity *authentication.Identity) *screens.ConnectionInfo {
-	info := &screens.ConnectionInfo{
+func connectionInfo(identity *authentication.Identity) *access.ConnectionInfo {
+	info := &access.ConnectionInfo{
 		Token:     identity.Token,
 		ID:        identity.ID,
 		ExpiresAt: identity.ExpiresAt,

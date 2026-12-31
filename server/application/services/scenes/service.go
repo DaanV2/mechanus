@@ -227,14 +227,6 @@ func (s *SceneService) SetEntityCharacter(ctx context.Context, entityID, charact
 	return s.update(ctx, func(sc *scenes.Scene) error { return sc.State.SetCharacter(entityID, characterID, ownerID) })
 }
 
-// TouchLocked reports whether the GM locked the touch screens in the active scene.
-func (s *SceneService) TouchLocked() bool {
-	s.lock.Lock()
-	defer s.lock.Unlock()
-
-	return s.active != nil && s.active.State.TouchLocked
-}
-
 // SetTouchLock makes paired devices ignore their touch screens in the active scene, or lets them use them again.
 func (s *SceneService) SetTouchLock(ctx context.Context, locked bool) (Change, error) {
 	ctx, span := startSpan(ctx, "scenes.SetTouchLock")
@@ -347,7 +339,7 @@ func (s *SceneService) MoveEntityOn(ctx context.Context, deviceID, entityID stri
 	defer span.End()
 
 	return s.tell(ctx, func() (*pending, error) {
-		room, _, err := s.battleMapTargetsOf(ctx, deviceID)
+		room, _, err := s.battleMapTargetsOf(ctx, nil, deviceID)
 		if err != nil {
 			return nil, err
 		}
@@ -363,7 +355,7 @@ func (s *SceneService) MoveControlledEntity(ctx context.Context, deviceID, userI
 	defer span.End()
 
 	return s.tell(ctx, func() (*pending, error) {
-		room, _, err := s.battleMapTargetsOf(ctx, deviceID)
+		room, _, err := s.battleMapTargetsOf(ctx, nil, deviceID)
 		if err != nil {
 			return nil, err
 		}
@@ -421,30 +413,33 @@ func (s *SceneService) SetCamera(ctx context.Context, deviceID string, camera sc
 		return Change{}, err
 	}
 
-	return s.tell(ctx, func() (*pending, error) {
-		room, targets, err := s.battleMapTargetsOf(ctx, deviceID)
-		if err != nil {
-			return nil, err
-		}
-		for _, target := range targets {
-			if err := s.active.State.SetCamera(target, camera); err != nil {
-				return nil, err
-			}
-		}
-		if _, err := s.keepLive(); err != nil {
-			return nil, err
-		}
-		scene := s.active.Ref()
+	return s.tell(ctx, func() (*pending, error) { return s.setCamera(ctx, nil, deviceID, camera) })
+}
 
-		return s.changedMaps(ctx, room, targets, func(ctx context.Context, driver BattleMapDriver, device *devices.Device) error {
-			return driver.SetCamera(ctx, scene, device, camera)
-		}), nil
-	})
+// setCamera moves the camera, the caller holds the lock and has done the checks. The room is read when it is nil.
+func (s *SceneService) setCamera(ctx context.Context, room *devices.Room, deviceID string, camera scenes.Camera) (*pending, error) {
+	room, targets, err := s.battleMapTargetsOf(ctx, room, deviceID)
+	if err != nil {
+		return nil, err
+	}
+	for _, target := range targets {
+		if err := s.active.State.SetCamera(target, camera); err != nil {
+			return nil, err
+		}
+	}
+	if _, err := s.keepLive(); err != nil {
+		return nil, err
+	}
+	scene := s.active.Ref()
+
+	return s.changedMaps(ctx, room, targets, func(ctx context.Context, driver BattleMapDriver, device *devices.Device) error {
+		return driver.SetCamera(ctx, scene, device, camera)
+	}), nil
 }
 
 // battleMapTargetsOf returns the targets of the active scene that show a battle map on the device, and the room it
-// is in.
-func (s *SceneService) battleMapTargetsOf(ctx context.Context, deviceID string) (*devices.Room, []string, error) {
+// is in. The room is read when it is nil.
+func (s *SceneService) battleMapTargetsOf(ctx context.Context, room *devices.Room, deviceID string) (*devices.Room, []string, error) {
 	if s.active == nil {
 		return nil, nil, ErrNoActiveScene
 	}
@@ -452,9 +447,10 @@ func (s *SceneService) battleMapTargetsOf(ctx context.Context, deviceID string) 
 	if err != nil {
 		return nil, nil, err
 	}
-	room, err := s.room(ctx)
-	if err != nil {
-		return nil, nil, err
+	if room == nil {
+		if room, err = s.room(ctx); err != nil {
+			return nil, nil, err
+		}
 	}
 
 	var result []string

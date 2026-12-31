@@ -43,8 +43,9 @@ They reach the rest of the server through ports:
 | `Ping` / `Measure`                          | Shows a ping or ruler on every screen showing the same battle map. Nothing is stored.                              |
 | `SetTouchLock`                              | Makes paired devices ignore their touch screens. Part of every screen instruction, so screens learn of it.          |
 | `SetLayerGroup(group, visible)` | Show or hide a group of battle map layers (`State.LayerGroups`, handed to the screen as `ScreenInstruction.LayerGroups`). |
-| `MoveEntity(entityID, position)` / `MoveEntityOn(deviceID, ...)` | Store the position; screens showing a battle map get just the token through the `BattleMapDriver`. The first move of an entity re-instructs them instead, as the map may not draw it yet. Hidden entities are moved silently. A move made on a screen (`MoveEntityOn`, `MoveControlledEntity`) is refused when that shows no battle map, as are fog and camera changes. |
+| `MoveEntity(entityID, position)` / `MoveEntityOn(deviceID, ...)` | Store the position; screens showing a battle map get just the token through the `BattleMapDriver`. The first move of an entity re-instructs them instead, as the map may not draw it yet. Hidden entities are moved silently. A move made on a screen (`MoveEntityOn`, `MoveControlledEntity`, `MoveEntityByTouch`) is refused when that shows no battle map, as are fog and camera changes. |
 | `SetCamera(deviceID, camera)`  | Set the camera of the battle map targets the device shows; every device bound to those targets follows through the `BattleMapDriver`. |
+| `MoveEntityByTouch`, `SetCameraByTouch`, `PingByTouch`, `MeasureByTouch` | The same actions on the touch screen of a paired device: the touch setting of the room, the touch lock and whom the device acts as are checked under the lock of the action. |
 | `SetFogEnabled` / `AddFogShape` / `ResetFog` | Fog of war (`State.Fog`, handed to the screen as `ScreenInstruction.Fog`): polygons applied in order, shared by all variants. Sent through the `BattleMapDriver`, so the map isn't reloaded. The screen filters fogged tokens per connection, see [websocket.md](communication/websocket.md). |
 | `Snapshot()`                   | What is being played, all of the same moment: the campaign, and the active scene with its variant, the entities present (hidden ones included), what can be adjusted, info boards, locks and layer groups. Which layer groups there are comes from the map file, read through the `BattleMapReader` after the lock is released. |
 | `Reset(sceneID)`               | Replace a scene's state with a fresh one from its config and save it. The active scene is reset in place and every device re-instructed, like a fresh activation; another scene picks it up on its next activation. |
@@ -195,6 +196,7 @@ server/
 │   │   ├── infoboard.go    Handouts on the info boards
 │   │   ├── tokens.go       Following the tokens of characters
 │   │   ├── table.go        Pings and rulers
+│   │   ├── touch.go        The play actions of a paired touch screen, and their rules
 │   │   ├── fog.go          Fog of war
 │   │   └── preview.go      What the targets of a scene would be instructed with, without instructing them
 │   ├── services/authoring/  Editing the scene and room files + port: ConfigAuthor
@@ -205,7 +207,8 @@ server/
 └── infrastructure/
     ├── assets/             Resolves scene / shared asset references to hashed URLs, serves /assets/, manages the files
     ├── outputs/            Settings shared by all integrations
-    ├── outputs/screen/     Screen driver: ScreenInstruction → ScreenState on the device's screen, live token / camera moves; Controller for screen play actions
+    ├── outputs/screen/     Screen driver: ScreenInstruction → ScreenState on the device's screen, live token / camera moves
+    ├── transport/screens/  The screen connections, and the play actions they send
     ├── outputs/mqtt/       MQTT driver: CustomInstruction → retained envelope on the device's topic
     ├── outputs/virtual/    Virtual lights: a light provider without hardware
     ├── persistence/stores/scenestore/  ConfigStore (file storage, written only by the editor), StateStore (database)

@@ -19,9 +19,7 @@ func (s *SceneService) Ping(ctx context.Context, deviceID string, ping scenes.Pi
 		return Change{}, err
 	}
 
-	return s.showOnMap(ctx, deviceID, func(ctx context.Context, driver BattleMapDriver, device *devices.Device) error {
-		return driver.Ping(ctx, device, ping)
-	})
+	return s.tell(ctx, func() (*pending, error) { return s.pointAt(ctx, nil, deviceID, showPing(ping)) })
 }
 
 // Measure shows a ruler on every screen showing the battle map the device shows.
@@ -29,43 +27,57 @@ func (s *SceneService) Measure(ctx context.Context, deviceID string, m scenes.Me
 	ctx, span := startSpan(ctx, "scenes.Measure", semconv.DeviceID.String(deviceID))
 	defer span.End()
 
-	if m.ID == "" || len(m.ID) > scenes.MaxMeasureIDLength {
-		return Change{}, scenes.ErrInvalidRuler
-	}
-	if err := errors.Join(scenes.ValidatePosition(m.Start), scenes.ValidatePosition(m.End)); err != nil {
+	if err := validateMeasurement(m); err != nil {
 		return Change{}, err
 	}
 
-	return s.showOnMap(ctx, deviceID, func(ctx context.Context, driver BattleMapDriver, device *devices.Device) error {
-		return driver.Measure(ctx, device, m)
-	})
+	return s.tell(ctx, func() (*pending, error) { return s.pointAt(ctx, nil, deviceID, showMeasurement(m)) })
 }
 
-// showOnMap runs update for every device showing the same battle map file as the device. A scene can show
-// different maps on different targets, where the same spot means something else.
-func (s *SceneService) showOnMap(ctx context.Context, deviceID string, update battleMapUpdate) (Change, error) {
-	return s.tell(ctx, func() (*pending, error) {
-		room, own, err := s.battleMapTargetsOf(ctx, deviceID)
-		if err != nil {
-			return nil, err
-		}
-		ins, err := s.active.Instructions()
-		if err != nil {
-			return nil, err
-		}
-		all, err := s.active.BattleMapTargets()
-		if err != nil {
-			return nil, err
-		}
-		assets := make([]string, 0, len(own))
-		for _, target := range own {
-			assets = append(assets, ins.Screens[target].Asset)
-		}
-		targets := slices.DeleteFunc(all, func(target string) bool {
-			return !slices.Contains(assets, ins.Screens[target].Asset)
-		})
+func validateMeasurement(m scenes.Measurement) error {
+	if m.ID == "" || len(m.ID) > scenes.MaxMeasureIDLength {
+		return scenes.ErrInvalidRuler
+	}
 
-		// Shown for a moment, the scene stays the same
-		return &pending{delivery: s.dispatcher.Update(ctx, room, targets, update)}, nil
+	return errors.Join(scenes.ValidatePosition(m.Start), scenes.ValidatePosition(m.End))
+}
+
+func showPing(ping scenes.Ping) battleMapUpdate {
+	return func(ctx context.Context, driver BattleMapDriver, device *devices.Device) error {
+		return driver.Ping(ctx, device, ping)
+	}
+}
+
+func showMeasurement(m scenes.Measurement) battleMapUpdate {
+	return func(ctx context.Context, driver BattleMapDriver, device *devices.Device) error {
+		return driver.Measure(ctx, device, m)
+	}
+}
+
+// pointAt runs update for every device showing the same battle map file as the device. A scene can show
+// different maps on different targets, where the same spot means something else. The caller holds the lock and has done
+// the checks. The room is read when it is nil.
+func (s *SceneService) pointAt(ctx context.Context, room *devices.Room, deviceID string, update battleMapUpdate) (*pending, error) {
+	room, own, err := s.battleMapTargetsOf(ctx, room, deviceID)
+	if err != nil {
+		return nil, err
+	}
+	ins, err := s.active.Instructions()
+	if err != nil {
+		return nil, err
+	}
+	all, err := s.active.BattleMapTargets()
+	if err != nil {
+		return nil, err
+	}
+	assets := make([]string, 0, len(own))
+	for _, target := range own {
+		assets = append(assets, ins.Screens[target].Asset)
+	}
+	targets := slices.DeleteFunc(all, func(target string) bool {
+		return !slices.Contains(assets, ins.Screens[target].Asset)
 	})
+
+	// Shown for a moment, the scene stays the same
+	return &pending{delivery: s.dispatcher.Update(ctx, room, targets, update)}, nil
 }

@@ -4,16 +4,16 @@ import (
 	"context"
 	"errors"
 	"net"
-	"slices"
-	"time"
 
-	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
-	"github.com/DaanV2/mechanus/server/engine/devices"
+	access "github.com/DaanV2/mechanus/server/engine/screens"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	screensv1 "github.com/DaanV2/mechanus/server/proto/screens/v1"
 	"github.com/coder/websocket"
 	"google.golang.org/protobuf/proto"
 )
+
+// ReadFunc handles a batch of messages a connection sent. An error ends the connection.
+type ReadFunc func(ctx context.Context, conn *ScreenConn, msg *screensv1.ClientMessages) error
 
 // ScreenConn represents a WebSocket connection to a screen.
 type ScreenConn struct {
@@ -23,12 +23,12 @@ type ScreenConn struct {
 	cancelfn func()
 	conn     *websocket.Conn
 	logger   logging.Enriched
-	info     *ConnectionInfo
+	info     *access.ConnectionInfo
 	outbox   outbox
 }
 
 // NewScreenConn creates a new screen connection with the provided parameters.
-func NewScreenConn(id, screenid string, connctx context.Context, conn *websocket.Conn, info *ConnectionInfo) *ScreenConn {
+func NewScreenConn(id, screenid string, connctx context.Context, conn *websocket.Conn, info *access.ConnectionInfo) *ScreenConn {
 	wctx, cancelfn := context.WithCancel(connctx)
 
 	return &ScreenConn{
@@ -41,19 +41,6 @@ func NewScreenConn(id, screenid string, connctx context.Context, conn *websocket
 		logger: logging.Enriched{}.
 			With("connectionId", id, "screenId", screenid, "deviceId", info.DeviceID, "deviceType", info.Hardware),
 	}
-}
-
-// ConnectionInfo contains authentication and identification information for a connection.
-type ConnectionInfo struct {
-	Token    string
-	ID       string
-	Name     string // Name of the user, shown with their pings and rulers
-	Roles    []string
-	Type     devices.DeviceType
-	DeviceID string               // Stable device ID reported by the client (X-Device-ID), empty when not given
-	Hardware devices.HardwareType // Hardware reported by the client (X-Device-Type), metadata only
-	// When the credential of the connection expires, zero if it doesn't.
-	ExpiresAt time.Time
 }
 
 // Context returns the connection's context.
@@ -97,7 +84,7 @@ func (connh *ScreenConn) Close(err error) {
 	connh.CloseWith(websocket.StatusNormalClosure, "connection closed by server")
 }
 
-func (connh *ScreenConn) startReadLoop(handleMessage func(ctx context.Context, connh *ScreenConn, msg *screensv1.ClientMessages) error) {
+func (connh *ScreenConn) startReadLoop(handleMessage ReadFunc) {
 	// However the loop ends, the connection is over: release whoever waits on its context
 	defer connh.cancelfn()
 
@@ -172,24 +159,20 @@ func (connh *ScreenConn) CloseWith(code websocket.StatusCode, reason string) {
 	}
 }
 
-// IsGM reports whether the connection is a user with at least the gm role.
-func (info *ConnectionInfo) IsGM() bool {
-	return info.Type == devices.DeviceTypeUser && slices.ContainsFunc(info.Roles, func(r string) bool {
-		return roles.Role(r).Inherits(roles.GM)
-	})
-}
-
-// CanAccess reports whether the connection may open the screen with the given ID. Screens belong to the room:
-// GMs and admins may open every screen, other users only the ones openToPlayers, a device only its own screen,
-// whose ID is its device ID.
-func (info *ConnectionInfo) CanAccess(screenID string, openToPlayers bool) bool {
-	switch info.Type {
-	case devices.DeviceTypeUser:
-		return openToPlayers || info.IsGM()
-	case devices.DeviceTypeDevice:
-		return info.DeviceID != "" && info.DeviceID == screenID
-	case devices.DeviceTypeUnknown:
+// reply queues the responses to the client message with the given ID, which may be empty.
+func (sconn *ScreenConn) reply(ctx context.Context, id string, response []*screensv1.ServerMessage) error {
+	if len(response) == 0 {
+		return nil
+	}
+	if id != "" {
+		for _, resp := range response {
+			resp.Id = &id
+		}
+	}
+	// A connection that closed in the meantime doesn't need the response
+	if err := sconn.Send(ctx, &screensv1.ServerMessages{Action: response}); err != nil && !isClosed(err) {
+		return err
 	}
 
-	return false
+	return nil
 }

@@ -6,7 +6,8 @@ import (
 	"go.opentelemetry.io/otel/attribute"
 
 	"github.com/DaanV2/mechanus/server/engine/devices"
-	"github.com/DaanV2/mechanus/server/engine/screens"
+	access "github.com/DaanV2/mechanus/server/engine/screens"
+	"github.com/DaanV2/mechanus/server/infrastructure/transport/screens"
 )
 
 var _ = Describe("Connection metrics", func() {
@@ -24,7 +25,7 @@ var _ = Describe("Connection metrics", func() {
 		// Connections of earlier specs end in the background
 		Eventually(count).Should(BeZero())
 
-		client := connectScreen(ctx, manager, screenID, &screens.ConnectionInfo{Type: devices.DeviceTypeDevice, DeviceID: screenID})
+		client := connectScreen(ctx, manager, screenID, &access.ConnectionInfo{Type: devices.DeviceTypeDevice, DeviceID: screenID})
 		Eventually(count).Should(BeEquivalentTo(1))
 
 		Expect(client.conn.CloseNow()).To(Succeed())

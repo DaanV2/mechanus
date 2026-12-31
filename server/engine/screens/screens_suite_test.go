@@ -9,5 +9,5 @@ import (
 
 func TestScreens(t *testing.T) {
 	RegisterFailHandler(Fail)
-	RunSpecs(t, "Screens Suite")
+	RunSpecs(t, "Screen Rules Suite")
 }
