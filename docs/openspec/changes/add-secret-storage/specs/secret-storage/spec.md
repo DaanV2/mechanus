@@ -7,7 +7,7 @@ Keeps the secrets the server has to store, such as signing keys and integration 
 ## ADDED Requirements
 
 ### Requirement: Stored secrets are encrypted by default
-The system SHALL encrypt every secret it stores in the database, including the keys that sign logins, unless encryption is turned off.
+The system SHALL encrypt the keys that sign logins and every secret kept in secret storage, such as integration keys and tokens, unless encryption is turned off.
 
 #### Scenario: A secret is stored
 - **WHEN** the server stores a secret
@@ -38,6 +38,10 @@ The system SHALL create a key file in its data folder when encryption is on, no 
 #### Scenario: First start
 - **WHEN** a new install starts with no secret settings
 - **THEN** a key file is created, readable by its owner only where the operating system supports that, and secrets are stored encrypted
+
+#### Scenario: The key file cannot be written
+- **WHEN** a key has to be created and the data folder cannot be written
+- **THEN** the server does not start and the error names `SECRETS_KEY` and `SECRETS_KEY_FILE`
 
 #### Scenario: Next start
 - **WHEN** the server starts again
@@ -71,6 +75,13 @@ The system SHALL encrypt secrets that are stored as plain text when it starts wi
 #### Scenario: Upgrade of an existing install
 - **WHEN** a server with plain signing keys in its database starts with encryption on
 - **THEN** the keys are encrypted and existing logins stay valid
+
+### Requirement: The key is not written to the config file
+The system MUST leave the encryption key out of a config file it saves.
+
+#### Scenario: Config saved with the key in the environment
+- **WHEN** `mechanus config save` runs with `SECRETS_KEY` set
+- **THEN** the saved file does not contain the key
 
 ### Requirement: Secrets can be reset
 The system SHALL offer a command that deletes the encrypted secrets, so that an install whose key is lost can start again.
