@@ -4,15 +4,18 @@ A page that is open shows what others change without a reload. The server only s
 
 Pages have a WebSocket path of their own for this, `/api/v1/pages/{connectionId}`. Screens have [another](./websocket.md), over which they get their state itself.
 
-```ascii
- GM hides an entity            server                               page of another GM
-        │                        │ ◄────── Follow(scene) ──────────────── │
-        │                        │ ─────── Following ───────────────────► │
-        │                        │ ◄────── SceneService.GetActive ─────── │
-        │ ── SetEntityHidden ──► │                                        │
-        │                        │ AfterLiveChange ─► updates.Service     │
-        │                        │ ─────── Changed(scene) ──────────────► │
-        │                        │ ◄────── SceneService.GetActive ─────── │
+```mermaid
+sequenceDiagram
+  participant G as GM hides an entity
+  participant S as server
+  participant P as page of another GM
+  P->>S: Follow(scene)
+  S->>P: Following
+  P->>S: SceneService.GetActive
+  G->>S: SetEntityHidden
+  Note over S: AfterLiveChange → updates.Service
+  S->>P: Changed(scene)
+  P->>S: SceneService.GetActive
 ```
 
 ## The connection

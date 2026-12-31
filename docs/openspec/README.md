@@ -37,14 +37,12 @@ Requires the OpenSpec CLI (`npm install -g @fission-ai/openspec`, or the standal
 
 What still has to be built to get Mechanus from "foundation" to "the whole game room runs from the browser". Milestones are ordered by dependency, not by date. Each proposal names its milestone, and so does the `goal` in its `.openspec.yaml`. When you add or archive a change, update this list; mark a milestone done once it has no open changes.
 
-```ascii
- M0 Foundation ──► M1 First scene ──► M3 Live play ──► M5 Sessions & campaigns
-                        │                 ▲
-                        ├──► M2 Authoring ┘
-                        │
-                        └──► M4 The room comes alive
-
- M6 Polish & release runs alongside everything
+```mermaid
+flowchart LR
+  M0["M0 Foundation"] --> M1["M1 First scene"] --> M3["M3 Live play"] --> M5["M5 Sessions &amp; campaigns"]
+  M1 --> M2["M2 Authoring"] --> M3
+  M1 --> M4["M4 The room comes alive"]
+  M6["M6 Polish &amp; release<br/>runs alongside everything"]
 ```
 
 ### M0 — Foundation

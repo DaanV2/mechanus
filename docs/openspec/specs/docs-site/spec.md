@@ -41,3 +41,14 @@ The site SHALL NOT publish `docs/openspec/`.
 #### Scenario: Build output
 - **WHEN** the site is built
 - **THEN** no OpenSpec specs or changes appear in it
+
+### Requirement: Diagrams drawn from Markdown
+The site SHALL draw ` ```mermaid ` blocks of the Markdown as diagrams, in the colours of the light or dark theme that is active.
+
+#### Scenario: Page with a diagram
+- **WHEN** a visitor opens a page with a Mermaid block
+- **THEN** they see the diagram instead of its source
+
+#### Scenario: Theme switch
+- **WHEN** a visitor switches between the light and dark theme
+- **THEN** the diagrams are redrawn in the colours of that theme

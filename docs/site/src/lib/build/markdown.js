@@ -12,6 +12,7 @@ import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import { unified } from 'unified';
+import { rehypeMermaid } from './rehype-mermaid.js';
 import { remarkDocs } from './remark-docs.js';
 
 const docsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
@@ -21,6 +22,7 @@ const processor = unified()
   .use(remarkGfm)
   .use(remarkDocs)
   .use(remarkRehype)
+  .use(rehypeMermaid)
   .use(rehypeShiki, {
     themes: { light: 'github-light', dark: 'github-dark' },
     // Fences in the docs tagged with an unknown language (`text`, `ascii`, ...) stay plain.
