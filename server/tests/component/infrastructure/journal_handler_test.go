@@ -137,7 +137,7 @@ var _ = Describe("JournalServiceHandler", func() {
 		Expect(connect.CodeOf(deleteNote(asOutsider(ctx), n.GetId()))).To(Equal(connect.CodeNotFound))
 	})
 
-	It("refuses a text that is too long before looking for what it belongs to", func(ctx SpecContext) {
+	It("refuses an invalid text before looking for what it belongs to", func(ctx SpecContext) {
 		_, err := handler.CreateNote(asOutsider(ctx), connect.NewRequest(&campaignsv1.CreateJournalNoteRequest{EntryId: "unknown", Text: " "}))
 		Expect(connect.CodeOf(err)).To(Equal(connect.CodeInvalidArgument))
 	})
