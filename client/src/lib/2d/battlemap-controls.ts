@@ -43,6 +43,8 @@ export interface BattleMapControlOptions {
   longPress?: (point: GridPoint) => void;
   /** Takes a pointer that is dragged: nothing else moves. */
   ruler?: RulerHandler;
+  /** Told after a token or the camera moved on this screen, which then has to be drawn again. */
+  changed: () => void;
 }
 
 /**
@@ -56,7 +58,7 @@ export function attachBattleMapControls(
   view: BattleMapView,
   state: ScreenState,
   actions: BattleMapActions,
-  { moveTokens, click, longPress, ruler }: BattleMapControlOptions
+  { moveTokens, click, longPress, ruler, changed }: BattleMapControlOptions
 ): () => void {
   // Every finger (or the mouse) that is down, by pointer ID
   const pointers = new Map<number, Point>();
@@ -136,6 +138,7 @@ export function attachBattleMapControls(
     dragging.token.position.set(dragging.from.x, dragging.from.y);
     dragging.token.cursor = 'grab';
     dragging = undefined;
+    changed();
   };
 
   const tokens = view.tokens(state);
@@ -220,6 +223,8 @@ export function attachBattleMapControls(
   const move = (e: FederatedPointerEvent) => {
     if (!pointers.has(e.pointerId)) return;
 
+    changed();
+
     if (holding?.pointerId === e.pointerId) {
       // A finger is never perfectly still
       if (Math.hypot(e.global.x - holding.x, e.global.y - holding.y) < LONG_PRESS_DISTANCE) return;
@@ -261,6 +266,7 @@ export function attachBattleMapControls(
       const raw = view.tokenPosition(entity, token);
       const position = { x: Math.round(raw.x), y: Math.round(raw.y) };
       view.moveToken(layerId, { ...entity, position: create(Vector2Schema, position) });
+      changed();
       token.cursor = 'grab';
       dragging = undefined;
       actions.moveEntity(entity.id, position);
@@ -273,6 +279,7 @@ export function attachBattleMapControls(
   };
   const wheel = (e: FederatedWheelEvent) => {
     view.zoomBy(e.deltaY < 0 ? WHEEL_ZOOM_STEP : 1 / WHEEL_ZOOM_STEP);
+    changed();
     clearTimeout(wheelTimer);
     wheelTimer = setTimeout(sendCamera, WHEEL_SEND_DELAY_MS);
   };
