@@ -2,6 +2,7 @@ import * as assets from '#lib/api/assets_v1.ts';
 import * as campaigns from '#lib/api/campaigns_v1.ts';
 import * as devices from '#lib/api/devices_v1.ts';
 import * as events from '#lib/api/events_v1.ts';
+import * as integrations from '#lib/api/integrations_v1.ts';
 import * as scenes from '#lib/api/scenes_v1.ts';
 import * as tokens from '#lib/api/tokens_v1.ts';
 import { createClient } from '#lib/api/client.ts';
@@ -27,3 +28,4 @@ export const createTokenClient = () => tokens.createTokenClient(grpcTransport())
 export const createDeviceClient = () => devices.createDeviceClient(grpcTransport());
 export const createEventApiClient = () => events.createEventApiClient(grpcTransport());
 export const createAuthoringClient = () => scenes.createAuthoringClient(grpcTransport());
+export const createIntegrationClient = () => integrations.createIntegrationClient(grpcTransport());

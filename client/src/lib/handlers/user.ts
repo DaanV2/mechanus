@@ -85,6 +85,11 @@ export class UserHandler {
     return hasRole(this.current.data?.user.roles, 'admin');
   }
 
+  /** Whether the logged in user has the operator role, or one that includes it */
+  get isOperator(): boolean {
+    return hasRole(this.current.data?.user.roles, 'operator');
+  }
+
   /** Whether the logged in user has the gm role, or one that includes it */
   get isGM(): boolean {
     return hasRole(this.current.data?.user.roles, 'gm');

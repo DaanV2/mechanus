@@ -9,8 +9,8 @@ import (
 )
 
 // Provider is the lights of one integration (a Hue bridge, Home Assistant, a Matter fabric). Implementations live in
-// infrastructure. Connecting is theirs: they take their settings from the config set integrations.<integration> and can
-// implement the lifecycle hooks.
+// infrastructure. Connecting is theirs: they are given their settings and can implement the
+// lifecycle hooks.
 type Provider interface {
 	// Integration returns the integration identifier, see devices.Integration*.
 	Integration() string

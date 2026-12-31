@@ -20,6 +20,8 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/lifecycle"
+	"github.com/DaanV2/mechanus/server/infrastructure/outputs/connections"
+	"github.com/DaanV2/mechanus/server/infrastructure/outputs/mqtt"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/screen"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/keyvalue"
@@ -113,7 +115,12 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	}
 	screenDriver := screen.NewDriver(screenManager, assetStore)
 	rooms := deviceService.Room(sceneConfigs)
-	dispatcher, deviceMonitor, err := createDispatcher(lfManager, eventBus.Scenes, rooms, screenDriver)
+	links := connections.NewManager(mqtt.GetConfig().ClientID)
+	integrationService, err := createIntegrations(db, box, links)
+	if err != nil {
+		return nil, err
+	}
+	dispatcher, deviceMonitor, err := createDispatcher(lfManager, eventBus.Scenes, rooms, screenDriver, links)
 	if err != nil {
 		return nil, err
 	}
@@ -175,6 +182,8 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		Invite:    grpc.NewInviteServiceHandler(inviteService),
 		Device:    grpc.NewDeviceServiceHandler(identities, deviceService, mdns.NewAddresses(mdnsCfg)),
 		EventAPI:  grpc.NewEventAPIServiceHandler(apiTokens, externalMessages),
+
+		Integration: grpc.NewIntegrationServiceHandler(integrationService),
 	}
 
 	router, err := CreateRouter(routerSetup, routerRpcs, routerConfig)
@@ -190,7 +199,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		Components: lfManager,
 	}
 	// sceneService before screenManager: the active scene is saved while screens are still connected
-	lfManager.Add(updateService, eventHub, autosaver, sceneService, deviceService, screenManager, keyManager, jwtService, db, otelmanager, server.Server, mdnsServer, eventBus)
+	lfManager.Add(integrationService, updateService, eventHub, autosaver, sceneService, deviceService, screenManager, keyManager, jwtService, db, otelmanager, server.Server, mdnsServer, eventBus)
 
 	return server, nil
 }

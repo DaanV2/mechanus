@@ -26,6 +26,7 @@ import (
 	"github.com/DaanV2/mechanus/server/proto/campaigns/v1/campaignsv1connect"
 	"github.com/DaanV2/mechanus/server/proto/devices/v1/devicesv1connect"
 	"github.com/DaanV2/mechanus/server/proto/events/v1/eventsv1connect"
+	"github.com/DaanV2/mechanus/server/proto/integrations/v1/integrationsv1connect"
 	"github.com/DaanV2/mechanus/server/proto/scenes/v1/scenesv1connect"
 	"github.com/DaanV2/mechanus/server/proto/tokens/v1/tokensv1connect"
 	"github.com/DaanV2/mechanus/server/proto/users/v1/usersv1connect"
@@ -72,6 +73,8 @@ type RouterRPCS struct {
 	Invite    usersv1connect.InviteServiceHandler
 	Device    devicesv1connect.DeviceServiceHandler
 	EventAPI  eventsv1connect.EventApiServiceHandler
+
+	Integration integrationsv1connect.IntegrationServiceHandler
 }
 
 // RouterConfig contains the configuration for creating a router.
@@ -103,6 +106,7 @@ func CreateRouter(setup *RouterSetup, rpcs *RouterRPCS, cfgs RouterConfig) (goht
 		usersv1connect.InviteServiceName,
 		devicesv1connect.DeviceServiceName,
 		eventsv1connect.EventApiServiceName,
+		integrationsv1connect.IntegrationServiceName,
 		grpchealth.HealthV1ServiceName,
 	)
 
@@ -126,6 +130,7 @@ func CreateRouter(setup *RouterSetup, rpcs *RouterRPCS, cfgs RouterConfig) (goht
 		routers.WithGrpcRoute(usersv1connect.NewInviteServiceHandler, rpcs.Invite, grpcOpts),
 		routers.WithGrpcRoute(devicesv1connect.NewDeviceServiceHandler, rpcs.Device, grpcOpts),
 		routers.WithGrpcRoute(eventsv1connect.NewEventApiServiceHandler, rpcs.EventAPI, grpcOpts),
+		routers.WithGrpcRoute(integrationsv1connect.NewIntegrationServiceHandler, rpcs.Integration, grpcOpts),
 		// gRPC utils
 		routers.WithGrpcRoute(grpcreflect.NewHandlerV1, reflecter, grpcOpts),
 		routers.WithGrpcRoute(grpcreflect.NewHandlerV1Alpha, reflecter, grpcOpts),

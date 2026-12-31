@@ -6,6 +6,8 @@
 
 Drives custom devices, such as fog machines, rumble packs and Arduino props, through an MQTT broker you run yourself. The topics, payloads and reconnect behaviour are described in [architecture/communication/mqtt.md](../../architecture/communication/mqtt.md).
 
+Set the broker on the [Integrations page](../integrations.md#set-up-in-the-web-app), or with these settings:
+
 | Flag                           | Env var                      | Default    | Description                                                                                                                 |
 | ------------------------------ | ---------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `--integrations.mqtt.broker`   | `INTEGRATIONS_MQTT_BROKER`   |            | Broker address (`tcp://`, `mqtt://`, `tls://`, `ssl://`, `mqtts://`, `ws://`, `wss://`). Empty disables the integration |

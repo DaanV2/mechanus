@@ -7,8 +7,7 @@ import (
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/lifecycle"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs"
-	"github.com/DaanV2/mechanus/server/infrastructure/outputs/hue"
-	"github.com/DaanV2/mechanus/server/infrastructure/outputs/mqtt"
+	"github.com/DaanV2/mechanus/server/infrastructure/outputs/connections"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/screen"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/virtual"
 )
@@ -20,28 +19,16 @@ func createDispatcher(
 	events *appevents.SceneEvents,
 	rooms appscenes.RoomConfigStore,
 	screens *screen.Driver,
+	links *connections.Manager,
 ) (*appscenes.Dispatcher, *appdevices.Monitor, error) {
 	monitor := appdevices.NewMonitor(rooms, outputs.GetConfig().ApplyTimeout)
 	drivers := []appscenes.OutputDriver{monitor.Track(screens)}
 
-	if cfg := mqtt.GetConfig(); cfg.Enabled() {
-		driver, err := mqtt.NewDriver(&cfg)
-		if err != nil {
-			return nil, nil, err
-		}
-		lfManager.Add(driver)
+	// Hue and MQTT are always registered, what they connect to can change while running
+	for _, driver := range links.Drivers() {
 		drivers = append(drivers, monitor.Track(driver))
-		events.AfterSceneChange.Register(driver.SceneChanged)
 	}
-
-	if cfg := hue.GetConfig(); cfg.Enabled() {
-		provider, err := hue.NewProvider(&cfg)
-		if err != nil {
-			return nil, nil, err
-		}
-		lfManager.Add(provider)
-		drivers = append(drivers, monitor.Track(applights.NewDriver(provider)))
-	}
+	events.AfterSceneChange.Register(links.SceneChanged)
 
 	if virtual.GetConfig().Lights {
 		lights := virtual.NewLights()

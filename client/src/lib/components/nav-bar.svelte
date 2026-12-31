@@ -66,6 +66,9 @@
           {#if hasRole(userData.user.roles, 'gm')}
             <DropdownItem href="/users/invites">Invites</DropdownItem>
           {/if}
+          {#if hasRole(userData.user.roles, 'operator')}
+            <DropdownItem href="/integrations">Integrations</DropdownItem>
+          {/if}
           {#if hasRole(userData.user.roles, 'admin')}
             <DropdownItem href="/users">Users</DropdownItem>
             <DropdownItem href="/devices">Devices</DropdownItem>
