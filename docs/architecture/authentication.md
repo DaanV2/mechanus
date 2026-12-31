@@ -82,7 +82,7 @@ Keys are generated as RSA key pairs and persisted via `infrastructure/persistenc
 
 Each key has a `kid` (key ID) stored in the JWT header. On validation the server looks up the public key by `kid`, so tokens signed with an older key stay valid as long as that key is still in storage.
 
-`KeyManager.GetSigningKey` signs with the newest key (ties broken on the `kid`), generating one when there is none or when the newest is older than `auth.key-rotation`. A key is deleted once it stopped signing longer ago than the longest token lifetime, so every token it signed has expired. Keys stored before creation times were tracked start their rotation period at the next startup.
+`KeyManager.GetSigningKey` signs with the newest key (ties broken on the `kid`), generating one when there is none or when the newest is older than `auth.key-rotation`. A key is deleted once it stopped signing longer ago than the longest token lifetime, so every token it signed has expired. API tokens of the event API live up to 2 years, so keys are kept that long. Keys stored before creation times were tracked start their rotation period at the next startup.
 
 ## JTI (session) revocation
 
@@ -101,7 +101,9 @@ The WebSockets that tell a page [what changed](./communication/updates.md) close
 
 Both WebSockets only accept a browser page from the host name of the server itself, on any port (`websocket.accept`): the settings for CORS don't apply to a WebSocket, and a browser would send the cookie with the token along for another site.
 
-On startup `JWTService.Cleanup` deletes revoked JTIs and JTIs not refreshed within the longest token lifetime.
+On startup `JWTService.Cleanup` deletes revoked JTIs and JTIs not refreshed within the longest token lifetime. The JTI of an API token is never refreshed, it has an expiry of its own and is kept until then.
+
+API tokens ([event API](../api/events.md)) are JWTs with the scope `api`, of which the subject is the token's database record. That record holds what the token may do. They are refused everywhere else, and revoking one closes its connections right away.
 
 ## Where security checks go
 
@@ -221,7 +223,7 @@ Pairing registers the device in the database (`models.Device`) under the stable 
 3. Verify signature, only RS512 is accepted
 4. Check `exp` (required), `nbf`, `iat`, `iss`, `aud`, with a 5-minute leeway on the time claims (`JWT_LEEWAY`)
 5. Fetch `JTI` record; confirm `UserID` matches and `Revoked = false`
-6. The caller checks the `scope`: the API and WebSocket only accept `"*"` for a user and `"device"` for a device, `LoginService.Refresh` only `"refresh"`, `DeviceService.Refresh` only `"device-refresh"`
+6. The caller checks the `scope`: the API and WebSocket only accept `"*"` for a user and `"device"` for a device, the [event API](../api/events.md) only `"api"`, `LoginService.Refresh` only `"refresh"`, `DeviceService.Refresh` only `"device-refresh"`
 
 ## Reverse proxy
 

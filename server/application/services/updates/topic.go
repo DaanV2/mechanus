@@ -8,6 +8,8 @@ const (
 	KindScene Kind = "scene"
 	// KindJournal is the journal of a campaign, with its notes.
 	KindJournal Kind = "journal"
+	// KindMessages are the messages of external clients.
+	KindMessages Kind = "messages"
 )
 
 // Topic is something a page can follow.
@@ -24,6 +26,11 @@ func Scene() Topic {
 // Journal is the topic of the journal of a campaign.
 func Journal(campaignID string) Topic {
 	return Topic{Kind: KindJournal, CampaignID: campaignID}
+}
+
+// Messages is the topic of the messages of external clients.
+func Messages() Topic {
+	return Topic{Kind: KindMessages}
 }
 
 // String returns the kind, followed by the campaign when it has one.

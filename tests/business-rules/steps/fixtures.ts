@@ -10,6 +10,8 @@ export interface World {
   actor(name: ActorName): Promise<Actor>;
   campaignId: string;
   characterId: string;
+  /** The API token of the scenario */
+  apiToken?: string;
   /** The answer to the last `When` step */
   response?: APIResponse;
   /** What a page was told that tried to follow something */

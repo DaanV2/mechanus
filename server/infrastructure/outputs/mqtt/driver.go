@@ -72,17 +72,10 @@ type Envelope struct {
 }
 
 // SceneEvent is published to [TopicSceneEvents] when the active scene or variant changes.
-type SceneEvent struct {
-	Scene   string     `json:"scene"`
-	Variant string     `json:"variant"`
-	From    *SceneFrom `json:"from,omitempty"` // Not set when no scene was active
-}
+type SceneEvent = scenes.ChangeEvent
 
 // SceneFrom is the scene and variant a [SceneEvent] moved away from.
-type SceneFrom struct {
-	Scene   string `json:"scene"`
-	Variant string `json:"variant"`
-}
+type SceneFrom = scenes.ChangeFrom
 
 // Driver delivers custom instructions to devices over an MQTT broker. A broker that is down does not
 // stop the server: the driver keeps reconnecting, instructions fail right away, and the latest
@@ -203,10 +196,7 @@ func (d *Driver) CheckDevice(_ context.Context, device *devices.Device) error {
 // SceneChanged publishes that the active scene or variant changed. Events are about the moment they happen, so they
 // are not retained and not kept for later when the broker is down.
 func (d *Driver) SceneChanged(ctx context.Context, transition *scenes.Transition) {
-	event := SceneEvent{Scene: transition.To.SceneID, Variant: transition.To.VariantID}
-	if !transition.From.IsZero() {
-		event.From = &SceneFrom{Scene: transition.From.SceneID, Variant: transition.From.VariantID}
-	}
+	event := scenes.NewChangeEvent(transition)
 
 	ctx, span := tracer.Start(ctx, "mqtt.PublishSceneEvent", trace.WithSpanKind(trace.SpanKindProducer),
 		trace.WithAttributes(attribute.String("scene.id", event.Scene), attribute.String("scene.variant.id", event.Variant)))

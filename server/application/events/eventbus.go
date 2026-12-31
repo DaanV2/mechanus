@@ -21,6 +21,7 @@ var _ lifecycle.ShutdownCleanup = &EventBus{}
 // | `Characters.AfterTokenChange` | `characters.Service` | after a character's token changed or the character was deleted | character ID |
 // | `Journals.AfterChange` | `journals.Service` | after an entry was created, changed, hidden or deleted | campaign ID |
 // | `Journals.AfterNotesChange` | `journals.Service` | after a note was written, changed or deleted | campaign ID |
+// | `Messages.AfterReceive` | `eventapi.Messages` | after an external client sent a message to the GM | the message |
 // | `Scenes.AfterLiveChange` | `SceneService` | after anything of the scene being played changed, before waiting for the devices | `LiveChange`: campaign ID, and whether only the battle map changed |
 // | `Scenes.AfterSceneChange` | `SceneService` | after the active scene or variant changed and the devices were instructed | the transition |
 // | `Sessions.AfterSwitch` | `SessionHandler` | after another campaign is being played, or none anymore because it was deleted. Not when the server resumes one on startup | the old and new campaign ID |
@@ -37,6 +38,7 @@ type EventBus struct {
 	Campaigns  *CampaignEvents
 	Characters *CharacterEvents
 	Journals   *JournalEvents
+	Messages   *MessageEvents
 	Scenes     *SceneEvents
 	Sessions   *SessionEvents
 }
@@ -47,6 +49,7 @@ func NewEventBus() *EventBus {
 		Campaigns:  new(CampaignEvents),
 		Characters: new(CharacterEvents),
 		Journals:   new(JournalEvents),
+		Messages:   new(MessageEvents),
 		Scenes:     new(SceneEvents),
 		Sessions:   new(SessionEvents),
 	}
@@ -57,6 +60,7 @@ func (e *EventBus) Dispose() {
 	e.Campaigns.Dispose()
 	e.Characters.Dispose()
 	e.Journals.Dispose()
+	e.Messages.Dispose()
 	e.Scenes.Dispose()
 	e.Sessions.Dispose()
 }

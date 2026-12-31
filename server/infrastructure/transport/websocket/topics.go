@@ -50,6 +50,8 @@ func fromTopics(topics []*pagesv1.Topic) ([]updates.Topic, error) {
 			topic = updates.Scene()
 		case *pagesv1.Topic_Journal:
 			topic = updates.Journal(v.Journal.GetCampaignId())
+		case *pagesv1.Topic_Messages:
+			topic = updates.Messages()
 		default:
 			return nil, &refusal{pagesv1.RefusalCode_REFUSAL_CODE_INVALID_ARGUMENT, errUnknownTopic}
 		}
@@ -69,6 +71,8 @@ func toTopics(topics []updates.Topic) []*pagesv1.Topic {
 			result = append(result, &pagesv1.Topic{Topic: &pagesv1.Topic_Scene{Scene: &pagesv1.SceneTopic{}}})
 		case updates.KindJournal:
 			result = append(result, &pagesv1.Topic{Topic: &pagesv1.Topic_Journal{Journal: &pagesv1.JournalTopic{CampaignId: topic.CampaignID}}})
+		case updates.KindMessages:
+			result = append(result, &pagesv1.Topic{Topic: &pagesv1.Topic_Messages{Messages: &pagesv1.MessagesTopic{}}})
 		}
 	}
 

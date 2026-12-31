@@ -25,6 +25,7 @@ The page sends `Follow` with 1 to 16 topics, which replace what it followed befo
 | --- | --- | --- |
 | `scene` | anything of the scene being played changed, or the campaign being played. Not for what only moves on the battle map: tokens, cameras and fog, which no page shows | GMs |
 | `journal` of a campaign | an entry or a note changed | Members of the campaign and GMs |
+| `messages` | an external client sent a message over the [event API](../../api/events.md) | GMs |
 
 | Message of the server | Meaning |
 | --- | --- |
