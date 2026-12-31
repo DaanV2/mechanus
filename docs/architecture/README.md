@@ -18,25 +18,21 @@ Mechanus is a server-driven UI system for local TTRPG setups. A single Go server
 
 ## High-level overview
 
-```ascii
-┌─────────────────────────────────────────────────────────────────┐
-│                          Browser clients                        │
-│  ┌──────────────┐  ┌──────────────┐  ┌───────────────────────┐  │
-│  │  GM view     │  │  Player view │  │  Device / TV view     │  │
-│  │  (SvelteKit) │  │  (SvelteKit) │  │  (Pixi.js fullscreen) │  │
-│  └──────┬───────┘  └──────┬───────┘  └───────────┬───────────┘  │
-└─────────┼─────────────────┼──────────────────────┼──────────────┘
-          │  ConnectRPC     │  WebSocket (screen)  │
-          ▼                 ▼                      ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                         Mechanus server (Go)                    │
-│                                                                 │
-│  HTTP/2 router ──► ConnectRPC handlers ──► application layer    │
-│       └──────────► WebSocket handler  ──► engine (screens)      │
-│       └──────────► Static file server                           │
-│                                                                 │
-│  Infrastructure: SQLite (GORM), JWT auth, OpenTelemetry, mDNS   │
-└─────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+  subgraph clients["Browser clients"]
+    gm["GM view<br/>(SvelteKit)"]
+    player["Player view<br/>(SvelteKit)"]
+    tv["Device / TV view<br/>(Pixi.js fullscreen)"]
+  end
+  subgraph server["Mechanus server (Go)"]
+    router["HTTP/2 router"] --> rpc["ConnectRPC handlers"] --> app["application layer"]
+    router --> ws["WebSocket handler"] --> engine["engine (screens)"]
+    router --> static["Static file server"]
+    infra["Infrastructure: SQLite (GORM), JWT auth, OpenTelemetry, mDNS"]
+  end
+  clients -->|"ConnectRPC"| server
+  clients -->|"WebSocket (screen)"| server
 ```
 
 ## Key design decisions

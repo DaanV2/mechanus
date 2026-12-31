@@ -39,17 +39,21 @@ Other findings:
 
 ### Job graph
 
-```text
-changes ─┬─ proto
-         ├─ workflows (actionlint)
-         ├─ server:  lint, build & test × 3 OS, database × 2
-         ├─ client:  lint, build & test × 3 OS
-         ├─ docker (amd64) ── e2e × 3 shards
-         ├─ docker multi-arch (e2e does not wait for it)
-         ├─ release build
-         ├─ openspec
-         └─ docs site
-                        └──► ✅ PR gate  (needs all of the above)
+```mermaid
+flowchart LR
+  changes["changes"] --> jobs
+  subgraph jobs["jobs"]
+    proto["proto"]
+    workflows["workflows (actionlint)"]
+    server["server: lint, build &amp; test × 3 OS, database × 2"]
+    client["client: lint, build &amp; test × 3 OS"]
+    docker["docker (amd64)"] --> e2e["e2e × 3 shards"]
+    multiarch["docker multi-arch (e2e does not wait for it)"]
+    release["release build"]
+    openspec["openspec"]
+    site["docs site"]
+  end
+  jobs -->|"needs all of them"| gate["✅ PR gate"]
 ```
 
 Jobs no longer wait for `proto`: it gates the merge through the PR gate instead.

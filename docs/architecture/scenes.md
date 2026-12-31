@@ -30,19 +30,22 @@ State only records what differs from or adds to the configuration. That keeps th
 
 ### Lifecycle
 
-```ascii
-                    file storage                                      database
-              ┌──────────────────────┐                        ┌──────────────────────┐
-              │ scenes/<id>.yaml     │                        │ state/scene/         │
-              │ rooms/<id>.yaml      │                        │   <campaign>/<id>    │
-              └──────────┬───────────┘                        └───▲──────────┬───────┘
-                         │ read only                       save   │          │ restore (or none
-                         ▼                                        │          ▼  → NewState(config))
-  Activate(scene) ──► Config ──────────────► scenes.Load(Config, State) ──► active Scene
-                                                                          │   │
-                                         SetVariant / Adjust / entity ────┘   │ Activate(other) or Exit()
-                                         changes mutate State only            ▼
-                                                                    save State, deactivate
+```mermaid
+flowchart TB
+  subgraph files["file storage"]
+    yaml["scenes/#lt;id#gt;.yaml<br/>rooms/#lt;id#gt;.yaml"]
+  end
+  subgraph database["database"]
+    stored["state/scene/#lt;campaign#gt;/#lt;id#gt;"]
+  end
+  activate(["Activate(scene)"]) --> config["Config"]
+  yaml -->|"read only"| config
+  config --> load["scenes.Load(Config, State)"]
+  stored -->|"restore (or none → NewState(config))"| load
+  load --> scene["active Scene"]
+  play(["SetVariant / Adjust / entity changes"]) -->|"mutate State only"| scene
+  scene -->|"Activate(other) or Exit()"| exit["save State, deactivate"]
+  exit -->|"save"| stored
 ```
 
 1. **Load** (`SceneService.Activate`): read the `Config` from file storage, restore its `State` from the database (or create a fresh one from the config), save it, instruct the devices.
@@ -64,32 +67,32 @@ Scenes are authored independently of campaigns, but played by one. Every campaig
 
 ## Concepts
 
-```ascii
-                     configuration, shared by campaigns               configuration, per room
- ┌──────────────────────────────────────────────────────┐      ┌──────────────────────────────┐
- │ Scene config "tavern"                                │      │ Room "living room"           │
- │   entities: barkeep (npc), spy (enemy, hidden), ...  │      │                              │
- │   instructions (base):                               │      │  target   →  devices         │
- │     screens.table   → battlemap tavern (custom)      │      │  table    →  TV (screen)     │
- │     screens.wall    → scenery  tavern-day.png        │      │  wall     →  monitor (screen)│
- │                       + initiative tracker, entities │      │                              │
- │     lights.ambient  → #ffcc88 80%                    │      │  ambient  →  hue-1, hue-2    │
- │     music.music     → play spotify:playlist:tavern   │      │  music    →  spotify-speaker │
- │   variants:                                          │      │  fog      →  mqtt fog-machine│
- │     night → screens.wall, lights.ambient overridden  │      │                              │
- └──────────────────────────┬───────────────────────────┘      └───────────────┬──────────────┘
-                            │ + State (variant, overrides, entities)           │
-                            ▼                                                  │
-                     Scene.Instructions()                                      │
-                            │ NewTransition(prev, next)                        │ DevicesFor(target, kind)
-                            ▼                                                  ▼
-                     Transition.Changes ─────────────────────────────► SceneService.dispatch
-                                                                               │ by device.Integration
-                                         ┌──────────────┬──────────────┬───────┴──────┬──────────────┐
-                                         ▼              ▼              ▼              ▼              ▼
-                                   screen driver    hue driver    spotify driver  mqtt driver   ... driver
-                                   (WebSocket)
+```mermaid
+flowchart TB
+  config["Scene config &quot;tavern&quot;<br/>shared by campaigns"]
+  room["Room &quot;living room&quot;<br/>per room: target → devices"]
+  config -->|"+ State (variant, overrides, entities)"| instructions["Scene.Instructions()"]
+  instructions -->|"NewTransition(prev, next)"| changes["Transition.Changes"]
+  changes --> dispatch["SceneService.dispatch<br/>by device.Integration"]
+  room -->|"DevicesFor(target, kind)"| dispatch
+  dispatch --> screen["screen driver<br/>(WebSocket)"]
+  dispatch --> hue["hue driver"]
+  dispatch --> spotify["spotify driver"]
+  dispatch --> mqtt["mqtt driver"]
+  dispatch --> other["... driver"]
 ```
+
+For example, the scene `tavern` (with the entities barkeep, an NPC, and spy, a hidden enemy) played in the room `living room`:
+
+| Target    | Base instruction of the scene                                                     | Devices in the room |
+| --------- | --------------------------------------------------------------------------------- | ------------------- |
+| `table`   | `screens`: battlemap tavern (custom)                                              | TV (screen)         |
+| `wall`    | `screens`: scenery `tavern-day.png` with an initiative tracker and the entities     | monitor (screen)    |
+| `ambient` | `lights`: `#ffcc88` at 80%                                                        | hue-1, hue-2        |
+| `music`   | `music`: play `spotify:playlist:tavern`                                             | spotify-speaker     |
+| `fog`     |                                                                                   | mqtt fog-machine    |
+
+The variant `night` overrides `screens.wall` and `lights.ambient`.
 
 | Concept          | Kind   | What it is                                                                                                                                        | Code                              |
 | ---------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |

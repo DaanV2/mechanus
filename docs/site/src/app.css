@@ -22,6 +22,15 @@ body {
   color: inherit;
 }
 
+/* A diagram, before and after Mermaid has drawn it. */
+pre.mermaid {
+  @apply my-6 overflow-x-auto text-sm;
+}
+
+pre.mermaid svg {
+  margin-inline: auto;
+}
+
 /* Shiki writes both themes into every token (`--shiki-dark`); the light one is inline, so the dark theme takes over here. */
 .dark .shiki,
 .dark .shiki span {

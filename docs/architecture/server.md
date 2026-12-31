@@ -47,15 +47,14 @@ Next to them, `application/observability` holds the span attributes and device m
 
 A service calls another one when it needs the answer. When something happened that others may want to react to, it raises an event on the event bus (`application/events`) and doesn't know who listens. The rules are in [CLAUDE.md](../../CLAUDE.md#key-conventions), "Between services".
 
-```ascii
- calls (needs the answer)
-
-   invites ────────► users, campaigns
-
-   SceneService ───► journals     entries for info boards
-                ───► campaigns    how distance is measured
-                ───► characters   tokens
-                ───► OutputDriver, BattleMapDriver ──► devices
+```mermaid
+flowchart LR
+  invites["invites"] --> users["users"]
+  invites --> campaigns["campaigns"]
+  scenes["SceneService"] -->|"entries for info boards"| journals["journals"]
+  scenes -->|"how distance is measured"| campaigns
+  scenes -->|"tokens"| characters["characters"]
+  scenes --> drivers["OutputDriver, BattleMapDriver"] --> devices["devices"]
 ```
 
 The events are below. How a scene change goes from the GM to the devices and pages is in [order and waiting](./scene-service.md#order-and-waiting), what the pages do with it in [updates](./communication/updates.md).
@@ -126,22 +125,19 @@ order and returns errors.
 What comes in from a screen and what goes out to it don't run through each other. Both sides are in
 `transport/screens`, and the output driver only uses the outgoing one.
 
-```ascii
- coming in
-
-   screen ──► WebSocket ──► ScreenConn ──► MessageHandler      decodes, a span per message
-                                              │
-                                              ▼
-                                           Controller          role checks, picks the use case
-                                              │
-                                              ▼
-                                           SceneService        under one lock: touch rules, control, the change
-                                              │
- going out                                    ▼
-                                           Dispatcher          a queue per device
-                                              │
-                                              ▼
-   screen ◄── ScreenConn ◄── ScreenHandler ◄── outputs/screen.Driver
+```mermaid
+flowchart TB
+  subgraph incoming["coming in"]
+    screenIn["screen"] --> socket["WebSocket"] --> connIn["ScreenConn"]
+    connIn --> messages["MessageHandler<br/>decodes, a span per message"]
+    messages --> controller["Controller<br/>role checks, picks the use case"]
+    controller --> service["SceneService<br/>under one lock: touch rules, control, the change"]
+  end
+  subgraph outgoing["going out"]
+    dispatcher["Dispatcher<br/>a queue per device"] --> driver["outputs/screen.Driver"]
+    driver --> handler["ScreenHandler"] --> connOut["ScreenConn"] --> screenOut["screen"]
+  end
+  service --> dispatcher
 ```
 
 A refused action goes back the same way it came: the use case returns an error, `Controller` turns it into a code, and

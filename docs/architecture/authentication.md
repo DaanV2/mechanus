@@ -4,26 +4,22 @@ Mechanus uses JWT (JSON Web Tokens) for user authentication. Tokens are signed w
 
 ## JWT flow
 
-```ascii
-Client                                   Server
-  │                                        │
-  │── LoginService.Login ─────────────────►│  credentials (username + password)
-  │                                        │  rate limit per username, verify password hash
-  │                                        │  create a new session (JTI) for the user
-  │                                        │  sign an access token (scope "*") and a
-  │                                        │  refresh token (scope "refresh"), same JTI
-  │◄──────── access + refresh token ───────│
-  │                                        │
-  │── ConnectRPC request ─────────────────►│  Authorization: Bearer <access token>
-  │                                        │  parse JWT → kid → public key
-  │                                        │  verify signature, exp / nbf (5 min leeway), aud, iss
-  │                                        │  check the JTI belongs to the user and isn't revoked
-  │◄────── response ───────────────────────│
-  │                                        │
-  │── LoginService.Refresh ───────────────►│  refresh token (only scope "refresh" is accepted)
-  │◄──────── new access + refresh token ───│  same JTI, user's current roles
-  │                                        │
-  │── LoginService.Logout ────────────────►│  revoke the session's JTI
+```mermaid
+sequenceDiagram
+  participant C as Client
+  participant S as Server
+  C->>S: LoginService.Login
+  Note over S: credentials (username + password)<br/>rate limit per username, verify password hash<br/>create a new session (JTI) for the user<br/>sign an access token (scope "*") and a<br/>refresh token (scope "refresh"), same JTI
+  S-->>C: access + refresh token
+  C->>S: ConnectRPC request
+  Note over S: Authorization: Bearer #lt;access token#gt;<br/>parse JWT → kid → public key<br/>verify signature, exp / nbf (5 min leeway), aud, iss<br/>check the JTI belongs to the user and isn't revoked
+  S-->>C: response
+  C->>S: LoginService.Refresh
+  Note over S: refresh token (only scope "refresh" is accepted)
+  S-->>C: new access + refresh token
+  Note over S: same JTI, user's current roles
+  C->>S: LoginService.Logout
+  Note over S: revoke the session's JTI
 ```
 
 ### Client behaviour
@@ -188,21 +184,20 @@ The device ID and type are kept in the connection's session info (`screens.Conne
 
 A new device has no credential. Pairing turns it into a paired device with a short code the admin types in:
 
-```ascii
-Device (/devices/pair)              Server                          Admin (/devices)
-  │                                   │                                    │
-  │── start pairing (anonymous) ─────►│  X-Device-ID, X-Device-Type        │
-  │                                   │  generate 4-digit code             │
-  │◄──────── code "4821" ─────────────│  (single use, short expiry)        │
-  │                                   │                                    │
-  │  shows  4 8 2 1  full screen      │                                    │
-  │                                   │◄── confirm "4821" + name ──────────│  admin role
-  │                                   │  look up device ID for the code    │
-  │                                   │  register device, issue token      │
-  │◄──────── device token ────────────│──────────── paired ───────────────►│
-  │                                   │                                    │
-  │  store token, reconnect with      │                                    │
-  │  Authorization: Device <token>    │                                    │
+```mermaid
+sequenceDiagram
+  participant D as Device (/devices/pair)
+  participant S as Server
+  participant A as Admin (/devices)
+  D->>S: start pairing (anonymous)
+  Note over S: X-Device-ID, X-Device-Type<br/>generate 4-digit code<br/>(single use, short expiry)
+  S-->>D: code "4821"
+  Note over D: shows 4 8 2 1 full screen
+  A->>S: confirm "4821" + name (admin role)
+  Note over S: look up device ID for the code<br/>register device, issue token
+  S-->>D: device token
+  S-->>A: paired
+  Note over D: store token, reconnect with<br/>Authorization: Device #lt;token#gt;
 ```
 
 - The code is 4 digits, single use, bound to the device ID that requested it, and only valid while the device's pairing stream is open, for at most 5 minutes; the server pushes a new code over the stream when it expires. A device starting over ends its old stream (`Aborted`).

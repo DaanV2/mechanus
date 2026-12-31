@@ -57,3 +57,25 @@ test('schema.json is published and valid', async ({ request }) => {
   expect(schema.$schema).toContain('json-schema.org');
   expect(schema.properties.server.properties.port.type).toBe('integer');
 });
+
+test('diagrams are drawn, also after navigating and switching theme', async ({ page }) => {
+  const drawn = page.locator('article pre.mermaid > svg');
+  const failed = page.getByText('Syntax error in text');
+
+  await page.goto('concepts/scenes/');
+  await expect(drawn).toHaveCount(2);
+
+  await page
+    .getByRole('navigation', { name: 'Documentation' })
+    .getByRole('link', { name: 'Authentication', exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/authentication\//);
+  await expect(drawn).toHaveCount(2);
+  await expect(drawn.first()).toContainText('LoginService.Login');
+
+  const before = await drawn.first().innerHTML();
+  await page.getByRole('button', { name: /Switch to (light|dark) theme/ }).click();
+  await expect.poll(() => drawn.first().innerHTML()).not.toBe(before);
+  await expect(drawn).toHaveCount(2);
+  await expect(failed).toHaveCount(0);
+});
