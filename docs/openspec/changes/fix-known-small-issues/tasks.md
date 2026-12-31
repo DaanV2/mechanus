@@ -25,6 +25,7 @@
 
 - [ ] 5.1 Make concurrent writes on SQLite wait instead of failing with `SQLITE_BUSY`; verify with an integration test that writes in parallel on the sqlite backend
   - Seen in full local runs with one Playwright worker per core (28): 8 to 25 `SQLITE_BUSY` answers a run, mostly on login and creating users, after waits of about 7s. None with 7 workers. With `?_pragma=busy_timeout(30000)&_pragma=journal_mode(WAL)&_txlock=immediate` on the DSN there were none with 28 workers either
+  - Applied: transactions take the write lock when they start, and writes wait up to 30s. server/tests/integration/infrastructure/concurrent_writes_test.go failed on 2 of its 3 specs before; left to confirm: it passes with the fix
 - [ ] 5.2 Let the client call the server on the port it was served from, keeping `vite dev` working; verify by running the server on another port and logging in
 - [ ] 5.3 Log a failed campaign update / delete / player change, password reset and role change once: the handlers log the error that the logging interceptor logs again; verify like `failed_calls_test.go`
 

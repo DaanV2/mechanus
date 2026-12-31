@@ -64,8 +64,7 @@ func CreateIntegrationDatabase(setupCtx context.Context) *persistence.DB {
 func createSQLiteDatabase(setupCtx context.Context) *persistence.DB {
 	ginkgo.GinkgoHelper()
 
-	// The busy timeout makes connections of the pool wait on each other's locks instead of failing
-	dsn := filepath.Join(ginkgo.GinkgoT().TempDir(), "test.sqlite") + "?_pragma=busy_timeout(5000)"
+	dsn := filepath.Join(ginkgo.GinkgoT().TempDir(), "test.sqlite")
 
 	return openDatabase(setupCtx, persistence.WithType(persistence.SQLite), persistence.WithDSN(dsn))
 }
