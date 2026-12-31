@@ -7,6 +7,7 @@ import (
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/lifecycle"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs"
+	"github.com/DaanV2/mechanus/server/infrastructure/outputs/hue"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/mqtt"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/screen"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/virtual"
@@ -31,6 +32,15 @@ func createDispatcher(
 		lfManager.Add(driver)
 		drivers = append(drivers, monitor.Track(driver))
 		events.AfterSceneChange.Register(driver.SceneChanged)
+	}
+
+	if cfg := hue.GetConfig(); cfg.Enabled() {
+		provider, err := hue.NewProvider(&cfg)
+		if err != nil {
+			return nil, nil, err
+		}
+		lfManager.Add(provider)
+		drivers = append(drivers, monitor.Track(applights.NewDriver(provider)))
 	}
 
 	if virtual.GetConfig().Lights {
