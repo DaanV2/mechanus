@@ -6,6 +6,7 @@
     "golang.go",
     "github.vscode-github-actions",
     "esbenp.prettier-vscode",
-    "streetsidesoftware.code-spell-checker"
+    "streetsidesoftware.code-spell-checker",
+    "cucumberopen.cucumber-official"
   ]
 }

@@ -18,6 +18,12 @@
     }
   ],
   "settings": {
+    "cucumber.features": [
+      "tests/business-rules/**/*.feature",
+    ],
+    "cucumber.glue": [
+      "tests/business-rules/**/*.ts",
+    ],
     "editor.formatOnSave": true,
     "terminal.integrated.env.windows": {
       "LOG_LEVEL": "debug"
