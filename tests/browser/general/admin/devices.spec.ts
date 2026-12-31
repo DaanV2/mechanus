@@ -29,6 +29,17 @@ async function confirm(admin: Page, code: string, name: string): Promise<void> {
 }
 
 test.describe("devices", { tag: ["@devices", "@admin", "@auth"] }, () => {
+  test("an admin sees where other devices can open the app", async ({ page }) => {
+    await login(page, User.createAdmin());
+    await page.goto("/devices/");
+
+    const { port } = new URL(page.url());
+    const name = `http://mechanus.local:${port}`;
+
+    await expect(page.getByRole("radio", { name })).toBeChecked();
+    await expect(page.getByRole("img", { name: `QR code of ${name}` })).toBeVisible();
+  });
+
   test("a device pairs with a code, connects, and goes back to pairing when revoked", async ({ openPage, page }) => {
     const name = "TV " + crypto.randomUUID().slice(0, 8);
     const device = await openPairingPage(await openPage());

@@ -692,6 +692,86 @@ func (x *BindDeviceResponse) GetDevice() *Device {
 	return nil
 }
 
+type ListAddressesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAddressesRequest) Reset() {
+	*x = ListAddressesRequest{}
+	mi := &file_devices_v1_devices_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAddressesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAddressesRequest) ProtoMessage() {}
+
+func (x *ListAddressesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_devices_v1_devices_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAddressesRequest.ProtoReflect.Descriptor instead.
+func (*ListAddressesRequest) Descriptor() ([]byte, []int) {
+	return file_devices_v1_devices_proto_rawDescGZIP(), []int{14}
+}
+
+type ListAddressesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Hosts         []string               `protobuf:"bytes,1,rep,name=hosts,proto3" json:"hosts,omitempty"` // Host names or IP addresses, without port, the announced name first
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAddressesResponse) Reset() {
+	*x = ListAddressesResponse{}
+	mi := &file_devices_v1_devices_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAddressesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAddressesResponse) ProtoMessage() {}
+
+func (x *ListAddressesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_devices_v1_devices_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAddressesResponse.ProtoReflect.Descriptor instead.
+func (*ListAddressesResponse) Descriptor() ([]byte, []int) {
+	return file_devices_v1_devices_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *ListAddressesResponse) GetHosts() []string {
+	if x != nil {
+		return x.Hosts
+	}
+	return nil
+}
+
 type Device struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`                                     // The stable device ID
@@ -708,7 +788,7 @@ type Device struct {
 
 func (x *Device) Reset() {
 	*x = Device{}
-	mi := &file_devices_v1_devices_proto_msgTypes[14]
+	mi := &file_devices_v1_devices_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -720,7 +800,7 @@ func (x *Device) String() string {
 func (*Device) ProtoMessage() {}
 
 func (x *Device) ProtoReflect() protoreflect.Message {
-	mi := &file_devices_v1_devices_proto_msgTypes[14]
+	mi := &file_devices_v1_devices_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -733,7 +813,7 @@ func (x *Device) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Device.ProtoReflect.Descriptor instead.
 func (*Device) Descriptor() ([]byte, []int) {
-	return file_devices_v1_devices_proto_rawDescGZIP(), []int{14}
+	return file_devices_v1_devices_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *Device) GetId() string {
@@ -830,7 +910,10 @@ const file_devices_v1_devices_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
 	"\x06target\x18\x02 \x01(\tR\x06target\"@\n" +
 	"\x12BindDeviceResponse\x12*\n" +
-	"\x06device\x18\x01 \x01(\v2\x12.devices.v1.DeviceR\x06device\"\x8d\x02\n" +
+	"\x06device\x18\x01 \x01(\v2\x12.devices.v1.DeviceR\x06device\"\x16\n" +
+	"\x14ListAddressesRequest\"-\n" +
+	"\x15ListAddressesResponse\x12\x14\n" +
+	"\x05hosts\x18\x01 \x03(\tR\x05hosts\"\x8d\x02\n" +
 	"\x06Device\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1a\n" +
@@ -840,14 +923,15 @@ const file_devices_v1_devices_proto_rawDesc = "" +
 	"\tconnected\x18\x06 \x01(\bR\tconnected\x127\n" +
 	"\tpaired_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\bpairedAt\x12<\n" +
 	"\flast_seen_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"lastSeenAt2\xd7\x03\n" +
+	"lastSeenAt2\xaf\x04\n" +
 	"\rDeviceService\x12=\n" +
 	"\x04Pair\x12\x17.devices.v1.PairRequest\x1a\x18.devices.v1.PairResponse\"\x000\x01\x12P\n" +
 	"\aRefresh\x12 .devices.v1.RefreshDeviceRequest\x1a!.devices.v1.RefreshDeviceResponse\"\x00\x12R\n" +
 	"\aConfirm\x12!.devices.v1.ConfirmPairingRequest\x1a\".devices.v1.ConfirmPairingResponse\"\x00\x12I\n" +
 	"\x04List\x12\x1e.devices.v1.ListDevicesRequest\x1a\x1f.devices.v1.ListDevicesResponse\"\x00\x12M\n" +
 	"\x06Revoke\x12\x1f.devices.v1.RevokeDeviceRequest\x1a .devices.v1.RevokeDeviceResponse\"\x00\x12G\n" +
-	"\x04Bind\x12\x1d.devices.v1.BindDeviceRequest\x1a\x1e.devices.v1.BindDeviceResponse\"\x00B>Z<github.com/DaanV2/mechanus/server/proto/devices/v1;devicesv1b\x06proto3"
+	"\x04Bind\x12\x1d.devices.v1.BindDeviceRequest\x1a\x1e.devices.v1.BindDeviceResponse\"\x00\x12V\n" +
+	"\rListAddresses\x12 .devices.v1.ListAddressesRequest\x1a!.devices.v1.ListAddressesResponse\"\x00B>Z<github.com/DaanV2/mechanus/server/proto/devices/v1;devicesv1b\x06proto3"
 
 var (
 	file_devices_v1_devices_proto_rawDescOnce sync.Once
@@ -861,7 +945,7 @@ func file_devices_v1_devices_proto_rawDescGZIP() []byte {
 	return file_devices_v1_devices_proto_rawDescData
 }
 
-var file_devices_v1_devices_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_devices_v1_devices_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_devices_v1_devices_proto_goTypes = []any{
 	(*PairRequest)(nil),            // 0: devices.v1.PairRequest
 	(*PairResponse)(nil),           // 1: devices.v1.PairResponse
@@ -877,33 +961,37 @@ var file_devices_v1_devices_proto_goTypes = []any{
 	(*RevokeDeviceResponse)(nil),   // 11: devices.v1.RevokeDeviceResponse
 	(*BindDeviceRequest)(nil),      // 12: devices.v1.BindDeviceRequest
 	(*BindDeviceResponse)(nil),     // 13: devices.v1.BindDeviceResponse
-	(*Device)(nil),                 // 14: devices.v1.Device
-	(*timestamppb.Timestamp)(nil),  // 15: google.protobuf.Timestamp
+	(*ListAddressesRequest)(nil),   // 14: devices.v1.ListAddressesRequest
+	(*ListAddressesResponse)(nil),  // 15: devices.v1.ListAddressesResponse
+	(*Device)(nil),                 // 16: devices.v1.Device
+	(*timestamppb.Timestamp)(nil),  // 17: google.protobuf.Timestamp
 }
 var file_devices_v1_devices_proto_depIdxs = []int32{
 	2,  // 0: devices.v1.PairResponse.code:type_name -> devices.v1.PairingCode
 	3,  // 1: devices.v1.PairResponse.tokens:type_name -> devices.v1.DeviceTokens
-	15, // 2: devices.v1.PairingCode.expires_at:type_name -> google.protobuf.Timestamp
+	17, // 2: devices.v1.PairingCode.expires_at:type_name -> google.protobuf.Timestamp
 	3,  // 3: devices.v1.RefreshDeviceResponse.tokens:type_name -> devices.v1.DeviceTokens
-	14, // 4: devices.v1.ConfirmPairingResponse.device:type_name -> devices.v1.Device
-	14, // 5: devices.v1.ListDevicesResponse.devices:type_name -> devices.v1.Device
-	14, // 6: devices.v1.BindDeviceResponse.device:type_name -> devices.v1.Device
-	15, // 7: devices.v1.Device.paired_at:type_name -> google.protobuf.Timestamp
-	15, // 8: devices.v1.Device.last_seen_at:type_name -> google.protobuf.Timestamp
+	16, // 4: devices.v1.ConfirmPairingResponse.device:type_name -> devices.v1.Device
+	16, // 5: devices.v1.ListDevicesResponse.devices:type_name -> devices.v1.Device
+	16, // 6: devices.v1.BindDeviceResponse.device:type_name -> devices.v1.Device
+	17, // 7: devices.v1.Device.paired_at:type_name -> google.protobuf.Timestamp
+	17, // 8: devices.v1.Device.last_seen_at:type_name -> google.protobuf.Timestamp
 	0,  // 9: devices.v1.DeviceService.Pair:input_type -> devices.v1.PairRequest
 	4,  // 10: devices.v1.DeviceService.Refresh:input_type -> devices.v1.RefreshDeviceRequest
 	6,  // 11: devices.v1.DeviceService.Confirm:input_type -> devices.v1.ConfirmPairingRequest
 	8,  // 12: devices.v1.DeviceService.List:input_type -> devices.v1.ListDevicesRequest
 	10, // 13: devices.v1.DeviceService.Revoke:input_type -> devices.v1.RevokeDeviceRequest
 	12, // 14: devices.v1.DeviceService.Bind:input_type -> devices.v1.BindDeviceRequest
-	1,  // 15: devices.v1.DeviceService.Pair:output_type -> devices.v1.PairResponse
-	5,  // 16: devices.v1.DeviceService.Refresh:output_type -> devices.v1.RefreshDeviceResponse
-	7,  // 17: devices.v1.DeviceService.Confirm:output_type -> devices.v1.ConfirmPairingResponse
-	9,  // 18: devices.v1.DeviceService.List:output_type -> devices.v1.ListDevicesResponse
-	11, // 19: devices.v1.DeviceService.Revoke:output_type -> devices.v1.RevokeDeviceResponse
-	13, // 20: devices.v1.DeviceService.Bind:output_type -> devices.v1.BindDeviceResponse
-	15, // [15:21] is the sub-list for method output_type
-	9,  // [9:15] is the sub-list for method input_type
+	14, // 15: devices.v1.DeviceService.ListAddresses:input_type -> devices.v1.ListAddressesRequest
+	1,  // 16: devices.v1.DeviceService.Pair:output_type -> devices.v1.PairResponse
+	5,  // 17: devices.v1.DeviceService.Refresh:output_type -> devices.v1.RefreshDeviceResponse
+	7,  // 18: devices.v1.DeviceService.Confirm:output_type -> devices.v1.ConfirmPairingResponse
+	9,  // 19: devices.v1.DeviceService.List:output_type -> devices.v1.ListDevicesResponse
+	11, // 20: devices.v1.DeviceService.Revoke:output_type -> devices.v1.RevokeDeviceResponse
+	13, // 21: devices.v1.DeviceService.Bind:output_type -> devices.v1.BindDeviceResponse
+	15, // 22: devices.v1.DeviceService.ListAddresses:output_type -> devices.v1.ListAddressesResponse
+	16, // [16:23] is the sub-list for method output_type
+	9,  // [9:16] is the sub-list for method input_type
 	9,  // [9:9] is the sub-list for extension type_name
 	9,  // [9:9] is the sub-list for extension extendee
 	0,  // [0:9] is the sub-list for field type_name
@@ -924,7 +1012,7 @@ func file_devices_v1_devices_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_devices_v1_devices_proto_rawDesc), len(file_devices_v1_devices_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   15,
+			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

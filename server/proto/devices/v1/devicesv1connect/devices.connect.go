@@ -45,6 +45,9 @@ const (
 	DeviceServiceRevokeProcedure = "/devices.v1.DeviceService/Revoke"
 	// DeviceServiceBindProcedure is the fully-qualified name of the DeviceService's Bind RPC.
 	DeviceServiceBindProcedure = "/devices.v1.DeviceService/Bind"
+	// DeviceServiceListAddressesProcedure is the fully-qualified name of the DeviceService's
+	// ListAddresses RPC.
+	DeviceServiceListAddressesProcedure = "/devices.v1.DeviceService/ListAddresses"
 )
 
 // DeviceServiceClient is a client for the devices.v1.DeviceService service.
@@ -63,6 +66,8 @@ type DeviceServiceClient interface {
 	Revoke(context.Context, *connect.Request[v1.RevokeDeviceRequest]) (*connect.Response[v1.RevokeDeviceResponse], error)
 	// Binds a paired device to a target of the room, requires the admin role
 	Bind(context.Context, *connect.Request[v1.BindDeviceRequest]) (*connect.Response[v1.BindDeviceResponse], error)
+	// The hosts devices on the LAN can open the web app on, requires the admin role
+	ListAddresses(context.Context, *connect.Request[v1.ListAddressesRequest]) (*connect.Response[v1.ListAddressesResponse], error)
 }
 
 // NewDeviceServiceClient constructs a client for the devices.v1.DeviceService service. By default,
@@ -112,17 +117,24 @@ func NewDeviceServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(deviceServiceMethods.ByName("Bind")),
 			connect.WithClientOptions(opts...),
 		),
+		listAddresses: connect.NewClient[v1.ListAddressesRequest, v1.ListAddressesResponse](
+			httpClient,
+			baseURL+DeviceServiceListAddressesProcedure,
+			connect.WithSchema(deviceServiceMethods.ByName("ListAddresses")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // deviceServiceClient implements DeviceServiceClient.
 type deviceServiceClient struct {
-	pair    *connect.Client[v1.PairRequest, v1.PairResponse]
-	refresh *connect.Client[v1.RefreshDeviceRequest, v1.RefreshDeviceResponse]
-	confirm *connect.Client[v1.ConfirmPairingRequest, v1.ConfirmPairingResponse]
-	list    *connect.Client[v1.ListDevicesRequest, v1.ListDevicesResponse]
-	revoke  *connect.Client[v1.RevokeDeviceRequest, v1.RevokeDeviceResponse]
-	bind    *connect.Client[v1.BindDeviceRequest, v1.BindDeviceResponse]
+	pair          *connect.Client[v1.PairRequest, v1.PairResponse]
+	refresh       *connect.Client[v1.RefreshDeviceRequest, v1.RefreshDeviceResponse]
+	confirm       *connect.Client[v1.ConfirmPairingRequest, v1.ConfirmPairingResponse]
+	list          *connect.Client[v1.ListDevicesRequest, v1.ListDevicesResponse]
+	revoke        *connect.Client[v1.RevokeDeviceRequest, v1.RevokeDeviceResponse]
+	bind          *connect.Client[v1.BindDeviceRequest, v1.BindDeviceResponse]
+	listAddresses *connect.Client[v1.ListAddressesRequest, v1.ListAddressesResponse]
 }
 
 // Pair calls devices.v1.DeviceService.Pair.
@@ -155,6 +167,11 @@ func (c *deviceServiceClient) Bind(ctx context.Context, req *connect.Request[v1.
 	return c.bind.CallUnary(ctx, req)
 }
 
+// ListAddresses calls devices.v1.DeviceService.ListAddresses.
+func (c *deviceServiceClient) ListAddresses(ctx context.Context, req *connect.Request[v1.ListAddressesRequest]) (*connect.Response[v1.ListAddressesResponse], error) {
+	return c.listAddresses.CallUnary(ctx, req)
+}
+
 // DeviceServiceHandler is an implementation of the devices.v1.DeviceService service.
 type DeviceServiceHandler interface {
 	// Starts pairing, needs no login. The device identifies itself with the X-Device-ID and X-Device-Type headers.
@@ -171,6 +188,8 @@ type DeviceServiceHandler interface {
 	Revoke(context.Context, *connect.Request[v1.RevokeDeviceRequest]) (*connect.Response[v1.RevokeDeviceResponse], error)
 	// Binds a paired device to a target of the room, requires the admin role
 	Bind(context.Context, *connect.Request[v1.BindDeviceRequest]) (*connect.Response[v1.BindDeviceResponse], error)
+	// The hosts devices on the LAN can open the web app on, requires the admin role
+	ListAddresses(context.Context, *connect.Request[v1.ListAddressesRequest]) (*connect.Response[v1.ListAddressesResponse], error)
 }
 
 // NewDeviceServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -216,6 +235,12 @@ func NewDeviceServiceHandler(svc DeviceServiceHandler, opts ...connect.HandlerOp
 		connect.WithSchema(deviceServiceMethods.ByName("Bind")),
 		connect.WithHandlerOptions(opts...),
 	)
+	deviceServiceListAddressesHandler := connect.NewUnaryHandler(
+		DeviceServiceListAddressesProcedure,
+		svc.ListAddresses,
+		connect.WithSchema(deviceServiceMethods.ByName("ListAddresses")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/devices.v1.DeviceService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case DeviceServicePairProcedure:
@@ -230,6 +255,8 @@ func NewDeviceServiceHandler(svc DeviceServiceHandler, opts ...connect.HandlerOp
 			deviceServiceRevokeHandler.ServeHTTP(w, r)
 		case DeviceServiceBindProcedure:
 			deviceServiceBindHandler.ServeHTTP(w, r)
+		case DeviceServiceListAddressesProcedure:
+			deviceServiceListAddressesHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -261,4 +288,8 @@ func (UnimplementedDeviceServiceHandler) Revoke(context.Context, *connect.Reques
 
 func (UnimplementedDeviceServiceHandler) Bind(context.Context, *connect.Request[v1.BindDeviceRequest]) (*connect.Response[v1.BindDeviceResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("devices.v1.DeviceService.Bind is not implemented"))
+}
+
+func (UnimplementedDeviceServiceHandler) ListAddresses(context.Context, *connect.Request[v1.ListAddressesRequest]) (*connect.Response[v1.ListAddressesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("devices.v1.DeviceService.ListAddresses is not implemented"))
 }

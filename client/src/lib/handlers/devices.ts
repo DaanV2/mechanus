@@ -15,6 +15,13 @@ export class DeviceHandler {
     return resp.devices;
   }
 
+  /** The hosts other devices can open the app on, the announced name first. Requires the admin role */
+  async addresses() {
+    const resp = await createDeviceClient().listAddresses({});
+
+    return resp.hosts;
+  }
+
   /** Un-pairs a device, it drops back to the pairing page. Requires the admin role */
   async revoke(id: string) {
     await createDeviceClient().revoke({ id });

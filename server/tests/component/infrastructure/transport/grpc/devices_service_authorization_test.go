@@ -200,6 +200,12 @@ var _ = Describe("DeviceService authorization", func() {
 		return err
 	}
 
+	callAddresses := func(ctx context.Context, headers http.Header) error {
+		_, err := client.ListAddresses(ctx, withHeaders(&devicesv1.ListAddressesRequest{}, headers))
+
+		return err
+	}
+
 	callRevoke := func(ctx context.Context, id string, headers http.Header) error {
 		_, err := client.Revoke(ctx, withHeaders(&devicesv1.RevokeDeviceRequest{Id: id}, headers))
 
@@ -243,6 +249,11 @@ var _ = Describe("DeviceService authorization", func() {
 			adminOnly:   true,
 			call:        callList,
 			callInvalid: callList,
+		},
+		"ListAddresses": {
+			adminOnly:   true,
+			call:        callAddresses,
+			callInvalid: callAddresses,
 		},
 		"Revoke": {
 			adminOnly: true,
@@ -378,7 +389,7 @@ var _ = Describe("DeviceService authorization", func() {
 
 		// The interceptors the server puts in front of the device service
 		_, handler := devicesv1connect.NewDeviceServiceHandler(
-			grpc.NewDeviceServiceHandler(authentication.NewIdentityResolver(env.jwts), service),
+			grpc.NewDeviceServiceHandler(authentication.NewIdentityResolver(env.jwts), service, addressList{}),
 			connect.WithInterceptors(&grpc.LoggingInterceptor{}, grpc.NewAuthenticator(env.jwts)),
 		)
 		server := httptest.NewServer(handler)

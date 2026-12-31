@@ -86,9 +86,8 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 ### M6 — Polish & release
 
-**Goal**: someone else can install Mechanus on a home network and use it. Packaging, the about page, macOS paths and the client UI polish are done.
+**Goal**: someone else can install Mechanus on a home network and use it. Packaging, the about page, macOS paths, the client UI polish and LAN discovery are done.
 
-- [`add-client-server-discovery`](./changes/add-client-server-discovery/)
 - [`add-user-documentation`](./changes/add-user-documentation/)
 
 ### Parking lot

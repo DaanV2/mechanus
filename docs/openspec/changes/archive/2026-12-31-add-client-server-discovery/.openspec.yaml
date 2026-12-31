@@ -3,3 +3,4 @@ created: 2026-11-17
 goal: M6 Polish & release
 affected_areas:
   - client
+  - server

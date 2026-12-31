@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
+	"golang.org/x/net/ipv4"
 )
 
 const (
@@ -48,14 +49,44 @@ func (s *Server) registerServer(network, ip string, port int) error {
 		return fmt.Errorf("error setting up upd network on %s:%d => %w", ip, port, err)
 	}
 
-	s.conns[ip] = newServerCon(s.ctx, s.conf, ServerLogger.With("network", network), conn)
+	logger := ServerLogger.With("network", network)
+	if network == "udp4" {
+		s.joinAll(conn, addr, logger)
+	}
+	s.conns[ip] = newServerCon(s.ctx, s.conf, logger, conn, addr)
 
 	return nil
 }
 
+// joinAll joins the group on every interface that can multicast, [net.ListenMulticastUDP] only joins the default one,
+// which on a machine with virtual adapters may not be the LAN
+func (s *Server) joinAll(conn *net.UDPConn, group *net.UDPAddr, logger logging.Enriched) {
+	ifaces, err := net.Interfaces()
+	if err != nil {
+		logger.From(s.ctx).Warn("couldn't list the network interfaces, only the default one is used", "error", err)
+
+		return
+	}
+
+	packets := ipv4.NewPacketConn(conn)
+	// Off by default, which on Windows hides the questions of the machine the server runs on
+	if err := packets.SetMulticastLoopback(true); err != nil {
+		logger.From(s.ctx).Debug("couldn't hear the multicast of this machine", "error", err)
+	}
+	for i := range ifaces {
+		if ifaces[i].Flags&net.FlagUp == 0 || ifaces[i].Flags&net.FlagMulticast == 0 {
+			continue
+		}
+		// The default one is joined already, which is an error here
+		if err := packets.JoinGroup(&ifaces[i], group); err != nil {
+			logger.From(s.ctx).Debug("didn't join the multicast group", "interface", ifaces[i].Name, "error", err)
+		}
+	}
+}
+
 // Listen implements [servers.Server.Listen]
 func (s *Server) Listen() {
-	ServerLogger.From(s.ctx).Info("starting mdns server")
+	ServerLogger.From(s.ctx).Info("starting mdns server", "host", s.conf.Host(), "port", s.conf.Port)
 
 	for _, conn := range s.conns {
 		go conn.Listen()

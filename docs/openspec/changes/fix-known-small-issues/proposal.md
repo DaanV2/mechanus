@@ -33,6 +33,8 @@ Parking lot (no milestone). Small problems noted in pull requests and not fixed 
 - A press right after the map is rebuilt misses the token and pans the map (found while saving scene state during play)
 - A screen state that arrives during a drag or pan drops the gesture (found while fixing the press right after a rebuild)
 
+- The invite link and its QR code use the address the page was opened on, so one made on the server machine says `localhost` and works on no other device (found while adding the connect-a-device addresses)
+
 ## Capabilities
 
 ### New Capabilities

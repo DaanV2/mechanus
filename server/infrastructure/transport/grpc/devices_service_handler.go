@@ -22,19 +22,26 @@ const (
 	DeviceLogger logging.Prefixed = "grpc-devices"
 )
 
+// AddressProvider tells on which hosts devices on the LAN can reach the server.
+type AddressProvider interface {
+	Hosts() []string
+}
+
 // DeviceServiceHandler lets devices pair and keep their tokens fresh, and admins manage the devices.
 // Every procedure first checks who is calling against its [authentication.Policy]: a credential that isn't accepted
 // is refused on all of them, also on those that need none.
 type DeviceServiceHandler struct {
 	identities *authentication.IdentityResolver
 	devices    *appdevices.Service
+	addresses  AddressProvider
 }
 
 // NewDeviceServiceHandler creates a new DeviceServiceHandler.
-func NewDeviceServiceHandler(identities *authentication.IdentityResolver, deviceService *appdevices.Service) *DeviceServiceHandler {
+func NewDeviceServiceHandler(identities *authentication.IdentityResolver, deviceService *appdevices.Service, addresses AddressProvider) *DeviceServiceHandler {
 	return &DeviceServiceHandler{
 		identities: identities,
 		devices:    deviceService,
+		addresses:  addresses,
 	}
 }
 
@@ -173,6 +180,20 @@ func (h *DeviceServiceHandler) bind(ctx context.Context, id, target string) (*co
 	DeviceLogger.From(ctx).Info("device bound", "deviceId", id, "target", target)
 
 	return connect.NewResponse(&devicesv1.BindDeviceResponse{Device: toDevice(device)}), nil
+}
+
+// ListAddresses implements devicesv1connect.DeviceServiceHandler, for admins.
+func (h *DeviceServiceHandler) ListAddresses(ctx context.Context, req *connect.Request[devicesv1.ListAddressesRequest]) (*connect.Response[devicesv1.ListAddressesResponse], error) {
+	if _, err := requirePolicy(ctx, h.identities, req.Header(), authentication.PolicyRole(roles.Admin)); err != nil {
+		return nil, err
+	}
+
+	return h.listAddresses(), nil
+}
+
+// listAddresses returns the hosts of the server, the caller has done the checks.
+func (h *DeviceServiceHandler) listAddresses() *connect.Response[devicesv1.ListAddressesResponse] {
+	return connect.NewResponse(&devicesv1.ListAddressesResponse{Hosts: h.addresses.Hosts()})
 }
 
 // toError maps the errors of the device service to connect errors.
