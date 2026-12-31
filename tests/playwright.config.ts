@@ -11,8 +11,9 @@ const config = defineConfig({
   testDir: "./browser",
   /* Run tests in files in parallel */
   fullyParallel: true,
-  // The CI runner renders in software, and screenshot tests take twice as long there with a worker per core
-  workers: CI ? 2 : "100%",
+  // The CI runner renders in software, and screenshot tests take twice as long there with a worker per core. Locally too,
+  // a browser per core overloads the machine, and tests reach their time limit
+  workers: CI ? 2 : "25%",
   /* A hard cap, lib/fixtures fails a test that raises it */
   timeout: TEST_TIMEOUT,
   /* Fail the build on CI if you accidentally left test.only in the source code. */

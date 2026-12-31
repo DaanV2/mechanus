@@ -16,6 +16,8 @@
   let password = $state('');
   let errorObj = $state<MechanusError>(null);
   let showPassword = $state(false);
+  // Shown once it is known that nobody is logged in
+  let loggedOut = $state(false);
   let isFormValid = $derived(username.trim() !== '' && password.trim() !== '');
 
   async function handleSubmit(event: Event) {
@@ -46,11 +48,9 @@
     goto('/users/profile');
   }
 
-  onMount(() => {
-    if (userHandler.current.loggedin) {
-      console.error('already logged in');
-      goto('/users/profile');
-    }
+  onMount(async () => {
+    if ((await userHandler.restore()).loggedin) return goto('/users/profile');
+    loggedOut = true;
   });
 </script>
 
@@ -61,47 +61,49 @@
 <NavBar />
 
 <Page width="narrow" class="flex flex-col justify-center">
-  <form class="panel space-y-6" onsubmit={handleSubmit}>
-    <h3 class="text-ink p-0 text-xl font-medium">Login</h3>
-    <Label class="space-y-2">
-      <Label for="username" class="text-ink dark:text-ink font-bold">Your username</Label>
-      <Input
-        id="username"
-        type="username"
-        name="username"
-        placeholder="monotron"
-        required
-        bind:value={username}
-      />
-    </Label>
-    <Label class="space-y-2">
-      <Label for="password" class="text-ink dark:text-ink font-bold">Your password</Label>
-      <ButtonGroup class="w-full">
+  {#if loggedOut}
+    <form class="panel space-y-6" onsubmit={handleSubmit}>
+      <h3 class="text-ink p-0 text-xl font-medium">Login</h3>
+      <Label class="space-y-2">
+        <Label for="username" class="text-ink dark:text-ink font-bold">Your username</Label>
         <Input
-          id="password"
-          type={showPassword ? 'text' : 'password'}
-          placeholder="Your password here"
+          id="username"
+          type="username"
+          name="username"
+          placeholder="monotron"
           required
-          bind:value={password}
+          bind:value={username}
         />
-        <InputAddon class="rounded-r-lg">
-          <button onclick={() => (showPassword = !showPassword)}>
-            {#if showPassword}
-              <EyeOutline class="h-6 w-6" />
-            {:else}
-              <EyeSlashOutline class="h-6 w-6" />
-            {/if}
-          </button>
-        </InputAddon>
-      </ButtonGroup>
-    </Label>
-    <ActionButton type="submit" class="w-full" disabled={!isFormValid}>Login</ActionButton>
-    <p class="text-muted text-sm">
-      Don't have an account yet? <a href="/users/signup" class="link">Sign up</a>
-    </p>
+      </Label>
+      <Label class="space-y-2">
+        <Label for="password" class="text-ink dark:text-ink font-bold">Your password</Label>
+        <ButtonGroup class="w-full">
+          <Input
+            id="password"
+            type={showPassword ? 'text' : 'password'}
+            placeholder="Your password here"
+            required
+            bind:value={password}
+          />
+          <InputAddon class="rounded-r-lg">
+            <button onclick={() => (showPassword = !showPassword)}>
+              {#if showPassword}
+                <EyeOutline class="h-6 w-6" />
+              {:else}
+                <EyeSlashOutline class="h-6 w-6" />
+              {/if}
+            </button>
+          </InputAddon>
+        </ButtonGroup>
+      </Label>
+      <ActionButton type="submit" class="w-full" disabled={!isFormValid}>Login</ActionButton>
+      <p class="text-muted text-sm">
+        Don't have an account yet? <a href="/users/signup" class="link">Sign up</a>
+      </p>
 
-    <ErrorMessage error={errorObj} />
-  </form>
+      <ErrorMessage error={errorObj} />
+    </form>
+  {/if}
 </Page>
 
 <Footer />

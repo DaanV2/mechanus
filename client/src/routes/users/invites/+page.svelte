@@ -143,7 +143,13 @@
       </Label>
       <Label class="space-y-2">
         <span class="text-ink">Joins campaign</span>
-        <Select items={campaignItems} bind:value={campaignId} data-testid="invite-campaign" />
+        <!-- A fixed width: growing with the loaded names would move the button, under a click too -->
+        <Select
+          class="w-64 max-w-full"
+          items={campaignItems}
+          bind:value={campaignId}
+          data-testid="invite-campaign"
+        />
       </Label>
       <ActionButton intent="create" type="submit">Create invite</ActionButton>
     </form>
