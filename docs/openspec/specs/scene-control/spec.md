@@ -131,3 +131,10 @@ The system SHALL let the GM place a character in the active scene during play, w
 #### Scenario: Link an existing entity
 - **WHEN** the GM links the `guard` entity to a character
 - **THEN** the character's player can move it and it still looks like the guard
+
+### Requirement: State survives an unclean stop
+The system SHALL save the state of the active scene while it is played, so that a server that stops without shutting down loses at most the last few seconds of changes.
+
+#### Scenario: Power cut during play
+- **WHEN** a token was moved a minute before the server loses power
+- **THEN** after starting again the token is where it was moved to

@@ -15,6 +15,7 @@ Parking lot (no milestone). Small problems noted in pull requests and not fixed 
 - The web client works on another port than 8080: `GRPC_PORT` in `client/src/lib/config/urls.ts` is hardcoded, so with another `server.port` it calls the wrong server (found while extending observability)
 - A failed call is logged once: some campaign and user handlers log an internal error that the logging interceptor logs again (found while merging the GM role)
 
+- The Playwright test of taking a player's control of a token away fails now and then on CI: after the refused move the player's map is panned (found while saving state during play)
 - The Playwright test for a wrong pairing code failed once in a full run and passed when run alone (found while adding fog of war)
 - The Playwright test creating an account with roles failed once in a full run and passed in the next (found while adding fog of war)
 - The Playwright test of a player managing characters timed out once on Firefox in a parallel run and passed when run alone (found while adding the info board)

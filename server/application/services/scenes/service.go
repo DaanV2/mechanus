@@ -33,8 +33,9 @@ var _ lifecycle.AfterInitialize = &SceneService{}
 // [Composer] works out what the devices have to do for a scene, the [Dispatcher] tells them.
 //
 // Scenes are played by a campaign, see [SceneService.SwitchCampaign]: every campaign has its own state of a
-// scene. Configuration is only ever read. The active scene's state is saved when the scene is loaded and
-// when it is exited (by activating another scene, switching campaign or calling [SceneService.Exit]).
+// scene. Configuration is only ever read. The active scene's state is saved when the scene is loaded, while it
+// is played (see [Autosaver]) and when it is exited (by activating another scene, switching campaign or calling
+// [SceneService.Exit]).
 type SceneService struct {
 	configs SceneConfigStore
 	states  SceneStateStore

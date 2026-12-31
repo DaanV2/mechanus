@@ -2,6 +2,7 @@ package application_test
 
 import (
 	"context"
+	"time"
 
 	appevents "github.com/DaanV2/mechanus/server/application/events"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
@@ -26,6 +27,48 @@ func (r *instructionRecorder) Apply(_ context.Context, scene scenes.Ref, _ strin
 }
 
 var _ = Describe("Restarting the server", func() {
+	It("keeps what was played when the server stops without shutting down", func(ctx SpecContext) {
+		db := util_test.CreateIntegrationDatabase(ctx)
+		room := devices.NewRoom(scenestore.RoomID, "Living room")
+		configs, _ := util_test.CreateConfigStore(ctx, room, &scenes.Config{
+			ID:       "cave",
+			Entities: []scenes.Entity{{ID: "hero", Kind: scenes.EntityPlayer, Name: "Hero"}},
+		})
+		states, err := scenestore.NewDBStateStore(db)
+		Expect(err).ToNot(HaveOccurred())
+		bus := appevents.NewEventBus()
+		start := func(events *appevents.SceneEvents) *appscenes.SceneService {
+			GinkgoHelper()
+			service := appscenes.NewSceneService(configs, states, util_test.Sessions(states), events, nil, appscenes.NewComposer(nil, nil, nil),
+				appscenes.NewDispatcher(configs, nil))
+			Expect(service.AfterInitialize(ctx)).To(Succeed())
+
+			return service
+		}
+
+		By("playing a campaign")
+		before := start(bus.Scenes)
+		saver := appscenes.NewAutosaver(before, 10*time.Millisecond)
+		DeferCleanup(saver.BeforeShutdown)
+		bus.Scenes.AfterLiveChange.Register(saver.SceneChanged)
+		_, err = before.SwitchCampaign(ctx, "a")
+		Expect(err).ToNot(HaveOccurred())
+		_, err = before.Activate(ctx, "cave", "")
+		Expect(err).ToNot(HaveOccurred())
+		_, err = before.MoveEntity(ctx, "hero", vectors.Vector2D{X: 2, Y: 5})
+		Expect(err).ToNot(HaveOccurred())
+		Eventually(func(g Gomega) {
+			state, err := states.LoadSceneState(ctx, "a", "cave")
+			g.Expect(err).ToNot(HaveOccurred())
+			g.Expect(state.Entities["hero"].Position).To(Equal(&vectors.Vector2D{X: 2, Y: 5}))
+		}).Should(Succeed())
+
+		By("starting again without having shut down")
+		after := start(&appevents.SceneEvents{})
+
+		Expect(after.Snapshot(ctx).Scene.Entities).To(ConsistOf(HaveField("Position", Equal(&vectors.Vector2D{X: 2, Y: 5}))))
+	})
+
 	It("resumes the campaign's active scene with its state, and instructs the devices", func(ctx SpecContext) {
 		db := util_test.CreateIntegrationDatabase(ctx)
 		room := devices.NewRoom(scenestore.RoomID, "Living room")

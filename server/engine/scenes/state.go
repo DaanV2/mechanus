@@ -70,8 +70,8 @@ func (c Camera) Validate() error {
 }
 
 // State is everything about a scene that changes during play. It is created from a [Config] the
-// first time the scene is loaded, saved to the database when the scene is exited, and restored
-// when the scene is loaded again. It only stores what differs from or adds to the configuration.
+// first time the scene is loaded, saved to the database while the scene is played and when it is
+// exited, and restored when the scene is loaded again. It only stores what differs from or adds to the configuration.
 type State struct {
 	SceneID   string                 `json:"scene_id"`
 	VariantID string                 `json:"variant_id,omitempty"` // Active variant, empty for base instructions
