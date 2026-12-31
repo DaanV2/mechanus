@@ -21,6 +21,8 @@
   let errorObj = $state<MechanusError>(null);
   let showPassword = $state(false);
   let showConfirmPassword = $state(false);
+  // Shown once it is known that nobody is logged in
+  let loggedOut = $state(false);
 
   // Signing up with an invite link (`?invite=<id>`) instead of open sign-up
   let invite = $state('');
@@ -70,13 +72,9 @@
     goto('/users/profile');
   }
 
-  onMount(() => {
-    if (userHandler.current.loggedin) {
-      console.error('already logged in for sign up');
-      goto('/users/profile');
-
-      return;
-    }
+  onMount(async () => {
+    if ((await userHandler.restore()).loggedin) return goto('/users/profile');
+    loggedOut = true;
 
     invite = page.url.searchParams.get(INVITE_PARAM) ?? '';
     if (invite) {
@@ -101,87 +99,89 @@
 <NavBar />
 
 <Page width="narrow" class="flex flex-col justify-center">
-  <form class="panel space-y-6" onsubmit={handleSubmit}>
-    <h3 class="text-ink p-0 text-xl font-medium">Signup</h3>
-    {#if inviteInvalid}
-      <p role="alert" class="rounded-lg bg-red-800 p-4 text-white">
-        This invite is invalid, expired or already used. Ask your game master for a new one.
-      </p>
-    {:else if inviteExpires}
-      <p class="text-muted text-sm">
-        You were invited, this invite expires {inviteExpires.toLocaleString()}.
-      </p>
-    {/if}
-    <Label class="space-y-2">
-      <Label for="username" class="text-ink dark:text-ink font-bold">Your username</Label>
-      <Input
-        id="username"
-        type="username"
-        name="username"
-        placeholder="monotron"
-        required
-        bind:value={username}
-      />
-    </Label>
-    <Label class="space-y-2">
-      <Label for="password" class="text-ink dark:text-ink font-bold">Your password</Label>
-      <ButtonGroup class="w-full">
+  {#if loggedOut}
+    <form class="panel space-y-6" onsubmit={handleSubmit}>
+      <h3 class="text-ink p-0 text-xl font-medium">Signup</h3>
+      {#if inviteInvalid}
+        <p role="alert" class="rounded-lg bg-red-800 p-4 text-white">
+          This invite is invalid, expired or already used. Ask your game master for a new one.
+        </p>
+      {:else if inviteExpires}
+        <p class="text-muted text-sm">
+          You were invited, this invite expires {inviteExpires.toLocaleString()}.
+        </p>
+      {/if}
+      <Label class="space-y-2">
+        <Label for="username" class="text-ink dark:text-ink font-bold">Your username</Label>
         <Input
-          id="password"
-          type={showPassword ? 'text' : 'password'}
-          placeholder="Your password here"
+          id="username"
+          type="username"
+          name="username"
+          placeholder="monotron"
           required
-          bind:value={password}
+          bind:value={username}
         />
-        <InputAddon class="rounded-r-lg">
-          <button onclick={() => (showPassword = !showPassword)}>
-            {#if showPassword}
-              <EyeOutline class="h-6 w-6" />
-            {:else}
-              <EyeSlashOutline class="h-6 w-6" />
-            {/if}
-          </button>
-        </InputAddon>
-      </ButtonGroup>
-    </Label>
-    <Label class="space-y-2">
-      <Label
-        for="confirm-password"
-        class="font-bold {password_wrong
-          ? 'text-error-700 dark:text-error-400'
-          : 'text-ink dark:text-ink'}"
-      >
-        Confirm password
       </Label>
-      <ButtonGroup class="w-full">
-        <Input
-          id="confirm-password"
-          type={showConfirmPassword ? 'text' : 'password'}
-          placeholder="Confirm your password here"
-          color={password_wrong ? 'red' : confirm_password.length > 0 ? 'green' : 'default'}
-          required
-          bind:value={confirm_password}
-        />
-        <InputAddon class="rounded-r-lg">
-          <button onclick={() => (showConfirmPassword = !showConfirmPassword)}>
-            {#if showConfirmPassword}
-              <EyeOutline class="h-6 w-6" />
-            {:else}
-              <EyeSlashOutline class="h-6 w-6" />
-            {/if}
-          </button>
-        </InputAddon>
-      </ButtonGroup>
-    </Label>
-    <ActionButton intent="create" type="submit" class="w-full" disabled={!isFormValid}>
-      Signup
-    </ActionButton>
-    <p class="text-muted text-sm">
-      Already have an account? <a href="/users/login" class="link">Login</a>
-    </p>
+      <Label class="space-y-2">
+        <Label for="password" class="text-ink dark:text-ink font-bold">Your password</Label>
+        <ButtonGroup class="w-full">
+          <Input
+            id="password"
+            type={showPassword ? 'text' : 'password'}
+            placeholder="Your password here"
+            required
+            bind:value={password}
+          />
+          <InputAddon class="rounded-r-lg">
+            <button onclick={() => (showPassword = !showPassword)}>
+              {#if showPassword}
+                <EyeOutline class="h-6 w-6" />
+              {:else}
+                <EyeSlashOutline class="h-6 w-6" />
+              {/if}
+            </button>
+          </InputAddon>
+        </ButtonGroup>
+      </Label>
+      <Label class="space-y-2">
+        <Label
+          for="confirm-password"
+          class="font-bold {password_wrong
+            ? 'text-error-700 dark:text-error-400'
+            : 'text-ink dark:text-ink'}"
+        >
+          Confirm password
+        </Label>
+        <ButtonGroup class="w-full">
+          <Input
+            id="confirm-password"
+            type={showConfirmPassword ? 'text' : 'password'}
+            placeholder="Confirm your password here"
+            color={password_wrong ? 'red' : confirm_password.length > 0 ? 'green' : 'default'}
+            required
+            bind:value={confirm_password}
+          />
+          <InputAddon class="rounded-r-lg">
+            <button onclick={() => (showConfirmPassword = !showConfirmPassword)}>
+              {#if showConfirmPassword}
+                <EyeOutline class="h-6 w-6" />
+              {:else}
+                <EyeSlashOutline class="h-6 w-6" />
+              {/if}
+            </button>
+          </InputAddon>
+        </ButtonGroup>
+      </Label>
+      <ActionButton intent="create" type="submit" class="w-full" disabled={!isFormValid}>
+        Signup
+      </ActionButton>
+      <p class="text-muted text-sm">
+        Already have an account? <a href="/users/login" class="link">Login</a>
+      </p>
 
-    <ErrorMessage error={errorObj} />
-  </form>
+      <ErrorMessage error={errorObj} />
+    </form>
+  {/if}
 </Page>
 
 <Footer />

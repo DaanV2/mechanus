@@ -69,7 +69,12 @@ export function follow(followed: Followed[]): () => void {
       const end = (reason: Ending['reason']) => {
         clearTimeout(silence);
         listeners.abort();
-        socket.close();
+        // Closing a connection that is still being opened logs an error in the browser, so that one closes once open
+        if (socket.readyState === WebSocket.CONNECTING) {
+          socket.addEventListener('open', () => socket.close());
+        } else {
+          socket.close();
+        }
         resolve({ confirmed, reason });
       };
       const lost = () => end('lost');
