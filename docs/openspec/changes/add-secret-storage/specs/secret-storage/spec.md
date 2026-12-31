@@ -77,18 +77,22 @@ The system SHALL encrypt secrets that are stored as plain text when it starts wi
 - **THEN** the keys are encrypted and existing logins stay valid
 
 ### Requirement: The key is not written to the config file
-The system MUST leave the encryption key out of a config file it saves.
+The system MUST NOT write an encryption key given by environment variable or flag into a config file. A key the file already holds stays.
 
 #### Scenario: Config saved with the key in the environment
-- **WHEN** `mechanus config save` runs with `SECRETS_KEY` set
-- **THEN** the saved file does not contain the key
+- **WHEN** `mechanus config save` runs, or a first start writes a config file, with `SECRETS_KEY` set
+- **THEN** the file does not contain that key
+
+#### Scenario: Config saved over a file that holds a key
+- **WHEN** a config file with `secrets.key` is saved again
+- **THEN** the file still holds that key
 
 ### Requirement: Secrets can be reset
 The system SHALL offer a command that deletes the encrypted secrets, so that an install whose key is lost can start again.
 
 #### Scenario: Reset after losing the key
 - **WHEN** an admin runs the reset command and starts the server
-- **THEN** it starts with a new key, users log in again and integrations have to be paired again
+- **THEN** it starts with a new key, users log in again, and screens and integrations have to be paired again
 
 #### Scenario: Reset without confirmation
 - **WHEN** the reset command is run without confirming

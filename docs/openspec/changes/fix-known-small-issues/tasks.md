@@ -67,7 +67,7 @@
 
 ## 12. Found while planning secret storage
 
-- [ ] 12.1 Keep secrets from environment variables (MQTT and admin passwords, database DSN) out of the file `mechanus config save` writes; verify with a test that runs it with them set
+- [ ] 12.1 Keep secrets from environment variables (MQTT and admin passwords, database DSN) out of the files `mechanus config save` and a first start write (mark them with `config.NeverSave`, as `secrets.key` is); verify with a test that runs `config save` with them set
 
 ## Workflow follow-up
 

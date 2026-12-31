@@ -29,11 +29,13 @@
 
 **A wrapper on the key-value store.** `infrastructure/secrets` loads the key and encrypts; `keyvalue` gets an encrypted `StorageProvider` that the signing keys, and later integrations, use. Alternative: encrypt inside `KeyData`, which every new secret would have to repeat.
 
-**One pass at start, in `BuildServer` before anything reads a secret.** For each prefix a secret store registered it checks that encrypted rows can be read, then encrypts plain rows. Each row is updated on its own, so an interrupted pass is finished by the next start. The check comes first and covers all rows, so a wrong key changes nothing.
+**One pass at start, in `BuildServer` before anything reads a secret.** For each prefix of a secret type, listed in `components/secrets.go`, it checks that encrypted rows can be read, then encrypts plain rows. Each row is updated on its own, so an interrupted pass is finished by the next start. The check comes first and covers all rows, so a wrong key changes nothing.
 
 **Key file `secrets.key` in the state folder,** next to the SQLite database, also for PostgreSQL and MySQL. Created with an exclusive create and mode `0600`. Alternative: the config folder, which users edit, share and mount from the host.
 
 **Encryption on by default with an opt-out,** rather than only when a key is supplied: most installs would never supply one.
+
+**The key is left out of written config files.** The server also writes `config.yaml` by itself when there is none, so both that and `config save` go through `config.Save`, which drops settings marked as never saved unless the file already holds them.
 
 **Turning it off does not decrypt.** Encrypted rows stay until they are written again, so the key is still needed for them.
 
@@ -48,4 +50,4 @@
 
 ## Migration Plan
 
-Plain signing keys are encrypted at the first start. An older version cannot read them: to go back, run the reset command first, then everyone logs in again.
+Plain signing keys are encrypted at the first start. An older version cannot read them: to go back, run the reset command first, then everyone logs in again and screens are paired again.

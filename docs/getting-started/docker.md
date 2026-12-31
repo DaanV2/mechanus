@@ -112,11 +112,13 @@ Inside the container the server runs from `/app`:
 
 | Path | Holds | Mount it? |
 | --- | --- | --- |
-| `/app/.local` | State: the SQLite database (`db.sqlite`) | Yes, as a volume, or you lose your data on every update |
+| `/app/.local` | State: the SQLite database (`db.sqlite`) and the [secrets key](../configuration/config-file.md#secrets) (`secrets.key`) | Yes, as a volume, also with PostgreSQL or MySQL |
 | `/app/.config` | Configuration you author: `scenes/`, `rooms/`, `shared/` and an optional `config.yaml` | Yes, as a bind mount to a folder you edit |
 | `/web` | The web app, part of the image | No |
 
 A `.local` or `.config` folder in the working directory takes precedence over the OS defaults, which is why mounting them at `/app` is enough. See [config file](../configuration/config-file.md) for the lookup order.
+
+Keep the `/app/.local` volume with PostgreSQL or MySQL too: the key that encrypts the secrets in your database lives there, and without it a new container refuses to start. Or give the key yourself with `-e SECRETS_KEY=...`, see [secrets](../configuration/config-file.md#secrets).
 
 ## Scenes, rooms and config
 
@@ -214,6 +216,7 @@ On Windows PowerShell, use `-v "${PWD}:/backup"`. Your `config` folder is a norm
 
 ## Troubleshooting
 
+- **The container stops with `the key of the encrypted secrets is missing`**: the `/app/.local` volume or `SECRETS_KEY` the database was used with is gone. Put it back, or, if it is lost, stop the container and run `docker run --rm -v mechanus-data:/app/.local ghcr.io/daanv2/mechanus:latest /app/mechanus secrets reset --yes` (with your `DATABASE_*` variables), see [lost key](../configuration/config-file.md#lost-key).
 - **The page doesn't load from other devices**: check the host firewall allows the published port, see [Log in and connect → Connect the other devices](./connect.md#connect-the-other-devices).
 - **`port is already allocated`**: something else uses 8080 on the host. Publish another port, e.g. `-p 8081:8080`, and open `http://<host>:8081`.
 - **Lost the generated admin password**: it is only printed on the start that created the account. Search the log with `docker logs mechanus 2>&1 | grep -A2 "admin account"`; if the container was recreated since, the log is gone.

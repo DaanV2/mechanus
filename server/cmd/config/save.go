@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"path/filepath"
 
+	"github.com/DaanV2/mechanus/server/infrastructure/config"
 	"github.com/charmbracelet/log"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
@@ -35,19 +36,18 @@ func saveCmdWorkload(cmd *cobra.Command, args []string) error {
 	v, _ := cmd.Flags().GetString("path")
 	log.Debug("saving config file", "path", v)
 
-	var err error
 	if v == "" {
-		err = viper.WriteConfig()
-	} else {
-		v, err = filepath.Abs(v)
-		if err != nil {
-			return fmt.Errorf("can't make the path an absolute path: %w", err)
-		}
-
-		err = viper.WriteConfigAs(v)
+		v = viper.ConfigFileUsed()
+	}
+	if v == "" {
+		v = config.DefaultFile()
+	}
+	v, err := filepath.Abs(v)
+	if err != nil {
+		return fmt.Errorf("can't make the path an absolute path: %w", err)
 	}
 
-	if err != nil {
+	if err := config.Save(v); err != nil {
 		log.Fatal("couldn't save the config file", "error", err)
 	}
 

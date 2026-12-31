@@ -149,6 +149,7 @@ Spans worth searching for:
 | `pages.Follow` | An open page that wants to hear about topics (`update.topics`), a trace of its own linked to the connection. A refused one has `pages.refused` |
 | `updates.Signal` | Telling an open page what changed (`update.topics`), a trace of its own linked to the connection |
 | `mqtt.Connected`, `mqtt.PublishSceneEvent` | (Re)connecting to the broker, announcing a scene change |
+| `secrets.prepare` | Finding the secrets key at startup, checking the stored secrets and encrypting plain ones. Failed when they can't be read |
 | `server.build`, `server.start`, `lifecycle.*` | Startup and shutdown |
 
 To find why a device didn't respond, search Tempo for `{name="devices.Apply" && status=error}`.

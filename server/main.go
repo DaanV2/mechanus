@@ -18,7 +18,7 @@ func main() {
 	config.SetupConfig()
 
 	cobra.OnFinalize(func() {
-		err := viper.SafeWriteConfig()
+		err := config.SaveNew(config.DefaultFile())
 
 		var verr viper.ConfigFileAlreadyExistsError
 		if err == nil || errors.As(err, &verr) {
