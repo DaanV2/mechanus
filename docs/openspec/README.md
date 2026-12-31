@@ -86,9 +86,8 @@ What still has to be built to get Mechanus from "foundation" to "the whole game 
 
 ### M6 — Polish & release
 
-**Goal**: someone else can install Mechanus on a home network and use it. Packaging, the about page, macOS paths and the client UI polish are done.
+**Goal**: someone else can install Mechanus on a home network and use it. Packaging, the about page, macOS paths, the client UI polish and LAN discovery are done.
 
-- [`add-client-server-discovery`](./changes/add-client-server-discovery/)
 - [`add-user-documentation`](./changes/add-user-documentation/)
 
 ### Parking lot
@@ -107,7 +106,8 @@ Changes that don't belong to a milestone yet.
 - [`add-secrets-web-entry`](./changes/add-secrets-web-entry/): type integration secrets into the web app; after `add-secret-storage`, open questions on who may and which
 - [`add-light-picker`](./changes/add-light-picker/): choose a room device's light from the list of its integration
 - [`add-custom-overlay`](./changes/add-custom-overlay/): draw `custom` overlays on screens
-- [`add-hue-light-driver`](./changes/add-hue-light-driver/), [`add-home-assistant-light-driver`](./changes/add-home-assistant-light-driver/), [`add-matter-light-driver`](./changes/add-matter-light-driver/): native light integrations, moved out of M4 to be built later
+- [`add-hue-light-driver`](./changes/add-hue-light-driver/), [`add-home-assistant-light-driver`](./changes/add-home-assistant-light-driver/), [`add-matter-light-driver`](./changes/add-matter-light-driver/): native light integrations, moved out of M4. Hue is built and waits for a check on real hardware, the others are to be built later
+- [`add-hue-entertainment-streaming`](./changes/add-hue-entertainment-streaming/): fast effects on Hue entertainment areas
 - [`unpin-otelhttp`](./changes/unpin-otelhttp/): `otelhttp` is held at 0.72.0, as newer versions record query strings in traces
 - [`move-rules-out-of-handlers`](./changes/move-rules-out-of-handlers/): business rules in gRPC handlers, shared tokens skip `application`
 - [`untangle-server-flow`](./changes/untangle-server-flow/): package leftovers and layer rules in the linter. A failed change leaving everything as it was, one form of result for changes and one snapshot of the active scene are done

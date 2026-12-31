@@ -169,7 +169,7 @@ Commonly changed:
 
 ## LAN discovery (mDNS)
 
-The server announces itself on the LAN over mDNS. With the default bridge network those announcements stay inside Docker. On a **Linux** host, use host networking to let them through; `-p` is then not needed, as the server binds directly to port 8080 of the host:
+The server announces itself on the LAN over mDNS, which makes `http://mechanus.local:8080` work. With the default bridge network that stays inside Docker: devices connect by the IP of the host, and the addresses the app lists when opened on `localhost` are those of the container. Open it on the IP of the host to get one that works. On a **Linux** host, use host networking to let them through; `-p` is then not needed, as the server binds directly to port 8080 of the host:
 
 ```bash
 docker run -d --name mechanus --network host \

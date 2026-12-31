@@ -21,6 +21,8 @@ service DeviceService {
   rpc Revoke(RevokeDeviceRequest) returns (RevokeDeviceResponse) {}
   // Binds a paired device to a target of the room, requires the admin role
   rpc Bind(BindDeviceRequest) returns (BindDeviceResponse) {}
+  // The hosts devices on the LAN can open the web app on, requires the admin role
+  rpc ListAddresses(ListAddressesRequest) returns (ListAddressesResponse) {}
 }
 
 message PairRequest {}
@@ -79,6 +81,12 @@ message BindDeviceRequest {
 
 message BindDeviceResponse {
   Device device = 1;
+}
+
+message ListAddressesRequest {}
+
+message ListAddressesResponse {
+  repeated string hosts = 1; // Host names or IP addresses, without port, the announced name first
 }
 
 message Device {

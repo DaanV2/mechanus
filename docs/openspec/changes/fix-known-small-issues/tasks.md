@@ -65,9 +65,11 @@
 - [ ] 11.9 A new screen state that arrives while a token is dragged or the map is panned rebuilds the view and re-attaches the controls, which drops the gesture without a word (`ScreenRenderer.build` in client/src/lib/2d/screen-renderer.ts). Keep it, or put the rebuild off until the pointer is up; verify with a Playwright test that changes the scene mid-drag
 - [ ] 11.10 `a paired screen does what its touch mode allows` (tests/browser/browsers/chromium/battlemap.spec.ts) reached the 30 second limit once on CI, where earlier failures in its serial file had left it a single attempt; it takes 10 seconds locally and passed 4 of 4 repeats on the same code. Verify by comparing its times in CI runs
 
+- [ ] 11.11 Build invite links and their QR code on an address other devices can reach, as the devices page does (`client/src/lib/devices/connect-urls.ts`; `ListAddresses` is for admins only, GMs make invites too); verify with a Playwright test on `localhost`
+
 ## 12. Found while planning secret storage
 
-- [ ] 12.1 Keep secrets from environment variables (MQTT and admin passwords, database DSN) out of the files `mechanus config save` and a first start write (mark them with `config.NeverSave`, as `secrets.key` is); verify with a test that runs `config save` with them set
+- [ ] 12.1 Keep secrets from environment variables (MQTT and admin passwords, Hue app key, database DSN) out of the files `mechanus config save` and a first start write (mark them with `config.NeverSave`, as `secrets.key` is); verify with a test that runs `config save` with them set
 
 ## Workflow follow-up
 

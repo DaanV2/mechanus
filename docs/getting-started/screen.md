@@ -6,7 +6,7 @@ A screen is any device that shows what the table sees: the TV with the battle ma
 
 ## Pair the screen
 
-1. On the screen, open the server's address followed by `/devices/pair`, for example `http://192.168.1.20:8080/devices/pair`. [Find the address](./connect.md#connect-the-other-devices) first if you don't have it.
+1. On the screen, open the server's address followed by `/devices/pair`, for example `http://mechanus.local:8080/devices/pair`. [Find the address](./connect.md#connect-the-other-devices) first if you don't have it.
 2. The screen shows a 4-digit code. It is valid for a few minutes and replaced by a new one when it expires, so keep the page open.
 3. On another device, log in as an admin and open `/devices`. Enter the code and a name for the screen, such as _Table TV_, and press **Pair device**.
 4. The screen continues by itself and the device shows up in the list as _Connected_.

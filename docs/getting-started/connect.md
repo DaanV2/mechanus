@@ -14,7 +14,14 @@ The admin account only has to be created once; the account lives in the database
 
 ## Connect the other devices
 
-Other devices reach the server on the machine's LAN address, for example `http://192.168.1.20:8080`. To find that address:
+On the server machine, log in as an admin and open `/devices`: _Connect a device_ lists the addresses other devices can use, each with a QR code to scan.
+
+- `http://mechanus.local:8080` works on most devices and keeps working when the machine gets another IP.
+- Some older phones and TVs can't open `.local` names. Use the address with the IP, for example `http://192.168.1.20:8080`.
+
+Stick to one of the two per device, as a login or pairing is remembered per address.
+
+If the page shows no IP, or you run Docker, find it yourself:
 
 | OS | Command |
 | --- | --- |
@@ -26,9 +33,9 @@ If a phone or TV can't load the page:
 
 - Check that both are on the same network (guest Wi-Fi is often isolated).
 - Allow port `8080` through the firewall of the server machine. Windows asks on the first start of the binary; pick _Private networks_. On Linux with `ufw`: `sudo ufw allow 8080/tcp`.
-- Give the server machine a fixed IP (a DHCP reservation in your router), so the address doesn't change between sessions.
+- If you use the IP, give the server machine a fixed one (a DHCP reservation in your router), so the address doesn't change between sessions.
 
-The server also announces itself on the LAN over mDNS, so apps that browse for services can find it without the IP. For Docker that needs host networking, see [Docker → LAN discovery](./docker.md#lan-discovery-mdns).
+`mechanus.local` comes from mDNS, which the server answers on UDP port `5353`; allow that through the firewall too. For Docker it needs host networking, see [Docker → LAN discovery](./docker.md#lan-discovery-mdns). The name is set with `--mdns.hostname`.
 
 A TV or tablet used as a screen needs a bit more: [set up a screen](./screen.md), including how to keep it from locking.
 

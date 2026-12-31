@@ -1,42 +1,19 @@
 package lights
 
 import (
-	"encoding/hex"
-	"errors"
-	"fmt"
 	"slices"
 	"time"
 
+	"github.com/DaanV2/mechanus/server/engine/color"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 )
-
-// ErrInvalidColor is returned for a colour that is not a #rrggbb hex code.
-var ErrInvalidColor = errors.New("color is not a #rrggbb hex code")
-
-// RGB is a colour in the sRGB colour space.
-type RGB struct {
-	R, G, B uint8
-}
-
-// ParseColor reads a #rrggbb hex code.
-func ParseColor(code string) (RGB, error) {
-	if len(code) != 7 || code[0] != '#' {
-		return RGB{}, fmt.Errorf("%w: %q", ErrInvalidColor, code)
-	}
-	channels, err := hex.DecodeString(code[1:])
-	if err != nil {
-		return RGB{}, fmt.Errorf("%w: %q", ErrInvalidColor, code)
-	}
-
-	return RGB{R: channels[0], G: channels[1], B: channels[2]}, nil
-}
 
 // Action is the state a light is told to take. A nil field is left as the light has it.
 type Action struct {
 	On         bool
 	Brightness *float64 // Above 0.0, up to 1.0
-	Color      *RGB
-	// Temperature is a white in kelvin, between [MinTemperature] and [MaxTemperature]. Never set together with Color.
+	Color      *color.RGB
+	// Temperature is a white in kelvin, between [color.MinTemperature] and [color.MaxTemperature]. Never set together with Color.
 	Temperature *int
 	// Effect is one of [Light.Effects]. Empty means no effect: a running one has to be stopped.
 	Effect string
@@ -72,15 +49,15 @@ func Fit(ins *scenes.LightInstruction, light *Light) (action Action, missing []C
 	}
 
 	if ins.Color != "" {
-		color, err := ParseColor(ins.Color)
+		rgb, err := color.Parse(ins.Color)
 		if err != nil {
 			return Action{}, nil, err
 		}
 		switch {
 		case light.Has(CapabilityColor):
-			action.Color = &color
+			action.Color = &rgb
 		case light.Has(CapabilityColorTemperature):
-			if kelvin, ok := color.Temperature(); ok {
+			if kelvin, ok := rgb.Temperature(); ok {
 				action.Temperature = &kelvin
 			}
 		default:

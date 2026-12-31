@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file devices/v1/devices.proto.
  */
 export const file_devices_v1_devices: GenFile = /*@__PURE__*/
-  fileDesc("ChhkZXZpY2VzL3YxL2RldmljZXMucHJvdG8SCmRldmljZXMudjEiDQoLUGFpclJlcXVlc3QibAoMUGFpclJlc3BvbnNlEicKBGNvZGUYASABKAsyFy5kZXZpY2VzLnYxLlBhaXJpbmdDb2RlSAASKgoGdG9rZW5zGAIgASgLMhguZGV2aWNlcy52MS5EZXZpY2VUb2tlbnNIAEIHCgVldmVudCJLCgtQYWlyaW5nQ29kZRIMCgRjb2RlGAEgASgJEi4KCmV4cGlyZXNfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIkIKDERldmljZVRva2VucxINCgV0b2tlbhgBIAEoCRIMCgR0eXBlGAIgASgJEhUKDXJlZnJlc2hfdG9rZW4YAyABKAkiJQoUUmVmcmVzaERldmljZVJlcXVlc3QSDQoFdG9rZW4YASABKAkiQQoVUmVmcmVzaERldmljZVJlc3BvbnNlEigKBnRva2VucxgBIAEoCzIYLmRldmljZXMudjEuRGV2aWNlVG9rZW5zIjMKFUNvbmZpcm1QYWlyaW5nUmVxdWVzdBIMCgRjb2RlGAEgASgJEgwKBG5hbWUYAiABKAkiPAoWQ29uZmlybVBhaXJpbmdSZXNwb25zZRIiCgZkZXZpY2UYASABKAsyEi5kZXZpY2VzLnYxLkRldmljZSIUChJMaXN0RGV2aWNlc1JlcXVlc3QiOgoTTGlzdERldmljZXNSZXNwb25zZRIjCgdkZXZpY2VzGAEgAygLMhIuZGV2aWNlcy52MS5EZXZpY2UiIQoTUmV2b2tlRGV2aWNlUmVxdWVzdBIKCgJpZBgBIAEoCSIWChRSZXZva2VEZXZpY2VSZXNwb25zZSIvChFCaW5kRGV2aWNlUmVxdWVzdBIKCgJpZBgBIAEoCRIOCgZ0YXJnZXQYAiABKAkiOAoSQmluZERldmljZVJlc3BvbnNlEiIKBmRldmljZRgBIAEoCzISLmRldmljZXMudjEuRGV2aWNlIsgBCgZEZXZpY2USCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIQCghoYXJkd2FyZRgDIAEoCRIOCgZ0YXJnZXQYBCABKAkSDgoGcGFpcmVkGAUgASgIEhEKCWNvbm5lY3RlZBgGIAEoCBItCglwYWlyZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjAKDGxhc3Rfc2Vlbl9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAy1wMKDURldmljZVNlcnZpY2USPQoEUGFpchIXLmRldmljZXMudjEuUGFpclJlcXVlc3QaGC5kZXZpY2VzLnYxLlBhaXJSZXNwb25zZSIAMAESUAoHUmVmcmVzaBIgLmRldmljZXMudjEuUmVmcmVzaERldmljZVJlcXVlc3QaIS5kZXZpY2VzLnYxLlJlZnJlc2hEZXZpY2VSZXNwb25zZSIAElIKB0NvbmZpcm0SIS5kZXZpY2VzLnYxLkNvbmZpcm1QYWlyaW5nUmVxdWVzdBoiLmRldmljZXMudjEuQ29uZmlybVBhaXJpbmdSZXNwb25zZSIAEkkKBExpc3QSHi5kZXZpY2VzLnYxLkxpc3REZXZpY2VzUmVxdWVzdBofLmRldmljZXMudjEuTGlzdERldmljZXNSZXNwb25zZSIAEk0KBlJldm9rZRIfLmRldmljZXMudjEuUmV2b2tlRGV2aWNlUmVxdWVzdBogLmRldmljZXMudjEuUmV2b2tlRGV2aWNlUmVzcG9uc2UiABJHCgRCaW5kEh0uZGV2aWNlcy52MS5CaW5kRGV2aWNlUmVxdWVzdBoeLmRldmljZXMudjEuQmluZERldmljZVJlc3BvbnNlIgBCPlo8Z2l0aHViLmNvbS9EYWFuVjIvbWVjaGFudXMvc2VydmVyL3Byb3RvL2RldmljZXMvdjE7ZGV2aWNlc3YxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("ChhkZXZpY2VzL3YxL2RldmljZXMucHJvdG8SCmRldmljZXMudjEiDQoLUGFpclJlcXVlc3QibAoMUGFpclJlc3BvbnNlEicKBGNvZGUYASABKAsyFy5kZXZpY2VzLnYxLlBhaXJpbmdDb2RlSAASKgoGdG9rZW5zGAIgASgLMhguZGV2aWNlcy52MS5EZXZpY2VUb2tlbnNIAEIHCgVldmVudCJLCgtQYWlyaW5nQ29kZRIMCgRjb2RlGAEgASgJEi4KCmV4cGlyZXNfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIkIKDERldmljZVRva2VucxINCgV0b2tlbhgBIAEoCRIMCgR0eXBlGAIgASgJEhUKDXJlZnJlc2hfdG9rZW4YAyABKAkiJQoUUmVmcmVzaERldmljZVJlcXVlc3QSDQoFdG9rZW4YASABKAkiQQoVUmVmcmVzaERldmljZVJlc3BvbnNlEigKBnRva2VucxgBIAEoCzIYLmRldmljZXMudjEuRGV2aWNlVG9rZW5zIjMKFUNvbmZpcm1QYWlyaW5nUmVxdWVzdBIMCgRjb2RlGAEgASgJEgwKBG5hbWUYAiABKAkiPAoWQ29uZmlybVBhaXJpbmdSZXNwb25zZRIiCgZkZXZpY2UYASABKAsyEi5kZXZpY2VzLnYxLkRldmljZSIUChJMaXN0RGV2aWNlc1JlcXVlc3QiOgoTTGlzdERldmljZXNSZXNwb25zZRIjCgdkZXZpY2VzGAEgAygLMhIuZGV2aWNlcy52MS5EZXZpY2UiIQoTUmV2b2tlRGV2aWNlUmVxdWVzdBIKCgJpZBgBIAEoCSIWChRSZXZva2VEZXZpY2VSZXNwb25zZSIvChFCaW5kRGV2aWNlUmVxdWVzdBIKCgJpZBgBIAEoCRIOCgZ0YXJnZXQYAiABKAkiOAoSQmluZERldmljZVJlc3BvbnNlEiIKBmRldmljZRgBIAEoCzISLmRldmljZXMudjEuRGV2aWNlIhYKFExpc3RBZGRyZXNzZXNSZXF1ZXN0IiYKFUxpc3RBZGRyZXNzZXNSZXNwb25zZRINCgVob3N0cxgBIAMoCSLIAQoGRGV2aWNlEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEAoIaGFyZHdhcmUYAyABKAkSDgoGdGFyZ2V0GAQgASgJEg4KBnBhaXJlZBgFIAEoCBIRCgljb25uZWN0ZWQYBiABKAgSLQoJcGFpcmVkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxsYXN0X3NlZW5fYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wMq8ECg1EZXZpY2VTZXJ2aWNlEj0KBFBhaXISFy5kZXZpY2VzLnYxLlBhaXJSZXF1ZXN0GhguZGV2aWNlcy52MS5QYWlyUmVzcG9uc2UiADABElAKB1JlZnJlc2gSIC5kZXZpY2VzLnYxLlJlZnJlc2hEZXZpY2VSZXF1ZXN0GiEuZGV2aWNlcy52MS5SZWZyZXNoRGV2aWNlUmVzcG9uc2UiABJSCgdDb25maXJtEiEuZGV2aWNlcy52MS5Db25maXJtUGFpcmluZ1JlcXVlc3QaIi5kZXZpY2VzLnYxLkNvbmZpcm1QYWlyaW5nUmVzcG9uc2UiABJJCgRMaXN0Eh4uZGV2aWNlcy52MS5MaXN0RGV2aWNlc1JlcXVlc3QaHy5kZXZpY2VzLnYxLkxpc3REZXZpY2VzUmVzcG9uc2UiABJNCgZSZXZva2USHy5kZXZpY2VzLnYxLlJldm9rZURldmljZVJlcXVlc3QaIC5kZXZpY2VzLnYxLlJldm9rZURldmljZVJlc3BvbnNlIgASRwoEQmluZBIdLmRldmljZXMudjEuQmluZERldmljZVJlcXVlc3QaHi5kZXZpY2VzLnYxLkJpbmREZXZpY2VSZXNwb25zZSIAElYKDUxpc3RBZGRyZXNzZXMSIC5kZXZpY2VzLnYxLkxpc3RBZGRyZXNzZXNSZXF1ZXN0GiEuZGV2aWNlcy52MS5MaXN0QWRkcmVzc2VzUmVzcG9uc2UiAEI+WjxnaXRodWIuY29tL0RhYW5WMi9tZWNoYW51cy9zZXJ2ZXIvcHJvdG8vZGV2aWNlcy92MTtkZXZpY2VzdjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message devices.v1.PairRequest
@@ -304,6 +304,38 @@ export const BindDeviceResponseSchema: GenMessage<BindDeviceResponse> = /*@__PUR
   messageDesc(file_devices_v1_devices, 13);
 
 /**
+ * @generated from message devices.v1.ListAddressesRequest
+ */
+export type ListAddressesRequest = Message<"devices.v1.ListAddressesRequest"> & {
+};
+
+/**
+ * Describes the message devices.v1.ListAddressesRequest.
+ * Use `create(ListAddressesRequestSchema)` to create a new message.
+ */
+export const ListAddressesRequestSchema: GenMessage<ListAddressesRequest> = /*@__PURE__*/
+  messageDesc(file_devices_v1_devices, 14);
+
+/**
+ * @generated from message devices.v1.ListAddressesResponse
+ */
+export type ListAddressesResponse = Message<"devices.v1.ListAddressesResponse"> & {
+  /**
+   * Host names or IP addresses, without port, the announced name first
+   *
+   * @generated from field: repeated string hosts = 1;
+   */
+  hosts: string[];
+};
+
+/**
+ * Describes the message devices.v1.ListAddressesResponse.
+ * Use `create(ListAddressesResponseSchema)` to create a new message.
+ */
+export const ListAddressesResponseSchema: GenMessage<ListAddressesResponse> = /*@__PURE__*/
+  messageDesc(file_devices_v1_devices, 15);
+
+/**
  * @generated from message devices.v1.Device
  */
 export type Device = Message<"devices.v1.Device"> & {
@@ -369,7 +401,7 @@ export type Device = Message<"devices.v1.Device"> & {
  * Use `create(DeviceSchema)` to create a new message.
  */
 export const DeviceSchema: GenMessage<Device> = /*@__PURE__*/
-  messageDesc(file_devices_v1_devices, 14);
+  messageDesc(file_devices_v1_devices, 16);
 
 /**
  * Devices (TVs, tablets, other screens) get their credential by pairing: the device shows a short code, an admin types it in
@@ -438,6 +470,16 @@ export const DeviceService: GenService<{
     methodKind: "unary";
     input: typeof BindDeviceRequestSchema;
     output: typeof BindDeviceResponseSchema;
+  },
+  /**
+   * The hosts devices on the LAN can open the web app on, requires the admin role
+   *
+   * @generated from rpc devices.v1.DeviceService.ListAddresses
+   */
+  listAddresses: {
+    methodKind: "unary";
+    input: typeof ListAddressesRequestSchema;
+    output: typeof ListAddressesResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_devices_v1_devices, 0);
