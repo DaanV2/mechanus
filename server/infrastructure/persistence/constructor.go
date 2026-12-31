@@ -79,7 +79,7 @@ func NewDB(opts ...Option) (*DB, error) {
 	var dailer gorm.Dialector
 	switch config.Type {
 	case SQLite:
-		dailer = sqlite.Open(config.DSN)
+		dailer = sqlite.Open(sqliteDSN(config.DSN))
 	case InMemory:
 		dailer = sqlite.Open("file::memory:")
 	case PostgreSQL:
