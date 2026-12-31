@@ -32,6 +32,9 @@ const oldPaths = [
   // Pages added after the site, readable on GitHub at these paths.
   'configuration/content-packs',
   'journal',
+  'configuration/integrations/mqtt',
+  'configuration/integrations/philips-hue',
+  'configuration/integrations/virtual-lights',
   // Routes the site published and later renamed.
   'get-started/binaries',
   'guides/config-builder'

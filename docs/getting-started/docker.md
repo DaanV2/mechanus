@@ -162,7 +162,7 @@ Commonly changed:
 
 - `DATABASE_TYPE` / `DATABASE_DSN`: PostgreSQL or MySQL instead of SQLite, see [database](../configuration/database.md).
 - `SERVER_TLS_CERT` / `SERVER_TLS_KEY`: serve HTTPS; mount the certificate files into the container and point these at them.
-- `INTEGRATIONS_MQTT_BROKER`: enable MQTT devices, see [integrations](../configuration/integrations.md).
+- `INTEGRATIONS_MQTT_BROKER`: enable MQTT devices, see [MQTT](../configuration/integrations/mqtt.md).
 - `LOG_LEVEL`: `debug`, `info` (default), `warn`, `error`.
 
 ## LAN discovery (mDNS)

@@ -24,4 +24,4 @@ None.
 
 - `server/infrastructure/outputs/homeassistant`
 - `components/outputs.go`
-- docs/configuration/integrations.md
+- docs/configuration/integrations/home-assistant.md, linked from docs/configuration/integrations.md

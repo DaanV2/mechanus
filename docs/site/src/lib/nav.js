@@ -74,7 +74,24 @@ export const sections = [
       { title: 'Content packs', slug: 'content-packs', source: 'configuration/content-packs.md' },
       { title: 'Tokens', slug: 'tokens', source: 'configuration/tokens.md' },
       { title: 'Campaign journal', slug: 'journal', source: 'journal.md' },
-      { title: 'Integrations', slug: 'integrations', source: 'configuration/integrations.md' },
+      {
+        title: 'Integrations',
+        slug: 'integrations',
+        source: 'configuration/integrations.md',
+        children: [
+          {
+            title: 'Philips Hue',
+            slug: 'philips-hue',
+            source: 'configuration/integrations/philips-hue.md'
+          },
+          {
+            title: 'Virtual lights',
+            slug: 'virtual-lights',
+            source: 'configuration/integrations/virtual-lights.md'
+          },
+          { title: 'MQTT', slug: 'mqtt', source: 'configuration/integrations/mqtt.md' }
+        ]
+      },
       { title: 'Database', slug: 'database', source: 'configuration/database.md' }
     ]
   },

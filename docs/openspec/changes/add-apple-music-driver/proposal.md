@@ -24,4 +24,4 @@ None.
 
 - `server/infrastructure/outputs/apple-music`
 - GM account linking UI
-- docs/configuration/integrations.md
+- docs/configuration/integrations/apple-music.md, linked from docs/configuration/integrations.md

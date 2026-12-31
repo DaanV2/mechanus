@@ -204,7 +204,7 @@ server:
   port: 9000
 ```
 
-See [config file](../configuration/config-file.md) for where `config.yaml` is looked for, [database](../configuration/database.md) for PostgreSQL / MySQL, and [integrations](../configuration/integrations.md) for MQTT devices. For HTTPS, pass a certificate with `--server.tls.cert` and `--server.tls.key`.
+See [config file](../configuration/config-file.md) for where `config.yaml` is looked for, [database](../configuration/database.md) for PostgreSQL / MySQL, and [MQTT](../configuration/integrations/mqtt.md) for MQTT devices. For HTTPS, pass a certificate with `--server.tls.cert` and `--server.tls.key`.
 
 ## Run it in the background
 

@@ -227,7 +227,7 @@ server/
 2. Read device specific settings from `Device.Config` (light ID, entity ID, MQTT topic, ...). Global settings (credentials, bridge / broker address) go in a Viper config set named `integrations.<integration>`, registered in `cmd/server.go`.
 3. Add an identifier constant in `engine/devices/kind.go` if it is new.
 4. Register the driver in `createDispatcher` in `components/outputs.go`, wrapped by `devices.Monitor.Track`.
-5. Document the settings in `docs/configuration/integrations.md` and run `just server documentation`.
+5. Document the settings in a page of its own, `docs/configuration/integrations/<integration>.md`, link it from [configuration/integrations.md](../configuration/integrations.md), add it to `docs/site/src/lib/nav.js` and run `just server documentation`.
 
 **Adding a view kind**: add a `ViewKind` constant in `engine/scenes/instructions.go`, then teach the screen driver and the client renderer about it. Prefer `ViewCustom` + `Component` for one-off views.
 
