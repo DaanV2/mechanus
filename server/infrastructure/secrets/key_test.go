@@ -116,6 +116,15 @@ var _ = Describe("Open", func() {
 		Expect(err.Error()).To(And(ContainSubstring("SECRETS_KEY"), ContainSubstring("SECRETS_KEY_FILE")))
 	})
 
+	It("says how to supply a key when the default file can't be read", func(ctx SpecContext) {
+		Expect(os.MkdirAll(cfg.DefaultKeyFile, 0o700)).To(Succeed())
+
+		_, err := secrets.Open(ctx, cfg, false)
+
+		Expect(err).To(HaveOccurred())
+		Expect(err.Error()).To(And(ContainSubstring("SECRETS_KEY"), ContainSubstring("SECRETS_KEY_FILE")))
+	})
+
 	DescribeTable("refuses an unusable key without showing it",
 		func(ctx SpecContext, value string) {
 			logCtx, logs := util_test.CaptureLogs(ctx)

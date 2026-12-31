@@ -73,7 +73,13 @@ func findKey(cfg Config) (key []byte, source string, err error) {
 		return nil, "", nil
 	}
 	if err != nil {
-		return nil, "", fmt.Errorf("secrets key file %s: %w", path, err)
+		err = fmt.Errorf("secrets key file %s: %w", path, err)
+		// The default file is one nobody chose, so say how to choose another
+		if cfg.KeyFile == "" {
+			err = fmt.Errorf("%w, %s", err, Help)
+		}
+
+		return nil, "", err
 	}
 
 	return key, path, nil
