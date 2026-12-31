@@ -27,7 +27,7 @@ var (
 
 type UserService interface {
 	Find(ctx context.Context, queries *models.User) ([]*models.User, error)
-	Create(ctx context.Context, user *models.User) error
+	Create(ctx context.Context, user *models.User, password []byte) error
 }
 
 // CheckAdminAcount creates an admin account when none of the users is an admin.
@@ -56,11 +56,10 @@ func isAdmin(user *models.User) bool {
 func AdminAccount(ctx context.Context, userService UserService) {
 	password := xstrings.FirstNotEmpty(AdminPasswordFlag.Value(), uuid.NewString())
 	admin := models.User{
-		Username:     xstrings.FirstNotEmpty(AdminUsernameFlag.Value(), "admin"),
-		PasswordHash: []byte(password),
-		Roles:        pq.StringArray{roles.Admin.String()},
+		Username: xstrings.FirstNotEmpty(AdminUsernameFlag.Value(), "admin"),
+		Roles:    pq.StringArray{roles.Admin.String()},
 	}
-	err := userService.Create(ctx, &admin)
+	err := userService.Create(ctx, &admin, []byte(password))
 	if errors.Is(err, users.ErrUserAlreadyExists) {
 		logging.From(ctx).Error("there is no admin account, and its username is taken by a user who isn't an admin: "+
 			"set another one with "+AdminUsernameFlag.Name()+" and restart", "username", admin.Username)

@@ -3,7 +3,6 @@ package grpc
 import (
 	"context"
 	"errors"
-	"fmt"
 	"slices"
 	"strings"
 
@@ -173,7 +172,7 @@ func (c *CampaignServiceHandler) AddPlayer(ctx context.Context, req *connect.Req
 
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
-	if isMember(campaign, user.ID) {
+	if campaigns.IsMember(campaign, user.ID) {
 		return nil, connect.NewError(connect.CodeAlreadyExists, ErrAlreadyPlayer)
 	}
 
@@ -239,24 +238,11 @@ func (c *CampaignServiceHandler) removePlayer(ctx context.Context, campaign *mod
 	return connect.NewResponse(&campaignsv1.RemovePlayerResponse{}), nil
 }
 
-// visibleCampaign looks up the campaign. It answers not found when the campaign doesn't exist, or when the caller is neither
-// a GM, an admin nor a member, so campaign ids can't be probed.
+// visibleCampaign looks up a campaign the caller may see, see [campaigns.Service.Visible].
 func (c *CampaignServiceHandler) visibleCampaign(ctx context.Context, jwt authentication.JWTContext, id string) (*models.Campaign, error) {
-	if id == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, xerrors.ErrNotExist)
-	}
-
-	campaign, err := c.campaigns.Get(ctx, id)
+	campaign, err := c.campaigns.Visible(ctx, callerOf(jwt), id)
 	if err != nil {
-		if persistence.IsNotExist(err) {
-			return nil, connect.NewError(connect.CodeNotFound, xerrors.ErrNotExist)
-		}
-
-		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("retrieving campaign %q: %w", id, err))
-	}
-
-	if !jwt.IsAuthenicatedWithRole(roles.GM) && !isMember(campaign, jwt.Claims.User.ID) {
-		return nil, connect.NewError(connect.CodeNotFound, xerrors.ErrNotExist)
+		return nil, accessError(err)
 	}
 
 	return campaign, nil

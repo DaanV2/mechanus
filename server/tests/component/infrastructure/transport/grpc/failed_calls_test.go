@@ -13,6 +13,7 @@ import (
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
 	"github.com/DaanV2/mechanus/server/application/services/invites"
+	appusers "github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
@@ -34,7 +35,7 @@ var _ = Describe("Logging a failed call", func() {
 
 	BeforeEach(func(ctx SpecContext) {
 		env = newAuthEnv(ctx)
-		users = grpc.NewUserServiceHandler(env.users, env.jtis, grpc.UserServiceOptions{})
+		users = grpc.NewUserServiceHandler(env.users, grpc.UserServiceOptions{})
 		admin = env.createUser(ctx, password, "admin")
 	})
 
@@ -106,7 +107,7 @@ var _ = Describe("Logging a failed call", func() {
 	})
 
 	It("keeps the cause of a refresh that is answered as unauthenticated", func(ctx SpecContext) {
-		handler := grpc.NewLoginServiceHandler(env.users, env.jwts, env.jtis)
+		handler := grpc.NewLoginServiceHandler(appusers.NewAuthenticator(env.users), env.users, env.jwts, env.jtis)
 		tokens, err := env.jwts.CreateSession(ctx, admin, authentication.GrantPassword)
 		Expect(err).ToNot(HaveOccurred())
 		dropTable(ctx, &models.User{})

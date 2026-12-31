@@ -10,7 +10,6 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
-	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
 	assetsv1 "github.com/DaanV2/mechanus/server/proto/assets/v1"
 	"github.com/DaanV2/mechanus/server/proto/assets/v1/assetsv1connect"
 )
@@ -137,7 +136,7 @@ func assetLogFields(location string) []any {
 
 func assetError(ctx context.Context, err error) error {
 	switch {
-	case errors.Is(err, assets.ErrInvalidAsset), errors.Is(err, assets.ErrUnsupportedType), errors.Is(err, scenestore.ErrInvalidID):
+	case errors.Is(err, assets.ErrInvalidAsset), errors.Is(err, assets.ErrUnsupportedType), errors.Is(err, resources.ErrInvalidID):
 		return connect.NewError(connect.CodeInvalidArgument, err)
 	case errors.Is(err, assets.ErrAssetNotFound), errors.Is(err, scenes.ErrSceneNotFound), errors.Is(err, assets.ErrPackNotFound):
 		return connect.NewError(connect.CodeNotFound, err)

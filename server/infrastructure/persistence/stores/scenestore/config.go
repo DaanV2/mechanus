@@ -14,6 +14,7 @@ import (
 	"sync"
 	"time"
 
+	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/resources"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -31,9 +32,9 @@ const ConfigLogger logging.Prefixed = "scene-config"
 
 var (
 	// ErrInvalidID is returned for IDs that cannot safely be used as a storage key / file name.
-	ErrInvalidID = errors.New("invalid id")
+	ErrInvalidID = resources.ErrInvalidID
 	// ErrDuplicateID is reported when more than one file defines the same scene or room.
-	ErrDuplicateID = errors.New("more than one file for the same id")
+	ErrDuplicateID = resources.ErrDuplicateID
 )
 
 // SceneMigrations upgrades older scene config files, see [configfile.Migrations].
@@ -42,11 +43,8 @@ var SceneMigrations = configfile.Migrations{}
 // RoomMigrations upgrades older room config files, see [configfile.Migrations].
 var RoomMigrations = configfile.Migrations{}
 
-// FileError is a config file that could not be loaded. The scene or room it defines is skipped.
-type FileError struct {
-	File    string // Path relative to the app config dir, e.g. scenes/cave.yaml
-	Message string
-}
+// FileError is a config file that could not be loaded.
+type FileError = appscenes.FileError
 
 // ConfigStore reads authored scene and room configuration from config files (YAML or JSON, see
 // [configfile]): <dir>/scenes/<scene id>.yaml and <dir>/rooms/<room id>.yaml. They are only written by the editor, see
@@ -296,7 +294,7 @@ func loadScene(files []configFile, pack, id string) (*scenes.Config, string, err
 		if err := cfg.ValidateTokens(); err != nil {
 			return err
 		}
-		if err := checkTokenReferences(cfg, pack); err != nil {
+		if err := scenes.CheckTokenReferences(cfg, pack); err != nil {
 			return err
 		}
 		if err := cfg.ValidatePresets(); err != nil {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"math"
 	"os"
+	"slices"
 	"strings"
 
 	"connectrpc.com/connect"
@@ -14,8 +15,8 @@ import (
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/application/services/characters"
 	"github.com/DaanV2/mechanus/server/application/services/users"
+	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
-	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
@@ -25,6 +26,7 @@ import (
 
 var _ = Describe("CharacterServiceHandler", func() {
 	var (
+		access                                 *characters.Access
 		images                                 *assets.Manager
 		handler                                *grpc.CharacterServiceHandler
 		camps                                  *campaigns.Service
@@ -43,10 +45,12 @@ var _ = Describe("CharacterServiceHandler", func() {
 		}
 		store := assets.NewStore(os.DirFS(dir))
 		images = assets.NewManager(dir, store, nil, 1024)
+		characterService := characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{}, store)
+		access = characters.NewAccess(characterService, camps)
 		handler = grpc.NewCharacterServiceHandler(
-			characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{}),
-			grpc.NewCampaignServiceHandler(camps, users.NewService(userRepo)),
-			store,
+			characterService,
+			access,
+			grpc.NewCampaignServiceHandler(camps, users.NewService(userRepo, nil)),
 			images,
 		)
 
@@ -289,7 +293,8 @@ var _ = Describe("CharacterServiceHandler", func() {
 
 	// upload stores an image the way the upload route does, after asking where it goes.
 	upload := func(ctx context.Context, who *models.User, id, name string) (string, error) {
-		p, err := handler.ImagePath(ctx, authentication.JWTContext{Valid: true, Claims: claimsOf(who)}, id, name)
+		caller := campaigns.Caller{UserID: who.ID, GM: slices.Contains(who.Roles, roles.GM.String())}
+		p, err := access.NewImagePath(ctx, caller, id, name)
 		if err != nil {
 			return "", err
 		}
@@ -344,7 +349,7 @@ var _ = Describe("CharacterServiceHandler", func() {
 		Expect(err).ToNot(HaveOccurred())
 
 		_, err = upload(ctx, bob, character.GetId(), "token.png")
-		Expect(connect.CodeOf(err)).To(Equal(connect.CodePermissionDenied))
+		Expect(err).To(MatchError(characters.ErrNotOwner))
 		_, err = listImages(asBob(ctx), character.GetId())
 		Expect(connect.CodeOf(err)).To(Equal(connect.CodePermissionDenied))
 		Expect(connect.CodeOf(deleteImage(asBob(ctx), character.GetId(), "token.png"))).To(Equal(connect.CodePermissionDenied))
@@ -356,7 +361,7 @@ var _ = Describe("CharacterServiceHandler", func() {
 			Expect(err).ToNot(HaveOccurred())
 
 			_, err = upload(ctx, alice, character.GetId(), name)
-			Expect(connect.CodeOf(err)).To(Equal(connect.CodeInvalidArgument))
+			Expect(err).To(MatchError(characters.ErrInvalidImageName))
 			Expect(connect.CodeOf(deleteImage(asAlice(ctx), character.GetId(), name))).To(Equal(connect.CodeInvalidArgument))
 		},
 		Entry("a path", "../token.png"),
@@ -400,7 +405,3 @@ var _ = Describe("CharacterServiceHandler", func() {
 		Expect(connect.CodeOf(err)).To(Equal(connect.CodeInvalidArgument))
 	})
 })
-
-func claimsOf(user *models.User) *authentication.JWTClaims {
-	return &authentication.JWTClaims{User: authentication.JWTUser{ID: user.ID, Name: user.Username, Roles: user.Roles}}
-}

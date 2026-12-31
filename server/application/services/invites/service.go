@@ -132,12 +132,11 @@ func (s *Service) Accept(ctx context.Context, id, username string, password []by
 	}
 
 	user := &models.User{
-		Username:     username,
-		PasswordHash: password,
-		Roles:        []string{roles.User.String()},
-		Campaigns:    []*models.Campaign{},
+		Username:  username,
+		Roles:     []string{roles.User.String()},
+		Campaigns: []*models.Campaign{},
 	}
-	if err := s.users.Create(ctx, user); err != nil {
+	if err := s.users.Create(ctx, user, password); err != nil {
 		if rerr := s.repo.Release(ctx, id); rerr != nil {
 			err = errors.Join(err, fmt.Errorf("releasing invite: %w", rerr))
 		}

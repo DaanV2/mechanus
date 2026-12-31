@@ -27,7 +27,7 @@ var _ = Describe("UserServiceHandler", func() {
 
 	BeforeEach(func(ctx SpecContext) {
 		env = newAuthEnv(ctx)
-		handler = grpc.NewUserServiceHandler(env.users, env.jtis, grpc.UserServiceOptions{})
+		handler = grpc.NewUserServiceHandler(env.users, grpc.UserServiceOptions{})
 
 		admin = env.createUser(ctx, password, "admin")
 		user = env.createUser(ctx, password, "user")
@@ -56,7 +56,7 @@ var _ = Describe("UserServiceHandler", func() {
 		})
 
 		It("allows anyone while sign-up is enabled", func(ctx SpecContext) {
-			handler = grpc.NewUserServiceHandler(env.users, env.jtis, grpc.UserServiceOptions{SignupEnabled: true})
+			handler = grpc.NewUserServiceHandler(env.users, grpc.UserServiceOptions{SignupEnabled: true})
 
 			Expect(create(ctx)).To(Succeed())
 		})

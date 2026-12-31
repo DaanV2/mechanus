@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"strings"
-	"unicode/utf8"
 
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/application/services/journals"
@@ -26,19 +25,9 @@ var _ campaignsv1connect.JournalServiceHandler = &JournalServiceHandler{}
 
 const (
 	JournalLogger logging.Prefixed = "grpc-journal"
-
-	maxJournalTitle = 200    // Characters
-	maxJournalText  = 20_000 // Characters
-	maxJournalNote  = 5_000  // Characters
 )
 
 var (
-	// ErrInvalidJournalTitle is returned when an entry has no title, or a too long one.
-	ErrInvalidJournalTitle = errors.New("the title cannot be empty or longer than 200 characters")
-	// ErrInvalidJournalText is returned when the text of an entry is too long.
-	ErrInvalidJournalText = errors.New("the text cannot be longer than 20000 characters")
-	// ErrInvalidJournalNote is returned when a note has no text, or too much of it.
-	ErrInvalidJournalNote = errors.New("a note cannot be empty or longer than 5000 characters")
 	// ErrInvalidJournalImage is returned when the image of an entry is not a shared image asset.
 	ErrInvalidJournalImage = errors.New("the image has to be an existing shared image asset")
 	// ErrNotNoteAuthor is returned when someone else than its author changes a note.
@@ -474,23 +463,21 @@ func canDeleteNote(jwt authentication.JWTContext, note *models.JournalNote) bool
 	return isAuthor(jwt, note) || jwt.IsAuthenicatedWithRole(roles.GM)
 }
 
-// entryContent checks the title and text of an entry, and returns the title without surrounding spaces.
+// entryContent is [journals.EntryContent] with an error of the API.
 func entryContent(title, text string) (string, error) {
-	title = strings.TrimSpace(title)
-	if title == "" || utf8.RuneCountInString(title) > maxJournalTitle {
-		return "", connect.NewError(connect.CodeInvalidArgument, ErrInvalidJournalTitle)
-	}
-	if utf8.RuneCountInString(text) > maxJournalText {
-		return "", connect.NewError(connect.CodeInvalidArgument, ErrInvalidJournalText)
+	title, err := journals.EntryContent(title, text)
+	if err != nil {
+		return "", connect.NewError(connect.CodeInvalidArgument, err)
 	}
 
 	return title, nil
 }
 
+// noteText is [journals.NoteText] with an error of the API.
 func noteText(text string) (string, error) {
-	text = strings.TrimSpace(text)
-	if text == "" || utf8.RuneCountInString(text) > maxJournalNote {
-		return "", connect.NewError(connect.CodeInvalidArgument, ErrInvalidJournalNote)
+	text, err := journals.NoteText(text)
+	if err != nil {
+		return "", connect.NewError(connect.CodeInvalidArgument, err)
 	}
 
 	return text, nil

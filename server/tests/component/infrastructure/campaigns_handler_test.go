@@ -35,7 +35,7 @@ var _ = Describe("CampaignServiceHandler", func() {
 		userRepo = repositories.NewUserRepository(db)
 		handler = grpc.NewCampaignServiceHandler(
 			campaigns.NewService(repositories.NewCampaignRepository(db), &appevents.CampaignEvents{}),
-			users.NewService(userRepo),
+			users.NewService(userRepo, nil),
 		)
 
 		alice, bob, admin = util_test.CreateUser(), util_test.CreateUser(), util_test.CreateUser()

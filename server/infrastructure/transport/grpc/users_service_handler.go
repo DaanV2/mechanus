@@ -3,13 +3,10 @@ package grpc
 import (
 	"context"
 	"errors"
-	"slices"
 
 	"connectrpc.com/connect"
 	"github.com/DaanV2/mechanus/server/application/services/users"
-	passwords "github.com/DaanV2/mechanus/server/engine/authentication"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
-	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
@@ -19,17 +16,6 @@ import (
 )
 
 var _ usersv1connect.UserServiceHandler = &UserServiceHandler{}
-
-var (
-	// ErrWrongPassword is returned when the current password given to change a password is wrong.
-	ErrWrongPassword = errors.New("current password is wrong")
-	// ErrNoRoles is returned when roles are set to an empty list.
-	ErrNoRoles = errors.New("a user needs atleast one role")
-	// ErrDeviceRole is returned when a user is given the role of paired devices.
-	ErrDeviceRole = errors.New("the device role can't be given to a user")
-	// ErrRemoveOwnAdmin is returned when an admin tries to remove their own admin role.
-	ErrRemoveOwnAdmin = errors.New("you can't remove your own admin role")
-)
 
 const (
 	UserLogger logging.Prefixed = "grpc-users"
@@ -43,14 +29,12 @@ type UserServiceOptions struct {
 
 type UserServiceHandler struct {
 	users   *users.Service
-	jtis    *authentication.JTIService
 	options UserServiceOptions
 }
 
-func NewUserServiceHandler(userService *users.Service, jtis *authentication.JTIService, options UserServiceOptions) *UserServiceHandler {
+func NewUserServiceHandler(userService *users.Service, options UserServiceOptions) *UserServiceHandler {
 	return &UserServiceHandler{
 		users:   userService,
-		jtis:    jtis,
 		options: options,
 	}
 }
@@ -74,13 +58,12 @@ func (u *UserServiceHandler) Create(ctx context.Context, req *connect.Request[us
 // create makes the account, the caller has done the checks.
 func (u *UserServiceHandler) create(ctx context.Context, username, password string) (*connect.Response[usersv1.CreateAccountResponse], error) {
 	user := models.User{
-		Username:     username,
-		PasswordHash: []byte(password),
-		Roles:        []string{roles.User.String()},
-		Campaigns:    []*models.Campaign{},
+		Username:  username,
+		Roles:     []string{roles.User.String()},
+		Campaigns: []*models.Campaign{},
 	}
 
-	err := u.users.Create(ctx, &user)
+	err := u.users.Create(ctx, &user, []byte(password))
 	if err != nil {
 		if errors.Is(err, users.ErrUserAlreadyExists) {
 			return nil, connect.NewError(connect.CodeAlreadyExists, err)
@@ -187,20 +170,17 @@ func (u *UserServiceHandler) ResetPassword(ctx context.Context, req *connect.Req
 func (u *UserServiceHandler) resetPassword(ctx context.Context, id, password string) (*connect.Response[usersv1.ResetPasswordResponse], error) {
 	logger := UserLogger.With("accountId", id)
 
-	err := u.users.UpdatePassword(ctx, id, []byte(password))
+	revoked, err := u.users.ResetPassword(ctx, id, password)
 	if err != nil {
-		if persistence.IsNotExist(err) {
+		var revokeErr *users.SessionRevokeError
+		switch {
+		case errors.As(err, &revokeErr):
+			logger.From(ctx).Error("error revoking sessions after password reset", "error", err)
+		case persistence.IsNotExist(err):
 			return nil, connect.NewError(connect.CodeNotFound, xerrors.ErrNotExist)
+		default:
+			logger.From(ctx).Error("error during password reset", "error", err)
 		}
-		logger.From(ctx).Error("error during password reset", "error", err)
-
-		return nil, connect.NewError(connect.CodeInternal, err)
-	}
-
-	// Sign out every session of the user, whoever knew the old password shouldn't stay logged in
-	revoked, err := u.jtis.RevokeUser(ctx, id)
-	if err != nil {
-		logger.From(ctx).Error("error revoking sessions after password reset", "error", err)
 
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
@@ -224,8 +204,10 @@ func (u *UserServiceHandler) ChangePassword(ctx context.Context, req *connect.Re
 
 	id := jwt.Claims.User.ID
 
-	user, err := u.users.Get(ctx, id)
-	if err != nil {
+	if err := u.users.CheckPassword(ctx, id, current); err != nil {
+		if errors.Is(err, users.ErrWrongPassword) {
+			return nil, connect.NewError(connect.CodePermissionDenied, err)
+		}
 		// The caller is told the user doesn't exist, so this is the only trace of any other failure
 		if !persistence.IsNotExist(err) {
 			UserLogger.From(ctx).Error("error during retrieve of user", "error", err)
@@ -234,25 +216,17 @@ func (u *UserServiceHandler) ChangePassword(ctx context.Context, req *connect.Re
 		return nil, connect.NewError(connect.CodeNotFound, xerrors.ErrNotExist)
 	}
 
-	ok, err := passwords.ComparePassword(user.PasswordHash, []byte(current))
-	if err != nil || !ok {
-		return nil, connect.NewError(connect.CodePermissionDenied, ErrWrongPassword)
-	}
-
 	return u.changePassword(ctx, id, jwt.Claims.ID, password)
 }
 
 // changePassword replaces the password of the user and signs them out of every session but keepSession,
 // the caller has done the checks.
 func (u *UserServiceHandler) changePassword(ctx context.Context, id, keepSession, password string) (*connect.Response[usersv1.ChangePasswordResponse], error) {
-	if err := u.users.UpdatePassword(ctx, id, []byte(password)); err != nil {
-		return nil, connect.NewError(connect.CodeInternal, err)
-	}
-
-	// Keep the session that changed the password, sign out all the others
-	revoked, err := u.jtis.RevokeUser(ctx, id, keepSession)
+	revoked, err := u.users.ChangePassword(ctx, id, keepSession, password)
 	if err != nil {
-		UserLogger.From(ctx).Error("error revoking sessions after password change", "error", err)
+		if _, ok := errors.AsType[*users.SessionRevokeError](err); ok {
+			UserLogger.From(ctx).Error("error revoking sessions after password change", "error", err)
+		}
 
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
@@ -274,24 +248,12 @@ func (u *UserServiceHandler) SetRoles(ctx context.Context, req *connect.Request[
 		return nil, connect.NewError(connect.CodeInvalidArgument, xerrors.ErrNotExist)
 	}
 
-	newRoles := make([]string, 0, len(req.Msg.GetRoles()))
-	for _, r := range req.Msg.GetRoles() {
-		role, perr := roles.ParseRole(r)
-		if perr != nil {
-			return nil, connect.NewError(connect.CodeInvalidArgument, perr)
-		}
-		if role == roles.Device {
-			return nil, connect.NewError(connect.CodeInvalidArgument, ErrDeviceRole)
-		}
-		if !slices.Contains(newRoles, role.String()) {
-			newRoles = append(newRoles, role.String())
-		}
+	newRoles, err := users.CheckRoles(jwt.Claims.User.ID, id, req.Msg.GetRoles())
+	if errors.Is(err, users.ErrRemoveOwnAdmin) {
+		return nil, connect.NewError(connect.CodeFailedPrecondition, err)
 	}
-	if len(newRoles) == 0 {
-		return nil, connect.NewError(connect.CodeInvalidArgument, ErrNoRoles)
-	}
-	if id == jwt.Claims.User.ID && !slices.Contains(newRoles, roles.Admin.String()) {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, ErrRemoveOwnAdmin)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, err)
 	}
 
 	if _, err := u.users.Get(ctx, id); err != nil {

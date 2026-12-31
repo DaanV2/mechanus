@@ -2,7 +2,7 @@ package http_test
 
 import (
 	"context"
-	"errors"
+	"io"
 	"io/fs"
 	"net/http"
 	"net/http/httptest"
@@ -11,10 +11,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	"connectrpc.com/connect"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
+	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	appcharacters "github.com/DaanV2/mechanus/server/application/services/characters"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
@@ -194,12 +195,24 @@ var _ = Describe("AssetUploadHandler", func() {
 		})
 
 		It("is refused when the character may not be changed", func(ctx SpecContext) {
-			characters.err = connect.NewError(connect.CodePermissionDenied, errors.New("not yours"))
+			characters.err = appcharacters.ErrNotOwner
 			before := files()
 
 			Expect(post(ctx, asPlayer(ctx))).To(Equal(http.StatusForbidden))
 			Expect(files()).To(Equal(before))
 		})
+
+		DescribeTable("answers why the check refused",
+			func(ctx SpecContext, err error, status int) {
+				characters.err = err
+
+				Expect(post(ctx, asPlayer(ctx))).To(Equal(status))
+			},
+			Entry("unknown character", campaigns.ErrNotFound, http.StatusNotFound),
+			Entry("missing id", campaigns.ErrMissingID, http.StatusBadRequest),
+			Entry("not an image name", appcharacters.ErrInvalidImageName, http.StatusBadRequest),
+			Entry("a failure of the server", io.ErrUnexpectedEOF, http.StatusInternalServerError),
+		)
 
 		It("is refused without a user", func(ctx SpecContext) {
 			Expect(post(ctx, http.Header{})).To(Equal(http.StatusUnauthorized))
@@ -216,6 +229,6 @@ var _ = Describe("AssetUploadHandler", func() {
 // fakeCharacters stands in for the check of who may add an image to a character.
 type fakeCharacters struct{ err error }
 
-func (f *fakeCharacters) ImagePath(_ context.Context, _ authentication.JWTContext, characterID, name string) (string, error) {
+func (f *fakeCharacters) NewImagePath(_ context.Context, _ campaigns.Caller, characterID, name string) (string, error) {
 	return "characters/" + characterID + "/" + name, f.err
 }

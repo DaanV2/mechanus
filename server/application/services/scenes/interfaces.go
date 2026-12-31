@@ -76,3 +76,9 @@ type BattleMapReader interface {
 	// LoadBattleMap returns the battle map file ref of a scene.
 	LoadBattleMap(sceneID, ref string) (*scenes.BattleMap, error)
 }
+
+// FileError is a config file that could not be loaded. The scene or room it defines is skipped.
+type FileError struct {
+	File    string // Path relative to the app config dir, e.g. scenes/cave.yaml
+	Message string
+}

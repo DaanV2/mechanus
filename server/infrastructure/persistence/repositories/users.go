@@ -54,8 +54,7 @@ func (repo *UserRepository) FindByUsername(ctx context.Context, username string)
 	return &user, nil
 }
 
-// Create makes a new entry in the database, assumes the password is set in the PasswordHash field as plain bytes, will hash that field first
-// It updates the user with the new password hash and sets the ID to a new UUID
+// Create makes a new entry in the database, the password hash has to be set already. It sets the ID to a new UUID.
 func (repo *UserRepository) Create(ctx context.Context, user *models.User) error {
 	logger := UserLogger.From(ctx, "username", user.Username)
 	logger.Debug("Creating user")

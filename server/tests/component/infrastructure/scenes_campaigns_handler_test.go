@@ -41,8 +41,8 @@ var _ = Describe("SceneServiceHandler campaigns", func() {
 		camps = campaigns.NewService(repositories.NewCampaignRepository(db), bus.Campaigns)
 		bus.Campaigns.AfterDelete.Register(sceneService.CampaignDeleted)
 		handler = grpc.NewSceneServiceHandler(sceneService, appdevices.NewMonitor(configStore, 0), configStore,
-			characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{}),
-			users.NewService(repositories.NewUserRepository(db)), camps)
+			characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{}, nil),
+			users.NewService(repositories.NewUserRepository(db), nil), camps)
 		userContext = withUser(util_test.CreateGM())
 		campaign = &models.Campaign{Name: "Fellowship"}
 		Expect(camps.Create(setupCtx, campaign)).To(Succeed())

@@ -11,6 +11,7 @@ import (
 	. "github.com/onsi/gomega"
 
 	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
+	appusers "github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
@@ -416,7 +417,7 @@ var _ = Describe("DeviceService", func() {
 		It("refuses a device refresh token at the login service", func(ctx SpecContext) {
 			tokens := pairDevice(ctx, "tv-1")
 
-			login := grpc.NewLoginServiceHandler(env.users, env.jwts, env.jtis)
+			login := grpc.NewLoginServiceHandler(appusers.NewAuthenticator(env.users), env.users, env.jwts, env.jtis)
 			_, err := login.Refresh(ctx, connect.NewRequest(&usersv1.RefreshTokenRequest{Token: tokens.GetRefreshToken()}))
 			Expect(err).To(HaveConnectCode(connect.CodePermissionDenied))
 		}, SpecTimeout(15*time.Second))

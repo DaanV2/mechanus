@@ -1,4 +1,4 @@
-package grpc
+package users
 
 import (
 	"sync"

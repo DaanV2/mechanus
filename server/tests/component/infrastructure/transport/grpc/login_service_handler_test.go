@@ -6,6 +6,7 @@ import (
 	. "github.com/onsi/gomega"
 	"go.opentelemetry.io/otel/attribute"
 
+	appusers "github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
@@ -23,7 +24,7 @@ var _ = Describe("LoginServiceHandler", func() {
 
 	BeforeEach(func(ctx SpecContext) {
 		env = newAuthEnv(ctx)
-		handler = grpc.NewLoginServiceHandler(env.users, env.jwts, env.jtis)
+		handler = grpc.NewLoginServiceHandler(appusers.NewAuthenticator(env.users), env.users, env.jwts, env.jtis)
 		user = env.createUser(ctx, password, "user")
 	})
 

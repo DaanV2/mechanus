@@ -15,6 +15,7 @@ import (
 	"github.com/DaanV2/mechanus/server/application/services/invites"
 	"github.com/DaanV2/mechanus/server/application/services/journals"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
+	"github.com/DaanV2/mechanus/server/application/services/tokens"
 	"github.com/DaanV2/mechanus/server/application/services/updates"
 	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
@@ -88,19 +89,19 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	// API tokens live much longer than sessions, the keys that signed them have to be kept for as long
 	keyManager.WithRotation(authCfg.KeyRotation, max(jwtService.MaxTokenLifetime(), eventapi.MaxTokenLifetime+authentication.JWT_LEEWAY))
 	eventBus := appevents.NewEventBus()
-	userService := users.NewService(userRepo)
+	userService := users.NewService(userRepo, jtiService)
 	campaignService := campaigns.NewService(campaignRepo, eventBus.Campaigns)
-	characterService := characters.NewService(repositories.NewCharacterRepository(db), eventBus.Characters)
+	assetStore, err := assets.NewAppStore()
+	if err != nil {
+		return nil, err
+	}
+	characterService := characters.NewService(repositories.NewCharacterRepository(db), eventBus.Characters, assetStore)
 	journalService := journals.NewService(repositories.NewJournalRepository(db), userRepo, eventBus.Journals)
 	inviteService := invites.NewService(repositories.NewInviteRepository(db), userService, campaignService, authCfg.InviteDuration)
 	screenManager := screens.NewScreenManager()
 	deviceService := appdevices.NewService(repositories.NewDeviceRepository(db), jwtService, jtiService, screenManager)
 
 	// Scenes: configuration from files, state in the database, devices instructed through drivers
-	assetStore, err := assets.NewAppStore()
-	if err != nil {
-		return nil, err
-	}
 	sceneConfigs, err := scenestore.NewFileConfigStore(setupCtx, scenestore.RoomID)
 	if err != nil {
 		return nil, err
@@ -153,13 +154,14 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		Tracing: tracingCfg,
 	}
 	campaignHandler := grpc.NewCampaignServiceHandler(campaignService, userService)
-	characterHandler := grpc.NewCharacterServiceHandler(characterService, campaignHandler, assetStore, assetManager)
+	characterAccess := characters.NewAccess(characterService, campaignService)
+	characterHandler := grpc.NewCharacterServiceHandler(characterService, characterAccess, campaignHandler, assetManager)
 	routerSetup := &RouterSetup{
 		WebsocketHandler: websocketHandler,
 		PagesHandler:     websocket.NewPagesHandler(updateService, identities, sessions, campaignHandler, websocket.DefaultKeepAlive),
 		EventsHandler:    websocket.NewEventsHandler(apiTokens, eventHub, sessions, sceneService, externalMessages, websocket.DefaultKeepAlive),
 		Assets:           assetStore,
-		AssetUpload:      http.NewAssetUploadHandler(identities, assetManager, characterHandler),
+		AssetUpload:      http.NewAssetUploadHandler(identities, assetManager, characterAccess),
 		WebClient:        installWebClient(setupCtx, serverCfg.StaticFolder),
 		HealthChecker:    lfManager,
 		ReadyChecker:     lfManager,
@@ -173,12 +175,12 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		Asset:     grpc.NewAssetServiceHandler(assetManager),
 		Campaign:  campaignHandler,
 		Character: characterHandler,
-		Token:     grpc.NewTokenServiceHandler(sceneConfigs, assetStore),
+		Token:     grpc.NewTokenServiceHandler(tokens.NewService(sceneConfigs, assetStore)),
 		Journal:   grpc.NewJournalServiceHandler(journalService, campaignHandler, assetStore),
-		Login:     grpc.NewLoginServiceHandler(userService, jwtService, jtiService),
+		Login:     grpc.NewLoginServiceHandler(users.NewAuthenticator(userService), userService, jwtService, jtiService),
 		Scene:     grpc.NewSceneServiceHandler(sceneService, deviceMonitor, sceneConfigs, characterService, userService, campaignService),
 		Authoring: grpc.NewAuthoringServiceHandler(authoring.NewService(sceneConfigs, sceneService), sceneService, screenDriver),
-		User:      grpc.NewUserServiceHandler(userService, jtiService, grpc.UserServiceOptions{SignupEnabled: authCfg.SignupEnabled}),
+		User:      grpc.NewUserServiceHandler(userService, grpc.UserServiceOptions{SignupEnabled: authCfg.SignupEnabled}),
 		Invite:    grpc.NewInviteServiceHandler(inviteService),
 		Device:    grpc.NewDeviceServiceHandler(identities, deviceService, mdns.NewAddresses(mdnsCfg)),
 		EventAPI:  grpc.NewEventAPIServiceHandler(apiTokens, externalMessages),

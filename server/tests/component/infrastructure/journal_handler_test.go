@@ -42,7 +42,7 @@ var _ = Describe("JournalServiceHandler", func() {
 		}
 		handler = grpc.NewJournalServiceHandler(
 			journals.NewService(repositories.NewJournalRepository(db), repositories.NewUserRepository(db), &appevents.JournalEvents{}),
-			grpc.NewCampaignServiceHandler(campaigns, users.NewService(userRepo)),
+			grpc.NewCampaignServiceHandler(campaigns, users.NewService(userRepo, nil)),
 			assets.NewStore(files),
 		)
 
@@ -135,6 +135,11 @@ var _ = Describe("JournalServiceHandler", func() {
 		_, err = handler.CreateNote(asOutsider(ctx), connect.NewRequest(&campaignsv1.CreateJournalNoteRequest{EntryId: e.GetId(), Text: "hi"}))
 		Expect(connect.CodeOf(err)).To(Equal(connect.CodeNotFound))
 		Expect(connect.CodeOf(deleteNote(asOutsider(ctx), n.GetId()))).To(Equal(connect.CodeNotFound))
+	})
+
+	It("refuses a text that is too long before looking for what it belongs to", func(ctx SpecContext) {
+		_, err := handler.CreateNote(asOutsider(ctx), connect.NewRequest(&campaignsv1.CreateJournalNoteRequest{EntryId: "unknown", Text: " "}))
+		Expect(connect.CodeOf(err)).To(Equal(connect.CodeInvalidArgument))
 	})
 
 	It("shows a private note to its author and GMs only", func(ctx SpecContext) {

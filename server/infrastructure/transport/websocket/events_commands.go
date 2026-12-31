@@ -13,8 +13,8 @@ import (
 	"github.com/DaanV2/mechanus/server/application/services/eventapi"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
+	"github.com/DaanV2/mechanus/server/engine/resources"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
-	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 )
 
@@ -225,7 +225,7 @@ func commandCode(err error) string {
 	case errors.Is(err, scenes.ErrSceneNotFound), errors.Is(err, scenes.ErrVariantNotFound),
 		errors.Is(err, scenes.ErrTargetNotFound), errors.Is(err, scenes.ErrPresetNotFound):
 		return codeNotFound
-	case errors.Is(err, errBadCommand), errors.Is(err, scenestore.ErrInvalidID), errors.Is(err, scenes.ErrInvalidAdjustment),
+	case errors.Is(err, errBadCommand), errors.Is(err, resources.ErrInvalidID), errors.Is(err, scenes.ErrInvalidAdjustment),
 		errors.Is(err, eventapi.ErrMessageInvalid):
 		return codeInvalid
 	case errors.Is(err, appscenes.ErrNoActiveScene), errors.Is(err, appscenes.ErrNoCampaign):

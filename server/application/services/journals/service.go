@@ -121,11 +121,19 @@ func (s *Service) AuthorNames(ctx context.Context, ids []string) (map[string]str
 
 // CreateEntry stores a new entry.
 func (s *Service) CreateEntry(ctx context.Context, entry *models.JournalEntry) error {
+	if err := checkEntry(entry); err != nil {
+		return err
+	}
+
 	return s.changed(ctx, entry.CampaignID, s.repo.CreateEntry(ctx, entry))
 }
 
 // UpdateEntry saves the title, text and image of an entry.
 func (s *Service) UpdateEntry(ctx context.Context, entry *models.JournalEntry) error {
+	if err := checkEntry(entry); err != nil {
+		return err
+	}
+
 	return s.changed(ctx, entry.CampaignID, s.repo.UpdateEntry(ctx, entry))
 }
 
@@ -146,6 +154,9 @@ func (s *Service) Note(ctx context.Context, id string) (*models.JournalNote, err
 
 // CreateNote stores a new note on the entry.
 func (s *Service) CreateNote(ctx context.Context, entry *models.JournalEntry, note *models.JournalNote) error {
+	if err := checkNote(note); err != nil {
+		return err
+	}
 	note.EntryID = entry.ID
 
 	return s.notesChanged(ctx, entry.CampaignID, s.repo.CreateNote(ctx, note))
@@ -153,10 +164,34 @@ func (s *Service) CreateNote(ctx context.Context, entry *models.JournalEntry, no
 
 // UpdateNote saves the text of a note on the entry, and whether it is shared.
 func (s *Service) UpdateNote(ctx context.Context, entry *models.JournalEntry, note *models.JournalNote) error {
+	if err := checkNote(note); err != nil {
+		return err
+	}
+
 	return s.notesChanged(ctx, entry.CampaignID, s.repo.UpdateNote(ctx, note))
 }
 
 // DeleteNote removes a note from the entry.
 func (s *Service) DeleteNote(ctx context.Context, entry *models.JournalEntry, id string) error {
 	return s.notesChanged(ctx, entry.CampaignID, s.repo.DeleteNote(ctx, id))
+}
+
+// checkEntry applies [EntryContent] to what is about to be stored.
+func checkEntry(entry *models.JournalEntry) error {
+	title, err := EntryContent(entry.Title, entry.Text)
+	if err == nil {
+		entry.Title = title
+	}
+
+	return err
+}
+
+// checkNote applies [NoteText] to what is about to be stored.
+func checkNote(note *models.JournalNote) error {
+	text, err := NoteText(note.Text)
+	if err == nil {
+		note.Text = text
+	}
+
+	return err
 }

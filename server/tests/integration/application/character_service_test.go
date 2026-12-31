@@ -15,7 +15,7 @@ import (
 var _ = Describe("CharacterService", func() {
 	It("stores the looks of a character's token, and removes them again", func(ctx SpecContext) {
 		db := util_test.CreateIntegrationDatabase(ctx)
-		service := characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{})
+		service := characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{}, nil)
 		character := &models.Character{Name: "Robin", CampaignID: "campaign"}
 		Expect(service.Create(ctx, character)).To(Succeed())
 
@@ -36,7 +36,7 @@ var _ = Describe("CharacterService", func() {
 
 	It("lists the characters of a player, with membersOnly only of the campaigns they are in", func(ctx SpecContext) {
 		db := util_test.CreateIntegrationDatabase(ctx)
-		service := characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{})
+		service := characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{}, nil)
 		users := repositories.NewUserRepository(db)
 		campaigns := repositories.NewCampaignRepository(db)
 

@@ -3,7 +3,6 @@ package grpc
 import (
 	"context"
 	"errors"
-	"slices"
 	"strings"
 
 	"connectrpc.com/connect"
@@ -131,12 +130,6 @@ func (c *CampaignServiceHandler) list(ctx context.Context, jwt authentication.JW
 	}
 
 	return connect.NewResponse(&campaignsv1.ListCampaignsResponse{Campaigns: result}), nil
-}
-
-func isMember(campaign *models.Campaign, userId string) bool {
-	return slices.ContainsFunc(campaign.Users, func(u *models.User) bool {
-		return u.ID == userId
-	})
 }
 
 func toMember(user *models.User) *campaignsv1.CampaignMember {

@@ -280,3 +280,15 @@ func (s *Store) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	http.ServeFileFS(w, r, s.root, p) //nolint:gosec // G703 p is checked by servable: a valid fs path inside the asset folders
 }
+
+// HasImage reports whether the reference of a shared asset is an image that exists, see [scenes.ImageLibrary].
+func (s *Store) HasImage(ref string) bool {
+	resolved, err := s.Resolve("", ref)
+
+	return err == nil && strings.HasPrefix(resolved.MediaType, "image/")
+}
+
+// IsImageName reports whether a file of this name is an image, see [IsImage].
+func (s *Store) IsImageName(name string) bool {
+	return IsImage(name)
+}
