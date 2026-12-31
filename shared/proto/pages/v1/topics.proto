@@ -8,6 +8,7 @@ message Topic {
   oneof topic {
     SceneTopic scene = 1;
     JournalTopic journal = 2;
+    MessagesTopic messages = 3;
   }
 }
 
@@ -19,3 +20,6 @@ message SceneTopic {}
 message JournalTopic {
   string campaign_id = 1;
 }
+
+// The messages of external clients, for who may read them with EventApiService.ListMessages
+message MessagesTopic {}

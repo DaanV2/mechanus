@@ -11,6 +11,7 @@ import (
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/application/services/characters"
 	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
+	"github.com/DaanV2/mechanus/server/application/services/eventapi"
 	"github.com/DaanV2/mechanus/server/application/services/invites"
 	"github.com/DaanV2/mechanus/server/application/services/journals"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
@@ -82,7 +83,8 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		return nil, keyErr
 	}
 	jwtService := authentication.NewJWTService(jtiService, keyManager).WithOptions(authCfg.JWT)
-	keyManager.WithRotation(authCfg.KeyRotation, jwtService.MaxTokenLifetime())
+	// API tokens live much longer than sessions, the keys that signed them have to be kept for as long
+	keyManager.WithRotation(authCfg.KeyRotation, max(jwtService.MaxTokenLifetime(), eventapi.MaxTokenLifetime+authentication.JWT_LEEWAY))
 	eventBus := appevents.NewEventBus()
 	userService := users.NewService(userRepo)
 	campaignService := campaigns.NewService(campaignRepo, eventBus.Campaigns)
@@ -121,7 +123,10 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	screenMessages := screens.NewMessageHandler(screens.NewController(sceneService))
 	updateService := updates.NewService(updates.DefaultInterval)
 	autosaver := appscenes.NewAutosaver(sceneService, appscenes.DefaultSaveDelay)
-	ConnectEvents(eventBus, updateService, sceneService, autosaver)
+	eventHub := eventapi.NewHub()
+	apiTokens := eventapi.NewTokens(repositories.NewAPITokenRepository(db), jwtService, jtiService, eventHub)
+	externalMessages := eventapi.NewMessages(eventBus.Messages, sessionHandler)
+	ConnectEvents(eventBus, updateService, sceneService, autosaver, eventHub)
 
 	// Servers
 	identities := authentication.NewIdentityResolver(jwtService)
@@ -145,6 +150,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	routerSetup := &RouterSetup{
 		WebsocketHandler: websocketHandler,
 		PagesHandler:     websocket.NewPagesHandler(updateService, identities, sessions, campaignHandler, websocket.DefaultKeepAlive),
+		EventsHandler:    websocket.NewEventsHandler(apiTokens, eventHub, sessions, sceneService, externalMessages, websocket.DefaultKeepAlive),
 		Assets:           assetStore,
 		AssetUpload:      http.NewAssetUploadHandler(identities, assetManager, characterHandler),
 		WebClient:        installWebClient(setupCtx, serverCfg.StaticFolder),
@@ -168,6 +174,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		User:      grpc.NewUserServiceHandler(userService, jtiService, grpc.UserServiceOptions{SignupEnabled: authCfg.SignupEnabled}),
 		Invite:    grpc.NewInviteServiceHandler(inviteService),
 		Device:    grpc.NewDeviceServiceHandler(identities, deviceService, mdns.NewAddresses(mdnsCfg)),
+		EventAPI:  grpc.NewEventAPIServiceHandler(apiTokens, externalMessages),
 	}
 
 	router, err := CreateRouter(routerSetup, routerRpcs, routerConfig)
@@ -183,7 +190,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		Components: lfManager,
 	}
 	// sceneService before screenManager: the active scene is saved while screens are still connected
-	lfManager.Add(updateService, autosaver, sceneService, deviceService, screenManager, keyManager, jwtService, db, otelmanager, server.Server, mdnsServer, eventBus)
+	lfManager.Add(updateService, eventHub, autosaver, sceneService, deviceService, screenManager, keyManager, jwtService, db, otelmanager, server.Server, mdnsServer, eventBus)
 
 	return server, nil
 }

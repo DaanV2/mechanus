@@ -90,7 +90,7 @@ With `secrets.encryption: false` (`SECRETS_ENCRYPTION=false`) new secrets are st
 
 ### Upgrading
 
-Secrets stored by an earlier version are encrypted at the first start, logins stay valid. An earlier version can't read them: before going back, run the [reset](#lost-key), after which everyone logs in again and screens are paired again.
+Secrets stored by an earlier version are encrypted at the first start, logins stay valid. An earlier version can't read them: before going back, run the [reset](#lost-key), after which everyone logs in again, screens are paired again and API tokens are created again.
 
 ### Lost key
 
@@ -102,7 +102,7 @@ If the key is gone, stop the server and delete the encrypted secrets. Run the co
 mechanus secrets reset        # asks before deleting, --yes skips that
 ```
 
-The next start creates a new key. Everyone has to log in again, and paired screens and integrations have to be paired again.
+The next start creates a new key. Everyone has to log in again, paired screens and integrations have to be paired again, and [API tokens](../api/events.md) have to be created again.
 
 ## Editor completion and validation
 

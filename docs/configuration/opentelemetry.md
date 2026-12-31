@@ -145,9 +145,10 @@ Spans worth searching for:
 | `devices.Update` | A moved token or camera sent to one device: `device.id`, `device.integration` |
 | `screen.InitialSetup`, `screen.MoveEntity`, `screen.SetCamera`, `screen.ChangeFog` | A message of a screen, a trace of its own linked to the connection. A refused action has `screen.action.refused` |
 | `map_import.Import`, `texture_port.Port` | Importing a map into a scene, copying textures to the shared assets (`scene.id`, `texture.count`, `texture.failed`, `map.missing`) |
-| `authentication.CheckSession` | The periodic check of the token of a screen or page connection |
+| `authentication.CheckSession` | The periodic check of the token of a screen, page or event API connection |
 | `pages.Follow` | An open page that wants to hear about topics (`update.topics`), a trace of its own linked to the connection. A refused one has `pages.refused` |
 | `updates.Signal` | Telling an open page what changed (`update.topics`), a trace of its own linked to the connection |
+| `eventapi.Command` | A command of an event API client (`event_api.command`, `event_api.token.id`), a trace of its own linked to the connection |
 | `mdns.announce`, `mdns.answer` | Announcing the server on the LAN every 30 seconds, answering a query (`network.peer.address`) |
 | `mqtt.Connected`, `mqtt.PublishSceneEvent` | (Re)connecting to the broker, announcing a scene change |
 | `hue.Refresh`, `hue.SetLight` | Reading the lights of the Hue bridge (every 10 seconds, a trace of its own), telling a light, room, zone or area what to do |
@@ -183,6 +184,7 @@ And of Mechanus itself, shown on the **Mechanus devices and screens** dashboard:
 | `mechanus.device.instruction.failures` | `mechanus_device_instruction_failures_total` | `operation`, `device.kind`, `device.integration` | Instructions that did not reach their device |
 | `mechanus.screen.connections` | `mechanus_screen_connections` | `connection.type` (`user`, `device`, `unknown`) | Open screen connections |
 | `mechanus.page.connections` | `mechanus_page_connections` | | Open pages that follow changes |
+| `mechanus.event_api.connections` | `mechanus_event_api_connections` | | Connections of the event API |
 | `mechanus.login.failures` | `mechanus_login_failures_total` | `reason` (`invalid_credentials`, `locked_out`, `error`) | Refused logins |
 
 `operation` is `apply` for a scene instruction and `update` for a live battle map change (a moved token or camera).

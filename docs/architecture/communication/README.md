@@ -7,6 +7,7 @@ Mechanus talks to its clients and devices over a few channels. All but MQTT run 
 | ConnectRPC (gRPC) | Request / response: login, users, campaigns, scene control, devices, assets | [connectrpc.md](./connectrpc.md) |
 | WebSocket for screens | The continuous screen state stream to every GM, player and device / TV view, and the play actions on it | [websocket.md](./websocket.md) |
 | WebSocket for pages | Telling an open page what changed, so it reads that again | [updates.md](./updates.md) |
+| WebSocket for the event API | JSON events and commands for third party software, with API tokens | [api/events.md](../../api/events.md) |
 | HTTP | Scene assets (served and uploaded), and the compiled web client | [assets.md](./assets.md), [Static file serving](#static-file-serving) |
 | MQTT | Instructions and scene events for custom devices (fog machines, props), and the server's availability | [mqtt.md](./mqtt.md) |
 

@@ -16,6 +16,7 @@ import (
 
 	appevents "github.com/DaanV2/mechanus/server/application/events"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
+	"github.com/DaanV2/mechanus/server/application/services/eventapi"
 	"github.com/DaanV2/mechanus/server/application/services/journals"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/application/services/updates"
@@ -76,7 +77,7 @@ var _ = Describe("PagesHandler", func() {
 	start := func() {
 		pages := websocket.NewPagesHandler(service, authentication.NewIdentityResolver(jwts),
 			authentication.NewSessionWatcher(jwts, checkInterval), grpc.NewCampaignServiceHandler(campaignService, userService), keepAlive)
-		server = httptest.NewServer(websocket.NewWebsocketRouter(&websocket.WebsocketHandler{}, pages))
+		server = httptest.NewServer(websocket.NewWebsocketRouter(&websocket.WebsocketHandler{}, pages, &websocket.EventsHandler{}))
 		DeferCleanup(server.Close)
 	}
 	createUser := func(ctx context.Context, role roles.Role) *models.User {
@@ -106,7 +107,7 @@ var _ = Describe("PagesHandler", func() {
 			appscenes.NewComposer(nil, nil, nil), appscenes.NewDispatcher(configs, nil))
 		autosaver := appscenes.NewAutosaver(sceneService, appscenes.DefaultSaveDelay)
 		DeferCleanup(autosaver.BeforeShutdown)
-		components.ConnectEvents(bus, service, sceneService, autosaver)
+		components.ConnectEvents(bus, service, sceneService, autosaver, eventapi.NewHub())
 		checkInterval, keepAlive = time.Minute, time.Minute
 
 		owner := createUser(ctx, roles.User)

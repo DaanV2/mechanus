@@ -92,7 +92,7 @@ The system SHALL offer a command that deletes the encrypted secrets, so that an 
 
 #### Scenario: Reset after losing the key
 - **WHEN** an admin runs the reset command and starts the server
-- **THEN** it starts with a new key, users log in again, and screens and integrations have to be paired again
+- **THEN** it starts with a new key, users log in again, screens and integrations have to be paired again and API tokens created again
 
 #### Scenario: Reset without confirmation
 - **WHEN** the reset command is run without confirming

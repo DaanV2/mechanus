@@ -28,6 +28,7 @@ type Topic struct {
 	//
 	//	*Topic_Scene
 	//	*Topic_Journal
+	//	*Topic_Messages
 	Topic         isTopic_Topic `protobuf_oneof:"topic"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -88,6 +89,15 @@ func (x *Topic) GetJournal() *JournalTopic {
 	return nil
 }
 
+func (x *Topic) GetMessages() *MessagesTopic {
+	if x != nil {
+		if x, ok := x.Topic.(*Topic_Messages); ok {
+			return x.Messages
+		}
+	}
+	return nil
+}
+
 type isTopic_Topic interface {
 	isTopic_Topic()
 }
@@ -100,9 +110,15 @@ type Topic_Journal struct {
 	Journal *JournalTopic `protobuf:"bytes,2,opt,name=journal,proto3,oneof"`
 }
 
+type Topic_Messages struct {
+	Messages *MessagesTopic `protobuf:"bytes,3,opt,name=messages,proto3,oneof"`
+}
+
 func (*Topic_Scene) isTopic_Topic() {}
 
 func (*Topic_Journal) isTopic_Topic() {}
+
+func (*Topic_Messages) isTopic_Topic() {}
 
 // What SceneService.GetActive tells about the scene being played, requires the gm role. Not what only moves on the battle
 // map: tokens, cameras and fog
@@ -187,20 +203,59 @@ func (x *JournalTopic) GetCampaignId() string {
 	return ""
 }
 
+// The messages of external clients, for who may read them with EventApiService.ListMessages
+type MessagesTopic struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MessagesTopic) Reset() {
+	*x = MessagesTopic{}
+	mi := &file_pages_v1_topics_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MessagesTopic) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MessagesTopic) ProtoMessage() {}
+
+func (x *MessagesTopic) ProtoReflect() protoreflect.Message {
+	mi := &file_pages_v1_topics_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MessagesTopic.ProtoReflect.Descriptor instead.
+func (*MessagesTopic) Descriptor() ([]byte, []int) {
+	return file_pages_v1_topics_proto_rawDescGZIP(), []int{3}
+}
+
 var File_pages_v1_topics_proto protoreflect.FileDescriptor
 
 const file_pages_v1_topics_proto_rawDesc = "" +
 	"\n" +
-	"\x15pages/v1/topics.proto\x12\bpages.v1\"r\n" +
+	"\x15pages/v1/topics.proto\x12\bpages.v1\"\xa9\x01\n" +
 	"\x05Topic\x12,\n" +
 	"\x05scene\x18\x01 \x01(\v2\x14.pages.v1.SceneTopicH\x00R\x05scene\x122\n" +
-	"\ajournal\x18\x02 \x01(\v2\x16.pages.v1.JournalTopicH\x00R\ajournalB\a\n" +
+	"\ajournal\x18\x02 \x01(\v2\x16.pages.v1.JournalTopicH\x00R\ajournal\x125\n" +
+	"\bmessages\x18\x03 \x01(\v2\x17.pages.v1.MessagesTopicH\x00R\bmessagesB\a\n" +
 	"\x05topic\"\f\n" +
 	"\n" +
 	"SceneTopic\"/\n" +
 	"\fJournalTopic\x12\x1f\n" +
 	"\vcampaign_id\x18\x01 \x01(\tR\n" +
-	"campaignIdB:Z8github.com/DaanV2/mechanus/server/proto/pages/v1;pagesv1b\x06proto3"
+	"campaignId\"\x0f\n" +
+	"\rMessagesTopicB:Z8github.com/DaanV2/mechanus/server/proto/pages/v1;pagesv1b\x06proto3"
 
 var (
 	file_pages_v1_topics_proto_rawDescOnce sync.Once
@@ -214,20 +269,22 @@ func file_pages_v1_topics_proto_rawDescGZIP() []byte {
 	return file_pages_v1_topics_proto_rawDescData
 }
 
-var file_pages_v1_topics_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_pages_v1_topics_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_pages_v1_topics_proto_goTypes = []any{
-	(*Topic)(nil),        // 0: pages.v1.Topic
-	(*SceneTopic)(nil),   // 1: pages.v1.SceneTopic
-	(*JournalTopic)(nil), // 2: pages.v1.JournalTopic
+	(*Topic)(nil),         // 0: pages.v1.Topic
+	(*SceneTopic)(nil),    // 1: pages.v1.SceneTopic
+	(*JournalTopic)(nil),  // 2: pages.v1.JournalTopic
+	(*MessagesTopic)(nil), // 3: pages.v1.MessagesTopic
 }
 var file_pages_v1_topics_proto_depIdxs = []int32{
 	1, // 0: pages.v1.Topic.scene:type_name -> pages.v1.SceneTopic
 	2, // 1: pages.v1.Topic.journal:type_name -> pages.v1.JournalTopic
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	3, // 2: pages.v1.Topic.messages:type_name -> pages.v1.MessagesTopic
+	3, // [3:3] is the sub-list for method output_type
+	3, // [3:3] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_pages_v1_topics_proto_init() }
@@ -238,6 +295,7 @@ func file_pages_v1_topics_proto_init() {
 	file_pages_v1_topics_proto_msgTypes[0].OneofWrappers = []any{
 		(*Topic_Scene)(nil),
 		(*Topic_Journal)(nil),
+		(*Topic_Messages)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -245,7 +303,7 @@ func file_pages_v1_topics_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_pages_v1_topics_proto_rawDesc), len(file_pages_v1_topics_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

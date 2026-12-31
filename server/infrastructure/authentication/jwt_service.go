@@ -95,7 +95,7 @@ func (s *JWTService) Cleanup(ctx context.Context) error {
 	return err
 }
 
-// MaxTokenLifetime returns the longest time any token issued by this service stays valid.
+// MaxTokenLifetime returns the longest time any session token stays valid. API tokens have an expiry of their own.
 func (s *JWTService) MaxTokenLifetime() time.Duration {
 	return max(s.options.TokenDuration, s.options.RefreshTokenDuration, s.options.DeviceTokenDuration, s.options.DeviceRefreshTokenDuration) + JWT_LEEWAY
 }
@@ -149,6 +149,20 @@ func (s *JWTService) RefreshDeviceSession(ctx context.Context, deviceID, name, j
 	}
 
 	return s.signDevicePair(ctx, jti, deviceID, name, GrantRefresh)
+}
+
+// CreateAPIToken signs a token for the API token with the given ID, in a session of its own that ends at expiresAt.
+// It returns the token and its session (JTI).
+func (s *JWTService) CreateAPIToken(ctx context.Context, id, name string, expiresAt time.Time) (token, jti string, err error) {
+	session, err := s.jtiService.CreateExpiring(ctx, id, expiresAt)
+	if err != nil {
+		return "", "", err
+	}
+
+	claims := &JWTClaims{User: JWTUser{ID: id, Name: name}, Grant: GrantAPI, Scope: ScopeAPI}
+	token, err = s.signUntil(ctx, session.ID, claims, expiresAt)
+
+	return token, session.ID, err
 }
 
 // Options returns the JWT service configuration options.
@@ -275,9 +289,11 @@ func (s *JWTService) tokenDuration(scope string) time.Duration {
 }
 
 func (s *JWTService) sign(ctx context.Context, jti string, claims *JWTClaims) (string, error) {
-	now := time.Now()
+	return s.signUntil(ctx, jti, claims, time.Now().Add(s.tokenDuration(claims.Scope)))
+}
 
-	expirationTime := now.Add(s.tokenDuration(claims.Scope))
+func (s *JWTService) signUntil(ctx context.Context, jti string, claims *JWTClaims, expirationTime time.Time) (string, error) {
+	now := time.Now()
 	claims.RegisteredClaims = jwt.RegisteredClaims{
 		ExpiresAt: jwt.NewNumericDate(expirationTime),
 		ID:        jti,

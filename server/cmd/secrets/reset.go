@@ -15,8 +15,8 @@ func newResetCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "reset",
 		Short: "Delete the encrypted secrets, when their key is lost",
-		Long: "Delete the encrypted secrets from the database, when their key is lost. Everyone has to log in again, and " +
-			"screens and integrations have to be paired again. Stop the server first.",
+		Long: "Delete the encrypted secrets from the database, when their key is lost. Everyone has to log in again, screens " +
+			"and integrations have to be paired again and API tokens created again. Stop the server first.",
 		Args: cobra.NoArgs,
 		RunE: resetWorkload,
 	}
@@ -34,7 +34,7 @@ func resetWorkload(cmd *cobra.Command, args []string) error {
 		return err
 	}
 	if !yes {
-		cmd.Print("This deletes every encrypted secret: everyone has to log in again and screens have to be paired again. Type 'yes' to go on: ")
+		cmd.Print("This deletes every encrypted secret: everyone has to log in again, screens have to be paired again and API tokens created again. Type 'yes' to go on: ")
 		// Anything but "yes" cancels, so does no input at all
 		answer, _ := bufio.NewReader(cmd.InOrStdin()).ReadString('\n')
 		if strings.TrimSpace(answer) != "yes" {

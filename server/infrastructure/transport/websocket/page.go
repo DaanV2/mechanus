@@ -149,7 +149,7 @@ func (p *page) checkTopic(ctx context.Context, topic updates.Topic) error {
 	jwt := authentication.JWTContext{Valid: true, Claims: p.identity.Claims}
 
 	switch topic.Kind {
-	case updates.KindScene: // As SceneService.GetActive
+	case updates.KindScene, updates.KindMessages: // As SceneService.GetActive and EventApiService.ListMessages
 		if !jwt.IsAuthenicatedWithRole(roles.GM) {
 			return &refusal{pagesv1.RefusalCode_REFUSAL_CODE_PERMISSION_DENIED, errNeedsGM}
 		}

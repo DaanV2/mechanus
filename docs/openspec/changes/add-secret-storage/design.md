@@ -50,4 +50,4 @@
 
 ## Migration Plan
 
-Plain signing keys are encrypted at the first start. An older version cannot read them: to go back, run the reset command first, then everyone logs in again and screens are paired again.
+Plain signing keys are encrypted at the first start. An older version cannot read them: to go back, run the reset command first, then everyone logs in again, screens are paired again and API tokens are created again.

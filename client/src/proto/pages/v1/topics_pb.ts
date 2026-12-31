@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file pages/v1/topics.proto.
  */
 export const file_pages_v1_topics: GenFile = /*@__PURE__*/
-  fileDesc("ChVwYWdlcy92MS90b3BpY3MucHJvdG8SCHBhZ2VzLnYxImIKBVRvcGljEiUKBXNjZW5lGAEgASgLMhQucGFnZXMudjEuU2NlbmVUb3BpY0gAEikKB2pvdXJuYWwYAiABKAsyFi5wYWdlcy52MS5Kb3VybmFsVG9waWNIAEIHCgV0b3BpYyIMCgpTY2VuZVRvcGljIiMKDEpvdXJuYWxUb3BpYxITCgtjYW1wYWlnbl9pZBgBIAEoCUI6WjhnaXRodWIuY29tL0RhYW5WMi9tZWNoYW51cy9zZXJ2ZXIvcHJvdG8vcGFnZXMvdjE7cGFnZXN2MWIGcHJvdG8z");
+  fileDesc("ChVwYWdlcy92MS90b3BpY3MucHJvdG8SCHBhZ2VzLnYxIo8BCgVUb3BpYxIlCgVzY2VuZRgBIAEoCzIULnBhZ2VzLnYxLlNjZW5lVG9waWNIABIpCgdqb3VybmFsGAIgASgLMhYucGFnZXMudjEuSm91cm5hbFRvcGljSAASKwoIbWVzc2FnZXMYAyABKAsyFy5wYWdlcy52MS5NZXNzYWdlc1RvcGljSABCBwoFdG9waWMiDAoKU2NlbmVUb3BpYyIjCgxKb3VybmFsVG9waWMSEwoLY2FtcGFpZ25faWQYASABKAkiDwoNTWVzc2FnZXNUb3BpY0I6WjhnaXRodWIuY29tL0RhYW5WMi9tZWNoYW51cy9zZXJ2ZXIvcHJvdG8vcGFnZXMvdjE7cGFnZXN2MWIGcHJvdG8z");
 
 /**
  * Something a page can follow
@@ -33,6 +33,12 @@ export type Topic = Message<"pages.v1.Topic"> & {
      */
     value: JournalTopic;
     case: "journal";
+  } | {
+    /**
+     * @generated from field: pages.v1.MessagesTopic messages = 3;
+     */
+    value: MessagesTopic;
+    case: "messages";
   } | { case: undefined; value?: undefined };
 };
 
@@ -77,4 +83,19 @@ export type JournalTopic = Message<"pages.v1.JournalTopic"> & {
  */
 export const JournalTopicSchema: GenMessage<JournalTopic> = /*@__PURE__*/
   messageDesc(file_pages_v1_topics, 2);
+
+/**
+ * The messages of external clients, for who may read them with EventApiService.ListMessages
+ *
+ * @generated from message pages.v1.MessagesTopic
+ */
+export type MessagesTopic = Message<"pages.v1.MessagesTopic"> & {
+};
+
+/**
+ * Describes the message pages.v1.MessagesTopic.
+ * Use `create(MessagesTopicSchema)` to create a new message.
+ */
+export const MessagesTopicSchema: GenMessage<MessagesTopic> = /*@__PURE__*/
+  messageDesc(file_pages_v1_topics, 3);
 
