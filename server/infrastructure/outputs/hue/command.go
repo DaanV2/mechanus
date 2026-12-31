@@ -5,6 +5,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/DaanV2/mechanus/server/engine/color"
 	"github.com/DaanV2/mechanus/server/engine/lights"
 	"github.com/openhue/openhue-go"
 )
@@ -31,12 +32,12 @@ func lightCommand(m *member, action *lights.Action) openhue.LightPut {
 	if action.Brightness != nil && m.light.Has(lights.CapabilityBrightness) {
 		body.Dimming = dimming(*action.Brightness)
 	}
-	color, temperature := white(&m.light, action, m.mirekMin, m.mirekMax)
+	rgb, temperature := white(&m.light, action, m.mirekMin, m.mirekMax)
 
 	// Stopping an effect on a light that runs none can trip up the bridge, so only tell about effects when there is one
 	starts := slices.Contains(m.light.Effects, action.Effect)
 	if !m.light.Has(lights.CapabilityEffects) || (!starts && !m.effects) {
-		body.Color, body.ColorTemperature = color, temperature
+		body.Color, body.ColorTemperature = rgb, temperature
 
 		return body
 	}
@@ -47,7 +48,7 @@ func lightCommand(m *member, action *lights.Action) openhue.LightPut {
 	}
 	if !m.effectsV2 {
 		body.Effects = &openhue.Effects{Effect: &effect}
-		body.Color, body.ColorTemperature = color, temperature
+		body.Color, body.ColorTemperature = rgb, temperature
 
 		return body
 	}
@@ -57,9 +58,9 @@ func lightCommand(m *member, action *lights.Action) openhue.LightPut {
 	// A colour next to a running effect is ignored, it has to be a parameter of the effect
 	switch {
 	case effect == openhue.NoEffect:
-		body.Color, body.ColorTemperature = color, temperature
-	case color != nil:
-		v2.Action.Parameters = &openhue.EffectsV2Parameters{Color: color}
+		body.Color, body.ColorTemperature = rgb, temperature
+	case rgb != nil:
+		v2.Action.Parameters = &openhue.EffectsV2Parameters{Color: rgb}
 	case temperature != nil:
 		params := &openhue.EffectsV2Parameters{}
 		setMirek(params, temperature.Mirek)
@@ -133,28 +134,11 @@ func dimming(brightness float64) *openhue.Dimming {
 	return &openhue.Dimming{Brightness: openhue.Brightness(brightness * 100)}
 }
 
-// toXY converts an sRGB colour to CIE 1931 xy, false for black which has none. The bridge brings it within the gamut
-// of the light.
-func toXY(c lights.RGB) (openhue.GamutPosition, bool) {
-	linear := func(channel uint8) float64 {
-		s := float64(channel) / math.MaxUint8
-		if s <= 0.04045 {
-			return s / 12.92
-		}
+// toXY returns the colour as the bridge takes it, false for black. The bridge brings it within the gamut of the light.
+func toXY(rgb color.RGB) (openhue.GamutPosition, bool) {
+	xy, ok := rgb.XY()
 
-		return math.Pow((s+0.055)/1.055, 2.4)
-	}
-	r, g, b := linear(c.R), linear(c.G), linear(c.B)
-
-	x := 0.4124*r + 0.3576*g + 0.1805*b
-	y := 0.2126*r + 0.7152*g + 0.0722*b
-	z := 0.0193*r + 0.1192*g + 0.9505*b
-	sum := x + y + z
-	if sum == 0 {
-		return openhue.GamutPosition{}, false
-	}
-
-	return openhue.GamutPosition{X: float32(x / sum), Y: float32(y / sum)}, true
+	return openhue.GamutPosition{X: float32(xy.X), Y: float32(xy.Y)}, ok
 }
 
 // newEffectAction starts an effect, or stops the running one.

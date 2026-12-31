@@ -168,6 +168,7 @@ A [content pack](../configuration/content-packs.md) is a folder `packs/<pack id>
 server/
 ├── engine/
 │   ├── devices/            Device, Kind, Room (target → device bindings), integration identifiers   [config]
+│   ├── color/              RGB, CIE xy and white temperatures
 │   ├── lights/             Light, capabilities, actions and fitting an instruction to a light
 │   ├── resources/          Content pack IDs, references to shared assets                                 [config]
 │   ├── scenes/

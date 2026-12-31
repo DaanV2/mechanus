@@ -1,4 +1,4 @@
-package lights
+package color
 
 import "math"
 
@@ -28,21 +28,9 @@ func (c RGB) Temperature() (int, bool) {
 	return best, true
 }
 
-// chromaticity returns the CIE 1960 (u, v) coordinates of the colour.
+// chromaticity returns the CIE 1960 (u, v) coordinates of the colour, false for black which has none.
 func (c RGB) chromaticity() (u, v float64, ok bool) {
-	linear := func(channel uint8) float64 {
-		s := float64(channel) / math.MaxUint8
-		if s <= 0.04045 {
-			return s / 12.92
-		}
-
-		return math.Pow((s+0.055)/1.055, 2.4)
-	}
-	r, g, b := linear(c.R), linear(c.G), linear(c.B)
-
-	x := 0.4124*r + 0.3576*g + 0.1805*b
-	y := 0.2126*r + 0.7152*g + 0.0722*b
-	z := 0.0193*r + 0.1192*g + 0.9505*b
+	x, y, z := c.xyz()
 	sum := x + 15*y + 3*z
 	if sum == 0 {
 		return 0, 0, false

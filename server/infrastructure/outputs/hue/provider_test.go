@@ -5,6 +5,7 @@ import (
 	"time"
 
 	applights "github.com/DaanV2/mechanus/server/application/services/lights"
+	"github.com/DaanV2/mechanus/server/engine/color"
 	"github.com/DaanV2/mechanus/server/engine/lights"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/hue"
 	. "github.com/onsi/ginkgo/v2"
@@ -18,7 +19,7 @@ var _ = Describe("Provider", func() {
 		key      string
 	)
 
-	red := &lights.RGB{R: 255}
+	red := &color.RGB{R: 255}
 	half := 0.4
 
 	BeforeEach(func() {
