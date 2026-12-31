@@ -9,7 +9,7 @@ import { TopicSchema, type Topic } from '../../proto/pages/v1/topics_pb';
 
 /** Something the page shows, and how to read it again. The read handles its own errors */
 export type Followed =
-  | { topic: 'scene'; read: () => Promise<void> }
+  | { topic: 'scene' | 'messages'; read: () => Promise<void> }
   | { topic: 'journal'; campaignId: string; read: () => Promise<void> };
 
 /** The server sends something every 30 seconds. Silence for longer is a lost connection, eg after the computer slept */
@@ -39,9 +39,9 @@ export function follow(followed: Followed[]): () => void {
   let stopped = false;
 
   const topics = followed.map((f) =>
-    f.topic === 'scene'
-      ? create(TopicSchema, { topic: { case: 'scene', value: {} } })
-      : create(TopicSchema, { topic: { case: 'journal', value: { campaignId: f.campaignId } } })
+    f.topic === 'journal'
+      ? create(TopicSchema, { topic: { case: 'journal', value: { campaignId: f.campaignId } } })
+      : create(TopicSchema, { topic: { case: f.topic, value: {} } })
   );
   const reads = followed.map((f) => oneAtATime(f.read, () => stopped));
   const readAll = () => reads.forEach((read) => read());
@@ -167,7 +167,7 @@ export function follow(followed: Followed[]): () => void {
 }
 
 function matches(followed: Followed, { topic }: Topic): boolean {
-  if (followed.topic === 'scene') return topic.case === 'scene';
+  if (followed.topic !== 'journal') return topic.case === followed.topic;
 
   return topic.case === 'journal' && topic.value.campaignId === followed.campaignId;
 }

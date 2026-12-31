@@ -34,4 +34,4 @@ On the server only a new scene or variant tells others that something happened (
 - `SceneService`, `campaigns.Service`, `devices.Monitor`, `DeviceService`, the screen connections, `components`
 - Client: the GM, journal and devices pages
 - After task groups 1 to 3 of `untangle-server-flow`.
-- `save-state-during-play` builds on the same event, `add-event-api` can
+- `save-state-during-play` builds on the same event, and so does the event API (`event-api`)

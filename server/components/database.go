@@ -44,6 +44,7 @@ func setupDatabase(setupCtx context.Context, dbOptions ...persistence.Option) (*
 		&models.JTI{},
 		&models.Invite{},
 		&models.Device{},
+		&models.APIToken{},
 		&models.KeyValue{},
 	}
 

@@ -1,0 +1,76 @@
+syntax = "proto3";
+package events.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/DaanV2/mechanus/server/proto/events/v1;eventsv1";
+
+// The API tokens of the third party event WebSocket, and the messages sent through it
+service EventApiService {
+  // Creates an API token, requires the admin role. The token is only ever returned here
+  rpc CreateToken(CreateTokenRequest) returns (CreateTokenResponse) {}
+  // Lists the API tokens, requires the admin role
+  rpc ListTokens(ListTokensRequest) returns (ListTokensResponse) {}
+  // Revokes an API token and closes its connections, requires the admin role
+  rpc RevokeToken(RevokeTokenRequest) returns (RevokeTokenResponse) {}
+  // Lists the latest messages sent by external clients, oldest first, requires the gm role
+  rpc ListMessages(ListMessagesRequest) returns (ListMessagesResponse) {}
+}
+
+// What an API token may do. The event WebSocket and the database name a scope as <resource>:<action>
+enum Scope {
+  SCOPE_UNSPECIFIED = 0;
+  SCOPE_ALL_EVENTS = 1; // *:events, receive the events of every resource
+  SCOPE_SCENES_EVENTS = 2; // scenes:events
+  SCOPE_CAMPAIGNS_EVENTS = 3; // campaigns:events
+  SCOPE_CHARACTERS_EVENTS = 4; // characters:events
+  SCOPE_JOURNALS_EVENTS = 5; // journals:events
+  SCOPE_SESSIONS_EVENTS = 6; // sessions:events
+  SCOPE_MESSAGES_EVENTS = 7; // messages:events
+  SCOPE_SCENES_EXECUTE = 8; // scenes:execute, change the scene being played
+  SCOPE_MESSAGES_EXECUTE = 9; // messages:execute, send messages to the GM
+}
+
+message ApiToken {
+  string id = 1;
+  string name = 2;
+  repeated Scope scopes = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp expires_at = 5;
+}
+
+message CreateTokenRequest {
+  string name = 1;
+  repeated Scope scopes = 2;
+  google.protobuf.Timestamp expires_at = 3; // Required, at most 2 years from now
+}
+
+message CreateTokenResponse {
+  ApiToken api_token = 1;
+  string token = 2; // The JWT, without prefix
+}
+
+message ListTokensRequest {}
+
+message ListTokensResponse {
+  repeated ApiToken tokens = 1;
+}
+
+message RevokeTokenRequest {
+  string id = 1;
+}
+
+message RevokeTokenResponse {}
+
+message ListMessagesRequest {}
+
+message ListMessagesResponse {
+  repeated ExternalMessage messages = 1;
+}
+
+message ExternalMessage {
+  string id = 1;
+  string sender = 2; // The name of the API token
+  string text = 3;
+  google.protobuf.Timestamp sent_at = 4;
+}

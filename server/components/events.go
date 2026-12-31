@@ -2,6 +2,7 @@ package components
 
 import (
 	appevents "github.com/DaanV2/mechanus/server/application/events"
+	"github.com/DaanV2/mechanus/server/application/services/eventapi"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/application/services/updates"
 )
@@ -24,7 +25,11 @@ import (
 //
 //	Scenes       AfterSceneChange   ─────► MQTT driver ──► broker: the scene event
 //
-//	Sessions     AfterSwitch        ─────► nobody: a switch raises AfterLiveChange as well
+//	Sessions     AfterSwitch        ─────► only the event API: a switch raises AfterLiveChange as well
+//
+//	Messages     AfterReceive       ─────► updates.Service
+//
+//	every event                     ─────► eventapi.Hub ──► clients of the event API
 //
 // The result must not depend on the order of registration. The pages come before the devices, so they don't wait for
 // those.
@@ -33,7 +38,20 @@ import (
 // order and returns errors.
 //
 //documentit:markdown docs/architecture/server.md "#### Who listens to which event"
-func ConnectEvents(bus *appevents.EventBus, updateService *updates.Service, sceneService *appscenes.SceneService, autosaver *appscenes.Autosaver) {
+func ConnectEvents(bus *appevents.EventBus, updateService *updates.Service, sceneService *appscenes.SceneService, autosaver *appscenes.Autosaver, hub *eventapi.Hub) {
+	// The event API is sent everything. It only queues, so it holds up nothing
+	bus.Scenes.AfterSceneChange.Register(hub.SceneChanged)
+	bus.Scenes.AfterLiveChange.Register(hub.SceneLiveChanged)
+	bus.Campaigns.AfterUpdate.Register(hub.CampaignUpdated)
+	bus.Campaigns.AfterDelete.Register(hub.CampaignDeleted)
+	bus.Campaigns.AfterMembersChange.Register(hub.CampaignMembersChanged)
+	bus.Characters.AfterTokenChange.Register(hub.CharacterTokenChanged)
+	bus.Journals.AfterChange.Register(hub.JournalChanged)
+	bus.Journals.AfterNotesChange.Register(hub.JournalNotesChanged)
+	bus.Sessions.AfterSwitch.Register(hub.SessionSwitched)
+	bus.Messages.AfterReceive.Register(hub.MessageReceived)
+	bus.Messages.AfterReceive.Register(updateService.MessageReceived)
+
 	// The open pages follow the scene and the journals, over their WebSocket. Before the devices below: a change waits
 	// for those, and the pages shouldn't
 	bus.Scenes.AfterLiveChange.Register(updateService.SceneChanged)

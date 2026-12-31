@@ -64,6 +64,11 @@ func (s *Service) JournalChanged(_ context.Context, campaignID string) {
 	s.changed(Journal(campaignID))
 }
 
+// MessageReceived signals who follows the messages of external clients.
+func (s *Service) MessageReceived(context.Context, appevents.ExternalMessage) {
+	s.changed(Messages())
+}
+
 // JournalReadersChanged ends the subscriptions to the journal of the campaign: who may still read it finds that out by
 // subscribing again.
 func (s *Service) JournalReadersChanged(_ context.Context, campaignID string) {

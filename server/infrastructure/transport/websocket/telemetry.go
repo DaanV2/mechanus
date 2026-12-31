@@ -18,6 +18,20 @@ var pageConnections, _ = meter.Int64UpDownCounter("mechanus.page.connections",
 	metric.WithUnit("{connection}"),
 )
 
+// eventConnections counts the connections of the event API.
+var eventConnections, _ = meter.Int64UpDownCounter("mechanus.event_api.connections",
+	metric.WithDescription("Connections of the event API"),
+	metric.WithUnit("{connection}"),
+)
+
+// countEventClient counts a client of the event API as connected, until the returned function is called.
+func countEventClient(ctx context.Context) (disconnected func()) {
+	ctx = context.WithoutCancel(ctx)
+	eventConnections.Add(ctx, 1)
+
+	return func() { eventConnections.Add(ctx, -1) }
+}
+
 // countPage counts a page as connected, until the returned function is called.
 func countPage(ctx context.Context) (disconnected func()) {
 	ctx = context.WithoutCancel(ctx) // The connection ends after the request that opened it

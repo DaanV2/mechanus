@@ -69,6 +69,7 @@
           {#if hasRole(userData.user.roles, 'admin')}
             <DropdownItem href="/users">Users</DropdownItem>
             <DropdownItem href="/devices">Devices</DropdownItem>
+            <DropdownItem href="/api-tokens">API tokens</DropdownItem>
           {/if}
         </DropdownGroup>
         <DropdownHeader onclick={logout}>Sign out</DropdownHeader>

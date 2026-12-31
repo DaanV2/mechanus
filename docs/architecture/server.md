@@ -75,6 +75,7 @@ A service gets only the group it raises, in its constructor, and doesn't know wh
 | `Characters.AfterTokenChange` | `characters.Service` | after a character's token changed or the character was deleted | character ID |
 | `Journals.AfterChange` | `journals.Service` | after an entry was created, changed, hidden or deleted | campaign ID |
 | `Journals.AfterNotesChange` | `journals.Service` | after a note was written, changed or deleted | campaign ID |
+| `Messages.AfterReceive` | `eventapi.Messages` | after an external client sent a message to the GM | the message |
 | `Scenes.AfterLiveChange` | `SceneService` | after anything of the scene being played changed, before waiting for the devices | `LiveChange`: campaign ID, and whether only the battle map changed |
 | `Scenes.AfterSceneChange` | `SceneService` | after the active scene or variant changed and the devices were instructed | the transition |
 | `Sessions.AfterSwitch` | `SessionHandler` | after another campaign is being played, or none anymore because it was deleted. Not when the server resumes one on startup | the old and new campaign ID |
@@ -108,7 +109,11 @@ ConnectEvents lets the services listen to the event bus. Output drivers that lis
 
 	Scenes       AfterSceneChange   ─────► MQTT driver ──► broker: the scene event
 
-	Sessions     AfterSwitch        ─────► nobody: a switch raises AfterLiveChange as well
+	Sessions     AfterSwitch        ─────► only the event API: a switch raises AfterLiveChange as well
+
+	Messages     AfterReceive       ─────► updates.Service
+
+	every event                     ─────► eventapi.Hub ──► clients of the event API
 
 The result must not depend on the order of registration. The pages come before the devices, so they don't wait for
 those.

@@ -14,6 +14,8 @@ const (
 	GrantRefresh = "refresh"
 	// GrantPairing marks a device token obtained by pairing the device.
 	GrantPairing = "pairing"
+	// GrantAPI marks an API token of the event API, created by an admin.
+	GrantAPI = "api"
 
 	// ScopeAll allows the token to be used for everything the user's roles allow.
 	ScopeAll = "*"
@@ -23,6 +25,8 @@ const (
 	ScopeDevice = "device"
 	// ScopeDeviceRefresh only allows the token to be used to request new device tokens.
 	ScopeDeviceRefresh = "device-refresh"
+	// ScopeAPI marks an API token. It doesn't pass as a user or device token, what it may do is stored with it.
+	ScopeAPI = "api"
 )
 
 type (

@@ -95,7 +95,8 @@ export const sections = [
       { title: 'Settings', slug: 'settings' },
       { title: 'OpenTelemetry', slug: 'opentelemetry', source: 'configuration/opentelemetry.md' },
       { title: 'Web server API', slug: 'webserver', source: 'api/webserver.md' },
-      { title: 'Screen WebSocket', slug: 'websocket', source: 'api/websocket.md' }
+      { title: 'Screen WebSocket', slug: 'websocket', source: 'api/websocket.md' },
+      { title: 'Event API', slug: 'event-api', source: 'api/events.md' }
     ]
   },
   {

@@ -5,12 +5,14 @@
   import ErrorMessage from '#lib/components/error-message.svelte';
   import type { MechanusError } from '#lib/components/errors.ts';
   import NavBar from '#lib/components/nav-bar.svelte';
+  import Messages from '#lib/components/scenes/messages.svelte';
   import Adjustments from '#lib/components/scenes/adjustments.svelte';
   import PackBadge from '#lib/components/scenes/pack-badge.svelte';
   import { userHandler } from '#lib/handlers/user.ts';
   import {
     createCampaignClient,
     createCharacterClient,
+    createEventApiClient,
     createSceneClient,
     createUserClient
   } from '#lib/stores/clients.ts';
@@ -47,6 +49,7 @@
     type Scene
   } from '../../../proto/scenes/v1/scenes_pb';
   import type { Campaign } from '../../../proto/campaigns/v1/campaign_pb';
+  import type { ExternalMessage } from '../../../proto/events/v1/events_pb';
 
   const KINDS = [
     { value: EntityKind.ENEMY, name: 'Enemy' },
@@ -85,6 +88,24 @@
       deviceStatuses = (await createSceneClient().listDeviceStatuses({})).devices;
     } catch (err) {
       console.warn('could not read the device statuses', err);
+    }
+  }
+
+  // What external clients sent, see the event API
+  let messages = $state<ExternalMessage[] | undefined>(undefined);
+
+  async function loadMessages() {
+    try {
+      messages = (await createEventApiClient().listMessages({})).messages;
+    } catch (err) {
+      if (
+        err instanceof ConnectError &&
+        [Code.Unauthenticated, Code.PermissionDenied].includes(err.code)
+      ) {
+        messages = undefined;
+        return;
+      }
+      console.warn('could not read the messages', err);
     }
   }
 
@@ -288,7 +309,10 @@
     await loadStatuses();
     if (gone) return;
     statusTimer = setInterval(loadStatuses, STATUS_REFRESH_MS);
-    unfollow = follow([{ topic: 'scene', read: followActive }]);
+    unfollow = follow([
+      { topic: 'scene', read: followActive },
+      { topic: 'messages', read: loadMessages }
+    ]);
   });
 
   onDestroy(() => {
@@ -330,6 +354,7 @@
 
 <div class="flex flex-col items-center">
   <ErrorMessage title="Scenes" error={errorObj} />
+  <Messages {messages} />
 
   {#if configErrors.length > 0}
     <section

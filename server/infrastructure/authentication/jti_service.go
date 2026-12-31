@@ -108,6 +108,20 @@ func (s *JTIService) Create(ctx context.Context, userId string) (*models.JTI, er
 	return &result, nil
 }
 
+// CreateExpiring creates a JTI for a token that is never refreshed, [JTIService.Cleanup] keeps it until expiresAt.
+func (s *JTIService) CreateExpiring(ctx context.Context, subject string, expiresAt time.Time) (*models.JTI, error) {
+	if subject == "" {
+		return nil, errors.New("string is empty: subject")
+	}
+
+	result := models.JTI{UserID: subject, ExpiresAt: &expiresAt}
+	if err := s.db.WithContext(ctx).Create(&result).Error; err != nil {
+		return nil, err
+	}
+
+	return &result, nil
+}
+
 // GetActiveOrCreate retrieves an active JTI for the user or creates one if none exist.
 func (s *JTIService) GetActiveOrCreate(ctx context.Context, userId string) (*models.JTI, error) {
 	v, err := s.GetActive(ctx, userId)
@@ -179,7 +193,7 @@ func (s *JTIService) Cleanup(ctx context.Context, maxAge time.Duration) (int64, 
 	logger := JTILogger.From(ctx)
 
 	cutoff := time.Now().Add(-maxAge)
-	tx := s.db.WithContext(ctx).Unscoped().Where("revoked = ? OR updated_at < ?", true, cutoff).Delete(&models.JTI{})
+	tx := s.db.WithContext(ctx).Unscoped().Where("revoked = ? OR (updated_at < ? AND (expires_at IS NULL OR expires_at < ?))", true, cutoff, time.Now()).Delete(&models.JTI{})
 	if tx.Error != nil {
 		return 0, fmt.Errorf("error cleaning up jti's: %w", tx.Error)
 	}
