@@ -31,9 +31,9 @@ const (
 	refreshInterval = time.Second * 10
 	retryInterval   = time.Second * 5
 
-	// The bridge drops commands that come faster than this.
-	lightsPerSecond = 10
-	groupsPerSecond = 1
+	// How many commands are sent to the bridge at most, newer bridges take this locally.
+	lightsPerSecond = 20
+	groupsPerSecond = 20
 )
 
 var (

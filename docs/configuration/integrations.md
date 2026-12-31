@@ -67,7 +67,11 @@ devices:
 - **Rooms and zones** are told in one command, so their lights change together. They can do what any of their lights can; a light ignores what it cannot do, so a white light in a room with colour lights keeps its white when a colour is set. They have no effects.
 - **Entertainment areas** are told light by light, each gets what it can do, effects included. Streaming to an area is not supported.
 
-The bridge takes about 10 commands per second for single lights and 1 per second for rooms and zones, the server waits when it has to. Use a room or zone rather than many devices; A scene change has `integrations.apply-timeout` (5 seconds) per device, which is room for about 5 rooms and zones, or 50 lights. Raise it when you have more, or a very large entertainment area.
+The server sends the bridge at most 20 commands per second for single lights and 20 per second for rooms and zones, and waits when it has to. An older bridge may drop commands at that pace; a room or zone, which is one command, helps there.
+
+A scene change has `integrations.apply-timeout` (5 seconds) per device, which is room for about 100 commands of each. Raise it when you have more.
+
+A light that is off at the wall does not fail a command, its status shows it as unreachable.
 
 A light that is off at the wall does not fail a command, its status shows it as unreachable.
 
