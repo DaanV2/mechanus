@@ -8,6 +8,7 @@ import (
 	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
 	applights "github.com/DaanV2/mechanus/server/application/services/lights"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
+	"github.com/DaanV2/mechanus/server/engine/color"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/lights"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -88,7 +89,7 @@ var _ = Describe("Driver", func() {
 	It("sets the light the device names", func(ctx SpecContext) {
 		Expect(apply(ctx, red)).To(Succeed())
 		Expect(provider.set).To(Equal(map[string]lights.Action{
-			"7": {On: true, Brightness: new(0.4), Color: &lights.RGB{R: 255}},
+			"7": {On: true, Brightness: new(0.4), Color: &color.RGB{R: 255}},
 		}))
 		Expect(status(ctx).State).To(Equal(devices.StateOnline))
 	})

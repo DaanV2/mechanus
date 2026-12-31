@@ -149,6 +149,7 @@ Spans worth searching for:
 | `pages.Follow` | An open page that wants to hear about topics (`update.topics`), a trace of its own linked to the connection. A refused one has `pages.refused` |
 | `updates.Signal` | Telling an open page what changed (`update.topics`), a trace of its own linked to the connection |
 | `mqtt.Connected`, `mqtt.PublishSceneEvent` | (Re)connecting to the broker, announcing a scene change |
+| `hue.Refresh`, `hue.SetLight` | Reading the lights of the Hue bridge (every 10 seconds, a trace of its own), telling a light, room, zone or area what to do |
 | `server.build`, `server.start`, `lifecycle.*` | Startup and shutdown |
 
 To find why a device didn't respond, search Tempo for `{name="devices.Apply" && status=error}`.

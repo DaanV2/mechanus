@@ -4,6 +4,7 @@ import (
 	"math"
 	"time"
 
+	"github.com/DaanV2/mechanus/server/engine/color"
 	"github.com/DaanV2/mechanus/server/engine/lights"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	. "github.com/onsi/ginkgo/v2"
@@ -30,7 +31,7 @@ var _ = Describe("Fit", func() {
 		Expect(err).ToNot(HaveOccurred())
 		Expect(missing).To(BeEmpty())
 		Expect(action).To(Equal(lights.Action{
-			On: true, Brightness: new(0.4), Color: &lights.RGB{R: 255}, Effect: "candle", Fade: time.Second,
+			On: true, Brightness: new(0.4), Color: &color.RGB{R: 255}, Effect: "candle", Fade: time.Second,
 		}))
 	})
 
@@ -87,39 +88,6 @@ var _ = Describe("Fit", func() {
 
 	It("refuses a colour it cannot read", func() {
 		_, _, err := lights.Fit(&scenes.LightInstruction{On: true, Brightness: 1, Color: "red"}, full)
-		Expect(err).To(MatchError(lights.ErrInvalidColor))
+		Expect(err).To(MatchError(color.ErrInvalid))
 	})
-})
-
-var _ = Describe("RGB", func() {
-	DescribeTable("temperature",
-		func(hex string, low, high int) {
-			color, err := lights.ParseColor(hex)
-			Expect(err).ToNot(HaveOccurred())
-			kelvin, ok := color.Temperature()
-			Expect(ok).To(BeTrue())
-			Expect(kelvin).To(BeNumerically(">=", low))
-			Expect(kelvin).To(BeNumerically("<=", high))
-		},
-		Entry("red is the warmest", "#ff0000", lights.MinTemperature, lights.MinTemperature),
-		Entry("white is cool", "#ffffff", 6200, lights.MaxTemperature),
-		Entry("blue is the coolest", "#3344aa", lights.MaxTemperature, lights.MaxTemperature),
-	)
-
-	It("has no temperature for black", func() {
-		_, ok := lights.RGB{}.Temperature()
-		Expect(ok).To(BeFalse())
-	})
-
-	DescribeTable("refuses what is not a hex code",
-		func(hex string) {
-			_, err := lights.ParseColor(hex)
-			Expect(err).To(MatchError(lights.ErrInvalidColor))
-		},
-		Entry("empty", ""),
-		Entry("short", "#fff"),
-		Entry("no hash", "ff00000"),
-		Entry("not hex", "#gg0000"),
-		Entry("signed", "#+f0000"),
-	)
 })
