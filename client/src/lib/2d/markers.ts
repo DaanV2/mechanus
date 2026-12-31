@@ -37,6 +37,8 @@ export class Markers {
   readonly root = new Container({ label: 'markers' });
   private readonly pings: Ping[] = [];
   private readonly rulers = new Map<string, RulerLine>();
+  // Set by what update() hasn't placed or what still has to disappear from the screen
+  private changed = false;
 
   ping(at: GridPoint, name: string) {
     const root = new Container();
@@ -44,6 +46,7 @@ export class Markers {
     root.addChild(ring, createLabel(name, PING_COLOR));
     this.root.addChild(root);
     this.pings.push({ at, born: performance.now(), root, ring });
+    this.changed = true;
   }
 
   /** Draws or moves a ruler. With expires it is dropped unless it is set again in time. */
@@ -58,6 +61,7 @@ export class Markers {
       ruler = { start, end, root, line, label: text };
       this.rulers.set(id, ruler);
     }
+    this.changed = true;
     ruler.start = start;
     ruler.end = end;
     ruler.expires = expires ? performance.now() + RULER_TIMEOUT_MS : undefined;
@@ -65,18 +69,22 @@ export class Markers {
   }
 
   removeRuler(id: string) {
+    this.changed ||= this.rulers.has(id);
     this.rulers.get(id)?.root.destroy({ children: true });
     this.rulers.delete(id);
   }
 
   clear() {
+    this.changed ||= this.pings.length > 0;
     for (const ping of this.pings.splice(0)) ping.root.destroy({ children: true });
     for (const id of [...this.rulers.keys()]) this.removeRuler(id);
   }
 
-  /** Places everything on the screen, to be called every frame. */
-  update(toScreen: ToScreen) {
+  /** Places everything on the screen, to be called every frame. True when that has to be drawn again. */
+  update(toScreen: ToScreen): boolean {
     const now = performance.now();
+    // A ping pulses
+    const pulsing = this.pings.length > 0;
     for (let i = this.pings.length - 1; i >= 0; i--) {
       const ping = this.pings[i];
       const age = now - ping.born;
@@ -115,6 +123,11 @@ export class Markers {
         .fill(RULER_COLOR);
       ruler.label.position.set(b.x, b.y);
     }
+
+    const changed = this.changed || pulsing;
+    this.changed = false;
+
+    return changed;
   }
 }
 

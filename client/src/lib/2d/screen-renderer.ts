@@ -44,7 +44,8 @@ const OWN_RULER = 'own';
  * its overlays and, on top of everything, the splash screen while it is shown.
  *
  * The render loop is Pixi's ticker: every frame it applies what changed since the last one, so a burst
- * of states or resize events causes one rebuild, then Pixi draws the stage.
+ * of states or resize events causes one rebuild. The stage is only drawn when something on it changed, or
+ * moves by itself: drawing a picture that stays the same still costs a small device most of its time.
  */
 export class ScreenRenderer {
   private readonly app = new PixiApplication();
@@ -80,11 +81,16 @@ export class ScreenRenderer {
   private sendShape?: (shape: FogShapeInput) => void;
   private stateChanged = false;
   private resized = false;
+  // Whether what is on the canvas is out of date
+  private dirty = true;
+  // A video plays in the view, so every frame differs
+  private video = false;
   // Incremented on every rebuild, so a slow asset load can't draw over a newer state
   private buildID = 0;
 
   async init(parent: HTMLElement) {
-    await this.app.init({ background: '#000000', resizeTo: parent });
+    // Without autoStart, or Pixi draws every frame by itself
+    await this.app.init({ background: '#000000', resizeTo: parent, autoStart: false });
     parent.appendChild(this.app.canvas);
 
     this.app.stage.addChild(this.view, this.markers.root, this.overlays, this.splash);
@@ -92,7 +98,15 @@ export class ScreenRenderer {
     this.app.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     this.splash.visible = false;
     this.app.renderer.on('resize', () => (this.resized = true));
+    this.app.canvas.addEventListener('webglcontextrestored', () => this.invalidate());
+    this.app.ticker.remove(this.app.render, this.app);
     this.app.ticker.add(this.tick, this);
+    this.app.ticker.start();
+  }
+
+  /** Draws the stage again in the next frame. Call it after changing anything on it. */
+  private invalidate() {
+    this.dirty = true;
   }
 
   destroy() {
@@ -126,6 +140,7 @@ export class ScreenRenderer {
     const view = this.current;
     if (!(view instanceof BattleMapView) || !view.moveToken(layer.id, entity))
       this.stateChanged = true;
+    else this.invalidate();
   }
 
   removeEntity(remove: EntityRemove) {
@@ -143,7 +158,10 @@ export class ScreenRenderer {
     const toggled = fog.enabled !== (this.state.fog?.enabled ?? false);
     this.state.fog = fog;
     if (toggled) this.stateChanged = true;
-    else if (this.current instanceof BattleMapView) this.current.setFog(fog);
+    else if (this.current instanceof BattleMapView) {
+      this.current.setFog(fog);
+      this.invalidate();
+    }
     this.fogListener?.(fog);
   }
 
@@ -209,7 +227,10 @@ export class ScreenRenderer {
 
   setCamera(camera: Camera) {
     if (this.state) this.state.camera = camera;
-    if (this.current instanceof BattleMapView && !this.ownCamera) this.current.setCamera(camera);
+    if (this.current instanceof BattleMapView && !this.ownCamera) {
+      this.current.setCamera(camera);
+      this.invalidate();
+    }
   }
 
   /** Tells whether the user looks somewhere of their own. */
@@ -221,6 +242,7 @@ export class ScreenRenderer {
   followScreen() {
     this.setOwnCamera(undefined);
     if (this.current instanceof BattleMapView) this.current.setCamera(this.state?.camera);
+    this.invalidate();
   }
 
   /** For a GM: whether panning and zooming moves the screen's camera, for everybody, instead of only here. */
@@ -269,7 +291,14 @@ export class ScreenRenderer {
       this.layout();
     }
     const view = this.current;
-    if (view instanceof BattleMapView) this.markers.update((p) => view.toScreen(p));
+    if (view instanceof BattleMapView && this.markers.update((p) => view.toScreen(p)))
+      this.invalidate();
+    if (this.dirty || this.video) this.draw();
+  }
+
+  private draw() {
+    this.dirty = false;
+    this.app.render();
   }
 
   private layout() {
@@ -293,7 +322,7 @@ export class ScreenRenderer {
 
     for (const old of this.view.removeChildren()) old.destroy({ children: true });
     for (const old of this.overlays.removeChildren()) old.destroy({ children: true });
-    this.textures.release(usedAssets(state));
+    this.textures.release(new Set(usedAssets(state).map((a) => a.url)));
 
     this.app.renderer.background.color = state?.environment?.backgroundColor || '#000000';
     this.view.addChild(view.root);
@@ -305,9 +334,13 @@ export class ScreenRenderer {
     }
     this.contents = [view, overlays];
     this.current = view;
+    this.video = usedAssets(state).some((a) => a.mediaType.startsWith('video/'));
     if (!(view instanceof BattleMapView)) this.markers.clear();
     this.layout();
     this.attachControls();
+    // Right away: Pixi only knows where new objects are once they were drawn, and a press that arrives before
+    // the next frame would miss a token and pan the map instead
+    this.draw();
   }
 
   private attachControls() {
@@ -321,7 +354,12 @@ export class ScreenRenderer {
         enabled && !!this.controls && (!this.followTouch || navigator.maxTouchPoints > 0);
       this.current.setOperable(operable);
       if (operable) {
-        this.detachControls = attachHandoutControls(this.app.stage, this.app.screen, this.current);
+        this.detachControls = attachHandoutControls(
+          this.app.stage,
+          this.app.screen,
+          this.current,
+          () => this.invalidate()
+        );
       }
     }
     const available = !!(
@@ -349,7 +387,8 @@ export class ScreenRenderer {
           click,
           // With a tool a press already means something
           longPress: this.fogEditor.tool || this.tool ? undefined : ping,
-          ruler: this.tool === 'ruler' ? this.ruler(actions) : undefined
+          ruler: this.tool === 'ruler' ? this.ruler(actions) : undefined,
+          changed: () => this.invalidate()
         }
       );
     }
@@ -421,9 +460,11 @@ export class ScreenRenderer {
 
     const rooms = this.fogEditor.tool?.rooms ? (this.state?.fog?.room ?? []) : [];
     this.current.setGuides(rooms, this.fogEditor.draft);
+    this.invalidate();
   }
 
   private renderSplash() {
+    this.invalidate();
     const s = this.splashState ?? this.state?.splashScreen;
     this.splash.visible = s?.show ?? false;
     if (!s?.show) return;
@@ -460,8 +501,8 @@ function createView(
   }
 }
 
-/** The URLs of every asset the state shows. */
-function usedAssets(state: ScreenState | undefined): Set<string> {
+/** Every asset the state shows. */
+function usedAssets(state: ScreenState | undefined): Asset[] {
   const assets: (Asset | undefined)[] = [
     state?.view?.asset,
     state?.view?.infoBoard?.handout?.image
@@ -472,5 +513,5 @@ function usedAssets(state: ScreenState | undefined): Set<string> {
     assets.push(...layer.instanceGroup.map((g) => g.asset));
   }
 
-  return new Set(assets.flatMap((a) => (a?.url ? [a.url] : [])));
+  return assets.filter((a): a is Asset => !!a?.url);
 }
