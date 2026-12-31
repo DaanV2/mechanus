@@ -15,6 +15,7 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/mqtt"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/virtual"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
+	"github.com/DaanV2/mechanus/server/infrastructure/secrets"
 	"github.com/DaanV2/mechanus/server/infrastructure/telemetry"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/cors"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/http/servers"
@@ -63,6 +64,7 @@ func init() {
 	hue.ConfigSet.AddToSet(serverCmd.Flags())
 	virtual.ConfigSet.AddToSet(serverCmd.Flags())
 	assets.ConfigSet.AddToSet(serverCmd.Flags())
+	secrets.ConfigSet.AddToSet(serverCmd.Flags())
 }
 
 // ServerWorkload starts and manages the server lifecycle.

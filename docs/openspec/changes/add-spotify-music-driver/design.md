@@ -6,7 +6,9 @@ Mechanus is LAN-only and usually has no public HTTPS URL.
 
 ## Decisions
 
-None yet; settle them before writing tasks.
+- The refresh token goes in secret storage ([`add-secret-storage`](../add-secret-storage/proposal.md))
+
+Settle the rest before writing tasks.
 
 ## Open Questions
 

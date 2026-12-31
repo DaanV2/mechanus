@@ -2,6 +2,7 @@ package components
 
 import (
 	"context"
+	"fmt"
 	gohttp "net/http"
 
 	"connectrpc.com/connect"
@@ -23,6 +24,7 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/keyvalue"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
+	"github.com/DaanV2/mechanus/server/infrastructure/secrets"
 	"github.com/DaanV2/mechanus/server/infrastructure/telemetry"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/cors"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
@@ -68,7 +70,12 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	userRepo := repositories.NewUserRepository(db)
 	campaignRepo := repositories.NewCampaignRepository(db)
 	jtiService := authentication.NewJTIService(db)
-	storageProvider := keyvalue.DBStorage[*authentication.KeyData](db)
+	// Before anything reads a secret
+	box, err := OpenSecrets(setupCtx, db, secrets.GetConfig())
+	if err != nil {
+		return nil, fmt.Errorf("preparing the stored secrets: %w", err)
+	}
+	storageProvider := keyvalue.SecretDBStorage[*authentication.KeyData](db, box)
 
 	// Service and Managers
 	keyManager, keyErr := authentication.NewKeyManager(storageProvider)

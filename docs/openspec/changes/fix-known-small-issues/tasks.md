@@ -67,6 +67,10 @@
 
 - [ ] 11.11 Build invite links and their QR code on an address other devices can reach, as the devices page does (`client/src/lib/devices/connect-urls.ts`; `ListAddresses` is for admins only, GMs make invites too); verify with a Playwright test on `localhost`
 
+## 12. Found while planning secret storage
+
+- [ ] 12.1 Keep secrets from environment variables (MQTT and admin passwords, Hue app key, database DSN) out of the files `mechanus config save` and a first start write (mark them with `config.NeverSave`, as `secrets.key` is); verify with a test that runs `config save` with them set
+
 ## Workflow follow-up
 
 - Record anything deferred in an open change, then archive this one and update the milestone list in docs/openspec/README.md.

@@ -11,6 +11,7 @@
 | log | object | see: [log](#log) |  |  |
 | mdns | object | see: [mdns](#mdns) |  |  |
 | otel | object | see: [otel](#otel) |  |  |
+| secrets | object | see: [secrets](#secrets) |  |  |
 | server | object | see: [server](#server) |  |  |
 
 ## Assets
@@ -109,6 +110,14 @@
 | endpoint | string | OpenTelemetry collector endpoint (OTLP HTTP) | localhost:4318 | OTEL_ENDPOINT |
 | insecure | bool | Use insecure connection to OTLP collector | true | OTEL_INSECURE |
 | service-name | string | Service name for OpenTelemetry traces | mechanus | OTEL_SERVICE_NAME |
+
+## Secrets
+
+| Name | Type | Description | Default | Env |
+|------|------|-------------|---------|-----|
+| encryption | bool | Encrypt the secrets stored in the database, such as the keys that sign logins | true | SECRETS_ENCRYPTION |
+| key | string | The key that encrypts the stored secrets: 32 random bytes in base64. Prefer the environment variable, a flag shows in the process list |  | SECRETS_KEY |
+| key-file | string | A file holding the key that encrypts the stored secrets. Without a key or a key file, secrets.key in the state folder is used, and created when missing |  | SECRETS_KEY_FILE |
 
 ## Server
 

@@ -150,7 +150,7 @@ Nothing extra is needed. If the machine runs a firewall, open the port, e.g. `su
 Mechanus keeps two kinds of files outside the extracted folder:
 
 - **Config**: what you author: `scenes/`, `rooms/`, `shared/` and an optional `config.yaml`.
-- **State**: what changes while you play: the SQLite database (`db.sqlite`).
+- **State**: what changes while you play: the SQLite database (`db.sqlite`), and the [key](../configuration/config-file.md#secrets) that encrypts the secrets in it (`secrets.key`).
 
 | OS | Config folder | State folder |
 | --- | --- | --- |
@@ -179,7 +179,7 @@ mechanus/
 ├── mechanus
 ├── web/            written by the server on start
 ├── .config/        scenes/, rooms/, shared/, config.yaml
-└── .local/         db.sqlite
+└── .local/         db.sqlite, secrets.key
 ```
 
 Always start the server from this folder, or the OS folders are used instead. The guides below assume this layout.
@@ -314,7 +314,7 @@ Your config and data aren't in the archive, so updating only replaces the progra
 1. Stop the server (`Ctrl+C`, or stop the service).
 2. Download and verify the new archive.
 3. Extract the new archive into the same folder, replacing the old `mechanus` binary; leave `.config/` and `.local/` alone. Coming from a release whose archive still had a `web/` folder? Delete that folder once, or the server keeps serving the old web app.
-4. Start the server again. It replaces `web/` with the web app of the new version, and database migrations run on start.
+4. Start the server again. It replaces `web/` with the web app of the new version, and database migrations run on start. Secrets stored by an earlier version are [encrypted](../configuration/config-file.md#upgrading) then.
 
 Read the release notes before skipping several versions, and back up the state folder (`.local/`, or the OS state folder) first.
 

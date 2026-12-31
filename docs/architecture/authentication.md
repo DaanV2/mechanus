@@ -78,7 +78,7 @@ Every token contains:
 
 ## RSA key management
 
-Keys are generated as RSA key pairs and persisted via `infrastructure/persistence/stores/keyvalue`, with their creation time in the PEM headers. The `KeyManager` loads all keys from storage on startup (`AfterInitialize` lifecycle hook) and caches them in memory.
+Keys are generated as RSA key pairs and persisted via `infrastructure/persistence/stores/keyvalue`, with their creation time in the PEM headers. They are stored as secrets: encrypted with a key that is not in the database (`infrastructure/secrets`, `keyvalue.SecretDBStorage`, see [secrets](../configuration/config-file.md#secrets)). `components.BuildServer` prepares the stored secrets before anything reads them, and a new type of secret has to be listed in `components/secrets.go`. The `KeyManager` loads all keys from storage on startup (`AfterInitialize` lifecycle hook) and caches them in memory.
 
 Each key has a `kid` (key ID) stored in the JWT header. On validation the server looks up the public key by `kid`, so tokens signed with an older key stay valid as long as that key is still in storage.
 

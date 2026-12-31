@@ -152,6 +152,7 @@ Spans worth searching for:
 | `mdns.announce`, `mdns.answer` | Announcing the server on the LAN every 30 seconds, answering a query (`network.peer.address`) |
 | `mqtt.Connected`, `mqtt.PublishSceneEvent` | (Re)connecting to the broker, announcing a scene change |
 | `hue.Refresh`, `hue.SetLight` | Reading the lights of the Hue bridge (every 10 seconds, a trace of its own), telling a light, room, zone or area what to do |
+| `secrets.prepare` | Finding the secrets key at startup, checking the stored secrets and encrypting plain ones. Failed when they can't be read |
 | `server.build`, `server.start`, `lifecycle.*` | Startup and shutdown |
 
 To find why a device didn't respond, search Tempo for `{name="devices.Apply" && status=error}`.

@@ -32,6 +32,9 @@ services:
       LOG_LEVEL: debug
       LOG_FORMAT: text
       LOG_REPORT_CALLER: "true"
+      # The database outlives a rebuilt server container, so the key of its secrets can't be generated in it.
+      # Test key only, never use it outside the tests
+      SECRETS_KEY: "dGVzdC1vbmx5LXNlY3JldHMta2V5LTEyMzQ1Njc4OTA="
       # Inits for database
       INITIALIZE_ADMIN_USERNAME: admin
       INITIALIZE_ADMIN_PASSWORD: admin

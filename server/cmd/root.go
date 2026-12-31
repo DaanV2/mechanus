@@ -8,6 +8,7 @@ import (
 	cmd_config "github.com/DaanV2/mechanus/server/cmd/config"
 	cmd_maps "github.com/DaanV2/mechanus/server/cmd/maps"
 	cmd_mdns "github.com/DaanV2/mechanus/server/cmd/mdns"
+	cmd_secrets "github.com/DaanV2/mechanus/server/cmd/secrets"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/charmbracelet/fang"
 	"github.com/charmbracelet/log"
@@ -40,6 +41,7 @@ func init() {
 	cmd_config.AddCommand(rootCmd)
 	cmd_mdns.AddCommand(rootCmd)
 	cmd_maps.AddCommand(rootCmd)
+	cmd_secrets.AddCommand(rootCmd)
 }
 
 // RootCommand returns the top level command of this package

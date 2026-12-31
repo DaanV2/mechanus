@@ -9,6 +9,7 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
+	"github.com/DaanV2/mechanus/server/infrastructure/secrets"
 	"github.com/DaanV2/mechanus/server/pkg/extensions/xformat"
 	"github.com/daanv2/go-kit/generics"
 
@@ -28,17 +29,20 @@ func NamedDBStorage[T Identifiable](db *persistence.DB, name string) StorageProv
 type dbProvider[T Identifiable] struct {
 	db   *persistence.DB
 	name string
+	box  *secrets.Box // Seals the values of secrets, nil for everything else
 }
 
 type dbStorage[T Identifiable] struct {
 	db     *persistence.DB
 	prefix string
+	box    *secrets.Box
 }
 
 // AppStorage implements StorageProvider.
 func (d *dbProvider[T]) AppStorage() (Storage[T], error) {
 	return &dbStorage[T]{
 		db:     d.db,
+		box:    d.box,
 		prefix: fmt.Sprintf("app/%s/", d.name),
 	}, nil
 }
@@ -47,6 +51,7 @@ func (d *dbProvider[T]) AppStorage() (Storage[T], error) {
 func (d *dbProvider[T]) StateStorage() (Storage[T], error) {
 	return &dbStorage[T]{
 		db:     d.db,
+		box:    d.box,
 		prefix: fmt.Sprintf("state/%s/", d.name),
 	}, nil
 }
@@ -55,6 +60,7 @@ func (d *dbProvider[T]) StateStorage() (Storage[T], error) {
 func (d *dbProvider[T]) UserStorage() (Storage[T], error) {
 	return &dbStorage[T]{
 		db:     d.db,
+		box:    d.box,
 		prefix: fmt.Sprintf("user/%s/", d.name),
 	}, nil
 }
@@ -88,7 +94,16 @@ func (d *dbStorage[T]) Get(ctx context.Context, id string) (T, error) {
 		return generics.Empty[T](), tx.Error
 	}
 
-	return xformat.UnmarshalAs[T](kv.Value)
+	value := kv.Value
+	if d.box != nil {
+		opened, err := d.box.Open(id, value)
+		if err != nil {
+			return generics.Empty[T](), fmt.Errorf("reading the secret %s: %w", id, err)
+		}
+		value = opened
+	}
+
+	return xformat.UnmarshalAs[T](value)
 }
 
 // Set implements Storage.
@@ -99,6 +114,12 @@ func (d *dbStorage[T]) Set(ctx context.Context, item T) error {
 	data, err := xformat.Marshal(item)
 	if err != nil {
 		return err
+	}
+
+	if d.box != nil {
+		if data, err = d.box.Seal(id, data); err != nil {
+			return fmt.Errorf("sealing the secret %s: %w", id, err)
+		}
 	}
 
 	kv := models.KeyValue{
