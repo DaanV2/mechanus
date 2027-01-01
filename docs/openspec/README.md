@@ -63,7 +63,8 @@ flowchart LR
 
 **Goal**: a full combat encounter can be run on the table: tokens move, fog is revealed, initiative is tracked, and players see only what they should.
 
-- [`add-game-primitives`](./changes/add-game-primitives/): resource bars, conditions, initiative, stats, initiative / portrait overlays
+- [`add-game-primitives`](./changes/add-game-primitives/): resource bars, conditions, stats, portrait overlays
+- [`add-initiative-tracker`](./changes/add-initiative-tracker/): turn order and rounds, initiative overlay and info board
 - [`add-player-view`](./changes/add-player-view/)
 - [`refine-touch-accounts`](./changes/refine-touch-accounts/): open questions on who a `control` touch screen acts as
 - [`add-character-portraits`](./changes/add-character-portraits/): GM-chosen character art over any view

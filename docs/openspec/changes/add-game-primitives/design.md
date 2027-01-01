@@ -7,4 +7,7 @@ Primitives live in scene state (per entity) and campaign settings (bar definitio
 ## Decisions
 
 - No rules engine and no dice: values are entered by people, the system only tracks and shows them
-- Initiative values are entered by hand
+
+## Open Questions
+
+- What lowers a condition's round counter, now that rounds belong to `add-initiative-tracker`?

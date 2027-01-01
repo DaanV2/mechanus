@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Gives the GM generic, system-agnostic tools to track entity resources, conditions, turn order and stats during play.
+Gives the GM generic, system-agnostic tools to track entity resources, conditions and stats during play.
 
 ## ADDED Requirements
 
@@ -19,13 +19,6 @@ The system SHALL let users define condition tags with an icon and an optional ro
 #### Scenario: Counter runs out
 - **WHEN** a condition with a 2-round counter is attached and two rounds pass
 - **THEN** the condition is removed
-
-### Requirement: Initiative tracking
-The system SHALL keep an initiative order from hand-entered values and track the current turn and round.
-
-#### Scenario: Next turn
-- **WHEN** the GM advances the turn on the last entity in the order
-- **THEN** the round number increases and the first entity is current
 
 ### Requirement: Entity stats
 The system SHALL let the GM attach free-form key / value stats to entities.
