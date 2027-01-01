@@ -31,12 +31,20 @@ The client SHALL render the `battlemap` (layers and grid), `scenery` (image or v
 - **WHEN** the screen state names the `scenery` view with a video asset
 - **THEN** the device plays the video full screen
 
-### Requirement: Entities overlay on battle maps
-The system SHALL support an `entities` overlay on battle map views that lists the names of the visible entities.
+### Requirement: Entity overlay on all views
+The system SHALL support an `entities` overlay on every view kind that shows the visible entities with their portrait, name, and the bars and conditions everyone may see.
 
-#### Scenario: Overlay enabled
+#### Scenario: Overlay on a battle map
 - **WHEN** a battle map instruction enables the `entities` overlay
-- **THEN** the screen lists the names of the visible entities and no hidden ones
+- **THEN** the screen shows the visible entities and no hidden ones
+
+#### Scenario: Scenery with entities
+- **WHEN** a scenery instruction enables the `entities` overlay
+- **THEN** portraits and names of visible entities are shown over the scenery
+
+#### Scenario: Blank view with entities
+- **WHEN** a screen connects while its blank view enables the `entities` overlay
+- **THEN** the overlay is shown, not the splash screen
 
 ### Requirement: Content-hashed scene assets
 The system SHALL serve scene assets under `/assets/scenes/<scene id>/...` and shared assets under `/assets/shared/...` with content-hashed URLs, and screen state SHALL reference assets by those URLs.
@@ -85,10 +93,3 @@ The system SHALL let a handout that does not fit on an info board be scrolled by
 #### Scenario: TV without touch
 - **WHEN** a paired screen without a touch screen shows a long handout
 - **THEN** the text is cut off with an ellipsis
-
-### Requirement: Entity overlay on all views
-The system SHALL support the `entities` overlay, with portraits, on every view kind, not only battle maps.
-
-#### Scenario: Scenery with entities
-- **WHEN** a scenery instruction enables the `entities` overlay
-- **THEN** portraits and names of visible entities are shown over the scenery

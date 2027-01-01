@@ -153,11 +153,20 @@ var _ = Describe("PrimitiveServiceHandler", func() {
 		Expect(currents(all["troll"])).To(Equal(map[string]int32{hp: 30}))
 	})
 
+	It("does not name the GM's bars to a player", func(ctx SpecContext) {
+		resp, err := handler.ListEntityValues(player(ctx), connect.NewRequest(&scenesv1.ListEntityValuesRequest{}))
+		Expect(err).ToNot(HaveOccurred())
+
+		Expect(resp.Msg.GetDefinitions().GetBars()).To(HaveExactElements(HaveField("Id", hp), HaveField("Id", mood)))
+	})
+
 	It("lets a player change their own entity, but no other and no GM bar", func(ctx SpecContext) {
 		Expect(setBar(ctx, player, "hero", hp, 3)).To(Succeed())
 		Expect(connect.CodeOf(setBar(ctx, player, "troll", hp, 1))).To(Equal(connect.CodePermissionDenied))
 		Expect(connect.CodeOf(setBar(ctx, player, "nobody", hp, 1))).To(Equal(connect.CodePermissionDenied))
 		Expect(connect.CodeOf(setBar(ctx, player, "hero", ac, 1))).To(Equal(connect.CodeNotFound))
+		_, err := handler.SetCondition(player(ctx), connect.NewRequest(&scenesv1.SetConditionRequest{EntityId: "troll", ConditionId: poisoned, Rounds: new(int32(1))}))
+		Expect(connect.CodeOf(err)).To(Equal(connect.CodePermissionDenied))
 	})
 
 	It("lets a player change values while movement is locked", func(ctx SpecContext) {
