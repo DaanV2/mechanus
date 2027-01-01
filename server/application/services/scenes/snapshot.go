@@ -32,6 +32,8 @@ type ActiveEntity struct {
 	scenes.Entity
 
 	Position *vectors.Vector2D // Where it was moved to during play, nil when it stands where the battle map places it
+	// Values are the bars and conditions the scene keeps, empty for an entity linked to a character
+	Values scenes.EntityValues
 }
 
 // ActiveLayerGroup is a group of layers of the battle map of the active scene, with whether it is drawn now.
@@ -103,6 +105,9 @@ func (s *SceneService) entities() []ActiveEntity {
 	result := make([]ActiveEntity, 0, len(entities))
 	for i := range entities {
 		ae := ActiveEntity{Entity: entities[i]}
+		if ae.CharacterID == "" {
+			ae.Values = s.active.State.Values[ae.ID].Clone()
+		}
 		if pos, ok := s.active.Position(ae.ID); ok {
 			ae.Position = &pos
 		}

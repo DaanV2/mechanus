@@ -1,0 +1,114 @@
+syntax = "proto3";
+package scenes.v1;
+
+option go_package = "github.com/DaanV2/mechanus/server/proto/scenes/v1;scenesv1";
+
+// Resource bars and condition tags: what a campaign defines, and how they stand for the entities of the active scene
+service PrimitiveService {
+  // The bars and conditions of a campaign, requires the gm role
+  rpc GetDefinitions(GetDefinitionsRequest) returns (GetDefinitionsResponse) {}
+  // Replace the bars and conditions of a campaign, requires the gm role
+  rpc SetDefinitions(SetDefinitionsRequest) returns (SetDefinitionsResponse) {}
+  // The entities of the active scene with their bars and conditions. A GM gets every entity, other users only the
+  // ones they control, without the bars that only GMs see
+  rpc ListEntityValues(ListEntityValuesRequest) returns (ListEntityValuesResponse) {}
+  // Set or remove a bar of an entity. Users may change the bars they see of entities they control
+  rpc SetBar(SetBarRequest) returns (SetBarResponse) {}
+  // Attach or remove a condition of an entity. Users may change those of entities they control
+  rpc SetCondition(SetConditionRequest) returns (SetConditionResponse) {}
+  // Lower every round counter in the active scene and remove the conditions that run out, requires the gm role
+  rpc NextRound(NextRoundRequest) returns (NextRoundResponse) {}
+}
+
+// BarVisibility says who sees the values of a bar.
+enum BarVisibility {
+  BAR_VISIBILITY_UNSPECIFIED = 0;
+  BAR_VISIBILITY_EVERYONE = 1; // Whoever sees the entity, shown on the screens
+  BAR_VISIBILITY_OWNER = 2; // The users who control the entity, and GMs
+  BAR_VISIBILITY_GM = 3; // GMs only
+}
+
+message BarDefinition {
+  string id = 1; // Empty for a new bar, the server gives it one
+  string name = 2;
+  BarVisibility visibility = 3;
+}
+
+message ConditionDefinition {
+  string id = 1; // Empty for a new condition, the server gives it one
+  string name = 2;
+  string icon = 3; // Name of an icon that ships with the client
+}
+
+message Definitions {
+  repeated BarDefinition bars = 1;
+  repeated ConditionDefinition conditions = 2;
+}
+
+message GetDefinitionsRequest {
+  string campaign_id = 1;
+}
+
+message GetDefinitionsResponse {
+  Definitions definitions = 1;
+}
+
+message SetDefinitionsRequest {
+  string campaign_id = 1;
+  Definitions definitions = 2;
+}
+
+message SetDefinitionsResponse {
+  Definitions definitions = 1; // As saved, new bars and conditions with their ID
+}
+
+message BarValue {
+  int32 current = 1;
+  int32 max = 2;
+}
+
+message EntityBar {
+  string bar_id = 1;
+  BarValue value = 2;
+}
+
+message EntityCondition {
+  string condition_id = 1;
+  int32 rounds = 2; // Rounds left, 0 for no counter
+}
+
+message EntityValues {
+  string entity_id = 1;
+  string name = 2;
+  bool hidden = 3; // Hidden from the screens
+  bool controlled = 4; // The caller is one of its controllers
+  repeated EntityBar bars = 5;
+  repeated EntityCondition conditions = 6;
+}
+
+message ListEntityValuesRequest {}
+
+message ListEntityValuesResponse {
+  repeated EntityValues entities = 1;
+  Definitions definitions = 2; // Of the campaign being played, as far as the caller may see them
+}
+
+message SetBarRequest {
+  string entity_id = 1;
+  string bar_id = 2;
+  optional BarValue value = 3; // Unset takes the bar away
+}
+
+message SetBarResponse {}
+
+message SetConditionRequest {
+  string entity_id = 1;
+  string condition_id = 2;
+  optional int32 rounds = 3; // Unset takes the condition away, 0 for no counter
+}
+
+message SetConditionResponse {}
+
+message NextRoundRequest {}
+
+message NextRoundResponse {}

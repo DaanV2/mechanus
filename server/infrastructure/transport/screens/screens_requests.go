@@ -15,7 +15,7 @@ func initialSetup(st *screensv1.ScreenState) []*screensv1.ServerMessage {
 		},
 	})
 	// The splash screen is only shown while no scene has instructed this screen yet
-	if st.GetView().GetKind() != screensv1.ViewKind_VIEW_KIND_BLANK {
+	if st.GetView().GetKind() != screensv1.ViewKind_VIEW_KIND_BLANK || len(st.GetView().GetOverlay()) > 0 {
 		return response
 	}
 

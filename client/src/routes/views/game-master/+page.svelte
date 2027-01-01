@@ -7,6 +7,7 @@
   import NavBar from '#lib/components/nav-bar.svelte';
   import Messages from '#lib/components/scenes/messages.svelte';
   import Adjustments from '#lib/components/scenes/adjustments.svelte';
+  import EntityValues from '#lib/components/scenes/entity-values.svelte';
   import PackBadge from '#lib/components/scenes/pack-badge.svelte';
   import { userHandler } from '#lib/handlers/user.ts';
   import {
@@ -432,6 +433,10 @@
 
     <div class="w-full max-w-3xl px-5 pt-3">
       <Adjustments {active} {busy} onadjust={adjust} onclear={clearAdjustment} />
+    </div>
+
+    <div class="w-full max-w-3xl px-5 pt-3">
+      <EntityValues gm changed={active} />
     </div>
 
     {#if active.layerGroups.length > 0}

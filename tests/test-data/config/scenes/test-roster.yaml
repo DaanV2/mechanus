@@ -1,0 +1,11 @@
+# A view without a battle map, with the entities overlay, for the browser tests
+version: 1
+id: test-roster
+name: Test roster
+entities:
+  - { id: scout, kind: player, name: Scout }
+instructions:
+  screens:
+    table:
+      view: blank
+      overlays: [{ kind: entities }]

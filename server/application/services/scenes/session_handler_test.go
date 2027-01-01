@@ -34,7 +34,7 @@ var _ = Describe("SessionHandler events", func() {
 		screen = &flakyDriver{integration: devices.IntegrationScreen, blocked: map[string]chan struct{}{}}
 		bus = appevents.NewEventBus()
 		handler = appscenes.NewSessionHandler(states, bus.Sessions)
-		svc = appscenes.NewSceneService(configs, states, handler, &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
+		svc = appscenes.NewSceneService(configs, states, handler, &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, nil, screen))
 		play(ctx, svc, "a")
 		_, err := svc.Activate(ctx, "tavern", "")

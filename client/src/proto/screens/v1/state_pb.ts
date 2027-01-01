@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file screens/v1/state.proto.
  */
 export const file_screens_v1_state: GenFile = /*@__PURE__*/
-  fileDesc("ChZzY3JlZW5zL3YxL3N0YXRlLnByb3RvEgpzY3JlZW5zLnYxIocDCgtTY3JlZW5TdGF0ZRIsCgtlbnZpcm9ubWVudBgBIAEoCzIXLnNjcmVlbnMudjEuRW52aXJvbm1lbnQSJgoEZ3JpZBgCIAEoCzIYLnNjcmVlbnMudjEuR3JpZFNldHRpbmdzEiAKBWxheWVyGAMgAygLMhEuc2NyZWVucy52MS5MYXllchIeCgR2aWV3GAQgASgLMhAuc2NyZWVucy52MS5WaWV3EiIKBmNhbWVyYRgFIAEoCzISLnNjcmVlbnMudjEuQ2FtZXJhEhwKA2ZvZxgGIAEoCzIPLnNjcmVlbnMudjEuRm9nEiQKBXRvdWNoGAcgASgOMhUuc2NyZWVucy52MS5Ub3VjaE1vZGUSIAoFcnVsZXIYCCABKAsyES5zY3JlZW5zLnYxLlJ1bGVyEg4KBm1hcF9pZBgJIAEoCRI0Cg1zcGxhc2hfc2NyZWVuGBQgASgLMhguc2NyZWVucy52MS5TcGxhc2hTY3JlZW5IAIgBAUIQCg5fc3BsYXNoX3NjcmVlbiJyCgtFbnZpcm9ubWVudBIwCgxjdXJyZW50X3RpbWUYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhgKEGJhY2tncm91bmRfY29sb3IYAiABKAkSFwoPbGlnaHRfaW50ZW5zaXR5GAMgASgBIqgBCgxHcmlkU2V0dGluZ3MSEAoIeF9vZmZzZXQYASABKAUSEAoIeV9vZmZzZXQYAiABKAUSDwoHeF9yYXRpbxgDIAEoBRIPCgd5X3JhdGlvGAQgASgFEgwKBHNob3cYBSABKAgSEQoJY2VsbF9zaXplGAYgASgBEhIKCmxpbmVfY29sb3IYByABKAkSDwoHY29sdW1ucxgIIAEoBRIMCgRyb3dzGAkgASgFIlEKBVJ1bGVyEi8KDWRpYWdvbmFsX3J1bGUYASABKA4yGC5zY3JlZW5zLnYxLkRpYWdvbmFsUnVsZRIXCg9mZWV0X3Blcl9zcXVhcmUYAiABKAEiwwIKBFZpZXcSIgoEa2luZBgBIAEoDjIULnNjcmVlbnMudjEuVmlld0tpbmQSJQoFYXNzZXQYAiABKAsyES5zY3JlZW5zLnYxLkFzc2V0SACIAQESFgoJY29tcG9uZW50GAMgASgJSAGIAQESLAoGcGFyYW1zGAQgAygLMhwuc2NyZWVucy52MS5WaWV3LlBhcmFtc0VudHJ5EiQKB292ZXJsYXkYBSADKAsyEy5zY3JlZW5zLnYxLk92ZXJsYXkSLgoKaW5mb19ib2FyZBgGIAEoCzIVLnNjcmVlbnMudjEuSW5mb0JvYXJkSAKIAQEaLQoLUGFyYW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIICgZfYXNzZXRCDAoKX2NvbXBvbmVudEINCgtfaW5mb19ib2FyZCJ2CglJbmZvQm9hcmQSKQoFZW50cnkYASADKAsyGi5zY3JlZW5zLnYxLkluZm9Cb2FyZEVudHJ5EjIKB2hhbmRvdXQYAiABKAsyHC5zY3JlZW5zLnYxLkluZm9Cb2FyZEhhbmRvdXRIAIgBAUIKCghfaGFuZG91dCIrCg5JbmZvQm9hcmRFbnRyeRIKCgJpZBgBIAEoCRINCgV0aXRsZRgCIAEoCSJsChBJbmZvQm9hcmRIYW5kb3V0EgoKAmlkGAEgASgJEg0KBXRpdGxlGAIgASgJEgwKBHRleHQYAyABKAkSJQoFaW1hZ2UYBCABKAsyES5zY3JlZW5zLnYxLkFzc2V0SACIAQFCCAoGX2ltYWdlIrYBCgdPdmVybGF5EiUKBGtpbmQYASABKA4yFy5zY3JlZW5zLnYxLk92ZXJsYXlLaW5kEhYKCWNvbXBvbmVudBgCIAEoCUgAiAEBEi8KBnBhcmFtcxgDIAMoCzIfLnNjcmVlbnMudjEuT3ZlcmxheS5QYXJhbXNFbnRyeRotCgtQYXJhbXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBQgwKCl9jb21wb25lbnQiOwoGQ2FtZXJhEiMKBmNlbnRlchgBIAEoCzITLnNjcmVlbnMudjEuVmVjdG9yMhIMCgR6b29tGAIgASgBIrUDCgVMYXllchIiCgZlbnRpdHkYASADKAsyEi5zY3JlZW5zLnYxLkVudGl0eRIKCgJpZBgCIAEoCRIjCgRraW5kGAMgASgOMhUuc2NyZWVucy52MS5MYXllcktpbmQSJQoFYXNzZXQYBCABKAsyES5zY3JlZW5zLnYxLkFzc2V0SACIAQESJQoIcG9zaXRpb24YBSABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISJgoEc2l6ZRgGIAEoCzITLnNjcmVlbnMudjEuVmVjdG9yMkgBiAEBEg8KB29wYWNpdHkYByABKAESMQoOaW5zdGFuY2VfZ3JvdXAYCCADKAsyGS5zY3JlZW5zLnYxLkluc3RhbmNlR3JvdXASIgoFcG9pbnQYCSADKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISIQoEaG9sZRgKIAMoCzITLnNjcmVlbnMudjEuUG9seWdvbhINCgVjb2xvchgLIAEoCRIXCg90ZXhlbHNfcGVyX2NlbGwYDCABKAESDQoFd2lkdGgYDSABKAESDAoEbG9vcBgOIAEoCEIICgZfYXNzZXRCBwoFX3NpemUiLQoHUG9seWdvbhIiCgVwb2ludBgBIAMoCzITLnNjcmVlbnMudjEuVmVjdG9yMiKIAQoNSW5zdGFuY2VHcm91cBIKCgJpZBgBIAEoCRIgCgVhc3NldBgCIAEoCzIRLnNjcmVlbnMudjEuQXNzZXQSIQoEc2l6ZRgDIAEoCzITLnNjcmVlbnMudjEuVmVjdG9yMhImCghpbnN0YW5jZRgEIAMoCzIULnNjcmVlbnMudjEuSW5zdGFuY2UicwoISW5zdGFuY2USCQoBeBgBIAEoARIJCgF5GAIgASgBEhAKCHJvdGF0aW9uGAMgASgBEg8KB3NjYWxlX3gYBCABKAESDwoHc2NhbGVfeRgFIAEoARIOCgZtaXJyb3IYBiABKAgSDQoFY29sb3IYByABKAki6QEKBkVudGl0eRIKCgJpZBgBIAEoCRIgCgVhc3NldBgCIAEoCzIRLnNjcmVlbnMudjEuQXNzZXQSJQoIcG9zaXRpb24YAyABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISIQoEc2l6ZRgEIAEoCzITLnNjcmVlbnMudjEuVmVjdG9yMhIQCghyb3RhdGlvbhgFIAEoARIMCgRuYW1lGAYgASgJEiQKBGtpbmQYByABKA4yFi5zY3JlZW5zLnYxLkVudGl0eUtpbmQSDgoGaGlkZGVuGAggASgIEhEKCWFib3ZlX2ZvZxgJIAEoCCJCCgVBc3NldBIMCgRuYW1lGAEgASgJEgsKA3VybBgCIAEoCRIKCgJpZBgDIAEoCRISCgptZWRpYV90eXBlGAQgASgJIh8KB1ZlY3RvcjISCQoBeBgBIAEoARIJCgF5GAIgASgBIm0KA0ZvZxIPCgdlbmFibGVkGAEgASgIEiMKBXNoYXBlGAIgAygLMhQuc2NyZWVucy52MS5Gb2dTaGFwZRIeCgRyb29tGAMgAygLMhAuc2NyZWVucy52MS5Sb29tEhAKCGVkaXRhYmxlGAQgASgIIj4KCEZvZ1NoYXBlEg4KBnJldmVhbBgBIAEoCBIiCgVwb2ludBgCIAMoCzITLnNjcmVlbnMudjEuVmVjdG9yMiJECgRSb29tEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSIgoFcG9pbnQYAyADKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjIqhgEKDERpYWdvbmFsUnVsZRIdChlESUFHT05BTF9SVUxFX1VOU1BFQ0lGSUVEEAASHAoYRElBR09OQUxfUlVMRV9PTkVfU1FVQVJFEAESHQoZRElBR09OQUxfUlVMRV9BTFRFUk5BVElORxACEhoKFkRJQUdPTkFMX1JVTEVfU1RSQUlHSFQQAyppCglUb3VjaE1vZGUSGgoWVE9VQ0hfTU9ERV9VTlNQRUNJRklFRBAAEhMKD1RPVUNIX01PREVfTk9ORRABEhMKD1RPVUNIX01PREVfVklFVxACEhYKElRPVUNIX01PREVfQ09OVFJPTBADKq8BCghWaWV3S2luZBIZChVWSUVXX0tJTkRfVU5TUEVDSUZJRUQQABIXChNWSUVXX0tJTkRfQkFUVExFTUFQEAESFQoRVklFV19LSU5EX1NDRU5FUlkQAhIXChNWSUVXX0tJTkRfSU5GT0JPQVJEEAMSFAoQVklFV19LSU5EX0NVU1RPTRAEEhQKEFZJRVdfS0lORF9TUExBU0gQBRITCg9WSUVXX0tJTkRfQkxBTksQBip8CgtPdmVybGF5S2luZBIcChhPVkVSTEFZX0tJTkRfVU5TUEVDSUZJRUQQABIbChdPVkVSTEFZX0tJTkRfSU5JVElBVElWRRABEhkKFU9WRVJMQVlfS0lORF9FTlRJVElFUxACEhcKE09WRVJMQVlfS0lORF9DVVNUT00QAyqDAQoJTGF5ZXJLaW5kEhoKFkxBWUVSX0tJTkRfVU5TUEVDSUZJRUQQABIUChBMQVlFUl9LSU5EX0lNQUdFEAESFwoTTEFZRVJfS0lORF9FTlRJVElFUxACEhYKEkxBWUVSX0tJTkRfUE9MWUdPThADEhMKD0xBWUVSX0tJTkRfUEFUSBAEKoUBCgpFbnRpdHlLaW5kEhsKF0VOVElUWV9LSU5EX1VOU1BFQ0lGSUVEEAASFgoSRU5USVRZX0tJTkRfUExBWUVSEAESEwoPRU5USVRZX0tJTkRfTlBDEAISFQoRRU5USVRZX0tJTkRfRU5FTVkQAxIWChJFTlRJVFlfS0lORF9PQkpFQ1QQBEI+WjxnaXRodWIuY29tL0RhYW5WMi9tZWNoYW51cy9zZXJ2ZXIvcHJvdG8vc2NyZWVucy92MTtzY3JlZW5zdjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_screens_v1_splash_screen]);
+  fileDesc("ChZzY3JlZW5zL3YxL3N0YXRlLnByb3RvEgpzY3JlZW5zLnYxIocDCgtTY3JlZW5TdGF0ZRIsCgtlbnZpcm9ubWVudBgBIAEoCzIXLnNjcmVlbnMudjEuRW52aXJvbm1lbnQSJgoEZ3JpZBgCIAEoCzIYLnNjcmVlbnMudjEuR3JpZFNldHRpbmdzEiAKBWxheWVyGAMgAygLMhEuc2NyZWVucy52MS5MYXllchIeCgR2aWV3GAQgASgLMhAuc2NyZWVucy52MS5WaWV3EiIKBmNhbWVyYRgFIAEoCzISLnNjcmVlbnMudjEuQ2FtZXJhEhwKA2ZvZxgGIAEoCzIPLnNjcmVlbnMudjEuRm9nEiQKBXRvdWNoGAcgASgOMhUuc2NyZWVucy52MS5Ub3VjaE1vZGUSIAoFcnVsZXIYCCABKAsyES5zY3JlZW5zLnYxLlJ1bGVyEg4KBm1hcF9pZBgJIAEoCRI0Cg1zcGxhc2hfc2NyZWVuGBQgASgLMhguc2NyZWVucy52MS5TcGxhc2hTY3JlZW5IAIgBAUIQCg5fc3BsYXNoX3NjcmVlbiJyCgtFbnZpcm9ubWVudBIwCgxjdXJyZW50X3RpbWUYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhgKEGJhY2tncm91bmRfY29sb3IYAiABKAkSFwoPbGlnaHRfaW50ZW5zaXR5GAMgASgBIqgBCgxHcmlkU2V0dGluZ3MSEAoIeF9vZmZzZXQYASABKAUSEAoIeV9vZmZzZXQYAiABKAUSDwoHeF9yYXRpbxgDIAEoBRIPCgd5X3JhdGlvGAQgASgFEgwKBHNob3cYBSABKAgSEQoJY2VsbF9zaXplGAYgASgBEhIKCmxpbmVfY29sb3IYByABKAkSDwoHY29sdW1ucxgIIAEoBRIMCgRyb3dzGAkgASgFIlEKBVJ1bGVyEi8KDWRpYWdvbmFsX3J1bGUYASABKA4yGC5zY3JlZW5zLnYxLkRpYWdvbmFsUnVsZRIXCg9mZWV0X3Blcl9zcXVhcmUYAiABKAEi5wIKBFZpZXcSIgoEa2luZBgBIAEoDjIULnNjcmVlbnMudjEuVmlld0tpbmQSJQoFYXNzZXQYAiABKAsyES5zY3JlZW5zLnYxLkFzc2V0SACIAQESFgoJY29tcG9uZW50GAMgASgJSAGIAQESLAoGcGFyYW1zGAQgAygLMhwuc2NyZWVucy52MS5WaWV3LlBhcmFtc0VudHJ5EiQKB292ZXJsYXkYBSADKAsyEy5zY3JlZW5zLnYxLk92ZXJsYXkSLgoKaW5mb19ib2FyZBgGIAEoCzIVLnNjcmVlbnMudjEuSW5mb0JvYXJkSAKIAQESIgoGcm9zdGVyGAcgAygLMhIuc2NyZWVucy52MS5FbnRpdHkaLQoLUGFyYW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIICgZfYXNzZXRCDAoKX2NvbXBvbmVudEINCgtfaW5mb19ib2FyZCJ2CglJbmZvQm9hcmQSKQoFZW50cnkYASADKAsyGi5zY3JlZW5zLnYxLkluZm9Cb2FyZEVudHJ5EjIKB2hhbmRvdXQYAiABKAsyHC5zY3JlZW5zLnYxLkluZm9Cb2FyZEhhbmRvdXRIAIgBAUIKCghfaGFuZG91dCIrCg5JbmZvQm9hcmRFbnRyeRIKCgJpZBgBIAEoCRINCgV0aXRsZRgCIAEoCSJsChBJbmZvQm9hcmRIYW5kb3V0EgoKAmlkGAEgASgJEg0KBXRpdGxlGAIgASgJEgwKBHRleHQYAyABKAkSJQoFaW1hZ2UYBCABKAsyES5zY3JlZW5zLnYxLkFzc2V0SACIAQFCCAoGX2ltYWdlIrYBCgdPdmVybGF5EiUKBGtpbmQYASABKA4yFy5zY3JlZW5zLnYxLk92ZXJsYXlLaW5kEhYKCWNvbXBvbmVudBgCIAEoCUgAiAEBEi8KBnBhcmFtcxgDIAMoCzIfLnNjcmVlbnMudjEuT3ZlcmxheS5QYXJhbXNFbnRyeRotCgtQYXJhbXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBQgwKCl9jb21wb25lbnQiOwoGQ2FtZXJhEiMKBmNlbnRlchgBIAEoCzITLnNjcmVlbnMudjEuVmVjdG9yMhIMCgR6b29tGAIgASgBIrUDCgVMYXllchIiCgZlbnRpdHkYASADKAsyEi5zY3JlZW5zLnYxLkVudGl0eRIKCgJpZBgCIAEoCRIjCgRraW5kGAMgASgOMhUuc2NyZWVucy52MS5MYXllcktpbmQSJQoFYXNzZXQYBCABKAsyES5zY3JlZW5zLnYxLkFzc2V0SACIAQESJQoIcG9zaXRpb24YBSABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISJgoEc2l6ZRgGIAEoCzITLnNjcmVlbnMudjEuVmVjdG9yMkgBiAEBEg8KB29wYWNpdHkYByABKAESMQoOaW5zdGFuY2VfZ3JvdXAYCCADKAsyGS5zY3JlZW5zLnYxLkluc3RhbmNlR3JvdXASIgoFcG9pbnQYCSADKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISIQoEaG9sZRgKIAMoCzITLnNjcmVlbnMudjEuUG9seWdvbhINCgVjb2xvchgLIAEoCRIXCg90ZXhlbHNfcGVyX2NlbGwYDCABKAESDQoFd2lkdGgYDSABKAESDAoEbG9vcBgOIAEoCEIICgZfYXNzZXRCBwoFX3NpemUiLQoHUG9seWdvbhIiCgVwb2ludBgBIAMoCzITLnNjcmVlbnMudjEuVmVjdG9yMiKIAQoNSW5zdGFuY2VHcm91cBIKCgJpZBgBIAEoCRIgCgVhc3NldBgCIAEoCzIRLnNjcmVlbnMudjEuQXNzZXQSIQoEc2l6ZRgDIAEoCzITLnNjcmVlbnMudjEuVmVjdG9yMhImCghpbnN0YW5jZRgEIAMoCzIULnNjcmVlbnMudjEuSW5zdGFuY2UicwoISW5zdGFuY2USCQoBeBgBIAEoARIJCgF5GAIgASgBEhAKCHJvdGF0aW9uGAMgASgBEg8KB3NjYWxlX3gYBCABKAESDwoHc2NhbGVfeRgFIAEoARIOCgZtaXJyb3IYBiABKAgSDQoFY29sb3IYByABKAkisQIKBkVudGl0eRIKCgJpZBgBIAEoCRIgCgVhc3NldBgCIAEoCzIRLnNjcmVlbnMudjEuQXNzZXQSJQoIcG9zaXRpb24YAyABKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjISIQoEc2l6ZRgEIAEoCzITLnNjcmVlbnMudjEuVmVjdG9yMhIQCghyb3RhdGlvbhgFIAEoARIMCgRuYW1lGAYgASgJEiQKBGtpbmQYByABKA4yFi5zY3JlZW5zLnYxLkVudGl0eUtpbmQSDgoGaGlkZGVuGAggASgIEhEKCWFib3ZlX2ZvZxgJIAEoCBIcCgNiYXIYCiADKAsyDy5zY3JlZW5zLnYxLkJhchIoCgljb25kaXRpb24YCyADKAsyFS5zY3JlZW5zLnYxLkNvbmRpdGlvbiIxCgNCYXISDAoEbmFtZRgBIAEoCRIPCgdjdXJyZW50GAIgASgFEgsKA21heBgDIAEoBSI3CglDb25kaXRpb24SDAoEbmFtZRgBIAEoCRIMCgRpY29uGAIgASgJEg4KBnJvdW5kcxgDIAEoBSJCCgVBc3NldBIMCgRuYW1lGAEgASgJEgsKA3VybBgCIAEoCRIKCgJpZBgDIAEoCRISCgptZWRpYV90eXBlGAQgASgJIh8KB1ZlY3RvcjISCQoBeBgBIAEoARIJCgF5GAIgASgBIm0KA0ZvZxIPCgdlbmFibGVkGAEgASgIEiMKBXNoYXBlGAIgAygLMhQuc2NyZWVucy52MS5Gb2dTaGFwZRIeCgRyb29tGAMgAygLMhAuc2NyZWVucy52MS5Sb29tEhAKCGVkaXRhYmxlGAQgASgIIj4KCEZvZ1NoYXBlEg4KBnJldmVhbBgBIAEoCBIiCgVwb2ludBgCIAMoCzITLnNjcmVlbnMudjEuVmVjdG9yMiJECgRSb29tEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSIgoFcG9pbnQYAyADKAsyEy5zY3JlZW5zLnYxLlZlY3RvcjIqhgEKDERpYWdvbmFsUnVsZRIdChlESUFHT05BTF9SVUxFX1VOU1BFQ0lGSUVEEAASHAoYRElBR09OQUxfUlVMRV9PTkVfU1FVQVJFEAESHQoZRElBR09OQUxfUlVMRV9BTFRFUk5BVElORxACEhoKFkRJQUdPTkFMX1JVTEVfU1RSQUlHSFQQAyppCglUb3VjaE1vZGUSGgoWVE9VQ0hfTU9ERV9VTlNQRUNJRklFRBAAEhMKD1RPVUNIX01PREVfTk9ORRABEhMKD1RPVUNIX01PREVfVklFVxACEhYKElRPVUNIX01PREVfQ09OVFJPTBADKq8BCghWaWV3S2luZBIZChVWSUVXX0tJTkRfVU5TUEVDSUZJRUQQABIXChNWSUVXX0tJTkRfQkFUVExFTUFQEAESFQoRVklFV19LSU5EX1NDRU5FUlkQAhIXChNWSUVXX0tJTkRfSU5GT0JPQVJEEAMSFAoQVklFV19LSU5EX0NVU1RPTRAEEhQKEFZJRVdfS0lORF9TUExBU0gQBRITCg9WSUVXX0tJTkRfQkxBTksQBip8CgtPdmVybGF5S2luZBIcChhPVkVSTEFZX0tJTkRfVU5TUEVDSUZJRUQQABIbChdPVkVSTEFZX0tJTkRfSU5JVElBVElWRRABEhkKFU9WRVJMQVlfS0lORF9FTlRJVElFUxACEhcKE09WRVJMQVlfS0lORF9DVVNUT00QAyqDAQoJTGF5ZXJLaW5kEhoKFkxBWUVSX0tJTkRfVU5TUEVDSUZJRUQQABIUChBMQVlFUl9LSU5EX0lNQUdFEAESFwoTTEFZRVJfS0lORF9FTlRJVElFUxACEhYKEkxBWUVSX0tJTkRfUE9MWUdPThADEhMKD0xBWUVSX0tJTkRfUEFUSBAEKoUBCgpFbnRpdHlLaW5kEhsKF0VOVElUWV9LSU5EX1VOU1BFQ0lGSUVEEAASFgoSRU5USVRZX0tJTkRfUExBWUVSEAESEwoPRU5USVRZX0tJTkRfTlBDEAISFQoRRU5USVRZX0tJTkRfRU5FTVkQAxIWChJFTlRJVFlfS0lORF9PQkpFQ1QQBEI+WjxnaXRodWIuY29tL0RhYW5WMi9tZWNoYW51cy9zZXJ2ZXIvcHJvdG8vc2NyZWVucy92MTtzY3JlZW5zdjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_screens_v1_splash_screen]);
 
 /**
  * ScreenState is everything a screen renders. It is sent as a full snapshot that replaces whatever
@@ -270,6 +270,13 @@ export type View = Message<"screens.v1.View"> & {
    * @generated from field: optional screens.v1.InfoBoard info_board = 6;
    */
   infoBoard?: InfoBoard | undefined;
+
+  /**
+   * The visible entities for OVERLAY_KIND_ENTITIES on views other than a battle map, whose layers have them
+   *
+   * @generated from field: repeated screens.v1.Entity roster = 7;
+   */
+  roster: Entity[];
 };
 
 /**
@@ -722,6 +729,18 @@ export type Entity = Message<"screens.v1.Entity"> & {
    * @generated from field: bool above_fog = 9;
    */
   aboveFog: boolean;
+
+  /**
+   * Only the bars everyone may see
+   *
+   * @generated from field: repeated screens.v1.Bar bar = 10;
+   */
+  bar: Bar[];
+
+  /**
+   * @generated from field: repeated screens.v1.Condition condition = 11;
+   */
+  condition: Condition[];
 };
 
 /**
@@ -730,6 +749,68 @@ export type Entity = Message<"screens.v1.Entity"> & {
  */
 export const EntitySchema: GenMessage<Entity> = /*@__PURE__*/
   messageDesc(file_screens_v1_state, 14);
+
+/**
+ * Bar is a resource bar of an entity.
+ *
+ * @generated from message screens.v1.Bar
+ */
+export type Bar = Message<"screens.v1.Bar"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: int32 current = 2;
+   */
+  current: number;
+
+  /**
+   * @generated from field: int32 max = 3;
+   */
+  max: number;
+};
+
+/**
+ * Describes the message screens.v1.Bar.
+ * Use `create(BarSchema)` to create a new message.
+ */
+export const BarSchema: GenMessage<Bar> = /*@__PURE__*/
+  messageDesc(file_screens_v1_state, 15);
+
+/**
+ * Condition is a condition tag on an entity.
+ *
+ * @generated from message screens.v1.Condition
+ */
+export type Condition = Message<"screens.v1.Condition"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * Name of an icon that ships with the client
+   *
+   * @generated from field: string icon = 2;
+   */
+  icon: string;
+
+  /**
+   * Rounds left, 0 for no counter
+   *
+   * @generated from field: int32 rounds = 3;
+   */
+  rounds: number;
+};
+
+/**
+ * Describes the message screens.v1.Condition.
+ * Use `create(ConditionSchema)` to create a new message.
+ */
+export const ConditionSchema: GenMessage<Condition> = /*@__PURE__*/
+  messageDesc(file_screens_v1_state, 16);
 
 /**
  * @generated from message screens.v1.Asset
@@ -769,7 +850,7 @@ export type Asset = Message<"screens.v1.Asset"> & {
  * Use `create(AssetSchema)` to create a new message.
  */
 export const AssetSchema: GenMessage<Asset> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 15);
+  messageDesc(file_screens_v1_state, 17);
 
 /**
  * @generated from message screens.v1.Vector2
@@ -791,7 +872,7 @@ export type Vector2 = Message<"screens.v1.Vector2"> & {
  * Use `create(Vector2Schema)` to create a new message.
  */
 export const Vector2Schema: GenMessage<Vector2> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 16);
+  messageDesc(file_screens_v1_state, 18);
 
 /**
  * Fog is the fog of war of a battle map. While enabled the whole map is covered, except what the shapes reveal.
@@ -831,7 +912,7 @@ export type Fog = Message<"screens.v1.Fog"> & {
  * Use `create(FogSchema)` to create a new message.
  */
 export const FogSchema: GenMessage<Fog> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 17);
+  messageDesc(file_screens_v1_state, 19);
 
 /**
  * FogShape reveals, or fogs again, the area inside a polygon.
@@ -857,7 +938,7 @@ export type FogShape = Message<"screens.v1.FogShape"> & {
  * Use `create(FogShapeSchema)` to create a new message.
  */
 export const FogShapeSchema: GenMessage<FogShape> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 18);
+  messageDesc(file_screens_v1_state, 20);
 
 /**
  * Room is a named area of the map that can be revealed at once.
@@ -888,7 +969,7 @@ export type Room = Message<"screens.v1.Room"> & {
  * Use `create(RoomSchema)` to create a new message.
  */
 export const RoomSchema: GenMessage<Room> = /*@__PURE__*/
-  messageDesc(file_screens_v1_state, 19);
+  messageDesc(file_screens_v1_state, 21);
 
 /**
  * DiagonalRule is how a ruler counts squares.

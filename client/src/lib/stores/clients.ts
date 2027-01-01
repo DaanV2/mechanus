@@ -29,3 +29,4 @@ export const createDeviceClient = () => devices.createDeviceClient(grpcTransport
 export const createEventApiClient = () => events.createEventApiClient(grpcTransport());
 export const createAuthoringClient = () => scenes.createAuthoringClient(grpcTransport());
 export const createIntegrationClient = () => integrations.createIntegrationClient(grpcTransport());
+export const createPrimitiveClient = () => scenes.createPrimitiveClient(grpcTransport());

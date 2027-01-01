@@ -238,16 +238,44 @@ func (e *Entity) ToProto() *screensv1.Entity {
 	}
 
 	return &screensv1.Entity{
-		Id:       e.ID,
-		Name:     e.Name,
-		Kind:     entityKinds[e.Kind],
-		Asset:    e.Asset.ToProto(),
-		Position: vectorToProto(e.Position),
-		Size:     vectorToProto(e.Size),
-		Rotation: e.Rotation,
-		Hidden:   e.Hidden,
-		AboveFog: e.AboveFog,
+		Id:        e.ID,
+		Name:      e.Name,
+		Kind:      entityKinds[e.Kind],
+		Asset:     e.Asset.ToProto(),
+		Position:  vectorToProto(e.Position),
+		Size:      vectorToProto(e.Size),
+		Rotation:  e.Rotation,
+		Hidden:    e.Hidden,
+		AboveFog:  e.AboveFog,
+		Bar:       barsProto(e.Bars),
+		Condition: conditionsProto(e.Conditions),
 	}
+}
+
+func barsProto(bars []scenes.ShownBar) []*screensv1.Bar {
+	result := make([]*screensv1.Bar, 0, len(bars))
+	for _, b := range bars {
+		result = append(result, &screensv1.Bar{
+			Name:    b.Name,
+			Current: int32(b.Current), //nolint:gosec // G115 values are bounded by scenes.MaxBarValue
+			Max:     int32(b.Max),     //nolint:gosec // G115 values are bounded by scenes.MaxBarValue
+		})
+	}
+
+	return result
+}
+
+func conditionsProto(conditions []scenes.ShownCondition) []*screensv1.Condition {
+	result := make([]*screensv1.Condition, 0, len(conditions))
+	for _, c := range conditions {
+		result = append(result, &screensv1.Condition{
+			Name:   c.Name,
+			Icon:   c.Icon,
+			Rounds: int32(c.Rounds), //nolint:gosec // G115 rounds are bounded by scenes.MaxRounds
+		})
+	}
+
+	return result
 }
 
 // ToProto converts the asset into its proto message.
@@ -279,7 +307,13 @@ func (v *View) ToProto() *screensv1.View {
 		})
 	}
 
+	var roster []*screensv1.Entity
+	for _, e := range v.Roster {
+		roster = append(roster, e.ToProto())
+	}
+
 	return &screensv1.View{
+		Roster:    roster,
 		Kind:      viewKinds[v.Kind],
 		Asset:     v.Asset.ToProto(),
 		Component: optionalString(v.Component),

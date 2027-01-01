@@ -138,6 +138,11 @@ func (d *Driver) State(scene scenes.Ref, ins *scenes.ScreenInstruction) (*state.
 		return st, nil
 	}
 
+	// A battle map has the entities on its layers, where fog can hide them
+	if ins.ShowsEntities() {
+		st.View.Roster = d.roster(ins)
+	}
+
 	if ins.View == scenes.ViewInfoBoard && ins.InfoBoard != nil {
 		st.View.InfoBoard = d.infoBoard(scene.SceneID, ins.InfoBoard)
 	}
@@ -151,6 +156,24 @@ func (d *Driver) State(scene scenes.Ref, ins *scenes.ScreenInstruction) (*state.
 	}
 
 	return st, nil
+}
+
+// roster returns the visible entities with their portraits, for a view without a battle map.
+func (d *Driver) roster(ins *scenes.ScreenInstruction) []*state.Entity {
+	result := make([]*state.Entity, 0, len(ins.Entities))
+	for i := range ins.Entities {
+		e := &ins.Entities[i]
+		token := &state.Entity{ID: e.ID, Name: e.Name, Kind: e.Kind}
+		d.dress(token, e.Art)
+		showValues(token, ins.Values[e.ID])
+		result = append(result, token)
+	}
+
+	return result
+}
+
+func showValues(token *state.Entity, values scenes.ShownValues) {
+	token.Bars, token.Conditions = values.Bars, values.Conditions
 }
 
 // mapID tells battle maps apart, so a screen knows whether it was only drawn again. It is hashed, as the names of
@@ -239,6 +262,11 @@ func (d *Driver) applyBattleMap(st *state.ScreenState, sceneID string, ins *scen
 	}
 	if unplaced != nil {
 		st.Layers = append(st.Layers, &state.Layer{ID: PlayLayerID, Kind: scenes.MapLayerEntities, Entities: unplaced})
+	}
+	for _, layer := range st.Layers {
+		for id, token := range layer.Entities {
+			showValues(token, ins.Values[id])
+		}
 	}
 
 	return nil

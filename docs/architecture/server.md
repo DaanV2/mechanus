@@ -98,6 +98,8 @@ ConnectEvents lets the services listen to the event bus. Output drivers that lis
 
 	Campaigns    AfterMembersChange ──┐
 	             AfterDelete        ──┤
+	             AfterUpdate        ──┤
+	Characters   AfterValuesChange  ──┤
 	Journals     AfterChange        ──┼──► updates.Service ──► pages WebSocket: what to read again
 	             AfterNotesChange   ──┤
 	Scenes       AfterLiveChange    ──┘
@@ -107,7 +109,8 @@ ConnectEvents lets the services listen to the event bus. Output drivers that lis
 	Campaigns    AfterUpdate        ──┐
 	             AfterDelete        ──┤
 	Journals     AfterChange        ──┼──► SceneService ──► Dispatcher ──► devices: screens, lights, ...
-	Characters   AfterTokenChange   ──┘
+	Characters   AfterTokenChange   ──┤
+	             AfterValuesChange  ──┘
 
 	Scenes       AfterSceneChange   ─────► MQTT driver ──► broker: the scene event
 

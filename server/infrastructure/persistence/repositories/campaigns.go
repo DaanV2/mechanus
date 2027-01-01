@@ -3,6 +3,7 @@ package repositories
 import (
 	"context"
 
+	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
@@ -107,6 +108,19 @@ func (repo *CampaignRepository) Update(ctx context.Context, campaign *models.Cam
 	}
 
 	return nil
+}
+
+// SetDefinitions replaces the bars and conditions of the campaign.
+func (repo *CampaignRepository) SetDefinitions(ctx context.Context, campaignId string, definitions scenes.Definitions) error {
+	CampaignLogger.From(ctx, "campaignId", campaignId).Debug("setting the bars and conditions")
+
+	tx := repo.db.WithContext(ctx).Model(&models.Campaign{}).Where("id = ?", campaignId).
+		Select("Definitions").Updates(&models.Campaign{Definitions: definitions})
+	if tx.Error == nil && tx.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+
+	return tx.Error
 }
 
 // Delete soft deletes the campaign, its player links are kept so it can be restored.

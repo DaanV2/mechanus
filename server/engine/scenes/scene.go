@@ -99,7 +99,7 @@ func (s *Scene) Instructions() (Instructions, error) {
 			screen.Handout = *s.State.Handout
 			ins.Screens[target] = screen
 		}
-		if screen.View != ViewBattleMap {
+		if !screen.ShowsEntities() {
 			continue
 		}
 		screen.Entities = s.VisibleEntities()
@@ -107,6 +107,12 @@ func (s *Scene) Instructions() (Instructions, error) {
 			if ref := screen.Entities[i].Token; ref != "" {
 				screen.Entities[i].Art = s.Config.TokenArt(ref)
 			}
+		}
+		// Only battle maps place them: a move must not send the other views again
+		if screen.View != ViewBattleMap {
+			ins.Screens[target] = screen
+
+			continue
 		}
 		for i := range screen.Entities {
 			id := screen.Entities[i].ID

@@ -76,7 +76,7 @@ var _ = Describe("Composer", func() {
 	})
 
 	It("fills in the journal, the ruler and the tokens of characters", func(ctx SpecContext) {
-		ins, err := appscenes.NewComposer(data, data, data).Compose(ctx, campaign, load(everything))
+		ins, err := appscenes.NewComposer(data, data, data, nil, nil).Compose(ctx, campaign, load(everything))
 		Expect(err).ToNot(HaveOccurred())
 
 		Expect(ins.Screens["wall"].InfoBoard.Handout.Title).To(Equal("Map"))
@@ -86,7 +86,7 @@ var _ = Describe("Composer", func() {
 	})
 
 	It("reads only what a screen shows", func(ctx SpecContext) {
-		composer := appscenes.NewComposer(data, data, data)
+		composer := appscenes.NewComposer(data, data, data, nil, nil)
 
 		_, err := composer.Compose(ctx, campaign, load(map[string]scenes.ViewKind{"wall": scenes.ViewScenery}))
 		Expect(err).ToNot(HaveOccurred())
@@ -105,7 +105,7 @@ var _ = Describe("Composer", func() {
 		ctx, logs := util_test.CaptureLogs(specCtx)
 		data.err = errors.New("database is gone")
 
-		ins, err := appscenes.NewComposer(data, data, data).Compose(ctx, campaign, load(everything))
+		ins, err := appscenes.NewComposer(data, data, data, nil, nil).Compose(ctx, campaign, load(everything))
 		Expect(err).ToNot(HaveOccurred())
 
 		Expect(ins.Screens["wall"].InfoBoard).To(Equal(&scenes.InfoBoard{}))
@@ -119,7 +119,7 @@ var _ = Describe("Composer", func() {
 	It("works without readers", func(specCtx SpecContext) {
 		ctx, logs := util_test.CaptureLogs(specCtx)
 
-		ins, err := appscenes.NewComposer(nil, nil, nil).Compose(ctx, campaign, load(everything))
+		ins, err := appscenes.NewComposer(nil, nil, nil, nil, nil).Compose(ctx, campaign, load(everything))
 		Expect(err).ToNot(HaveOccurred())
 
 		Expect(ins.Screens["wall"].InfoBoard).To(Equal(&scenes.InfoBoard{}))
@@ -131,7 +131,7 @@ var _ = Describe("Composer", func() {
 		ctx, cancel := context.WithCancel(specCtx)
 		cancel()
 
-		ins, err := appscenes.NewComposer(data, data, data).Compose(ctx, campaign, load(everything))
+		ins, err := appscenes.NewComposer(data, data, data, nil, nil).Compose(ctx, campaign, load(everything))
 		Expect(err).ToNot(HaveOccurred())
 
 		Expect(ins.Screens["wall"].InfoBoard.Entries).To(HaveLen(1))
@@ -158,7 +158,7 @@ var _ = Describe("Refresh", func() {
 		}}}}
 		data = &campaignData{}
 		screen = &flakyDriver{integration: devices.IntegrationScreen, blocked: map[string]chan struct{}{}}
-		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, sessions(&stateStore{}), &appevents.SceneEvents{}, nil, appscenes.NewComposer(data, data, nil),
+		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, sessions(&stateStore{}), &appevents.SceneEvents{}, nil, appscenes.NewComposer(data, data, nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, nil, screen))
 		play(ctx, svc, campaign)
 		_, err := svc.Activate(ctx, "cave", "")

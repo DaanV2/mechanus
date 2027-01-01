@@ -108,6 +108,51 @@ func (repo *CharacterRepository) SetLooks(ctx context.Context, id string, looks 
 	return tx.Error
 }
 
+// UpdateValues changes the bars and conditions of the characters in one transaction, so changes made at the same time
+// don't overwrite each other. It returns the ids of those that changed. Characters that don't exist are skipped.
+func (repo *CharacterRepository) UpdateValues(ctx context.Context, ids []string, change func(*scenes.EntityValues) (bool, error)) ([]string, error) {
+	CharacterLogger.From(ctx, "characterIds", ids).Debug("changing the values of characters")
+
+	var changed []string
+	err := repo.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		changed = nil
+		for _, id := range ids {
+			var character models.Character
+			// Written first, which locks the row, or on SQLite the database, before it is read
+			touched := tx.Model(&models.Character{}).Where("id = ?", id).UpdateColumn("id", id)
+			if touched.Error != nil {
+				return touched.Error
+			}
+			if touched.RowsAffected == 0 {
+				continue
+			}
+			if err := tx.First(&character, "id = ?", id).Error; err != nil {
+				return err
+			}
+			values := character.Values.Clone()
+			did, err := change(&values)
+			if err != nil {
+				return err
+			}
+			if !did {
+				continue
+			}
+			if err := tx.Model(&models.Character{}).Where("id = ?", id).
+				Select("Values").Updates(&models.Character{Values: values}).Error; err != nil {
+				return err
+			}
+			changed = append(changed, id)
+		}
+
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return changed, nil
+}
+
 // Delete soft deletes the character.
 func (repo *CharacterRepository) Delete(ctx context.Context, id string) error {
 	CharacterLogger.From(ctx, "characterId", id).Debug("deleting character")

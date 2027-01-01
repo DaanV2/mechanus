@@ -5,6 +5,7 @@
   import { ScreenRenderer, type MapTool } from '#lib/2d/screen-renderer.ts';
   import MapTools from '#lib/components/scenes/map-tools.svelte';
   import FogTools from '#lib/components/scenes/fog-tools.svelte';
+  import EntityValues from '#lib/components/scenes/entity-values.svelte';
   import { Session } from '#lib/authentication/session.ts';
   import { DeviceCredentials } from '#lib/devices/credentials.ts';
   import { deviceId, randomId, type HardwareType } from '#lib/devices/identity.ts';
@@ -41,6 +42,8 @@
   let toolsAvailable = $state(false);
   let mapTool = $state.raw<MapTool>();
   let shareRuler = $state(false);
+  // A logged in player looking at a screen changes the bars and conditions of their own entities there
+  let isPlayer = $state(false);
   let ownCamera = $state(false);
   let movesScreen = $state(false);
   let canMoveScreen = $state(false);
@@ -92,6 +95,7 @@
       let opened = false;
       // A paired device moves its screen anyway
       canMoveScreen = !asDevice && userHandler.isGM;
+      isPlayer = !asDevice && !userHandler.isGM;
       conn.events.add('initialSetup', (_, msg) => renderer.setState(msg.state));
       conn.events.add('screenState', (_, msg) => renderer.setState(msg));
       conn.events.add('splashScreenUpdate', (_, msg) => renderer.setSplash(msg));
@@ -272,6 +276,13 @@
     {movesScreen}
     onmovescreen={mapActions.moveScreen}
   />
+{/if}
+
+{#if isPlayer}
+  <!-- Over the map, and only there when the player controls something -->
+  <div class="fixed top-2 left-2 max-h-[70vh] max-w-md overflow-y-auto">
+    <EntityValues pollMs={3000} />
+  </div>
 {/if}
 
 {#if status !== 'connected'}

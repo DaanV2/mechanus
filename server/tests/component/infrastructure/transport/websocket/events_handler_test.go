@@ -58,7 +58,7 @@ var _ = Describe("EventsHandler", func() {
 		Expect(err).ToNot(HaveOccurred())
 		session = appscenes.NewSessionHandler(states, bus.Sessions)
 		scene = appscenes.NewSceneService(configs, states, session, bus.Scenes, nil,
-			appscenes.NewComposer(nil, nil, nil), appscenes.NewDispatcher(configs, nil))
+			appscenes.NewComposer(nil, nil, nil, nil, nil), appscenes.NewDispatcher(configs, nil))
 		autosaver := appscenes.NewAutosaver(scene, appscenes.DefaultSaveDelay)
 		DeferCleanup(autosaver.BeforeShutdown)
 		hub := eventapi.NewHub()

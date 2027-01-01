@@ -80,6 +80,8 @@ message View {
   map<string, string> params = 4; // View specific options
   repeated Overlay overlay = 5; // Widgets drawn on top of the view, in order
   optional InfoBoard info_board = 6; // Content of a VIEW_KIND_INFOBOARD
+  // The visible entities for OVERLAY_KIND_ENTITIES on views other than a battle map, whose layers have them
+  repeated Entity roster = 7;
 }
 
 // InfoBoard is what a campaign's journal puts on a screen. Nothing of hidden entries is in it.
@@ -189,6 +191,22 @@ message Entity {
   EntityKind kind = 7;
   bool hidden = 8; // Hidden from players, only sent to screens allowed to see hidden entities
   bool above_fog = 9; // A player controls it: draw it above the fog
+  repeated Bar bar = 10; // Only the bars everyone may see
+  repeated Condition condition = 11;
+}
+
+// Bar is a resource bar of an entity.
+message Bar {
+  string name = 1;
+  int32 current = 2;
+  int32 max = 3;
+}
+
+// Condition is a condition tag on an entity.
+message Condition {
+  string name = 1;
+  string icon = 2; // Name of an icon that ships with the client
+  int32 rounds = 3; // Rounds left, 0 for no counter
 }
 
 message Asset {

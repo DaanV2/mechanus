@@ -986,3 +986,83 @@ test.describe("touch screens and map tools", { tag: ["@scenes", "@battlemap", "@
     });
   });
 });
+
+/** Expects the green of a filled bar somewhere in the area of the canvas. */
+async function expectGreen(page: Page, [left, right]: [number, number], [top, bottom]: [number, number]) {
+  const points: [number, number][] = [];
+  for (let x = left; x < right; x += 3) for (let y = top; y < bottom; y += 2) points.push([x, y]);
+
+  await expect.poll(async () => (await colorsAt(page, points)).some((c) => isColor(c, "#16a34a")), SLOW).toBe(true);
+}
+
+test.describe("bars and conditions", { tag: ["@scenes", "@battlemap"] }, () => {
+  test("the GM and a player change them, and the screen shows them", async ({ page, admin, newActor, openPage }) => {
+    const campaign = await Campaign.play(admin);
+    await admin.call("scenes.v1.PrimitiveService/SetDefinitions", {
+      campaignId: campaign.id,
+      definitions: {
+        bars: [{ name: "HP", visibility: "BAR_VISIBILITY_EVERYONE" }],
+        conditions: [{ name: "Poisoned", icon: "poison" }],
+      },
+    });
+    await Scene.restore(admin, SCENE);
+    const player = await newActor();
+    await Campaign.addPlayer(admin, campaign.id, player.name);
+    const userIds = [await admin.userId(player.name)];
+    await admin.call("scenes.v1.SceneService/SetEntityControllers", { entityId: "hero", userIds });
+
+    await login(page, User.createAdmin());
+    await page.goto("/views/game-master/");
+    const hero = page.getByTestId("values-hero");
+
+    await test.step("by the GM adding a bar and a condition", async () => {
+      await hero.getByRole("combobox", { name: "Add a bar to Hero" }).selectOption({ label: "HP" });
+      await expect(hero.getByRole("spinbutton", { name: "Hero HP current" })).toHaveValue("10");
+      await hero.getByRole("spinbutton", { name: "Rounds of the next condition of Hero" }).fill("2");
+      await hero.getByRole("combobox", { name: "Add a condition to Hero" }).selectOption({ label: "☠️ Poisoned" });
+      await expect(hero.getByRole("button", { name: "Remove Poisoned of Hero" })).toContainText("(2)");
+    });
+
+    await test.step("by the GM starting the next round", async () => {
+      await page.getByRole("button", { name: "Next round" }).click();
+      await expect(hero.getByRole("button", { name: "Remove Poisoned of Hero" })).toContainText("(1)");
+    });
+
+    await test.step("by the player changing their own bar, and nothing of others", async () => {
+      const screen = await openPage();
+      await login(screen, player.user);
+      await screen.goto(`/views/devices/?device=players`);
+      const current = screen.getByRole("spinbutton", { name: "Hero HP current" });
+      await current.fill("4");
+      await current.press("Tab");
+      await expect(screen.getByTestId("values-barkeep")).toHaveCount(0);
+      await expect(hero.getByRole("spinbutton", { name: "Hero HP current" })).toHaveValue("4");
+    });
+
+    await test.step("by the screen showing the bar in the entity overlay", async () => {
+      const screen = await openPage();
+      await login(screen, User.createAdmin());
+      await screen.goto(`/views/devices/?device=${DEVICE}`);
+      await expect(screen.locator("canvas")).toBeVisible();
+      // The filled part of the hero's bar, below the barkeep, whose portrait has the same green
+      await expectGreen(screen, [1112, 1166], [116, 132]);
+    });
+  });
+
+  test("a screen without a battle map lists the entities with their bars", async ({ page, admin }) => {
+    const campaign = await Campaign.play(admin);
+    const { definitions } = await admin.call<{ definitions: { bars: { id: string }[] } }>(
+      "scenes.v1.PrimitiveService/SetDefinitions",
+      { campaignId: campaign.id, definitions: { bars: [{ name: "HP", visibility: "BAR_VISIBILITY_EVERYONE" }] } },
+    );
+    await Scene.restore(admin, "test-roster");
+    const value = { current: 10, max: 10 };
+    await admin.call("scenes.v1.PrimitiveService/SetBar", { entityId: "scout", barId: definitions.bars[0].id, value });
+
+    await login(page, User.createAdmin());
+    await page.goto(`/views/devices/?device=${DEVICE}`);
+    await expect(page.locator("canvas")).toBeVisible();
+    // Past the text on the bar, in the only row of the overlay
+    await expectGreen(page, [1200, 1245], [52, 76]);
+  });
+});

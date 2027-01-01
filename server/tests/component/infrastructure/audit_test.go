@@ -91,7 +91,7 @@ var _ = Describe("The audit log of a campaign", func() {
 		Expect(err).ToNot(HaveOccurred())
 		session := appscenes.NewSessionHandler(states, bus.Sessions)
 		scene = appscenes.NewSceneService(configs, states, session, bus.Scenes, nil,
-			appscenes.NewComposer(journal, camps, chars), appscenes.NewDispatcher(configs, nil))
+			appscenes.NewComposer(journal, camps, chars, camps, chars), appscenes.NewDispatcher(configs, nil))
 		autosaver := appscenes.NewAutosaver(scene, appscenes.DefaultSaveDelay)
 		DeferCleanup(autosaver.BeforeShutdown)
 		messages = eventapi.NewMessages(bus.Messages, session)
@@ -117,6 +117,7 @@ var _ = Describe("The audit log of a campaign", func() {
 		Expect(chars.Create(asGM, character)).To(Succeed())
 		Expect(chars.Rename(asGM, character.ID, "Sam")).To(Succeed())
 		Expect(chars.Delete(asGM, character.ID)).To(Succeed())
+		Expect(camps.SetDefinitions(asGM, campaign.ID, scenes.Definitions{})).To(Succeed())
 		Expect(camps.Delete(asGM, campaign.ID)).To(Succeed())
 
 		Expect(entries(campaign.ID)).To(Equal([]string{
@@ -128,6 +129,7 @@ var _ = Describe("The audit log of a campaign", func() {
 			"Anna character.created Frodo",
 			"Anna character.renamed Sam",
 			"Anna character.deleted Sam",
+			"Anna campaign.updated Fellowship",
 			"Anna campaign.deleted Fellowship",
 		}))
 	})

@@ -59,6 +59,16 @@ func (s *Service) SceneChanged(_ context.Context, change appevents.LiveChange) {
 	}
 }
 
+// CharacterValuesChanged signals who follows the scene: it shows the bars and conditions of characters.
+func (s *Service) CharacterValuesChanged(context.Context, string) {
+	s.changed(Scene())
+}
+
+// CampaignUpdated signals who follows the scene: its bars and conditions are defined by the campaign.
+func (s *Service) CampaignUpdated(context.Context, string) {
+	s.changed(Scene())
+}
+
 // JournalChanged signals who follows the journal of the campaign.
 func (s *Service) JournalChanged(_ context.Context, campaignID string) {
 	s.changed(Journal(campaignID))

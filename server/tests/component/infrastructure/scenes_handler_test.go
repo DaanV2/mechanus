@@ -66,7 +66,7 @@ var _ = Describe("SceneServiceHandler", func() {
 		screenManager = screens.NewScreenManager()
 
 		monitor := appdevices.NewMonitor(configStore, 0)
-		sceneService := appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), &appevents.SceneEvents{}, assetStore, appscenes.NewComposer(nil, nil, nil),
+		sceneService := appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), &appevents.SceneEvents{}, assetStore, appscenes.NewComposer(nil, nil, nil, nil, nil),
 			appscenes.NewDispatcher(configStore, nil, monitor.Track(screen.NewDriver(screenManager, assetStore))))
 		characterService := characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{}, nil)
 		_, err = sceneService.SwitchCampaign(setupCtx, "campaign")
@@ -330,7 +330,7 @@ presets:
     - { id: burst, name: Fog burst, payload: { on: true } }
 `)
 		monitor := appdevices.NewMonitor(configStore, 0)
-		sceneService := appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
+		sceneService := appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil, nil, nil),
 			appscenes.NewDispatcher(configStore, nil))
 		_, err = sceneService.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
