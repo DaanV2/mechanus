@@ -4,6 +4,7 @@ package primitives
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 
@@ -11,8 +12,14 @@ import (
 	"github.com/DaanV2/mechanus/server/application/services/characters"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/telemetry/semconv"
+	"github.com/DaanV2/mechanus/server/pkg/extensions/xtrace"
 	"github.com/google/uuid"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/trace"
 )
+
+var tracer = otel.Tracer("github.com/DaanV2/mechanus/server/application/services/primitives")
 
 // Service changes and reads bars and conditions.
 type Service struct {
@@ -112,6 +119,8 @@ func (s *Service) SetCondition(ctx context.Context, caller campaigns.Caller, ent
 // change applies a change to the values of an entity of the active scene, where they are kept. check refuses what the
 // campaign does not define.
 func (s *Service) change(ctx context.Context, caller campaigns.Caller, entityID string, check func(scenes.Definitions) error, apply func(*scenes.EntityValues) error) error {
+	ctx, span := tracer.Start(ctx, "primitives.Change", trace.WithAttributes(semconv.EntityID.String(entityID)))
+	defer span.End()
 	campaignID, ref, entities := s.scenes.Playing()
 	if ref.SceneID == "" {
 		return appscenes.ErrNoActiveScene
@@ -126,6 +135,8 @@ func (s *Service) change(ctx context.Context, caller campaigns.Caller, entityID 
 	}
 	definitions, err := s.campaigns.Definitions(ctx, campaignID)
 	if err != nil {
+		xtrace.Fail(span, err)
+
 		return err
 	}
 	if err := check(definitions); err != nil {
@@ -133,9 +144,14 @@ func (s *Service) change(ctx context.Context, caller campaigns.Caller, entityID 
 	}
 
 	if id := entities[i].CharacterID; id != "" {
-		return s.characters.ChangeValues(ctx, []string{id}, func(values *scenes.EntityValues) (bool, error) {
+		err := s.characters.ChangeValues(ctx, []string{id}, func(values *scenes.EntityValues) (bool, error) {
 			return true, apply(values)
 		})
+		if err != nil && !errors.Is(err, scenes.ErrInvalidValue) {
+			xtrace.Fail(span, err)
+		}
+
+		return err
 	}
 	userID := ""
 	if !caller.GM {
@@ -148,6 +164,9 @@ func (s *Service) change(ctx context.Context, caller campaigns.Caller, entityID 
 
 // NextRound lowers every round counter in the active scene. Conditions that run out are removed.
 func (s *Service) NextRound(ctx context.Context) error {
+	ctx, span := tracer.Start(ctx, "primitives.NextRound")
+	defer span.End()
+
 	_, ref, entities := s.scenes.Playing()
 	if ref.SceneID == "" {
 		return appscenes.ErrNoActiveScene
@@ -165,7 +184,10 @@ func (s *Service) NextRound(ctx context.Context) error {
 			return values.NextRound(), nil
 		})
 		if err != nil {
-			return fmt.Errorf("lowering the round counters of characters: %w", err)
+			err = fmt.Errorf("lowering the round counters of characters: %w", err)
+			xtrace.Fail(span, err)
+
+			return err
 		}
 	}
 	_, err := s.scenes.NextRound(ctx)

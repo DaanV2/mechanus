@@ -16,4 +16,7 @@ type Entity struct {
 	Rotation float64           `json:"rotation"`        // Rotation of the entity in degrees
 	Hidden   bool              `json:"hidden"`          // Hidden from players
 	AboveFog bool              `json:"above_fog"`       // A player controls it, fog never hides it
+	// Bars and Conditions are what everyone may see of them
+	Bars       []scenes.ShownBar       `json:"bars,omitempty"`
+	Conditions []scenes.ShownCondition `json:"conditions,omitempty"`
 }

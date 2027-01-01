@@ -13,6 +13,7 @@ type View struct {
 	Params    map[string]string `json:"params,omitempty"`     // View specific options
 	Overlays  []scenes.Overlay  `json:"overlays,omitempty"`   // Widgets drawn on top of the view, in order
 	InfoBoard *InfoBoard        `json:"info_board,omitempty"` // Content of a [scenes.ViewInfoBoard]
+	Roster    []*Entity         `json:"roster,omitempty"`     // Visible entities for the entities overlay, without a battle map
 }
 
 // InfoBoard is what a campaign's journal puts on a screen.

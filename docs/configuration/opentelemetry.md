@@ -134,7 +134,7 @@ Spans worth searching for:
 | --- | --- |
 | `scenes.Activate`, `scenes.SetVariant`, `scenes.Reset`, `scenes.Adjust`, `scenes.ApplyAdjustment`, `scenes.ClearAdjustment`, `scenes.Exit` | A change of the active scene, including waiting for another change |
 | `scenes.SwitchCampaign`, `scenes.CampaignDeleted`, `scenes.Restore` | Playing another campaign (`campaign.id`), restoring the active scene on startup |
-| `scenes.MoveEntity`, `scenes.SpawnEntity`, `scenes.PlaceCharacter`, `scenes.RemoveEntity`, `scenes.SetEntityHidden`, `scenes.SetEntityCharacter`, `scenes.SetEntityControllers`, `scenes.SetMovementLock`, `scenes.SetTouchLock`, `scenes.SetLayerGroup`, `scenes.SetCamera`, `scenes.SetFogEnabled`, `scenes.AddFogShape`, `scenes.ResetFog`, `scenes.Ping`, `scenes.Measure` | Play on the battle map |
+| `scenes.MoveEntity`, `scenes.SpawnEntity`, `scenes.PlaceCharacter`, `scenes.RemoveEntity`, `scenes.SetEntityHidden`, `scenes.SetEntityCharacter`, `scenes.SetEntityControllers`, `scenes.SetMovementLock`, `scenes.SetTouchLock`, `scenes.SetLayerGroup`, `scenes.ChangeEntityValues`, `scenes.NextRound`, `primitives.Change`, `primitives.NextRound`, `scenes.SetCamera`, `scenes.SetFogEnabled`, `scenes.AddFogShape`, `scenes.ResetFog`, `scenes.Ping`, `scenes.Measure` | Play on the battle map |
 | `scenes.Autosave` | Saving the active scene while it is played (`campaign.id`, `scene.id`). A trace of its own, linked to the change that started it |
 | `scenes.ShowHandout` | The GM picking a handout |
 | `scenes.Refresh` | Devices following a change of the journal, the campaign's distance settings or a character's token (`campaign.id`, `scene.id`) |

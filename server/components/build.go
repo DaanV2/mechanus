@@ -14,6 +14,7 @@ import (
 	"github.com/DaanV2/mechanus/server/application/services/eventapi"
 	"github.com/DaanV2/mechanus/server/application/services/invites"
 	"github.com/DaanV2/mechanus/server/application/services/journals"
+	"github.com/DaanV2/mechanus/server/application/services/primitives"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/application/services/tokens"
 	"github.com/DaanV2/mechanus/server/application/services/updates"
@@ -179,6 +180,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		Journal:   grpc.NewJournalServiceHandler(journalService, campaignHandler, assetStore),
 		Login:     grpc.NewLoginServiceHandler(users.NewAuthenticator(userService), userService, jwtService, jtiService),
 		Scene:     grpc.NewSceneServiceHandler(sceneService, deviceMonitor, sceneConfigs, characterService, userService, campaignService),
+		Primitive: grpc.NewPrimitiveServiceHandler(primitives.NewService(sceneService, characterService, campaignService)),
 		Authoring: grpc.NewAuthoringServiceHandler(authoring.NewService(sceneConfigs, sceneService), sceneService, screenDriver),
 		User:      grpc.NewUserServiceHandler(userService, grpc.UserServiceOptions{SignupEnabled: authCfg.SignupEnabled}),
 		Invite:    grpc.NewInviteServiceHandler(inviteService),
