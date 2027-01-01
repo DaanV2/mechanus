@@ -312,7 +312,7 @@ export class ScreenRenderer {
     const state = this.state;
 
     const view = await createView(state, this.textures, this.handoutScroll);
-    const overlays = createOverlays(state);
+    const overlays = await createOverlays(state, this.textures);
     if (id !== this.buildID) {
       view.root.destroy({ children: true });
       overlays.root.destroy({ children: true });
@@ -505,7 +505,8 @@ function createView(
 function usedAssets(state: ScreenState | undefined): Asset[] {
   const assets: (Asset | undefined)[] = [
     state?.view?.asset,
-    state?.view?.infoBoard?.handout?.image
+    state?.view?.infoBoard?.handout?.image,
+    ...(state?.view?.roster.map((e) => e.asset) ?? [])
   ];
   for (const layer of state?.layer ?? []) {
     assets.push(layer.asset);
