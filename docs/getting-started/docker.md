@@ -112,7 +112,7 @@ Inside the container the server runs from `/app`:
 
 | Path | Holds | Mount it? |
 | --- | --- | --- |
-| `/app/.local` | State: the SQLite database (`db.sqlite`) and the [secrets key](../configuration/config-file.md#secrets) (`secrets.key`) | Yes, as a volume, also with PostgreSQL or MySQL |
+| `/app/.local` | State: the SQLite database (`db.sqlite`), the [secrets key](../configuration/config-file.md#secrets) (`secrets.key`) and the [audit logs](../configuration/config-file.md#audit-logs) | Yes, as a volume, also with PostgreSQL or MySQL |
 | `/app/.config` | Configuration you author: `scenes/`, `rooms/`, `shared/` and an optional `config.yaml` | Yes, as a bind mount to a folder you edit |
 | `/web` | The web app, part of the image | No |
 

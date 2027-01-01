@@ -20,6 +20,7 @@ type Transition struct {
 	Changes      Instructions `json:"changes"`      // Only what needs to be sent to devices
 	Released     []TargetRef  `json:"released"`     // Targets that are no longer instructed
 	CampaignID   string       `json:"-"`            // The campaign playing the scene, not part of what devices are told
+	Switched     bool         `json:"-"`            // Whether it comes from playing another campaign
 }
 
 // NewTransition computes the transition from prev to next. Use a zero [Ref] and empty

@@ -22,4 +22,4 @@ None. `event-api` only says that the new edit events aren't sent to its clients,
 ## Impact
 
 - new listeners on the event bus, `AfterEdit` events for campaigns, characters and journals
-- files in the user data folder; no database or client changes
+- files in the state folder; no database or client changes

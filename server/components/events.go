@@ -54,7 +54,7 @@ func ConnectEvents(bus *appevents.EventBus, updateService *updates.Service, scen
 	bus.Sessions.AfterSwitch.Register(auditLog.CampaignSwitched)
 	bus.Messages.AfterReceive.Register(auditLog.MessageReceived)
 
-	// The event API is sent everything. It only queues, so it holds up nothing
+	// The event API is sent everything but the details of edits. It only queues, so it holds up nothing
 	bus.Scenes.AfterSceneChange.Register(hub.SceneChanged)
 	bus.Scenes.AfterLiveChange.Register(hub.SceneLiveChanged)
 	bus.Campaigns.AfterUpdate.Register(hub.CampaignUpdated)

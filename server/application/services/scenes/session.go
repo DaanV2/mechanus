@@ -173,6 +173,7 @@ func (s *SceneService) switchCampaign(ctx context.Context, campaignID string) (*
 	// No previous instructions: every device is instructed, the state of the scene differs per campaign
 	p := s.swap(ctx, from, scenes.Instructions{}, staged)
 	p.switched = switched
+	p.change.Transition.Switched = true
 
 	return p, nil
 }

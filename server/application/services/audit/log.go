@@ -91,7 +91,8 @@ func (l *Log) SceneChanged(ctx context.Context, t *scenes.Transition) {
 		return
 	}
 	action := "scene.activated"
-	if t.From.SceneID == t.To.SceneID {
+	// After a switch From is the scene of the other campaign
+	if !t.Switched && t.From.SceneID == t.To.SceneID {
 		action = "scene.variant_changed"
 	}
 	l.record(ctx, t.CampaignID, &Entry{Actor: actor, Action: action, ID: t.To.SceneID, Variant: t.To.VariantID})
@@ -110,7 +111,11 @@ func (l *Log) CampaignSwitched(ctx context.Context, e appevents.IDSwitch) {
 
 // MessageReceived records a message of an API token in the campaign that is played, if one is.
 func (l *Log) MessageReceived(ctx context.Context, m appevents.ExternalMessage) { //nolint:gocritic // Hooks are called with the value
-	l.record(ctx, m.CampaignID, &Entry{Actor: &Actor{Name: m.Sender}, Action: "message.received", ID: m.ID, Text: m.Text})
+	actor := actorOf(ctx)
+	if actor == nil {
+		actor = &Actor{Name: m.Sender}
+	}
+	l.record(ctx, m.CampaignID, &Entry{Actor: actor, Action: "message.received", ID: m.ID, Text: m.Text})
 }
 
 // record writes the entry to the log of the campaign, nothing without a campaign.

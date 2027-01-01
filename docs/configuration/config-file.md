@@ -32,7 +32,7 @@ Config and user data share the same folder, `%APPDATA%\mechanus` (falls back to 
 
 ## Other folders
 
-Besides config, Mechanus keeps state (the SQLite database and the [secrets key](#secrets)) in a state folder:
+Besides config, Mechanus keeps state (the SQLite database, the [secrets key](#secrets) and the [audit logs](#audit-logs)) in a state folder:
 
 | OS      | State folder                                                       |
 | ------- | ------------------------------------------------------------------ |
@@ -50,13 +50,13 @@ Not everything is in the database, and this isn't configurable:
 
 - **Scene and room configuration** (`scenes/`, `rooms/`, `shared/`) are files in the config folder, see the folders above and [battle maps](./battle-maps.md).
 - **What a screen shows** is only kept in memory: the server builds it from the active scene.
-- **Audit logs** are files in the user data folder, see [audit logs](#audit-logs).
+- **Audit logs** are files in the state folder, see [audit logs](#audit-logs).
 
-The state folder holds the default SQLite file and `secrets.key`. With PostgreSQL or MySQL only the key is left in it, keep it all the same: the database can't be read without it.
+The state folder holds the default SQLite file, `secrets.key` and the audit logs. With PostgreSQL or MySQL the database is not in it, keep it all the same: the database can't be read without the key.
 
 ## Audit logs
 
-Who did what in a campaign is written to `campaigns/<campaign id>/logs/<start time>.log` in the user data folder (Linux: `~/.local/share/mechanus`, macOS: `~/Library/Application Support/mechanus`, Windows: `%APPDATA%\mechanus`, or `.user` in the working directory). The app has no page for them: whoever can read that folder can read the logs. In a container, mount a volume on it to keep them.
+Who did what in a campaign is written to `campaigns/<campaign id>/logs/<start time>.log` in the [state folder](#other-folders). The app has no page for them: whoever can read that folder can read the logs. In a container it is the `/app/.local` volume, which also holds the database.
 
 A new file is started when one reaches 10 MB. Nothing is removed, also not when the campaign is deleted.
 
@@ -69,7 +69,7 @@ Every line is one entry as JSON:
 | Field | Holds |
 | --- | --- |
 | `time` | When it happened, UTC |
-| `actor` | Who did it: a user, or an API token (name only) |
+| `actor` | Who did it: the ID and name of a user, paired device or API token. Left out when unknown |
 | `action` | What was done, see below |
 | `id`, `name` | What it was done to |
 | `variant` | The variant of the scene, for a scene change |

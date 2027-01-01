@@ -138,11 +138,12 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	eventHub := eventapi.NewHub()
 	apiTokens := eventapi.NewTokens(repositories.NewAPITokenRepository(db), jwtService, jtiService, eventHub)
 	externalMessages := eventapi.NewMessages(eventBus.Messages, sessionHandler)
-	dataDir, err := paths.GetUserDataDir()
+	// With the database: kept in containers, and never served like the assets of the config folder
+	stateDir, err := paths.GetStateDir()
 	if err != nil {
-		return nil, fmt.Errorf("finding the data folder: %w", err)
+		return nil, fmt.Errorf("finding the state folder: %w", err)
 	}
-	auditLog := audit.NewLog(auditlog.NewWriter(filepath.Join(dataDir, "campaigns"), auditlog.MaxFileSize))
+	auditLog := audit.NewLog(auditlog.NewWriter(filepath.Join(stateDir, "campaigns"), auditlog.MaxFileSize))
 	ConnectEvents(eventBus, updateService, sceneService, autosaver, eventHub, auditLog)
 
 	// Servers

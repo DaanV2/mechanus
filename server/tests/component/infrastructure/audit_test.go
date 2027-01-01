@@ -154,6 +154,26 @@ var _ = Describe("The audit log of a campaign", func() {
 		}))
 	})
 
+	It("lists a scene resumed by another campaign as activated, also in the same scene", func(ctx SpecContext) {
+		asGM := as(ctx, gm)
+		other := &models.Campaign{Name: "Company"}
+		Expect(camps.CreateWithUser(asGM, other, gm)).To(Succeed())
+		_, err := scene.SwitchCampaign(asGM, other.ID)
+		Expect(err).ToNot(HaveOccurred())
+		_, err = scene.Activate(asGM, "cave", "")
+		Expect(err).ToNot(HaveOccurred())
+		_, err = scene.SwitchCampaign(asGM, campaign.ID)
+		Expect(err).ToNot(HaveOccurred())
+		_, err = scene.Activate(asGM, "cave", "night")
+		Expect(err).ToNot(HaveOccurred())
+
+		_, err = scene.SwitchCampaign(asGM, other.ID)
+		Expect(err).ToNot(HaveOccurred())
+
+		logged := entries(other.ID)
+		Expect(logged[len(logged)-1]).To(Equal("Anna scene.activated cave"))
+	})
+
 	It("names who made each of the changes made at the same time", func(ctx SpecContext) {
 		asGM := as(ctx, gm)
 		_, err := scene.SwitchCampaign(asGM, campaign.ID)
