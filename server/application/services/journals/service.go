@@ -63,6 +63,15 @@ func (s *Service) changed(ctx context.Context, campaignID string, err error) err
 	return err
 }
 
+// edited is [Service.changed] for a change of the given entry, and tells what was done to it.
+func (s *Service) edited(ctx context.Context, entry *models.JournalEntry, action appevents.EditAction, err error) error {
+	if err == nil {
+		s.events.AfterEdit.Call(ctx, appevents.Edit{CampaignID: entry.CampaignID, ID: entry.ID, Name: entry.Title, Action: action})
+	}
+
+	return s.changed(ctx, entry.CampaignID, err)
+}
+
 // notesChanged is [Service.changed] for a change of a note.
 func (s *Service) notesChanged(ctx context.Context, campaignID string, err error) error {
 	if err == nil {
@@ -125,7 +134,10 @@ func (s *Service) CreateEntry(ctx context.Context, entry *models.JournalEntry) e
 		return err
 	}
 
-	return s.changed(ctx, entry.CampaignID, s.repo.CreateEntry(ctx, entry))
+	err := s.repo.CreateEntry(ctx, entry)
+
+	// After the create, which gives the entry its ID
+	return s.edited(ctx, entry, appevents.Created, err)
 }
 
 // UpdateEntry saves the title, text and image of an entry.
@@ -134,17 +146,22 @@ func (s *Service) UpdateEntry(ctx context.Context, entry *models.JournalEntry) e
 		return err
 	}
 
-	return s.changed(ctx, entry.CampaignID, s.repo.UpdateEntry(ctx, entry))
+	return s.edited(ctx, entry, appevents.Updated, s.repo.UpdateEntry(ctx, entry))
 }
 
 // SetEntryHidden hides or unhides an entry.
 func (s *Service) SetEntryHidden(ctx context.Context, entry *models.JournalEntry, hidden bool) error {
-	return s.changed(ctx, entry.CampaignID, s.repo.SetEntryHidden(ctx, entry.ID, hidden))
+	action := appevents.Unhidden
+	if hidden {
+		action = appevents.Hidden
+	}
+
+	return s.edited(ctx, entry, action, s.repo.SetEntryHidden(ctx, entry.ID, hidden))
 }
 
 // DeleteEntry removes an entry and its notes.
 func (s *Service) DeleteEntry(ctx context.Context, entry *models.JournalEntry) error {
-	return s.changed(ctx, entry.CampaignID, s.repo.DeleteEntry(ctx, entry.ID))
+	return s.edited(ctx, entry, appevents.Deleted, s.repo.DeleteEntry(ctx, entry.ID))
 }
 
 // Note returns the note, the error of an unknown one is the not found of the database.

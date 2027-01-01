@@ -180,7 +180,7 @@ func (h *Hub) SessionSwitched(ctx context.Context, s appevents.IDSwitch) {
 }
 
 // MessageReceived sends `messages.received`.
-func (h *Hub) MessageReceived(ctx context.Context, m appevents.ExternalMessage) {
+func (h *Hub) MessageReceived(ctx context.Context, m appevents.ExternalMessage) { //nolint:gocritic // Hooks are called with the value
 	h.publish(ctx, ResourceMessages, "messages.received", MessageData{Sender: m.Sender, Text: m.Text, SentAt: m.SentAt})
 }
 

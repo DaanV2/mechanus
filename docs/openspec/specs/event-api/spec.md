@@ -24,7 +24,7 @@ expire, at most 2 years after it was created, and SHALL be shown only when it is
 - **THEN** it is refused, and a user or device token is refused by the event API
 
 ### Requirement: Receive events
-The system SHALL send every event of the event bus as JSON to connected clients whose token holds `<resource>:events` for
+The system SHALL send every event of the event bus, except the details of edits that are only for the audit log, as JSON to connected clients whose token holds `<resource>:events` for
 its resource, or `*:events`. A scene change SHALL carry the same data as the MQTT scene event, other events only IDs.
 
 #### Scenario: Variant switch

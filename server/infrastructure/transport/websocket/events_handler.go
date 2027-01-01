@@ -9,6 +9,7 @@ import (
 
 	cwebsocket "github.com/coder/websocket"
 
+	"github.com/DaanV2/mechanus/server/application/services/audit"
 	"github.com/DaanV2/mechanus/server/application/services/eventapi"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/devices"
@@ -78,7 +79,8 @@ func (h *EventsHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	defer func() { _ = conn.CloseNow() }()
 
-	ctx, cancel := context.WithCancel(ctx)
+	// The token is who makes the changes of this connection
+	ctx, cancel := context.WithCancel(audit.ContextWithActor(ctx, audit.Actor{ID: token.ID, Name: token.Name}))
 	defer cancel()
 	client := &eventClient{EventsHandler: h, conn: conn, token: token}
 

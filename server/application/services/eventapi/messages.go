@@ -48,14 +48,16 @@ func (m *Messages) Send(ctx context.Context, token *Token, text string) error {
 	if text == "" || utf8.RuneCountInString(text) > MaxMessageLength {
 		return ErrMessageInvalid
 	}
-	message := appevents.ExternalMessage{ID: uuid.NewString(), Sender: token.Name, Text: text, SentAt: time.Now()}
+	message := appevents.ExternalMessage{
+		ID: uuid.NewString(), Sender: token.Name, Text: text, SentAt: time.Now(), CampaignID: m.campaigns.CurrentCampaign(),
+	}
 
 	m.lock.Lock()
 	m.messages = append(m.messages, message)
 	m.messages = m.messages[max(0, len(m.messages)-keptMessages):]
 	m.lock.Unlock()
 
-	Logger.From(ctx).Info("received a message", "tokenId", token.ID, "sender", token.Name, "campaignId", m.campaigns.CurrentCampaign(), "text", text)
+	Logger.From(ctx).Info("received a message", "tokenId", token.ID, "sender", token.Name, "campaignId", message.CampaignID, "text", text)
 	m.events.AfterReceive.Call(ctx, message)
 
 	return nil
