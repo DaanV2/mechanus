@@ -2,6 +2,7 @@ package components
 
 import (
 	appevents "github.com/DaanV2/mechanus/server/application/events"
+	"github.com/DaanV2/mechanus/server/application/services/audit"
 	"github.com/DaanV2/mechanus/server/application/services/eventapi"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/application/services/updates"
@@ -28,11 +29,17 @@ import (
 //
 //	Scenes       AfterSceneChange   ─────► MQTT driver ──► broker: the scene event
 //
-//	Sessions     AfterSwitch        ─────► only the event API: a switch raises AfterLiveChange as well
+//	Sessions     AfterSwitch        ─────► no pages or devices: a switch raises AfterLiveChange as well
 //
 //	Messages     AfterReceive       ─────► updates.Service
 //
-//	every event                     ─────► eventapi.Hub ──► clients of the event API
+//	AfterEdit of campaigns,
+//	characters, journals        ──┐
+//	Scenes       AfterSceneChange ──┼──► audit.Log ──► files: the audit log of the campaign
+//	Sessions     AfterSwitch    ──┤
+//	Messages     AfterReceive   ──┘
+//
+//	every event but AfterEdit       ─────► eventapi.Hub ──► clients of the event API
 //
 // The result must not depend on the order of registration. The pages come before the devices, so they don't wait for
 // those.
@@ -41,8 +48,16 @@ import (
 // order and returns errors.
 //
 //documentit:markdown docs/architecture/server.md "#### Who listens to which event"
-func ConnectEvents(bus *appevents.EventBus, updateService *updates.Service, sceneService *appscenes.SceneService, autosaver *appscenes.Autosaver, hub *eventapi.Hub) {
-	// The event API is sent everything. It only queues, so it holds up nothing
+func ConnectEvents(bus *appevents.EventBus, updateService *updates.Service, sceneService *appscenes.SceneService, autosaver *appscenes.Autosaver, hub *eventapi.Hub, auditLog *audit.Log) {
+	// Recorded first: it only writes a line, and the devices below can take a while
+	bus.Campaigns.AfterEdit.Register(auditLog.CampaignEdited)
+	bus.Characters.AfterEdit.Register(auditLog.CharacterEdited)
+	bus.Journals.AfterEdit.Register(auditLog.EntryEdited)
+	bus.Scenes.AfterSceneChange.Register(auditLog.SceneChanged)
+	bus.Sessions.AfterSwitch.Register(auditLog.CampaignSwitched)
+	bus.Messages.AfterReceive.Register(auditLog.MessageReceived)
+
+	// The event API is sent everything but the details of edits. It only queues, so it holds up nothing
 	bus.Scenes.AfterSceneChange.Register(hub.SceneChanged)
 	bus.Scenes.AfterLiveChange.Register(hub.SceneLiveChanged)
 	bus.Campaigns.AfterUpdate.Register(hub.CampaignUpdated)

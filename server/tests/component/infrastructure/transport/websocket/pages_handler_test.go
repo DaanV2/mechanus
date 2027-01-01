@@ -15,6 +15,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	appevents "github.com/DaanV2/mechanus/server/application/events"
+	"github.com/DaanV2/mechanus/server/application/services/audit"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/application/services/eventapi"
 	"github.com/DaanV2/mechanus/server/application/services/journals"
@@ -28,6 +29,7 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/auditlog"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/keyvalue"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/grpc"
@@ -107,7 +109,7 @@ var _ = Describe("PagesHandler", func() {
 			appscenes.NewComposer(nil, nil, nil, nil, nil), appscenes.NewDispatcher(configs, nil))
 		autosaver := appscenes.NewAutosaver(sceneService, appscenes.DefaultSaveDelay)
 		DeferCleanup(autosaver.BeforeShutdown)
-		components.ConnectEvents(bus, service, sceneService, autosaver, eventapi.NewHub())
+		components.ConnectEvents(bus, service, sceneService, autosaver, eventapi.NewHub(), audit.NewLog(auditlog.NewWriter(GinkgoT().TempDir(), auditlog.MaxFileSize)))
 		checkInterval, keepAlive = time.Minute, time.Minute
 
 		owner := createUser(ctx, roles.User)

@@ -1,6 +1,9 @@
 package websocket_test
 
 import (
+	"path/filepath"
+	"os"
+	"fmt"
 	"context"
 	"encoding/json"
 	"net/http"
@@ -13,6 +16,7 @@ import (
 	. "github.com/onsi/gomega"
 
 	appevents "github.com/DaanV2/mechanus/server/application/events"
+	"github.com/DaanV2/mechanus/server/application/services/audit"
 	"github.com/DaanV2/mechanus/server/application/services/eventapi"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/application/services/updates"
@@ -21,6 +25,7 @@ import (
 	"github.com/DaanV2/mechanus/server/engine/scenes"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/auditlog"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/keyvalue"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/websocket"
@@ -29,6 +34,7 @@ import (
 
 var _ = Describe("EventsHandler", func() {
 	var (
+		auditDir string
 		jwts    *authentication.JWTService
 		jtis    *authentication.JTIService
 		tokens  *eventapi.Tokens
@@ -39,6 +45,7 @@ var _ = Describe("EventsHandler", func() {
 	)
 
 	BeforeEach(func(ctx SpecContext) {
+		auditDir = GinkgoT().TempDir()
 		db := util_test.CreateDatabase(ctx)
 		keys, err := authentication.NewKeyManager(keyvalue.DBStorage[*authentication.KeyData](db))
 		Expect(err).ToNot(HaveOccurred())
@@ -56,7 +63,7 @@ var _ = Describe("EventsHandler", func() {
 		DeferCleanup(autosaver.BeforeShutdown)
 		hub := eventapi.NewHub()
 		tokens = eventapi.NewTokens(repositories.NewAPITokenRepository(db), jwts, jtis, hub)
-		components.ConnectEvents(bus, updates.NewService(time.Millisecond), scene, autosaver, hub)
+		components.ConnectEvents(bus, updates.NewService(time.Millisecond), scene, autosaver, hub, audit.NewLog(auditlog.NewWriter(auditDir, auditlog.MaxFileSize)))
 
 		handler := websocket.NewEventsHandler(tokens, hub, authentication.NewSessionWatcher(jwts, time.Minute), scene,
 			eventapi.NewMessages(bus.Messages, session), time.Minute)
@@ -206,6 +213,22 @@ var _ = Describe("EventsHandler", func() {
 
 			Expect(read(ctx, conn)).To(MatchJSON(`{"type":"result","data":{"id":"1"}}`))
 			Expect(scene.Active().SceneID).To(Equal("cave"))
+		})
+
+		It("records the token in the audit log as who changed the scene", func(ctx SpecContext) {
+			token, credential := create(ctx, "scenes:execute")
+			conn := connect(ctx, credential)
+
+			write(ctx, conn, activate)
+			Expect(read(ctx, conn)).To(ContainSubstring(`"type":"result"`))
+
+			files, err := filepath.Glob(filepath.Join(auditDir, "campaign", "logs", "*.log"))
+			Expect(err).ToNot(HaveOccurred())
+			Expect(files).To(HaveLen(1))
+			data, err := os.ReadFile(files[0]) //nolint:gosec // A folder of the test
+			Expect(err).ToNot(HaveOccurred())
+			Expect(string(data)).To(ContainSubstring(
+				fmt.Sprintf(`"actor":{"id":%q,"name":"fog machine"},"action":"scene.activated","id":"cave"`, token.ID)))
 		})
 
 		It("tells what is wrong with a command", func(ctx SpecContext) {

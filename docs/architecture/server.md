@@ -68,10 +68,13 @@ A service gets only the group it raises, in its constructor, and doesn't know wh
 
 | Event | Raised by | Called | Value |
 | --- | --- | --- | --- |
+| `Campaigns.AfterEdit` | `campaigns.Service` | after a campaign was created, changed or deleted, or its members changed | what was done |
 | `Campaigns.AfterUpdate` | `campaigns.Service` | after a campaign was changed | campaign ID |
 | `Campaigns.AfterDelete` | `campaigns.Service` | after a campaign was deleted | campaign ID |
 | `Campaigns.AfterMembersChange` | `campaigns.Service` | after a player was added to or removed from a campaign | campaign ID |
+| `Characters.AfterEdit` | `characters.Service` | after a character was created, renamed or deleted, or its token changed | what was done |
 | `Characters.AfterTokenChange` | `characters.Service` | after a character's token changed or the character was deleted | character ID |
+| `Journals.AfterEdit` | `journals.Service` | after an entry was created, changed, hidden, unhidden or deleted | what was done |
 | `Journals.AfterChange` | `journals.Service` | after an entry was created, changed, hidden or deleted | campaign ID |
 | `Journals.AfterNotesChange` | `journals.Service` | after a note was written, changed or deleted | campaign ID |
 | `Messages.AfterReceive` | `eventapi.Messages` | after an external client sent a message to the GM | the message |
@@ -111,11 +114,17 @@ ConnectEvents lets the services listen to the event bus. Output drivers that lis
 
 	Scenes       AfterSceneChange   ─────► MQTT driver ──► broker: the scene event
 
-	Sessions     AfterSwitch        ─────► only the event API: a switch raises AfterLiveChange as well
+	Sessions     AfterSwitch        ─────► no pages or devices: a switch raises AfterLiveChange as well
 
 	Messages     AfterReceive       ─────► updates.Service
 
-	every event                     ─────► eventapi.Hub ──► clients of the event API
+	AfterEdit of campaigns,
+	characters, journals        ──┐
+	Scenes       AfterSceneChange ──┼──► audit.Log ──► files: the audit log of the campaign
+	Sessions     AfterSwitch    ──┤
+	Messages     AfterReceive   ──┘
+
+	every event but AfterEdit       ─────► eventapi.Hub ──► clients of the event API
 
 The result must not depend on the order of registration. The pages come before the devices, so they don't wait for
 those.

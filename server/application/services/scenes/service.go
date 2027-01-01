@@ -669,6 +669,7 @@ func (s *SceneService) stage(ctx context.Context, campaignID string, next *scene
 // save everything before it. The scene is active, also when a device fails later. The caller holds the lock.
 func (s *SceneService) swap(ctx context.Context, from scenes.Ref, prev scenes.Instructions, next *stagedScene) *pending {
 	t := scenes.NewTransition(from, prev, next.scene.Ref(), next.instructions)
+	t.CampaignID = s.sessions.CurrentCampaign()
 	s.active, s.sent = next.scene, next.instructions
 	warnMissingHandouts(ctx, next.scene.ID(), t.Changes)
 
