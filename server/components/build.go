@@ -4,9 +4,11 @@ import (
 	"context"
 	"fmt"
 	gohttp "net/http"
+	"path/filepath"
 
 	"connectrpc.com/connect"
 	appevents "github.com/DaanV2/mechanus/server/application/events"
+	"github.com/DaanV2/mechanus/server/application/services/audit"
 	"github.com/DaanV2/mechanus/server/application/services/authoring"
 	"github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/application/services/characters"
@@ -20,11 +22,13 @@ import (
 	"github.com/DaanV2/mechanus/server/application/services/users"
 	"github.com/DaanV2/mechanus/server/infrastructure/assets"
 	"github.com/DaanV2/mechanus/server/infrastructure/authentication"
+	"github.com/DaanV2/mechanus/server/infrastructure/config/paths"
 	"github.com/DaanV2/mechanus/server/infrastructure/lifecycle"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/connections"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/mqtt"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/screen"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
+	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/auditlog"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/keyvalue"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/stores/scenestore"
 	"github.com/DaanV2/mechanus/server/infrastructure/secrets"
@@ -134,7 +138,12 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	eventHub := eventapi.NewHub()
 	apiTokens := eventapi.NewTokens(repositories.NewAPITokenRepository(db), jwtService, jtiService, eventHub)
 	externalMessages := eventapi.NewMessages(eventBus.Messages, sessionHandler)
-	ConnectEvents(eventBus, updateService, sceneService, autosaver, eventHub)
+	dataDir, err := paths.GetUserDataDir()
+	if err != nil {
+		return nil, fmt.Errorf("finding the data folder: %w", err)
+	}
+	auditLog := audit.NewLog(auditlog.NewWriter(filepath.Join(dataDir, "campaigns"), auditlog.MaxFileSize))
+	ConnectEvents(eventBus, updateService, sceneService, autosaver, eventHub, auditLog)
 
 	// Servers
 	identities := authentication.NewIdentityResolver(jwtService)

@@ -11,8 +11,10 @@ type ExternalMessage struct {
 	ID string
 	// Sender is the name of the API token.
 	Sender string
-	Text   string
-	SentAt time.Time
+	// CampaignID is the campaign that was being played, empty when none was.
+	CampaignID string
+	Text       string
+	SentAt     time.Time
 }
 
 // MessageEvents are the events about messages of external clients.

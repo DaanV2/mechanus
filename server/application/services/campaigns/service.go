@@ -40,7 +40,12 @@ func NewService(repo *repositories.CampaignRepository, events *appevents.Campaig
 
 // Create creates a new campaign in the database.
 func (s *Service) Create(ctx context.Context, campaign *models.Campaign) error {
-	return s.repo.Create(ctx, campaign)
+	if err := s.repo.Create(ctx, campaign); err != nil {
+		return err
+	}
+	s.edited(ctx, campaign.ID, campaign.ID, campaign.Name, appevents.Created)
+
+	return nil
 }
 
 // Get retrieves a campaign by its ID, soft deleted campaigns are not found.
@@ -79,6 +84,7 @@ func (s *Service) Update(ctx context.Context, campaign *models.Campaign) error {
 	if err := s.repo.Update(ctx, campaign); err != nil {
 		return err
 	}
+	s.edited(ctx, campaign.ID, campaign.ID, campaign.Name, appevents.Updated)
 	s.events.AfterUpdate.Call(ctx, campaign.ID)
 
 	return nil
@@ -86,12 +92,23 @@ func (s *Service) Update(ctx context.Context, campaign *models.Campaign) error {
 
 // Delete soft deletes the campaign: it disappears from lookups and lists, but stays in the database.
 func (s *Service) Delete(ctx context.Context, campaignId string) error {
+	// Read while it can still be found, only for its name
+	name := ""
+	if campaign, err := s.repo.Get(ctx, campaignId); err == nil {
+		name = campaign.Name
+	}
 	if err := s.repo.Delete(ctx, campaignId); err != nil {
 		return err
 	}
+	s.edited(ctx, campaignId, campaignId, name, appevents.Deleted)
 	s.events.AfterDelete.Call(ctx, campaignId)
 
 	return nil
+}
+
+// edited tells what was done to the campaign, see [appevents.CampaignEvents.AfterEdit].
+func (s *Service) edited(ctx context.Context, campaignID, id, name string, action appevents.EditAction) {
+	s.events.AfterEdit.Call(ctx, appevents.Edit{CampaignID: campaignID, ID: id, Name: name, Action: action})
 }
 
 // AddUsers adds a user to a campaign and updates the relationships in both objects.
@@ -103,6 +120,7 @@ func (s *Service) AddUsers(ctx context.Context, campaign *models.Campaign, user 
 
 	campaign.Users = xslices.AddIfMissing(campaign.Users, user)
 	user.Campaigns = xslices.AddIfMissing(user.Campaigns, campaign)
+	s.edited(ctx, campaign.ID, user.ID, user.Username, appevents.MemberAdded)
 	s.events.AfterMembersChange.Call(ctx, campaign.ID)
 
 	return nil
@@ -122,6 +140,7 @@ func (s *Service) RemoveUser(ctx context.Context, campaign *models.Campaign, use
 
 	campaign.Users = xslices.RemoveID(campaign.Users, user)
 	user.Campaigns = xslices.RemoveID(user.Campaigns, campaign)
+	s.edited(ctx, campaign.ID, user.ID, user.Username, appevents.MemberRemoved)
 	s.events.AfterMembersChange.Call(ctx, campaign.ID)
 
 	return nil

@@ -50,8 +50,39 @@ Not everything is in the database, and this isn't configurable:
 
 - **Scene and room configuration** (`scenes/`, `rooms/`, `shared/`) are files in the config folder, see the folders above and [battle maps](./battle-maps.md).
 - **What a screen shows** is only kept in memory: the server builds it from the active scene.
+- **Audit logs** are files in the user data folder, see [audit logs](#audit-logs).
 
 The state folder holds the default SQLite file and `secrets.key`. With PostgreSQL or MySQL only the key is left in it, keep it all the same: the database can't be read without it.
+
+## Audit logs
+
+Who did what in a campaign is written to `campaigns/<campaign id>/logs/<start time>.log` in the user data folder (Linux: `~/.local/share/mechanus`, macOS: `~/Library/Application Support/mechanus`, Windows: `%APPDATA%\mechanus`, or `.user` in the working directory). The app has no page for them: whoever can read that folder can read the logs. In a container, mount a volume on it to keep them.
+
+A new file is started when one reaches 10 MB. Nothing is removed, also not when the campaign is deleted.
+
+Every line is one entry as JSON:
+
+```json
+{"time":"2027-01-01T20:15:04Z","actor":{"id":"4f1c...","name":"anna"},"action":"scene.activated","id":"cave"}
+```
+
+| Field | Holds |
+| --- | --- |
+| `time` | When it happened, UTC |
+| `actor` | Who did it: a user, or an API token (name only) |
+| `action` | What was done, see below |
+| `id`, `name` | What it was done to |
+| `variant` | The variant of the scene, for a scene change |
+| `text` | The message of an API token |
+
+| Actions | Recorded when |
+| --- | --- |
+| `campaign.play_started`, `campaign.play_stopped` | The campaign starts or stops being played |
+| `scene.activated`, `scene.variant_changed` | The scene or variant changes |
+| `message.received` | An API token sends a message while the campaign is played |
+| `campaign.created`, `campaign.updated`, `campaign.deleted`, `campaign.member_added`, `campaign.member_removed` | The campaign or its players change |
+| `character.created`, `character.renamed`, `character.token_changed`, `character.deleted` | A character changes |
+| `journal_entry.created`, `journal_entry.updated`, `journal_entry.hidden`, `journal_entry.unhidden`, `journal_entry.deleted` | A journal entry changes. Its text is not logged, and notes are not recorded |
 
 ## Secrets
 

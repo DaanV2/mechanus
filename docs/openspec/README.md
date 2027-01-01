@@ -99,7 +99,6 @@ Changes that don't belong to a milestone yet.
 - [`extend-observability`](./changes/extend-observability/): own metrics and a dashboard, tests that fail on browser errors, one user key in the logs
 - [`speed-up-ci`](./changes/speed-up-ci/): CI redesign: one required PR gate, jobs run by changed path, faster Playwright and image builds
 - [`push-changes-to-pages`](./changes/push-changes-to-pages/): an open GM page misses what other GMs change; one event per live change, and a signal to open pages instead of polling. Comes after groups 1 to 3 of `untangle-server-flow`
-- [`add-campaign-audit-log`](./changes/add-campaign-audit-log/): who did what in a campaign, players, GMs and API tokens
 - [`add-secret-storage`](./changes/add-secret-storage/): signing keys and integration tokens encrypted in the database, with a key created on first start
 - [`add-secrets-web-entry`](./changes/add-secrets-web-entry/): the integrations page: set up Hue (with a guided setup) and MQTT in the web app; built, waits for pairing a real bridge
 - [`add-light-picker`](./changes/add-light-picker/): choose a room device's light from the list of its integration

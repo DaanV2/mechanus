@@ -7,10 +7,13 @@ import (
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
 	"github.com/DaanV2/mechanus/server/engine/resources"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
+	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/models"
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
 )
+
+var logger = logging.Prefixed("characters")
 
 // Service manages the characters of the campaigns.
 type Service struct {
@@ -36,7 +39,34 @@ func (s *Service) CharacterLooks(ctx context.Context, id string) ([]scenes.Look,
 
 // SetLooks replaces the looks of a character's token, none removes the token.
 func (s *Service) SetLooks(ctx context.Context, id string, looks []scenes.Look) error {
-	return s.changed(ctx, id, s.repo.SetLooks(ctx, id, looks))
+	character := s.lookup(ctx, id)
+	if err := s.changed(ctx, id, s.repo.SetLooks(ctx, id, looks)); err != nil {
+		return err
+	}
+	s.edited(ctx, character, appevents.TokenChanged)
+
+	return nil
+}
+
+// lookup reads a character that is about to be edited, to be able to tell about it. Nil when it can't be read.
+func (s *Service) lookup(ctx context.Context, id string) *models.Character {
+	character, err := s.repo.Get(ctx, id)
+	if err != nil {
+		if !persistence.IsNotExist(err) {
+			logger.From(ctx).Warn("could not read the character that is edited, the edit is not told about", "characterId", id, "error", err)
+		}
+
+		return nil
+	}
+
+	return character
+}
+
+// edited tells what was done to the character, see [appevents.CharacterEvents.AfterEdit].
+func (s *Service) edited(ctx context.Context, character *models.Character, action appevents.EditAction) {
+	if character != nil {
+		s.events.AfterEdit.Call(ctx, appevents.Edit{CampaignID: character.CampaignID, ID: character.ID, Name: character.Name, Action: action})
+	}
 }
 
 // changed calls the [appevents.CharacterEvents.AfterTokenChange] hooks when a change of a token succeeded, and returns its error.
@@ -71,17 +101,37 @@ func (s *Service) ListOwn(ctx context.Context, ownerID, campaignID string, membe
 
 // Create stores a new character.
 func (s *Service) Create(ctx context.Context, character *models.Character) error {
-	return s.repo.Create(ctx, character)
+	if err := s.repo.Create(ctx, character); err != nil {
+		return err
+	}
+	s.edited(ctx, character, appevents.Created)
+
+	return nil
 }
 
 // Rename changes the name of a character.
 func (s *Service) Rename(ctx context.Context, id, name string) error {
-	return s.repo.Rename(ctx, id, name)
+	character := s.lookup(ctx, id)
+	if err := s.repo.Rename(ctx, id, name); err != nil {
+		return err
+	}
+	if character != nil {
+		character.Name = name
+	}
+	s.edited(ctx, character, appevents.Renamed)
+
+	return nil
 }
 
 // Delete removes a character.
 func (s *Service) Delete(ctx context.Context, id string) error {
-	return s.changed(ctx, id, s.repo.Delete(ctx, id))
+	character := s.lookup(ctx, id)
+	if err := s.changed(ctx, id, s.repo.Delete(ctx, id)); err != nil {
+		return err
+	}
+	s.edited(ctx, character, appevents.Deleted)
+
+	return nil
 }
 
 // CheckLooks checks the looks a character is about to get, see [scenes.CheckLookArt]. With anyShared every shared

@@ -25,7 +25,13 @@ var _ = Describe("EventBus", func() {
 		bus.Scenes.AfterLiveChange.Register(func(context.Context, appevents.LiveChange) { calls = append(calls, "live") })
 		bus.Scenes.AfterSceneChange.Register(func(context.Context, *scenes.Transition) { calls = append(calls, "scene") })
 		bus.Sessions.AfterSwitch.Register(func(context.Context, appevents.IDSwitch) { calls = append(calls, "switch") })
+		bus.Campaigns.AfterEdit.Register(func(context.Context, appevents.Edit) { calls = append(calls, "campaign edit") })
+		bus.Characters.AfterEdit.Register(func(context.Context, appevents.Edit) { calls = append(calls, "character edit") })
+		bus.Journals.AfterEdit.Register(func(context.Context, appevents.Edit) { calls = append(calls, "entry edit") })
 		callAll := func() {
+			bus.Campaigns.AfterEdit.Call(ctx, appevents.Edit{})
+			bus.Characters.AfterEdit.Call(ctx, appevents.Edit{})
+			bus.Journals.AfterEdit.Call(ctx, appevents.Edit{})
 			bus.Campaigns.AfterUpdate.Call(ctx, "")
 			bus.Campaigns.AfterDelete.Call(ctx, "")
 			bus.Campaigns.AfterMembersChange.Call(ctx, "")
@@ -38,7 +44,7 @@ var _ = Describe("EventBus", func() {
 		}
 
 		callAll()
-		Expect(calls).To(Equal([]string{"campaign updated", "campaign deleted", "members", "token", "entries", "notes", "live", "scene", "switch"}))
+		Expect(calls).To(Equal([]string{"campaign edit", "character edit", "entry edit", "campaign updated", "campaign deleted", "members", "token", "entries", "notes", "live", "scene", "switch"}))
 
 		calls = nil
 		Expect(bus.ShutdownCleanup(ctx)).To(Succeed())
