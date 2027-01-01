@@ -200,8 +200,12 @@ Any view can carry `Overlays`: widgets drawn on top of it. This lets a scenery s
 | Overlay      | Purpose                                                        |
 | ------------ | -------------------------------------------------------------- |
 | `initiative` | Initiative / turn order tracker                                |
-| `entities`   | Names / portraits of the scene's visible (non-hidden) entities |
+| `entities`   | The visible entities: portrait, name, bars and conditions     |
 | `custom`     | Client component chosen by `Component`, configured by `Params` |
+
+#### Bars and conditions
+
+A campaign defines resource bars (hit points, mana, ...), each seen by everyone, by the controlling player and the GM, or by the GM only, and condition tags with an icon and an optional round counter. The values of a linked character are kept with the character and follow it between scenes, those of other entities in the scene state. "Next round" counts the counters of the active scene down. Screens only ever get what everyone may see; a player reads and changes the values of the entities they control through `scenes/v1.PrimitiveService`, from a panel on the screen view.
 
 Overlays are part of the screen instruction, so a variant (e.g. `combat`) can add the initiative tracker to the wall screen by overriding that target's instruction, and only that screen is re-instructed.
 
@@ -230,7 +234,7 @@ The MQTT driver (`infrastructure/outputs/mqtt`, set up in [configuration/integra
 **Not implemented yet**:
 
 - Battle map play: walls and other layer kinds ([M3](../openspec/README.md#m3--live-play-on-the-battle-map)). Only a GM can use the scene API; other users move only the tokens they control; paired devices do what their `touch` setting allows. A spawned entity without a position isn't drawn until it is moved.
-- The `initiative` and `custom` overlays, and the `entities` overlay on views other than the battle map.
+- The `initiative` ([`add-initiative-tracker`](../openspec/changes/add-initiative-tracker/)) and `custom` overlays.
 - Authoring: Images and videos can be managed in the app, and `mechanus maps import` adds battle maps from Universal VTT files and from Dungeondraft's own map files, the latter drawn with textures that `mechanus maps import-assets` copies from an installed Dungeondraft.
 - No drivers other than the screen, MQTT, Philips Hue and virtual light drivers: Matter, Home Assistant, Spotify, iTunes.
 - Listing an integration's lights in the app ([`add-light-picker`](../openspec/changes/add-light-picker/)).

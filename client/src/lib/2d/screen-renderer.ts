@@ -120,7 +120,9 @@ export class ScreenRenderer {
   /** Replaces the screen state; a new state from a scene hides the splash screen. */
   setState(state: ScreenState | undefined) {
     this.state = state;
-    if (state?.view && state.view.kind !== ViewKind.BLANK) this.splashState = undefined;
+    // A blank view with overlays shows something too
+    if (state?.view && (state.view.kind !== ViewKind.BLANK || state.view.overlay.length > 0))
+      this.splashState = undefined;
     this.stateChanged = true;
     this.fogListener?.(state?.fog);
   }

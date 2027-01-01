@@ -986,3 +986,64 @@ test.describe("touch screens and map tools", { tag: ["@scenes", "@battlemap", "@
     });
   });
 });
+
+test.describe("bars and conditions", { tag: ["@scenes", "@battlemap"] }, () => {
+  test("the GM and a player change them, and the screen shows them", async ({ page, admin, newActor, openPage }) => {
+    const campaign = await Campaign.play(admin);
+    await admin.call("scenes.v1.PrimitiveService/SetDefinitions", {
+      campaignId: campaign.id,
+      definitions: {
+        bars: [{ name: "HP", visibility: "BAR_VISIBILITY_EVERYONE" }],
+        conditions: [{ name: "Poisoned", icon: "poison" }],
+      },
+    });
+    await Scene.restore(admin, SCENE);
+    const player = await newActor();
+    await Campaign.addPlayer(admin, campaign.id, player.name);
+    const userIds = [await admin.userId(player.name)];
+    await admin.call("scenes.v1.SceneService/SetEntityControllers", { entityId: "hero", userIds });
+
+    await login(page, User.createAdmin());
+    await page.goto("/views/game-master/");
+    const hero = page.getByTestId("values-hero");
+
+    await test.step("by the GM adding a bar and a condition", async () => {
+      await hero.getByRole("combobox", { name: "Add a bar to Hero" }).selectOption({ label: "HP" });
+      await expect(hero.getByRole("spinbutton", { name: "Hero HP current" })).toHaveValue("10");
+      await hero.getByRole("spinbutton", { name: "Rounds of the next condition of Hero" }).fill("2");
+      await hero.getByRole("combobox", { name: "Add a condition to Hero" }).selectOption({ label: "☠️ Poisoned" });
+      await expect(hero.getByRole("button", { name: "Remove Poisoned of Hero" })).toContainText("(2)");
+    });
+
+    await test.step("by the GM starting the next round", async () => {
+      await page.getByRole("button", { name: "Next round" }).click();
+      await expect(hero.getByRole("button", { name: "Remove Poisoned of Hero" })).toContainText("(1)");
+    });
+
+    await test.step("by the player changing their own bar, and nothing of others", async () => {
+      const screen = await openPage();
+      await login(screen, player.user);
+      await screen.goto(`/views/devices/?device=players`);
+      const current = screen.getByRole("spinbutton", { name: "Hero HP current" });
+      await current.fill("4");
+      await current.press("Tab");
+      await screen.screenshot({ path: "test-results/bars-player.png" });
+      await expect(screen.getByTestId("values-barkeep")).toHaveCount(0);
+      await expect(hero.getByRole("spinbutton", { name: "Hero HP current" })).toHaveValue("4");
+    });
+
+    await test.step("by the screen showing the bar in the entity overlay", async () => {
+      const screen = await openPage();
+      await login(screen, User.createAdmin());
+      await screen.goto(`/views/devices/?device=${DEVICE}`);
+      await expect(screen.locator("canvas")).toBeVisible();
+      // The bar's green, in the top right corner where the overlay is
+      const points: [number, number][] = [];
+      for (let x = 1060; x < 1270; x += 6) for (let y = 20; y < 120; y += 3) points.push([x, y]);
+      await expect
+        .poll(async () => (await colorsAt(screen, points)).some((c) => isColor(c, BARKEEP)), SLOW)
+        .toBe(true);
+      await screen.screenshot({ path: "test-results/bars-overlay.png" });
+    });
+  });
+});

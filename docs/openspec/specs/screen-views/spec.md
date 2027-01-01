@@ -85,3 +85,10 @@ The system SHALL let a handout that does not fit on an info board be scrolled by
 #### Scenario: TV without touch
 - **WHEN** a paired screen without a touch screen shows a long handout
 - **THEN** the text is cut off with an ellipsis
+
+### Requirement: Entity overlay on all views
+The system SHALL support the `entities` overlay, with portraits, on every view kind, not only battle maps.
+
+#### Scenario: Scenery with entities
+- **WHEN** a scenery instruction enables the `entities` overlay
+- **THEN** portraits and names of visible entities are shown over the scenery
