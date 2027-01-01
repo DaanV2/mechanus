@@ -23,18 +23,32 @@ type CharacterLookReader interface {
 	CharacterLooks(ctx context.Context, characterID string) ([]scenes.Look, error)
 }
 
+// DefinitionReader reads the resource bars and condition tags of a campaign.
+type DefinitionReader interface {
+	Definitions(ctx context.Context, campaignID string) (scenes.Definitions, error)
+}
+
+// CharacterValueReader reads the bars and conditions kept by characters.
+type CharacterValueReader interface {
+	// CharacterValues returns the values of the character, none for a character that doesn't exist.
+	CharacterValues(ctx context.Context, characterID string) (scenes.EntityValues, error)
+}
+
 // Composer builds the complete instructions of a scene: what the scene itself says, filled in with the journal,
-// distance settings and character tokens as they are at that moment. It keeps no copy of any of them.
+// distance settings, character tokens and bars and conditions as they are at that moment. It keeps no copy of any of them.
 type Composer struct {
 	journal    journals.Reader
 	rulers     RulerReader
 	characters CharacterLookReader
+
+	definitions DefinitionReader
+	values      CharacterValueReader
 }
 
 // NewComposer creates a new Composer. Each reader can be nil: info boards are then empty, rulers use the defaults
-// and the tokens of characters are placeholders.
-func NewComposer(journal journals.Reader, rulers RulerReader, characters CharacterLookReader) *Composer {
-	return &Composer{journal: journal, rulers: rulers, characters: characters}
+// the tokens of characters are placeholders, and no bars or conditions are shown.
+func NewComposer(journal journals.Reader, rulers RulerReader, characters CharacterLookReader, definitions DefinitionReader, values CharacterValueReader) *Composer {
+	return &Composer{journal: journal, rulers: rulers, characters: characters, definitions: definitions, values: values}
 }
 
 // Compose returns the instructions of the scene when it is played by the campaign. Only what a screen shows is read.
@@ -52,8 +66,10 @@ func (c *Composer) Compose(ctx context.Context, campaignID string, scene *scenes
 		return ins, err
 	}
 
-	var showsBoard, showsMap bool
+	var showsBoard, showsMap, showsEntities bool
 	for target := range ins.Screens {
+		screen := ins.Screens[target]
+		showsEntities = showsEntities || screen.ShowsEntities()
 		showsBoard = showsBoard || ins.Screens[target].View == scenes.ViewInfoBoard
 		showsMap = showsMap || ins.Screens[target].View == scenes.ViewBattleMap
 	}
@@ -65,13 +81,20 @@ func (c *Composer) Compose(ctx context.Context, campaignID string, scene *scenes
 	var looks map[string][]scenes.Look
 	if showsMap {
 		ruler = c.ruler(ctx, campaignID)
+	}
+	var shown map[string]scenes.ShownValues
+	if showsEntities {
 		looks = c.looks(ctx, scene)
+		shown = c.shownToAll(ctx, campaignID, scene)
 	}
 
 	for target := range ins.Screens {
 		screen := ins.Screens[target]
-		if screen.View == scenes.ViewBattleMap {
+		if screen.ShowsEntities() {
 			dressCharacters(screen.Entities, looks)
+			screen.Values = shown
+		}
+		if screen.View == scenes.ViewBattleMap {
 			own := ruler
 			screen.Ruler = &own
 		}
@@ -147,6 +170,47 @@ func (c *Composer) looks(ctx context.Context, scene *scenes.Scene) map[string][]
 				Error("entity drawn as a placeholder, its character token can't be read", "error", err)
 		}
 		result[id] = looks
+	}
+
+	return result
+}
+
+// shownToAll reads the bars and conditions everyone may see, of the visible entities that have any. What can't be
+// read is left out: showing too little is safe.
+func (c *Composer) shownToAll(ctx context.Context, campaignID string, scene *scenes.Scene) map[string]scenes.ShownValues {
+	if c.definitions == nil || campaignID == "" {
+		return nil
+	}
+	definitions, err := c.definitions.Definitions(ctx, campaignID)
+	if err != nil {
+		xtrace.Fail(trace.SpanFromContext(ctx), err)
+		SceneLogger.From(ctx, "campaignId", campaignID).Error("no bars or conditions are shown, the campaign can't be read", "error", err)
+
+		return nil
+	}
+
+	var result map[string]scenes.ShownValues
+	entities := scene.VisibleEntities()
+	for i := range entities {
+		values := scene.State.Values[entities[i].ID]
+		if id := entities[i].CharacterID; id != "" {
+			values = scenes.EntityValues{}
+			if c.values != nil {
+				if values, err = c.values.CharacterValues(ctx, id); err != nil {
+					xtrace.Fail(trace.SpanFromContext(ctx), err)
+					SceneLogger.From(ctx, "sceneId", scene.ID(), "characterId", id).
+						Error("entity shown without bars and conditions, its character can't be read", "error", err)
+				}
+			}
+		}
+		shown := definitions.Show(values, func(v scenes.BarVisibility) bool { return v == scenes.BarEveryone })
+		if shown.IsEmpty() {
+			continue
+		}
+		if result == nil {
+			result = map[string]scenes.ShownValues{}
+		}
+		result[entities[i].ID] = shown
 	}
 
 	return result

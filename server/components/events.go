@@ -12,6 +12,8 @@ import (
 //
 //	Campaigns    AfterMembersChange ──┐
 //	             AfterDelete        ──┤
+//	             AfterUpdate        ──┤
+//	Characters   AfterValuesChange  ──┤
 //	Journals     AfterChange        ──┼──► updates.Service ──► pages WebSocket: what to read again
 //	             AfterNotesChange   ──┤
 //	Scenes       AfterLiveChange    ──┘
@@ -21,7 +23,8 @@ import (
 //	Campaigns    AfterUpdate        ──┐
 //	             AfterDelete        ──┤
 //	Journals     AfterChange        ──┼──► SceneService ──► Dispatcher ──► devices: screens, lights, ...
-//	Characters   AfterTokenChange   ──┘
+//	Characters   AfterTokenChange   ──┤
+//	             AfterValuesChange  ──┘
 //
 //	Scenes       AfterSceneChange   ─────► MQTT driver ──► broker: the scene event
 //
@@ -59,6 +62,8 @@ func ConnectEvents(bus *appevents.EventBus, updateService *updates.Service, scen
 	bus.Journals.AfterNotesChange.Register(updateService.JournalChanged)
 	bus.Campaigns.AfterMembersChange.Register(updateService.JournalReadersChanged)
 	bus.Campaigns.AfterDelete.Register(updateService.JournalReadersChanged)
+	bus.Campaigns.AfterUpdate.Register(updateService.CampaignUpdated)
+	bus.Characters.AfterValuesChange.Register(updateService.CharacterValuesChanged)
 
 	// Only schedules the save, so it holds up nothing
 	bus.Scenes.AfterLiveChange.Register(autosaver.SceneChanged)
@@ -68,4 +73,5 @@ func ConnectEvents(bus *appevents.EventBus, updateService *updates.Service, scen
 	bus.Campaigns.AfterUpdate.Register(sceneService.Refresh)
 	bus.Journals.AfterChange.Register(sceneService.Refresh)
 	bus.Characters.AfterTokenChange.Register(sceneService.CharacterTokenChanged)
+	bus.Characters.AfterValuesChange.Register(sceneService.CharacterValuesChanged)
 }

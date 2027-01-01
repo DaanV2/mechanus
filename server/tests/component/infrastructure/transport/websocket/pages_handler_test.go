@@ -104,7 +104,7 @@ var _ = Describe("PagesHandler", func() {
 		states, err := scenestore.NewDBStateStore(db)
 		Expect(err).ToNot(HaveOccurred())
 		sceneService = appscenes.NewSceneService(configs, states, appscenes.NewSessionHandler(states, bus.Sessions), bus.Scenes, nil,
-			appscenes.NewComposer(nil, nil, nil), appscenes.NewDispatcher(configs, nil))
+			appscenes.NewComposer(nil, nil, nil, nil, nil), appscenes.NewDispatcher(configs, nil))
 		autosaver := appscenes.NewAutosaver(sceneService, appscenes.DefaultSaveDelay)
 		DeferCleanup(autosaver.BeforeShutdown)
 		components.ConnectEvents(bus, service, sceneService, autosaver, eventapi.NewHub())

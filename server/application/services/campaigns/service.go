@@ -33,6 +33,29 @@ func (s *Service) Ruler(ctx context.Context, campaignId string) (scenes.Ruler, e
 	return scenes.NewRuler(scenes.DiagonalRule(campaign.DiagonalRule), campaign.FeetPerSquare), nil
 }
 
+// Definitions returns the resource bars and condition tags of the campaign.
+func (s *Service) Definitions(ctx context.Context, campaignId string) (scenes.Definitions, error) {
+	campaign, err := s.repo.Get(ctx, campaignId)
+	if err != nil {
+		return scenes.Definitions{}, fmt.Errorf("reading campaign %q: %w", campaignId, err)
+	}
+
+	return campaign.Definitions, nil
+}
+
+// SetDefinitions replaces the resource bars and condition tags of the campaign, which must have their ids.
+func (s *Service) SetDefinitions(ctx context.Context, campaignId string, definitions scenes.Definitions) error {
+	if err := definitions.Check(); err != nil {
+		return err
+	}
+	if err := s.repo.SetDefinitions(ctx, campaignId, definitions); err != nil {
+		return err
+	}
+	s.events.AfterUpdate.Call(ctx, campaignId)
+
+	return nil
+}
+
 // NewService creates a new Service with the provided repository, that tells the events about changes.
 func NewService(repo *repositories.CampaignRepository, events *appevents.CampaignEvents) *Service {
 	return &Service{repo: repo, events: events}

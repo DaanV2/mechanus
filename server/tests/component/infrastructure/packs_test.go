@@ -37,7 +37,7 @@ var _ = Describe("content packs", func() {
 		Expect(err).ToNot(HaveOccurred())
 
 		monitor := appdevices.NewMonitor(store, 0)
-		sceneService := appscenes.NewSceneService(store, stateStore, util_test.Sessions(stateStore), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
+		sceneService := appscenes.NewSceneService(store, stateStore, util_test.Sessions(stateStore), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil, nil, nil),
 			appscenes.NewDispatcher(store, nil))
 		_, err = sceneService.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())

@@ -127,7 +127,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	}
 	sessionHandler := appscenes.NewSessionHandler(sceneStates, eventBus.Sessions)
 	sceneService := appscenes.NewSceneService(sceneConfigs, sceneStates, sessionHandler, eventBus.Scenes, assetStore,
-		appscenes.NewComposer(journalService, campaignService, characterService), dispatcher)
+		appscenes.NewComposer(journalService, campaignService, characterService, campaignService, characterService), dispatcher)
 	screenMessages := screens.NewMessageHandler(screens.NewController(sceneService))
 	updateService := updates.NewService(updates.DefaultInterval)
 	autosaver := appscenes.NewAutosaver(sceneService, appscenes.DefaultSaveDelay)

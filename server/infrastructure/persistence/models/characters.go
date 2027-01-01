@@ -12,4 +12,6 @@ type Character struct {
 	OwnerID string `gorm:"index"`
 	// Looks are the looks of the character's token, none while the character has no token
 	Looks []scenes.Look `gorm:"serializer:json"`
+	// Values are the bars and conditions of the character, which follow it from scene to scene
+	Values scenes.EntityValues `gorm:"serializer:json"`
 }

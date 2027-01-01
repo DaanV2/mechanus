@@ -19,7 +19,10 @@ type Service struct {
 	images scenes.ImageLibrary
 }
 
-var _ appscenes.CharacterLookReader = &Service{}
+var (
+	_ appscenes.CharacterLookReader  = &Service{}
+	_ appscenes.CharacterValueReader = &Service{}
+)
 
 // CharacterLooks implements [appscenes.CharacterLookReader].
 func (s *Service) CharacterLooks(ctx context.Context, id string) ([]scenes.Look, error) {
@@ -32,6 +35,34 @@ func (s *Service) CharacterLooks(ctx context.Context, id string) ([]scenes.Look,
 	}
 
 	return character.Looks, nil
+}
+
+// CharacterValues implements [appscenes.CharacterValueReader].
+func (s *Service) CharacterValues(ctx context.Context, id string) (scenes.EntityValues, error) {
+	character, err := s.repo.Get(ctx, id)
+	if persistence.IsNotExist(err) {
+		return scenes.EntityValues{}, nil
+	}
+	if err != nil {
+		return scenes.EntityValues{}, err
+	}
+
+	return character.Values, nil
+}
+
+// ChangeValues changes the bars and conditions of the characters, all or none, and calls the
+// [appevents.CharacterEvents.AfterValuesChange] hooks for those that changed. Don't call it while holding a lock that
+// those hooks take.
+func (s *Service) ChangeValues(ctx context.Context, ids []string, change func(*scenes.EntityValues) (bool, error)) error {
+	changed, err := s.repo.UpdateValues(ctx, ids, change)
+	if err != nil {
+		return err
+	}
+	for _, id := range changed {
+		s.events.AfterValuesChange.Call(ctx, id)
+	}
+
+	return nil
 }
 
 // SetLooks replaces the looks of a character's token, none removes the token.

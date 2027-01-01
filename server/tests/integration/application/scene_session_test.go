@@ -39,7 +39,7 @@ var _ = Describe("Restarting the server", func() {
 		bus := appevents.NewEventBus()
 		start := func(events *appevents.SceneEvents) *appscenes.SceneService {
 			GinkgoHelper()
-			service := appscenes.NewSceneService(configs, states, util_test.Sessions(states), events, nil, appscenes.NewComposer(nil, nil, nil),
+			service := appscenes.NewSceneService(configs, states, util_test.Sessions(states), events, nil, appscenes.NewComposer(nil, nil, nil, nil, nil),
 				appscenes.NewDispatcher(configs, nil))
 			Expect(service.AfterInitialize(ctx)).To(Succeed())
 
@@ -88,7 +88,7 @@ var _ = Describe("Restarting the server", func() {
 			states, err := scenestore.NewDBStateStore(db)
 			Expect(err).ToNot(HaveOccurred())
 			screen := &instructionRecorder{}
-			service := appscenes.NewSceneService(configs, states, util_test.Sessions(states), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
+			service := appscenes.NewSceneService(configs, states, util_test.Sessions(states), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil, nil, nil),
 				appscenes.NewDispatcher(configs, nil, screen))
 			Expect(service.AfterInitialize(ctx)).To(Succeed())
 

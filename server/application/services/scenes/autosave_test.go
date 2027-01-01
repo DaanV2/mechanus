@@ -98,7 +98,7 @@ var _ = Describe("Autosaver", func() {
 		}
 		states = &copyingStates{states: map[string][]byte{}}
 		bus = appevents.NewEventBus()
-		svc = appscenes.NewSceneService(configs, states, sessions(states), bus.Scenes, nil, appscenes.NewComposer(nil, nil, nil),
+		svc = appscenes.NewSceneService(configs, states, sessions(states), bus.Scenes, nil, appscenes.NewComposer(nil, nil, nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, nil))
 		play(ctx, svc, campaign)
 		_, err := svc.Activate(ctx, "cave", "")

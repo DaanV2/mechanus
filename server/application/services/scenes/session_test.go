@@ -47,7 +47,7 @@ var _ = Describe("SceneService campaigns", func() {
 		room.AddDevice(&devices.Device{ID: "tv", Kind: devices.KindScreen, Integration: devices.IntegrationScreen})
 		Expect(room.Bind("table", "tv")).To(Succeed())
 		screen = &recordingDriver{integration: devices.IntegrationScreen}
-		svc = appscenes.NewSceneService(configs, states, sessions(states), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
+		svc = appscenes.NewSceneService(configs, states, sessions(states), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, nil, screen))
 	})
 

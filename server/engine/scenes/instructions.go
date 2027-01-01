@@ -77,6 +77,14 @@ type ScreenInstruction struct {
 	// InfoBoard is what the journal of the campaign being played puts on an info board view. Filled in by the scene
 	// service, never stored.
 	InfoBoard *InfoBoard `json:"-"`
+	// Values are the bars and conditions everyone may see, per ID of [ScreenInstruction.Entities]. Filled in by the scene
+	// service, never stored.
+	Values map[string]ShownValues `json:"-"`
+}
+
+// ShowsEntities reports whether the screen draws the entities: on a battle map, or in the entities overlay.
+func (i *ScreenInstruction) ShowsEntities() bool {
+	return i.View == ViewBattleMap || slices.ContainsFunc(i.Overlays, func(o Overlay) bool { return o.Kind == OverlayEntities })
 }
 
 // Kind implements [Instruction].

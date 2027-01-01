@@ -76,7 +76,7 @@ var _ = Describe("tokens", func() {
 		driver := screen.NewDriver(screenManager, assets.NewStore(os.DirFS(dir)))
 		stateStore, err := scenestore.NewDBStateStore(db)
 		Expect(err).ToNot(HaveOccurred())
-		service = appscenes.NewSceneService(store, stateStore, util_test.Sessions(stateStore), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, characterService),
+		service = appscenes.NewSceneService(store, stateStore, util_test.Sessions(stateStore), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, characterService, nil, nil),
 			appscenes.NewDispatcher(store, nil, driver))
 		bus.Characters.AfterTokenChange.Register(service.CharacterTokenChanged)
 		_, err = service.SwitchCampaign(ctx, "campaign")

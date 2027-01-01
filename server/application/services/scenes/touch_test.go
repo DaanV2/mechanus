@@ -36,7 +36,7 @@ var _ = Describe("Touch screens", func() {
 		}}
 		states := &stateStore{saved: map[string]scenes.State{}}
 		live = &recordingBattleMaps{}
-		svc = appscenes.NewSceneService(configs, states, sessions(states), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
+		svc = appscenes.NewSceneService(configs, states, sessions(states), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, []appscenes.BattleMapDriver{live}, &recordingDriver{integration: devices.IntegrationScreen}))
 		play(ctx, svc, campaign)
 	})
@@ -132,7 +132,7 @@ var _ = Describe("Touch screens", func() {
 		states := &stateStore{saved: map[string]scenes.State{}}
 		svc = appscenes.NewSceneService(configStore{"cave": {ID: "cave", Instructions: scenes.Instructions{Screens: map[string]scenes.ScreenInstruction{
 			"table": {View: scenes.ViewBattleMap, Asset: "cave-map"},
-		}}}}, states, sessions(states), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
+		}}}}, states, sessions(states), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, []appscenes.BattleMapDriver{named}, &recordingDriver{integration: devices.IntegrationScreen}))
 		play(ctx, svc, campaign)
 		_, err := svc.Activate(ctx, "cave", "")

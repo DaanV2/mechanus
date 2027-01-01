@@ -74,7 +74,7 @@ var _ = Describe("SceneEvents.AfterLiveChange", func() {
 		data = &campaignData{entries: []scenes.JournalEntry{{ID: "map", Title: "Map"}}, ruler: scenes.NewRuler("", 5)}
 		screen = &flakyDriver{integration: devices.IntegrationScreen, blocked: map[string]chan struct{}{}}
 		bus := appevents.NewEventBus()
-		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, sessions(&stateStore{}), bus.Scenes, nil, appscenes.NewComposer(data, data, data),
+		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, sessions(&stateStore{}), bus.Scenes, nil, appscenes.NewComposer(data, data, data, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, []appscenes.BattleMapDriver{&recordingBattleMaps{}}, screen))
 		play(ctx, svc, campaign)
 		_, err := svc.Activate(ctx, "cave", "")

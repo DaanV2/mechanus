@@ -92,7 +92,7 @@ var _ = Describe("Monitor", func() {
 
 	create := func(ctx context.Context, timeout time.Duration) {
 		monitor = appdevices.NewMonitor(staticRoom{room}, timeout)
-		svc = appscenes.NewSceneService(configs, states, appscenes.NewSessionHandler(states, &appevents.SessionEvents{}), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
+		svc = appscenes.NewSceneService(configs, states, appscenes.NewSessionHandler(states, &appevents.SessionEvents{}), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, nil, monitor.Track(lights), monitor.Track(music)))
 		play(ctx, svc, campaign)
 	}
@@ -274,7 +274,7 @@ var _ = Describe("Light drivers", func() {
 		states := &stateStore{saved: map[string]scenes.State{}}
 		provider := virtual.NewLights()
 		monitor := appdevices.NewMonitor(staticRoom{room}, 0)
-		svc := appscenes.NewSceneService(configs, states, appscenes.NewSessionHandler(states, &appevents.SessionEvents{}), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil),
+		svc := appscenes.NewSceneService(configs, states, appscenes.NewSessionHandler(states, &appevents.SessionEvents{}), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil, nil, nil),
 			appscenes.NewDispatcher(staticRoom{room}, nil, monitor.Track(applights.NewDriver(provider))))
 		play(ctx, svc, campaign)
 
