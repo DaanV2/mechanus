@@ -15,3 +15,8 @@ Primitives are resource bars and conditions on entities. Definitions live with t
 - Deleting a definition drops the values made with it
 - Portraits in the `entities` overlay use the entity's token, no separate art
 - No free-form stats, for any entity
+- Conditions are seen by whoever sees the entity
+- Screens only ever get what everyone may see (bars with visibility everyone, and conditions), so screen state needs no filtering per viewer. A player reads their own owner-only bars, and changes values, through a panel on the screen view backed by `PrimitiveService`, which returns only the entities the caller controls
+- A separate `primitives` service writes values: character values in a database transaction without the scene lock, as the hooks of a change lead back to it; those of other entities through `SceneService`
+- Definitions get IDs from the server. Values are filtered against the current definitions when read, so deleting one needs no sweep of saved states
+- On battle maps the bars and conditions travel with the token, so fog hides them together; other views get a roster of the visible entities

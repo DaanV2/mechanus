@@ -4,14 +4,16 @@
 
 - [ ] 1.1 Add bar definitions to campaign settings and bar values to scene state and characters; verify with tests
 - [ ] 1.2 Add condition tags with round counters and the "next round" action; verify counter expiry with tests
-- [ ] 1.3 Run `just server lint` and `just server test` and fix every reported issue
-- [ ] 1.4 Run `just proto-lint` after proto changes and fix every reported issue
+- [ ] 1.3 Add the API for definitions and values, refusing players what they don't control or see; verify with business rules scenarios
+- [ ] 1.4 Run `just server lint` and `just server test` and fix every reported issue
+- [ ] 1.5 Run `just proto-lint` after proto changes and fix every reported issue
 
-## 2. Overlays and GM view
+## 2. Overlays and views
 
-- [ ] 2.1 Add portraits and the `entities` overlay on all views; verify visually and with a Playwright test
-- [ ] 2.2 Add GM controls for bars and conditions; verify with a Playwright test
-- [ ] 2.3 Run `just client lint` and `npm run check` in client/ and fix every reported issue
+- [ ] 2.1 Add portraits and the `entities` overlay on all views, with bars and conditions; verify visually and with a Playwright test
+- [ ] 2.2 Add GM controls for definitions, bars, conditions and "next round"; verify with a Playwright test
+- [ ] 2.3 Add the player panel on the screen view; verify with a Playwright test
+- [ ] 2.4 Run `just client lint` and `npm run check` in client/ and fix every reported issue
 
 ## Workflow follow-up
 
