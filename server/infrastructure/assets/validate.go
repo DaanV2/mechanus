@@ -12,7 +12,7 @@ import (
 const (
 	maxPathLength = 512
 	maxNameLength = 255
-	// reservedRunes can't be used in a file name on every system, or separate paths on some
+	// reservedRunes can't be used in a file name on every system, or separate paths on some.
 	reservedRunes = `\:*?"<>|`
 )
 

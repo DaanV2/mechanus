@@ -10,7 +10,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// newResetCmd creates the secrets/reset command
+// newResetCmd creates the secrets/reset command.
 func newResetCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "reset",

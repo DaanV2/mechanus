@@ -76,7 +76,7 @@ func (repo *CampaignRepository) ListForUser(ctx context.Context, userId string) 
 	return campaigns, nil
 }
 
-// Create makes a new entry in the database
+// Create makes a new entry in the database.
 func (repo *CampaignRepository) Create(ctx context.Context, campaign *models.Campaign) error {
 	logger := CampaignLogger.From(ctx, "campaignname", campaign.Name)
 	logger.Debug("Creating campaign")

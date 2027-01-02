@@ -41,7 +41,7 @@ func ContextWithJWT(ctx context.Context, jwt *JWTClaims, valid bool) context.Con
 	return context.WithValue(ctx, jwt_context_key{}, c)
 }
 
-// JWTFromContext returns the JWTContext and a ok whenever or not the request had a JWT token
+// JWTFromContext returns the JWTContext and a ok whenever or not the request had a JWT token.
 func JWTFromContext(ctx context.Context) (JWTContext, error) {
 	v := ctx.Value(jwt_context_key{})
 	if v == nil {

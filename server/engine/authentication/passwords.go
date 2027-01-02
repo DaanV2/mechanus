@@ -6,7 +6,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-// HashPassword returns a bcrypt hash of the given password
+// HashPassword returns a bcrypt hash of the given password.
 func HashPassword(password []byte) ([]byte, error) {
 	if len(password) == 0 {
 		return nil, ErrEmptyPassword
@@ -15,7 +15,7 @@ func HashPassword(password []byte) ([]byte, error) {
 	return bcrypt.GenerateFromPassword(password, bcrypt.DefaultCost)
 }
 
-// ComparePassword checks the given hashed password with the password to see if their hash matches
+// ComparePassword checks the given hashed password with the password to see if their hash matches.
 func ComparePassword(hashedPassword, password []byte) (bool, error) {
 	err := bcrypt.CompareHashAndPassword(hashedPassword, password)
 	if err == nil {

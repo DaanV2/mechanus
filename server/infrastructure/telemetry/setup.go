@@ -20,7 +20,7 @@ import (
 	semconv "go.opentelemetry.io/otel/semconv/v1.21.0"
 )
 
-// Setup initializes OpenTelemetry telemetry with the given configuration
+// Setup initializes OpenTelemetry telemetry with the given configuration.
 func Setup(ctx context.Context, cfg *Config) (*Manager, error) {
 	otel.SetErrorHandler(&otelErrorHandler{})
 	manager := NewManager()
@@ -137,7 +137,7 @@ func SetupTracing(exporter *otlptrace.Exporter, res *resource.Resource) *sdktrac
 	return tp
 }
 
-// SetupLogging creates and configures the OpenTelemetry log provider
+// SetupLogging creates and configures the OpenTelemetry log provider.
 func SetupLogging(exporter *otlploghttp.Exporter, res *resource.Resource) *sdklog.LoggerProvider {
 	// Create logger provider with batch processor
 	lp := sdklog.NewLoggerProvider(

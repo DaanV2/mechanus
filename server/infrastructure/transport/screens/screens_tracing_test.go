@@ -18,7 +18,7 @@ import (
 	util_test "github.com/DaanV2/mechanus/server/tests/util"
 )
 
-// Set once for the suite: the tracer of the package keeps the first provider it is given
+// Set once for the suite: the tracer of the package keeps the first provider it is given.
 var exporter = tracetest.NewInMemoryExporter()
 
 var metrics *util_test.Metrics

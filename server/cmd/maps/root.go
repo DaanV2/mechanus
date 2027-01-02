@@ -4,7 +4,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// newRootCmd creates the maps/root command
+// newRootCmd creates the maps/root command.
 func newRootCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "maps",

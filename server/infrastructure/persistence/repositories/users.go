@@ -24,7 +24,7 @@ func NewUserRepository(db *persistence.DB) *UserRepository {
 	}
 }
 
-// Get looks up the user by the given id
+// Get looks up the user by the given id.
 func (repo *UserRepository) Get(ctx context.Context, userId string) (*models.User, error) {
 	logger := UserLogger.From(ctx, "accountId", userId)
 	logger.Debug("Getting user by id")
@@ -76,7 +76,7 @@ func (repo *UserRepository) Update(ctx context.Context, user *models.User) error
 	return tx.Error
 }
 
-// UpdatePassword will apply the given model to the database, but only on the password field
+// UpdatePassword will apply the given model to the database, but only on the password field.
 func (repo *UserRepository) UpdatePassword(ctx context.Context, user *models.User) error {
 	logger := UserLogger.From(ctx, "accountId", user.ID)
 	logger.Debug("updating password")

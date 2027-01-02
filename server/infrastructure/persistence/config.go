@@ -11,7 +11,7 @@ import (
 	"gorm.io/gorm/logger"
 )
 
-// DBType represents the type of database to use
+// DBType represents the type of database to use.
 type DBType string
 
 func (db DBType) String() string {
@@ -19,13 +19,13 @@ func (db DBType) String() string {
 }
 
 const (
-	// SQLite database type
+	// SQLite database type.
 	SQLite DBType = "sqlite"
-	// InMemory SQLite database
+	// InMemory SQLite database.
 	InMemory DBType = "memory"
-	// PostgreSQL database type
+	// PostgreSQL database type.
 	PostgreSQL DBType = "postgres"
-	// MySQL database type
+	// MySQL database type.
 	MySQL DBType = "mysql"
 )
 
@@ -64,7 +64,7 @@ func validateDatabaseFlags(conf *config.Config) error {
 }
 
 // GetOptions builds a list of options from flags/envs variable via viper.
-// See [DatabaseConfig] for available values
+// See [DatabaseConfig] for available values.
 func GetOptions() ([]Option, error) {
 	opts := []Option{ // nolint:prealloc // No need for options
 		WithMaxIdleConns(MaxIdleConnsFlag.Value()),

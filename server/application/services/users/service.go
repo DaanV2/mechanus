@@ -64,12 +64,12 @@ func (s *Service) Create(ctx context.Context, user *models.User, password []byte
 	return s.repo.Create(ctx, user)
 }
 
-// Update will take the new information in the user and update the database entry. Note, this does not update the password or the ID
+// Update will take the new information in the user and update the database entry. Note, this does not update the password or the ID.
 func (s *Service) Update(ctx context.Context, user *models.User) error {
 	return s.repo.Update(ctx, user)
 }
 
-// UpdatePassword will update the password field with the new password in the database
+// UpdatePassword will update the password field with the new password in the database.
 func (s *Service) UpdatePassword(ctx context.Context, id string, newPassword []byte) error {
 	if _, err := s.repo.Get(ctx, id); err != nil {
 		return fmt.Errorf("error retrieving user to update password: %w", err)

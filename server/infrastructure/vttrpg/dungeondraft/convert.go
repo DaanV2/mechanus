@@ -37,7 +37,7 @@ const (
 	flatWidth = 0.25
 )
 
-// Draw order within one layer: floors first, then props
+// Draw order within one layer: floors first, then props.
 const (
 	rankTerrain = iota
 	rankPattern

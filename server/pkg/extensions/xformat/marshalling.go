@@ -7,7 +7,7 @@ import (
 )
 
 // Unmarshal tries to check if result matches any of the following marshallers, and if that fails, unmarshals via json
-// [encoding.TextUnmarshaler] -> [encoding.BinaryUnmarshaler] -> [json.Unmarshal]
+// [encoding.TextUnmarshaler] -> [encoding.BinaryUnmarshaler] -> [json.Unmarshal].
 func Unmarshal(data []byte, result any) error {
 	if v, ok := result.(encoding.TextUnmarshaler); ok {
 		return v.UnmarshalText(data)
@@ -38,7 +38,7 @@ func UnmarshalAs[T any](data []byte) (T, error) {
 }
 
 // Marshal tries to marshal the item using the following marshallers in order:
-// [encoding.TextMarshaler] -> [encoding.BinaryMarshaler] -> [json.Marshal]
+// [encoding.TextMarshaler] -> [encoding.BinaryMarshaler] -> [json.Marshal].
 func Marshal(item any) ([]byte, error) {
 	if v, ok := item.(encoding.TextMarshaler); ok {
 		return v.MarshalText()

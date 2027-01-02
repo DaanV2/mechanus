@@ -15,7 +15,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// rootCmd represents the base command when called without any subcommands
+// rootCmd represents the base command when called without any subcommands.
 var rootCmd = &cobra.Command{
 	Use:                        "mechanus",
 	Short:                      "🤖",
@@ -44,7 +44,7 @@ func init() {
 	cmd_secrets.AddCommand(rootCmd)
 }
 
-// RootCommand returns the top level command of this package
+// RootCommand returns the top level command of this package.
 func RootCommand() *cobra.Command {
 	return rootCmd
 }

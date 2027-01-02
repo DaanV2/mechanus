@@ -8,7 +8,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// config/pathCmd represents the config/paths command
+// config/pathCmd represents the config/paths command.
 var pathCmd = &cobra.Command{
 	Use:   "paths",
 	Short: "Output all the config folders",

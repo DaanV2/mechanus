@@ -15,7 +15,7 @@ const (
 	ServerLogger logging.Prefixed = "mdns"
 )
 
-// Server handles service discovery via mdns, it starts the
+// Server handles service discovery via mdns, it starts the.
 type Server struct {
 	conf    ServerConfig
 	service *service
@@ -63,7 +63,7 @@ func (s *Server) registerServer(network, ip string, port int) error {
 }
 
 // joinAll joins the group on every interface that can multicast, [net.ListenMulticastUDP] only joins the default one,
-// which on a machine with virtual adapters may not be the LAN
+// which on a machine with virtual adapters may not be the LAN.
 func (s *Server) joinAll(conn *net.UDPConn, group *net.UDPAddr, logger logging.Enriched) {
 	ifaces, err := net.Interfaces()
 	if err != nil {
@@ -88,7 +88,7 @@ func (s *Server) joinAll(conn *net.UDPConn, group *net.UDPAddr, logger logging.E
 	}
 }
 
-// Listen implements [servers.Server.Listen]
+// Listen implements [servers.Server.Listen].
 func (s *Server) Listen() {
 	ServerLogger.Default().Info("starting mdns server", "host", s.conf.Host(), "port", s.conf.Port)
 
@@ -97,7 +97,7 @@ func (s *Server) Listen() {
 	}
 }
 
-// Listen implements [servers.Server.Shutdown]
+// Listen implements [servers.Server.Shutdown].
 func (s *Server) Shutdown(ctx context.Context) {
 	wg := &sync.WaitGroup{}
 

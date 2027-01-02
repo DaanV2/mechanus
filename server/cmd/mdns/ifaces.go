@@ -9,7 +9,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// mdns/ifacesCmd represents the mdns/server command
+// mdns/ifacesCmd represents the mdns/server command.
 var ifacesCmd = &cobra.Command{
 	Use:   "ifaces",
 	Short: "list all aviable ifaces for mdns",

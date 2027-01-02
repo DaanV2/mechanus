@@ -6,7 +6,7 @@ import (
 	"github.com/charmbracelet/log"
 )
 
-// HttpMiddleware is a middleware that logs the incoming HTTP requests
+// HttpMiddleware is a middleware that logs the incoming HTTP requests.
 func HttpMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// The path only: query strings carry secrets, such as the invite of a signup link

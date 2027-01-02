@@ -7,7 +7,7 @@ import (
 
 var (
 	validID = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
-	// Hyphens are part of a run too, so "a - b" doesn't turn into "a---b"
+	// Hyphens are part of a run too, so "a - b" doesn't turn into "a---b".
 	notInWords = regexp.MustCompile(`[^A-Za-z0-9_]+`)
 )
 

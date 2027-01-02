@@ -8,7 +8,7 @@ import (
 )
 
 // service is what gets told about the server, made once from the configuration. Only the address isn't in here, that
-// depends on the network the message goes to and can change while running
+// depends on the network the message goes to and can change while running.
 type service struct {
 	serviceType  dnsmessage.Name
 	instanceName dnsmessage.Name
@@ -20,7 +20,7 @@ type service struct {
 	txt dnsmessage.Resource
 }
 
-// newService prepares the names and records, fails on a name that doesn't fit in DNS
+// newService prepares the names and records, fails on a name that doesn't fit in DNS.
 func newService(conf ServerConfig) (*service, error) {
 	serviceType, err := dnsmessage.NewName(conf.serviceType())
 	if err != nil {
@@ -45,7 +45,7 @@ func newService(conf ServerConfig) (*service, error) {
 	}, nil
 }
 
-// announcement is the unasked for message telling the LAN about the service
+// announcement is the unasked for message telling the LAN about the service.
 func (s *service) announcement(ip net.IP) *dnsmessage.Message {
 	records := []dnsmessage.Resource{s.ptr, s.srv, s.txt}
 	// Without a network there is no address to give, 0.0.0.0 would only be remembered

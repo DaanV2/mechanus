@@ -69,7 +69,7 @@ func (s *Slice[T]) RangeE(callfn func(item T) error) error {
 	return nil
 }
 
-// RangeErrorCollect loops over all the items and collect all the errors with [errors.Join]
+// RangeErrorCollect loops over all the items and collect all the errors with [errors.Join].
 func (s *Slice[T]) RangeErrorCollect(callfn func(item T) error) error {
 	s.lock.Lock()
 	defer s.lock.Unlock()

@@ -9,7 +9,7 @@ import (
 	"github.com/spf13/viper"
 )
 
-// Config loads the necassary files, and values
+// Config loads the necassary files, and values.
 func SetupConfig() {
 	viper.AutomaticEnv()
 	if err := viper.ReadInConfig(); err != nil {

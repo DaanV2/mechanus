@@ -13,12 +13,12 @@ import (
 // tracerName names the tracer of the spans started through this package.
 const tracerName = "github.com/DaanV2/mechanus/server/infrastructure/telemetry"
 
-// Span starts a new span with the attributes and returns a context containing the span
+// Span starts a new span with the attributes and returns a context containing the span.
 func Span(ctx context.Context, name string, attributes ...attribute.KeyValue) (context.Context, trace.Span) {
 	return otel.Tracer(tracerName).Start(ctx, name, trace.WithAttributes(attributes...))
 }
 
-// SpanLogger starts a new span and returns a context containing the span and a SpanLogger
+// SpanLogger starts a new span and returns a context containing the span and a SpanLogger.
 func SpanLogger(ctx context.Context, name string, attributes ...attribute.KeyValue) (context.Context, trace.Span, *log.Logger) {
 	ctx, span := Span(ctx, name, attributes...)
 	logger := logging.From(ctx)

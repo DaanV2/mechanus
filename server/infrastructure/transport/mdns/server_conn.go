@@ -19,7 +19,7 @@ import (
 
 var tracer = otel.Tracer("github.com/DaanV2/mechanus/server/infrastructure/transport/mdns")
 
-// maxMessageSize is the largest mDNS message (RFC 6762 §17), reading a bigger one is an error on Windows
+// maxMessageSize is the largest mDNS message (RFC 6762 §17), reading a bigger one is an error on Windows.
 const maxMessageSize = 9000
 
 type serverConn struct {
@@ -76,7 +76,7 @@ func (s *serverConn) Listen() {
 	}
 }
 
-// Shutdown stops the announcements and closes the connection, which ends Listen
+// Shutdown stops the announcements and closes the connection, which ends Listen.
 func (s *serverConn) Shutdown(ctx context.Context) {
 	logger := s.logger.From(ctx)
 	logger.Debug("shutting down mdns server...")
@@ -141,7 +141,7 @@ func (s *serverConn) handlePacket(ctx context.Context, data []byte, src *net.UDP
 	}
 }
 
-// sendMsg sends the message, a multicast one leaves from the interface that has the address ip
+// sendMsg sends the message, a multicast one leaves from the interface that has the address ip.
 func (s *serverConn) sendMsg(ctx context.Context, receiver *net.UDPAddr, msg *dnsmessage.Message, ip net.IP) error {
 	s.logger.From(ctx).Debug("sending a dns message", "msgId", msg.ID, "receiver", receiver)
 	packed, err := msg.Pack()
@@ -168,7 +168,7 @@ func (s *serverConn) sendMsg(ctx context.Context, receiver *net.UDPAddr, msg *dn
 	return nil
 }
 
-// announceLoop announces the service every 30 seconds, until Shutdown
+// announceLoop announces the service every 30 seconds, until Shutdown.
 func (s *serverConn) announceLoop() {
 	s.logger.Default().Debug("starting mdns announcement loop")
 
@@ -186,7 +186,7 @@ func (s *serverConn) announceLoop() {
 	}
 }
 
-// sendAnnouncement tells everyone on the LAN who wants to listen about this service
+// sendAnnouncement tells everyone on the LAN who wants to listen about this service.
 func (s *serverConn) sendAnnouncement() error {
 	ctx, span := tracer.Start(context.Background(), "mdns.announce")
 	defer span.End()

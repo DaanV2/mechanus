@@ -40,7 +40,7 @@ func (s *ScreenHandler) MoveEntity(ctx context.Context, entityID string, positio
 	return false
 }
 
-// SetCamera moves the part of the view
+// SetCamera moves the part of the view.
 func (s *ScreenHandler) SetCamera(ctx context.Context, camera state.Camera) {
 	s.stateLock.Lock()
 	defer s.stateLock.Unlock()
