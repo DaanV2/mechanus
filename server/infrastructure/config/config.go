@@ -13,9 +13,15 @@ type Config struct {
 	name       string
 	data       *xsync.Map[string, BaseFlag]
 	validateFn func(*Config) error
+
+	disableFlags bool
 }
 
 func (c *Config) AddToSet(set *pflag.FlagSet) {
+	if c.disableFlags {
+		return
+	}
+
 	for _, d := range c.data.Items() {
 		d.AddToSet(set)
 	}
@@ -117,6 +123,12 @@ func (c *Config) GetDuration(name string) time.Duration {
 // If nill, no checks will be made
 func (c *Config) WithValidate(validatefn func(*Config) error) *Config {
 	c.validateFn = validatefn
+
+	return c
+}
+
+func (c *Config) WithFlagsDisabled(disable bool) *Config {
+	c.disableFlags = disable
 
 	return c
 }

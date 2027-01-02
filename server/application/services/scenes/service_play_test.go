@@ -108,8 +108,14 @@ var _ = Describe("SceneService during play", func() {
 		states = &stateStore{saved: map[string]scenes.State{}}
 		screen = &recordingDriver{integration: devices.IntegrationScreen}
 		live = &recordingBattleMaps{}
-		svc = appscenes.NewSceneService(configs, states, sessions(states), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil, nil, nil),
-			appscenes.NewDispatcher(staticRoom{room}, []appscenes.BattleMapDriver{live}, screen))
+		svc = appscenes.NewSceneService(&appscenes.SceneServiceDependencies{
+			Configs:    configs,
+			States:     states,
+			Sessions:   sessions(states),
+			Events:     &appevents.SceneEvents{},
+			Composer:   appscenes.NewComposer(nil, nil, nil, nil, nil),
+			Dispatcher: appscenes.NewDispatcher(staticRoom{room}, []appscenes.BattleMapDriver{live}, screen),
+		})
 		play(ctx, svc, campaign)
 
 		_, err := svc.Activate(ctx, "cave", "")

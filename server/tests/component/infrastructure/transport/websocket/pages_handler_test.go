@@ -105,8 +105,14 @@ var _ = Describe("PagesHandler", func() {
 			&scenes.Config{ID: "cave", Entities: []scenes.Entity{{ID: "hero", Kind: scenes.EntityPlayer}}})
 		states, err := scenestore.NewDBStateStore(db)
 		Expect(err).ToNot(HaveOccurred())
-		sceneService = appscenes.NewSceneService(configs, states, appscenes.NewSessionHandler(states, bus.Sessions), bus.Scenes, nil,
-			appscenes.NewComposer(nil, nil, nil, nil, nil), appscenes.NewDispatcher(configs, nil))
+		sceneService = appscenes.NewSceneService(&appscenes.SceneServiceDependencies{
+			Configs:    configs,
+			States:     states,
+			Sessions:   appscenes.NewSessionHandler(states, bus.Sessions),
+			Events:     bus.Scenes,
+			Composer:   appscenes.NewComposer(nil, nil, nil, nil, nil),
+			Dispatcher: appscenes.NewDispatcher(configs, nil),
+		})
 		autosaver := appscenes.NewAutosaver(sceneService, appscenes.DefaultSaveDelay)
 		DeferCleanup(autosaver.BeforeShutdown)
 		components.ConnectEvents(bus, service, sceneService, autosaver, eventapi.NewHub(), audit.NewLog(auditlog.NewWriter(GinkgoT().TempDir(), auditlog.MaxFileSize)))

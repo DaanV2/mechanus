@@ -9,13 +9,11 @@ import (
 	applights "github.com/DaanV2/mechanus/server/application/services/lights"
 	"github.com/DaanV2/mechanus/server/engine/devices"
 	"github.com/DaanV2/mechanus/server/engine/lights"
-	"github.com/DaanV2/mechanus/server/infrastructure/lifecycle"
 	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 )
 
 var (
-	_ applights.Provider        = &Lights{}
-	_ lifecycle.AfterInitialize = &Lights{}
+	_ applights.Provider = &Lights{}
 )
 
 // Lights is a [applights.Provider] of pretend lights, that remembers the last action of each.
@@ -27,13 +25,6 @@ type Lights struct {
 // NewLights creates the pretend lights.
 func NewLights() *Lights {
 	return &Lights{actions: map[string]lights.Action{}}
-}
-
-// AfterInitialize implements [lifecycle.AfterInitialize], it tells that the lights are pretend.
-func (l *Lights) AfterInitialize(ctx context.Context) error {
-	logging.From(ctx).Info("virtual lights enabled")
-
-	return nil
 }
 
 // Integration implements [applights.Provider].

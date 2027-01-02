@@ -158,8 +158,14 @@ var _ = Describe("Refresh", func() {
 		}}}}
 		data = &campaignData{}
 		screen = &flakyDriver{integration: devices.IntegrationScreen, blocked: map[string]chan struct{}{}}
-		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, sessions(&stateStore{}), &appevents.SceneEvents{}, nil, appscenes.NewComposer(data, data, nil, nil, nil),
-			appscenes.NewDispatcher(staticRoom{room}, nil, screen))
+		svc = appscenes.NewSceneService(&appscenes.SceneServiceDependencies{
+			Configs:    configs,
+			States:     &stateStore{saved: map[string]scenes.State{}},
+			Sessions:   sessions(&stateStore{}),
+			Events:     &appevents.SceneEvents{},
+			Composer:   appscenes.NewComposer(data, data, nil, nil, nil),
+			Dispatcher: appscenes.NewDispatcher(staticRoom{room}, nil, screen),
+		})
 		play(ctx, svc, campaign)
 		_, err := svc.Activate(ctx, "cave", "")
 		Expect(err).ToNot(HaveOccurred())

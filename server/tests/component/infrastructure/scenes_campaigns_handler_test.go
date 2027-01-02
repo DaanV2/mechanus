@@ -35,8 +35,14 @@ var _ = Describe("SceneServiceHandler campaigns", func() {
 		stateStore, err := scenestore.NewDBStateStore(db)
 		Expect(err).ToNot(HaveOccurred())
 		configStore, _ := util_test.CreateConfigStore(setupCtx, devices.NewRoom(scenestore.RoomID, "Living room"), &scenes.Config{ID: "cave"})
-		sceneService := appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil, nil, nil),
-			appscenes.NewDispatcher(configStore, nil))
+		sceneService := appscenes.NewSceneService(&appscenes.SceneServiceDependencies{
+			Configs:    configStore,
+			States:     stateStore,
+			Sessions:   util_test.Sessions(stateStore),
+			Events:     &appevents.SceneEvents{},
+			Composer:   appscenes.NewComposer(nil, nil, nil, nil, nil),
+			Dispatcher: appscenes.NewDispatcher(configStore, nil),
+		})
 		bus := appevents.NewEventBus()
 		camps = campaigns.NewService(repositories.NewCampaignRepository(db), bus.Campaigns)
 		bus.Campaigns.AfterDelete.Register(sceneService.CampaignDeleted)

@@ -103,8 +103,14 @@ var _ = Describe("Sending to slow devices", func() {
 		create = func() *appscenes.SceneService {
 			bus = appevents.NewEventBus()
 
-			return appscenes.NewSceneService(configs, states, sessions(states), bus.Scenes, nil, appscenes.NewComposer(nil, nil, nil, nil, nil),
-				appscenes.NewDispatcher(databaseRoom{staticRoom{room}}, []appscenes.BattleMapDriver{live}, screen, lights))
+			return appscenes.NewSceneService(&appscenes.SceneServiceDependencies{
+				Configs:    configs,
+				States:     states,
+				Sessions:   sessions(states),
+				Events:     bus.Scenes,
+				Composer:   appscenes.NewComposer(nil, nil, nil, nil, nil),
+				Dispatcher: appscenes.NewDispatcher(databaseRoom{staticRoom{room}}, []appscenes.BattleMapDriver{live}, screen, lights),
+			})
 		}
 		svc = create()
 		play(ctx, svc, campaign)

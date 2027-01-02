@@ -78,15 +78,8 @@ type RouterRPCS struct {
 	Integration integrationsv1connect.IntegrationServiceHandler
 }
 
-// RouterConfig contains the configuration for creating a router.
-type RouterConfig struct {
-	CORS    *cors.CORSConfig
-	Server  *servers.ServerConfig
-	Tracing *telemetry.Config
-}
-
 // CreateRouter creates an HTTP handler with all routes, middleware, and services configured.
-func CreateRouter(setup *RouterSetup, rpcs *RouterRPCS, cfgs RouterConfig) (gohttp.Handler, error) {
+func CreateRouter(setup *RouterSetup, rpcs *RouterRPCS, cfgs *RouterConfig) (gohttp.Handler, error) {
 	healthServ := health.NewHealthService(setup.HealthChecker)
 	readyServ := health.NewReadyService(setup.ReadyChecker)
 

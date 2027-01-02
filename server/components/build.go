@@ -44,19 +44,32 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/websocket"
 )
 
+// RouterConfig contains the configuration for creating a router.
+type RouterConfig struct {
+	CORS    *cors.CORSConfig
+	Server  *servers.ServerConfig
+	Tracing *telemetry.Config
+}
+
+func GetRouterConfig() *RouterConfig {
+	return &RouterConfig{
+		CORS:    cors.GetCORSConfig(),
+		Server:  servers.GetServerConfig(),
+		Tracing: telemetry.GetConfig(),
+	}
+}
+
 // BuildServer setup all the necessary components for an api server
 func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	lfManager := lifecycle.NewManager()
 
 	// Configs
-	corsCfg := cors.GetCORSConfig()
-	serverCfg := servers.GetServerConfig()
 	websocketCfg := websocket.GetWebsocketConfig()
-	tracingCfg := telemetry.GetConfig()
 	authCfg := authentication.GetAuthConfig()
+	routerConfig := GetRouterConfig()
 
 	// Setup OpenTelemetry telemetry
-	otelmanager, err := telemetry.Setup(setupCtx, tracingCfg)
+	otelmanager, err := telemetry.Setup(setupCtx, routerConfig.Tracing)
 	if err != nil {
 		return nil, err
 	}
@@ -78,11 +91,17 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	userRepo := repositories.NewUserRepository(db)
 	campaignRepo := repositories.NewCampaignRepository(db)
 	jtiService := authentication.NewJTIService(db)
+	assetStore, err := assets.NewAppStore()
+	if err != nil {
+		return nil, err
+	}
+
 	// Before anything reads a secret
 	box, err := OpenSecrets(setupCtx, db, secrets.GetConfig())
 	if err != nil {
 		return nil, fmt.Errorf("preparing the stored secrets: %w", err)
 	}
+
 	storageProvider := keyvalue.SecretDBStorage[*authentication.KeyData](db, box)
 
 	// Service and Managers
@@ -93,17 +112,17 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	jwtService := authentication.NewJWTService(jtiService, keyManager).WithOptions(authCfg.JWT)
 	// API tokens live much longer than sessions, the keys that signed them have to be kept for as long
 	keyManager.WithRotation(authCfg.KeyRotation, max(jwtService.MaxTokenLifetime(), eventapi.MaxTokenLifetime+authentication.JWT_LEEWAY))
+
+	// Managers
+	screenManager := screens.NewScreenManager()
 	eventBus := appevents.NewEventBus()
+
+	// Services
 	userService := users.NewService(userRepo, jtiService)
 	campaignService := campaigns.NewService(campaignRepo, eventBus.Campaigns)
-	assetStore, err := assets.NewAppStore()
-	if err != nil {
-		return nil, err
-	}
 	characterService := characters.NewService(repositories.NewCharacterRepository(db), eventBus.Characters, assetStore)
 	journalService := journals.NewService(repositories.NewJournalRepository(db), userRepo, eventBus.Journals)
 	inviteService := invites.NewService(repositories.NewInviteRepository(db), userService, campaignService, authCfg.InviteDuration)
-	screenManager := screens.NewScreenManager()
 	deviceService := appdevices.NewService(repositories.NewDeviceRepository(db), jwtService, jtiService, screenManager)
 
 	// Scenes: configuration from files, state in the database, devices instructed through drivers
@@ -126,13 +145,20 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	if err != nil {
 		return nil, err
 	}
-	dispatcher, deviceMonitor, err := createDispatcher(lfManager, eventBus.Scenes, rooms, screenDriver, links)
+	dispatcher, deviceMonitor, err := createDispatcher(eventBus.Scenes, rooms, screenDriver, links)
 	if err != nil {
 		return nil, err
 	}
 	sessionHandler := appscenes.NewSessionHandler(sceneStates, eventBus.Sessions)
-	sceneService := appscenes.NewSceneService(sceneConfigs, sceneStates, sessionHandler, eventBus.Scenes, assetStore,
-		appscenes.NewComposer(journalService, campaignService, characterService, campaignService, characterService), dispatcher)
+	sceneService := appscenes.NewSceneService(&appscenes.SceneServiceDependencies{
+		Configs:    sceneConfigs,
+		States:     sceneStates,
+		Sessions:   sessionHandler,
+		Events:     eventBus.Scenes,
+		Maps:       assetStore,
+		Composer:   appscenes.NewComposer(journalService, campaignService, characterService, campaignService, characterService),
+		Dispatcher: dispatcher,
+	})
 	screenMessages := screens.NewMessageHandler(screens.NewController(sceneService))
 	updateService := updates.NewService(updates.DefaultInterval)
 	autosaver := appscenes.NewAutosaver(sceneService, appscenes.DefaultSaveDelay)
@@ -152,32 +178,29 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	sessions := authentication.NewSessionWatcher(jwtService, websocketCfg.SessionCheckInterval)
 	websocketHandler := websocket.NewWebsocketHandler(screenManager, screenMessages, identities, sessions, deviceService.Room(sceneConfigs))
 
-	mdnsCfg := mdns.GetServerConfig(serverCfg.Port)
+	mdnsCfg := mdns.GetServerConfig(routerConfig.Server.Port)
 	// Without mDNS the server is still reachable by its address, so failing to listen only warns
 	mdnsServer, mdnsErr := CreateMDNSServer(setupCtx, mdnsCfg)
 	if mdnsErr != nil {
 		mdns.ServerLogger.From(setupCtx).Warn("couldn't listen for mDNS, the server isn't announced on the LAN", "error", mdnsErr)
 	}
 
-	routerConfig := RouterConfig{
-		CORS:    corsCfg,
-		Server:  serverCfg,
-		Tracing: tracingCfg,
-	}
 	campaignHandler := grpc.NewCampaignServiceHandler(campaignService, userService)
 	characterAccess := characters.NewAccess(characterService, campaignService)
 	characterHandler := grpc.NewCharacterServiceHandler(characterService, characterAccess, campaignHandler, assetManager)
+
+	// Router Setup
 	routerSetup := &RouterSetup{
 		WebsocketHandler: websocketHandler,
 		PagesHandler:     websocket.NewPagesHandler(updateService, identities, sessions, campaignHandler, websocket.DefaultKeepAlive),
 		EventsHandler:    websocket.NewEventsHandler(apiTokens, eventHub, sessions, sceneService, externalMessages, websocket.DefaultKeepAlive),
 		Assets:           assetStore,
 		AssetUpload:      http.NewAssetUploadHandler(identities, assetManager, characterAccess),
-		WebClient:        installWebClient(setupCtx, serverCfg.StaticFolder),
+		WebClient:        installWebClient(setupCtx, routerConfig.Server.StaticFolder),
 		HealthChecker:    lfManager,
 		ReadyChecker:     lfManager,
 		Interceptors: []connect.Interceptor{
-			telemetry.TraceGRPCMiddleware(tracingCfg),
+			telemetry.TraceGRPCMiddleware(routerConfig.Tracing),
 			grpc.NewAuthenticator(jwtService),
 			&grpc.LoggingInterceptor{}, // After the authenticator, so failed calls are logged with who made them
 		},
@@ -205,8 +228,10 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		return nil, err
 	}
 
+	// Server
+
 	server := &ServerComponents{
-		Server:     CreateServer(router, serverCfg.Config),
+		Server:     CreateServer(router, routerConfig.Server.Config),
 		Users:      userService,
 		Devices:    deviceMonitor,
 		DB:         db,

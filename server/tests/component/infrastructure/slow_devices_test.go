@@ -137,8 +137,14 @@ var _ = Describe("While a device is slow", func() {
 		lights = &slowLights{asked: make(chan string, 10), answer: make(chan struct{})}
 		bus := appevents.NewEventBus()
 		journalService := journals.NewService(repositories.NewJournalRepository(db), userRepo, bus.Journals)
-		sceneService = appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), &appevents.SceneEvents{}, nil, appscenes.NewComposer(journalService, nil, nil, nil, nil),
-			appscenes.NewDispatcher(configStore, []appscenes.BattleMapDriver{driver}, driver, lights))
+		sceneService = appscenes.NewSceneService(&appscenes.SceneServiceDependencies{
+			Configs:    configStore,
+			States:     stateStore,
+			Sessions:   util_test.Sessions(stateStore),
+			Events:     &appevents.SceneEvents{},
+			Composer:   appscenes.NewComposer(journalService, nil, nil, nil, nil),
+			Dispatcher: appscenes.NewDispatcher(configStore, []appscenes.BattleMapDriver{driver}, driver, lights),
+		})
 		bus.Journals.AfterChange.Register(sceneService.Refresh)
 		_, err = sceneService.SwitchCampaign(ctx, campaign.ID)
 		Expect(err).ToNot(HaveOccurred())

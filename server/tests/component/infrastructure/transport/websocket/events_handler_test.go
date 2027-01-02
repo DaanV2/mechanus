@@ -1,13 +1,13 @@
 package websocket_test
 
 import (
-	"path/filepath"
-	"os"
-	"fmt"
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -35,13 +35,13 @@ import (
 var _ = Describe("EventsHandler", func() {
 	var (
 		auditDir string
-		jwts    *authentication.JWTService
-		jtis    *authentication.JTIService
-		tokens  *eventapi.Tokens
-		bus     *appevents.EventBus
-		session *appscenes.SessionHandler
-		scene   *appscenes.SceneService
-		server  *httptest.Server
+		jwts     *authentication.JWTService
+		jtis     *authentication.JTIService
+		tokens   *eventapi.Tokens
+		bus      *appevents.EventBus
+		session  *appscenes.SessionHandler
+		scene    *appscenes.SceneService
+		server   *httptest.Server
 	)
 
 	BeforeEach(func(ctx SpecContext) {
@@ -57,8 +57,14 @@ var _ = Describe("EventsHandler", func() {
 		states, err := scenestore.NewDBStateStore(db)
 		Expect(err).ToNot(HaveOccurred())
 		session = appscenes.NewSessionHandler(states, bus.Sessions)
-		scene = appscenes.NewSceneService(configs, states, session, bus.Scenes, nil,
-			appscenes.NewComposer(nil, nil, nil, nil, nil), appscenes.NewDispatcher(configs, nil))
+		scene = appscenes.NewSceneService(&appscenes.SceneServiceDependencies{
+			Configs:    configs,
+			States:     states,
+			Sessions:   session,
+			Events:     bus.Scenes,
+			Composer:   appscenes.NewComposer(nil, nil, nil, nil, nil),
+			Dispatcher: appscenes.NewDispatcher(configs, nil),
+		})
 		autosaver := appscenes.NewAutosaver(scene, appscenes.DefaultSaveDelay)
 		DeferCleanup(autosaver.BeforeShutdown)
 		hub := eventapi.NewHub()

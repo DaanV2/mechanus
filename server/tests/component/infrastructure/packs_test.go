@@ -37,8 +37,14 @@ var _ = Describe("content packs", func() {
 		Expect(err).ToNot(HaveOccurred())
 
 		monitor := appdevices.NewMonitor(store, 0)
-		sceneService := appscenes.NewSceneService(store, stateStore, util_test.Sessions(stateStore), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil, nil, nil),
-			appscenes.NewDispatcher(store, nil))
+		sceneService := appscenes.NewSceneService(&appscenes.SceneServiceDependencies{
+			Configs:    store,
+			States:     stateStore,
+			Sessions:   util_test.Sessions(stateStore),
+			Events:     &appevents.SceneEvents{},
+			Composer:   appscenes.NewComposer(nil, nil, nil, nil, nil),
+			Dispatcher: appscenes.NewDispatcher(store, nil),
+		})
 		_, err = sceneService.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 		handler = grpc.NewSceneServiceHandler(sceneService, monitor, store,

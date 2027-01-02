@@ -54,11 +54,28 @@ type SceneService struct {
 	sent   scenes.Instructions // What the devices were last told, with the live changes since. Empty without a scene
 }
 
-// NewSceneService creates a new SceneService. The map reader can be nil: the layer groups of maps are then not known.
-func NewSceneService(configs SceneConfigStore, states SceneStateStore, sessions *SessionHandler, events *appevents.SceneEvents, mapReader BattleMapReader, composer *Composer, dispatcher *Dispatcher) *SceneService {
+// SceneServiceDependencies is what a [SceneService] is made of. Everything is required, except where noted.
+type SceneServiceDependencies struct {
+	Configs    SceneConfigStore
+	States     SceneStateStore
+	Sessions   *SessionHandler
+	Events     *appevents.SceneEvents
+	Maps       BattleMapReader // Optional: without it the layer groups of maps are not known
+	Composer   *Composer
+	Dispatcher *Dispatcher
+}
+
+// NewSceneService creates a new SceneService.
+func NewSceneService(deps *SceneServiceDependencies) *SceneService {
 	return &SceneService{
-		configs: configs, states: states, sessions: sessions, maps: mapReader, composer: composer, dispatcher: dispatcher,
-		events: events, transitions: sceneEvents{hooks: &events.AfterSceneChange},
+		configs:     deps.Configs,
+		states:      deps.States,
+		sessions:    deps.Sessions,
+		maps:        deps.Maps,
+		composer:    deps.Composer,
+		dispatcher:  deps.Dispatcher,
+		events:      deps.Events,
+		transitions: sceneEvents{hooks: &deps.Events.AfterSceneChange},
 	}
 }
 

@@ -59,8 +59,14 @@ var _ = Describe("SceneServiceHandler entity controls", func() {
 		screenManager = screens.NewScreenManager()
 		driver := screen.NewDriver(screenManager, assets.NewStore(fstest.MapFS{"scenes/cave/maps/cave.png": {Data: []byte("png")}}))
 
-		sceneService = appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil, nil, nil),
-			appscenes.NewDispatcher(configStore, []appscenes.BattleMapDriver{driver}, driver))
+		sceneService = appscenes.NewSceneService(&appscenes.SceneServiceDependencies{
+			Configs:    configStore,
+			States:     stateStore,
+			Sessions:   util_test.Sessions(stateStore),
+			Events:     &appevents.SceneEvents{},
+			Composer:   appscenes.NewComposer(nil, nil, nil, nil, nil),
+			Dispatcher: appscenes.NewDispatcher(configStore, []appscenes.BattleMapDriver{driver}, driver),
+		})
 		characterService = characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{}, nil)
 		_, err = sceneService.SwitchCampaign(setupCtx, "campaign")
 		Expect(err).ToNot(HaveOccurred())

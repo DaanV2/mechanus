@@ -30,7 +30,7 @@ var _ = Describe("Searching the network", func() {
 				}
 				instance := dnsmessage.MustNewName("Hue Bridge - ABC." + service)
 				answer := dnsmessage.Message{
-					Header: dnsmessage.Header{Response: true},
+					Response: true,
 					Answers: []dnsmessage.Resource{{
 						Header: dnsmessage.ResourceHeader{Name: dnsmessage.MustNewName(service), Class: dnsmessage.ClassINET},
 						Body:   &dnsmessage.PTRResource{PTR: instance},

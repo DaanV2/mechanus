@@ -79,8 +79,14 @@ var _ = Describe("Pointing at the map", func() {
 		}))
 		rulers = &campaignRuler{scenes.NewRuler("", 0)}
 		shown = &shownMaps{Driver: driver, pings: map[string]scenes.Ping{}, rulers: map[string]scenes.Measurement{}}
-		svc = appscenes.NewSceneService(oneScene{&scenes.Config{ID: "tavern", Instructions: scenes.Instructions{Screens: map[string]scenes.ScreenInstruction{"table": {View: scenes.ViewBattleMap, Asset: "map.png"}, "players": {View: scenes.ViewBattleMap, Asset: "map.png"}, "wall": {View: scenes.ViewBattleMap, Asset: "other.png"}}}}}, noStates{}, appscenes.NewSessionHandler(noStates{}, &appevents.SessionEvents{}), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, rulers, nil, nil, nil),
-			appscenes.NewDispatcher(fixedRoom{room}, []appscenes.BattleMapDriver{shown}, driver))
+		svc = appscenes.NewSceneService(&appscenes.SceneServiceDependencies{
+			Configs:    oneScene{&scenes.Config{ID: "tavern", Instructions: scenes.Instructions{Screens: map[string]scenes.ScreenInstruction{"table": {View: scenes.ViewBattleMap, Asset: "map.png"}, "players": {View: scenes.ViewBattleMap, Asset: "map.png"}, "wall": {View: scenes.ViewBattleMap, Asset: "other.png"}}}}},
+			States:     noStates{},
+			Sessions:   appscenes.NewSessionHandler(noStates{}, &appevents.SessionEvents{}),
+			Events:     &appevents.SceneEvents{},
+			Composer:   appscenes.NewComposer(nil, rulers, nil, nil, nil),
+			Dispatcher: appscenes.NewDispatcher(fixedRoom{room}, []appscenes.BattleMapDriver{shown}, driver),
+		})
 		_, err := svc.SwitchCampaign(ctx, "campaign")
 		Expect(err).ToNot(HaveOccurred())
 		_, err = svc.Activate(ctx, "tavern", "")

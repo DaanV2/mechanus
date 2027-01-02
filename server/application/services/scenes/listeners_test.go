@@ -32,8 +32,14 @@ var _ = Describe("SceneEvents.AfterSceneChange", func() {
 		}
 		room := devices.NewRoom("room", "Living room")
 		bus := appevents.NewEventBus()
-		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, sessions(&stateStore{}), bus.Scenes, nil, appscenes.NewComposer(nil, nil, nil, nil, nil),
-			appscenes.NewDispatcher(staticRoom{room}, nil))
+		svc = appscenes.NewSceneService(&appscenes.SceneServiceDependencies{
+			Configs:    configs,
+			States:     &stateStore{saved: map[string]scenes.State{}},
+			Sessions:   sessions(&stateStore{}),
+			Events:     bus.Scenes,
+			Composer:   appscenes.NewComposer(nil, nil, nil, nil, nil),
+			Dispatcher: appscenes.NewDispatcher(staticRoom{room}, nil),
+		})
 		play(ctx, svc, campaign)
 		listener = &recordingListener{}
 		bus.Scenes.AfterSceneChange.Register(listener.SceneChanged)

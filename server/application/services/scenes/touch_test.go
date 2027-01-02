@@ -36,8 +36,14 @@ var _ = Describe("Touch screens", func() {
 		}}
 		states := &stateStore{saved: map[string]scenes.State{}}
 		live = &recordingBattleMaps{}
-		svc = appscenes.NewSceneService(configs, states, sessions(states), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil, nil, nil),
-			appscenes.NewDispatcher(staticRoom{room}, []appscenes.BattleMapDriver{live}, &recordingDriver{integration: devices.IntegrationScreen}))
+		svc = appscenes.NewSceneService(&appscenes.SceneServiceDependencies{
+			Configs:    configs,
+			States:     states,
+			Sessions:   sessions(states),
+			Events:     &appevents.SceneEvents{},
+			Composer:   appscenes.NewComposer(nil, nil, nil, nil, nil),
+			Dispatcher: appscenes.NewDispatcher(staticRoom{room}, []appscenes.BattleMapDriver{live}, &recordingDriver{integration: devices.IntegrationScreen}),
+		})
 		play(ctx, svc, campaign)
 	})
 
@@ -130,10 +136,16 @@ var _ = Describe("Touch screens", func() {
 		room.AddDevice(tv)
 		Expect(room.Bind("table", "tv")).To(Succeed())
 		states := &stateStore{saved: map[string]scenes.State{}}
-		svc = appscenes.NewSceneService(configStore{"cave": {ID: "cave", Instructions: scenes.Instructions{Screens: map[string]scenes.ScreenInstruction{
-			"table": {View: scenes.ViewBattleMap, Asset: "cave-map"},
-		}}}}, states, sessions(states), &appevents.SceneEvents{}, nil, appscenes.NewComposer(nil, nil, nil, nil, nil),
-			appscenes.NewDispatcher(staticRoom{room}, []appscenes.BattleMapDriver{named}, &recordingDriver{integration: devices.IntegrationScreen}))
+		svc = appscenes.NewSceneService(&appscenes.SceneServiceDependencies{
+			Configs: configStore{"cave": {ID: "cave", Instructions: scenes.Instructions{Screens: map[string]scenes.ScreenInstruction{
+				"table": {View: scenes.ViewBattleMap, Asset: "cave-map"},
+			}}}},
+			States:     states,
+			Sessions:   sessions(states),
+			Events:     &appevents.SceneEvents{},
+			Composer:   appscenes.NewComposer(nil, nil, nil, nil, nil),
+			Dispatcher: appscenes.NewDispatcher(staticRoom{room}, []appscenes.BattleMapDriver{named}, &recordingDriver{integration: devices.IntegrationScreen}),
+		})
 		play(ctx, svc, campaign)
 		_, err := svc.Activate(ctx, "cave", "")
 		Expect(err).ToNot(HaveOccurred())

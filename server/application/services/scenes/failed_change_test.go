@@ -95,8 +95,14 @@ var _ = Describe("A scene change that fails", func() {
 		screen = &recordingDriver{integration: devices.IntegrationScreen}
 		live = &recordingBattleMaps{}
 		bus := appevents.NewEventBus()
-		svc = appscenes.NewSceneService(configs, states, sessions(states), bus.Scenes, nil, appscenes.NewComposer(nil, nil, nil, nil, nil),
-			appscenes.NewDispatcher(room, []appscenes.BattleMapDriver{live}, screen))
+		svc = appscenes.NewSceneService(&appscenes.SceneServiceDependencies{
+			Configs:    configs,
+			States:     states,
+			Sessions:   sessions(states),
+			Events:     bus.Scenes,
+			Composer:   appscenes.NewComposer(nil, nil, nil, nil, nil),
+			Dispatcher: appscenes.NewDispatcher(room, []appscenes.BattleMapDriver{live}, screen),
+		})
 
 		play(ctx, svc, other)
 		_, err := svc.Activate(ctx, "road", "")

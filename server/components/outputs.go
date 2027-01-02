@@ -5,7 +5,7 @@ import (
 	appdevices "github.com/DaanV2/mechanus/server/application/services/devices"
 	applights "github.com/DaanV2/mechanus/server/application/services/lights"
 	appscenes "github.com/DaanV2/mechanus/server/application/services/scenes"
-	"github.com/DaanV2/mechanus/server/infrastructure/lifecycle"
+	"github.com/DaanV2/mechanus/server/infrastructure/logging"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/connections"
 	"github.com/DaanV2/mechanus/server/infrastructure/outputs/screen"
@@ -15,7 +15,6 @@ import (
 // createDispatcher wires the output drivers of the configured integrations into a dispatcher. New integrations are
 // added here. Drivers that want to know about scene changes listen to the events.
 func createDispatcher(
-	lfManager *lifecycle.Manager,
 	events *appevents.SceneEvents,
 	rooms appscenes.RoomConfigStore,
 	screens *screen.Driver,
@@ -31,8 +30,8 @@ func createDispatcher(
 	events.AfterSceneChange.Register(links.SceneChanged)
 
 	if virtual.GetConfig().Lights {
+		logging.Default().Info("virtual lights enabled")
 		lights := virtual.NewLights()
-		lfManager.Add(lights)
 		drivers = append(drivers, monitor.Track(applights.NewDriver(lights)))
 	}
 

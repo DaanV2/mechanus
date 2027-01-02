@@ -65,9 +65,14 @@ var _ = Describe("PrimitiveServiceHandler", func() {
 		bus := appevents.NewEventBus()
 		campaignService := campaigns.NewService(repositories.NewCampaignRepository(db), bus.Campaigns)
 		characterService := characters.NewService(repositories.NewCharacterRepository(db), bus.Characters, nil)
-		sceneService = appscenes.NewSceneService(configStore, stateStore, util_test.Sessions(stateStore), bus.Scenes, nil,
-			appscenes.NewComposer(nil, nil, nil, campaignService, characterService),
-			appscenes.NewDispatcher(configStore, []appscenes.BattleMapDriver{driver}, driver))
+		sceneService = appscenes.NewSceneService(&appscenes.SceneServiceDependencies{
+			Configs:    configStore,
+			States:     stateStore,
+			Sessions:   util_test.Sessions(stateStore),
+			Events:     bus.Scenes,
+			Composer:   appscenes.NewComposer(nil, nil, nil, campaignService, characterService),
+			Dispatcher: appscenes.NewDispatcher(configStore, []appscenes.BattleMapDriver{driver}, driver),
+		})
 		bus.Characters.AfterValuesChange.Register(sceneService.CharacterValuesChanged)
 		bus.Campaigns.AfterUpdate.Register(sceneService.Refresh)
 		handler = grpc.NewPrimitiveServiceHandler(primitives.NewService(sceneService, characterService, campaignService))

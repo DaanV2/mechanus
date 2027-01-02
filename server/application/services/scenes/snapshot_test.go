@@ -54,8 +54,15 @@ var _ = Describe("SceneService.Snapshot", func() {
 			{ID: "roof", Group: "roofs", Hidden: true}, {ID: "trap", Group: "secret"},
 		}}}}
 		screen = &recordingDriver{integration: devices.IntegrationScreen}
-		svc = appscenes.NewSceneService(configs, &stateStore{saved: map[string]scenes.State{}}, sessions(&stateStore{}), &appevents.SceneEvents{}, files, appscenes.NewComposer(nil, nil, nil, nil, nil),
-			appscenes.NewDispatcher(staticRoom{room}, []appscenes.BattleMapDriver{&recordingBattleMaps{}}, screen))
+		svc = appscenes.NewSceneService(&appscenes.SceneServiceDependencies{
+			Configs:    configs,
+			States:     &stateStore{saved: map[string]scenes.State{}},
+			Sessions:   sessions(&stateStore{}),
+			Events:     &appevents.SceneEvents{},
+			Maps:       files,
+			Composer:   appscenes.NewComposer(nil, nil, nil, nil, nil),
+			Dispatcher: appscenes.NewDispatcher(staticRoom{room}, []appscenes.BattleMapDriver{&recordingBattleMaps{}}, screen),
+		})
 		play(ctx, svc, campaign)
 
 		_, err := svc.Activate(ctx, "vault", "")

@@ -57,7 +57,7 @@ var _ = Describe("The audit log of a campaign", func() {
 		for _, file := range files {
 			data, err := os.ReadFile(file) //nolint:gosec // A folder of the test
 			Expect(err).ToNot(HaveOccurred())
-			for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
+			for line := range strings.SplitSeq(strings.TrimSpace(string(data)), "\n") {
 				var e audit.Entry
 				Expect(json.Unmarshal([]byte(line), &e)).To(Succeed())
 				name := e.Name
@@ -90,8 +90,14 @@ var _ = Describe("The audit log of a campaign", func() {
 		states, err := scenestore.NewDBStateStore(db)
 		Expect(err).ToNot(HaveOccurred())
 		session := appscenes.NewSessionHandler(states, bus.Sessions)
-		scene = appscenes.NewSceneService(configs, states, session, bus.Scenes, nil,
-			appscenes.NewComposer(journal, camps, chars, camps, chars), appscenes.NewDispatcher(configs, nil))
+		scene = appscenes.NewSceneService(&appscenes.SceneServiceDependencies{
+			Configs:    configs,
+			States:     states,
+			Sessions:   session,
+			Events:     bus.Scenes,
+			Composer:   appscenes.NewComposer(journal, camps, chars, camps, chars),
+			Dispatcher: appscenes.NewDispatcher(configs, nil),
+		})
 		autosaver := appscenes.NewAutosaver(scene, appscenes.DefaultSaveDelay)
 		DeferCleanup(autosaver.BeforeShutdown)
 		messages = eventapi.NewMessages(bus.Messages, session)
@@ -185,7 +191,7 @@ var _ = Describe("The audit log of a campaign", func() {
 
 		var wg sync.WaitGroup
 		for _, variant := range []string{"night", ""} {
-			user := &models.User{Model: models.Model{ID: "user-" + variant}, Username: "to " + variant}
+			user := &models.User{ID: "user-" + variant, Username: "to " + variant}
 			wg.Go(func() {
 				defer GinkgoRecover()
 				for range 10 {
