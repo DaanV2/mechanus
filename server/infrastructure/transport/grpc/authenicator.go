@@ -18,12 +18,12 @@ const (
 )
 
 // Authenticator checks incoming requests and validates the jwt if present
-// The result is stored on the context and can be retrieved with [authentication.JWTFromContext]
+// The result is stored on the context and can be retrieved with [authentication.JWTFromContext].
 type Authenticator struct {
 	jwtService *authentication.JWTService
 }
 
-// NewAuthenticator builds a new Authenticator Interceptor
+// NewAuthenticator builds a new Authenticator Interceptor.
 func NewAuthenticator(jwtService *authentication.JWTService) *Authenticator {
 	return &Authenticator{
 		jwtService: jwtService,
@@ -57,7 +57,7 @@ func (j *Authenticator) WrapUnary(next connect.UnaryFunc) connect.UnaryFunc {
 }
 
 // validateAndInject retrieves the bearer jwt from the request, validates it and stores the result on the context
-// Which can be retrieved with [authentication.JWTFromContext]
+// Which can be retrieved with [authentication.JWTFromContext].
 func (j *Authenticator) validateAndInject(ctx context.Context, headers http.Header) context.Context {
 	jwtStr := authentication.BearerFromHeaders(headers)
 	if jwtStr == "" {

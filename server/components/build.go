@@ -59,7 +59,7 @@ func GetRouterConfig() *RouterConfig {
 	}
 }
 
-// BuildServer setup all the necessary components for an api server
+// BuildServer setup all the necessary components for an api server.
 func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	lfManager := lifecycle.NewManager()
 
@@ -145,10 +145,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 	if err != nil {
 		return nil, err
 	}
-	dispatcher, deviceMonitor, err := createDispatcher(eventBus.Scenes, rooms, screenDriver, links)
-	if err != nil {
-		return nil, err
-	}
+	dispatcher, deviceMonitor := createDispatcher(eventBus.Scenes, rooms, screenDriver, links)
 	sessionHandler := appscenes.NewSessionHandler(sceneStates, eventBus.Sessions)
 	sceneService := appscenes.NewSceneService(&appscenes.SceneServiceDependencies{
 		Configs:    sceneConfigs,

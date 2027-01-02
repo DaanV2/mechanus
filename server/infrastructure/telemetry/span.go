@@ -10,15 +10,15 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
-// tracerName names the tracer of the spans started through this package.
-const tracerName = "github.com/DaanV2/mechanus/server/infrastructure/telemetry"
+// tracer_name names the tracer of the spans started through this package.
+const tracer_name = "default"
 
-// Span starts a new span with the attributes and returns a context containing the span
+// Span starts a new span with the attributes and returns a context containing the span.
 func Span(ctx context.Context, name string, attributes ...attribute.KeyValue) (context.Context, trace.Span) {
-	return otel.Tracer(tracerName).Start(ctx, name, trace.WithAttributes(attributes...))
+	return otel.Tracer(tracer_name).Start(ctx, name, trace.WithAttributes(attributes...)) //nolint:spancheck // Not an issue
 }
 
-// SpanLogger starts a new span and returns a context containing the span and a SpanLogger
+// SpanLogger starts a new span and returns a context containing the span and a SpanLogger.
 func SpanLogger(ctx context.Context, name string, attributes ...attribute.KeyValue) (context.Context, trace.Span, *log.Logger) {
 	ctx, span := Span(ctx, name, attributes...)
 	logger := logging.From(ctx)

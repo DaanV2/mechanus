@@ -4,7 +4,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// config/rootCmd represents the config/root command
+// config/rootCmd represents the config/root command.
 var rootCmd = &cobra.Command{
 	Use:   "config",
 	Short: "manage config settings",

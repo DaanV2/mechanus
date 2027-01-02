@@ -60,7 +60,7 @@ var _ = Describe("Scene", func() {
 			s := load(cfg, nil)
 			Expect(s.State.SetHidden("spy", false)).To(Succeed())
 			Expect(s.SetVariant("night")).To(Succeed())
-			s.Adjust(scenes.Instructions{Lights: map[string]scenes.LightInstruction{"ambient": {On: false}}})
+			s.Adjust(scenes.Instructions{Lights: map[string]*scenes.LightInstruction{"ambient": {On: false}}})
 
 			Expect(cfg).To(Equal(tavern()))
 		})
@@ -95,7 +95,7 @@ var _ = Describe("Scene", func() {
 	Describe("instructions", func() {
 		It("applies live overrides on top of the active variant", func() {
 			s := load(tavern(), nil)
-			s.Adjust(scenes.Instructions{Music: map[string]scenes.MusicInstruction{"music": {Action: scenes.MusicPause}}})
+			s.Adjust(scenes.Instructions{Music: map[string]*scenes.MusicInstruction{"music": {Action: scenes.MusicPause}}})
 
 			ins := instructions(s)
 			Expect(ins.Music["music"].Action).To(Equal(scenes.MusicPause))
@@ -104,7 +104,7 @@ var _ = Describe("Scene", func() {
 
 		It("clears live overrides when switching variant", func() {
 			s := load(tavern(), nil)
-			s.Adjust(scenes.Instructions{Music: map[string]scenes.MusicInstruction{"music": {Action: scenes.MusicPause}}})
+			s.Adjust(scenes.Instructions{Music: map[string]*scenes.MusicInstruction{"music": {Action: scenes.MusicPause}}})
 			Expect(s.SetVariant("night")).To(Succeed())
 
 			Expect(instructions(s).Music["music"].Action).To(Equal(scenes.MusicPlay))
@@ -149,7 +149,7 @@ var _ = Describe("Transition", func() {
 		next := load(&scenes.Config{
 			ID: "road",
 			Instructions: scenes.Instructions{
-				Screens: map[string]scenes.ScreenInstruction{
+				Screens: map[string]*scenes.ScreenInstruction{
 					"table": {View: scenes.ViewBattleMap, Asset: "road-map"},
 				},
 			},

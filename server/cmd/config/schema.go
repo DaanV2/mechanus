@@ -9,7 +9,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// config/schemaCmd represents the config/schema command
+// config/schemaCmd represents the config/schema command.
 var schemaCmd = &cobra.Command{
 	Use:   "schema",
 	Short: "Output the JSON Schema of the config file",

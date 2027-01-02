@@ -4,7 +4,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// mdns/rootCmd represents the mdns/root command
+// mdns/rootCmd represents the mdns/root command.
 var rootCmd = &cobra.Command{
 	Use:   "mdns",
 	Short: "multi-cast dns commands",
@@ -13,5 +13,4 @@ var rootCmd = &cobra.Command{
 // AddCommand adds the mdns command to the parent command.
 func AddCommand(parent *cobra.Command) {
 	parent.AddCommand(rootCmd)
-
 }

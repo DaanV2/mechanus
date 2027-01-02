@@ -77,6 +77,8 @@ Alternative: let `SceneService` react to `AfterSwitch`. A hook returns nothing, 
 
 `depguard` already runs. Written rules alone didn't hold: `engine/screens` imported `infrastructure`, and `ScreenManager.SetController` was a setter, until `move-screens-out-of-engine`. Known violations are listed as exceptions with the change that removes them.
 
+`infrastructure` may not import `application` at all, without exceptions: the imports it still has fail the linter until task 5.3 removes them.
+
 ### Wording of the rules
 
 For "Key conventions" in CLAUDE.md:
@@ -97,3 +99,7 @@ No new spans. Failing before the swap fails the span of the method, as now. Devi
 - [A scene whose state was saved but that never became active] → harmless: it is the fresh or resumed state, which the next activation loads. When a variant was asked for, the saved state is already on it, without the live adjustments of the variant before
 - [A switch that fails after the scene being left was saved] → its saved state has the touch lock lifted, the one being played keeps it. Only shows when the server then stops without shutting down
 - [The snapshot reads layer groups of a scene that was just left] → they belong to the map in the same snapshot, so the answer still fits together
+
+## Open Questions
+
+- Where the ports and the code that calls services go, now that `infrastructure` may not import `application`. The drivers in `outputs` and `scenestore` need the interfaces and types of the ports: move those to `engine`, or to a package of their own. The handlers in `transport` call services: move them out of `infrastructure` to a layer of their own, or let them define interfaces for what they call

@@ -36,7 +36,9 @@
 ## 5. Rules
 
 - [ ] 5.1 Add the rules in design.md, "Wording of the rules", to CLAUDE.md, "Key conventions"
-- [ ] 5.2 Add the layer boundaries to `depguard`: `engine` imports no `infrastructure`, `application` or `proto`; `application` no `transport`, `outputs` or `assets`; `transport` no `scenestore`. List known violations with the change that removes them; verify that a forbidden import fails `just server lint`
+- [x] 5.2 Add the layer boundaries of `pkg`, `engine` and `infrastructure` to `depguard`: `pkg` imports no other layer, `engine` no `infrastructure`, `application` or `proto`, `infrastructure` no `application`, and none of them `components` or `cmd`; verify that a forbidden import fails the linter
+- [ ] 5.3 Resolve the open question in design.md, then remove the imports of `application` from `infrastructure`: 61 in `outputs`, `transport` and `persistence/stores/scenestore`, tests included; verify with `just server lint`, which fails until this is done
+- [ ] 5.4 Add the remaining boundaries to `depguard`: `application` imports no `transport`, `outputs` or `assets`; `transport` no `scenestore`. List known violations with the change that removes them
 
 ## 6. Checks
 

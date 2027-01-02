@@ -13,9 +13,9 @@ import (
 
 const (
 	stexMagic = "GDST"
-	// The magic, then the size, flags and format fields, then the number of mipmaps
+	// The magic, then the size, flags and format fields, then the number of mipmaps.
 	stexHeaderSize = 4 + 8 + 4 + 4 + 4
-	// Each image is a size, a 4 byte type and the data
+	// Each image is a size, a 4 byte type and the data.
 	stexImageHeader = 4 + 4
 )
 

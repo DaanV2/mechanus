@@ -5,7 +5,7 @@ import (
 	"golang.org/x/net/dns/dnsmessage"
 )
 
-// BuildPTRRecord returns a PTR record for service discovery
+// BuildPTRRecord returns a PTR record for service discovery.
 func BuildPTRRecord(serviceType, instanceName dnsmessage.Name) dnsmessage.Resource {
 	return dnsmessage.Resource{
 		Header: dnsmessage.ResourceHeader{
@@ -18,7 +18,7 @@ func BuildPTRRecord(serviceType, instanceName dnsmessage.Name) dnsmessage.Resour
 	}
 }
 
-// BuildSRVRecord returns an SRV record for the service instance
+// BuildSRVRecord returns an SRV record for the service instance.
 func BuildSRVRecord(instanceName, hostname dnsmessage.Name, port uint16) dnsmessage.Resource {
 	return dnsmessage.Resource{
 		Header: dnsmessage.ResourceHeader{
@@ -36,7 +36,7 @@ func BuildSRVRecord(instanceName, hostname dnsmessage.Name, port uint16) dnsmess
 	}
 }
 
-// BuildTXTRecord returns a TXT record for the service instance
+// BuildTXTRecord returns a TXT record for the service instance.
 func BuildTXTRecord(instanceName dnsmessage.Name, txt []string) dnsmessage.Resource {
 	return dnsmessage.Resource{
 		Header: dnsmessage.ResourceHeader{
@@ -49,7 +49,7 @@ func BuildTXTRecord(instanceName dnsmessage.Name, txt []string) dnsmessage.Resou
 	}
 }
 
-// BuildARecord returns an A record for the hostname
+// BuildARecord returns an A record for the hostname.
 func BuildARecord(hostname dnsmessage.Name, ip [4]byte) dnsmessage.Resource {
 	return dnsmessage.Resource{
 		Header: dnsmessage.ResourceHeader{

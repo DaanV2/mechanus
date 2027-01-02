@@ -16,7 +16,7 @@ var (
 	ErrCreateDir = errors.New("failed to create directory")
 )
 
-// GetUserDataDir returns the directory for storing user data
+// GetUserDataDir returns the directory for storing user data.
 func GetUserDataDir() (string, error) {
 	fp, err := filepath.Abs(".user")
 	if err == nil && xio.DirExists(fp) {
@@ -28,7 +28,7 @@ func GetUserDataDir() (string, error) {
 	return getUserDataDir(mechanus.SERVICE_NAME)
 }
 
-// GetAppConfigDir returns the directory for storing application configuration
+// GetAppConfigDir returns the directory for storing application configuration.
 func GetAppConfigDir() (string, error) {
 	fp, err := filepath.Abs(".config")
 	if err == nil && xio.DirExists(fp) {
@@ -40,7 +40,7 @@ func GetAppConfigDir() (string, error) {
 	return getAppConfigDir(mechanus.SERVICE_NAME)
 }
 
-// GetStateDir returns the directory for storing application state
+// GetStateDir returns the directory for storing application state.
 func GetStateDir() (string, error) {
 	fp, err := filepath.Abs(".local")
 	if err == nil && xio.DirExists(fp) {
@@ -52,7 +52,7 @@ func GetStateDir() (string, error) {
 	return getStateDir(mechanus.SERVICE_NAME)
 }
 
-// ConfigFolder will return a [GetAppConfigDir] folder appended with the subfolder
+// ConfigFolder will return a [GetAppConfigDir] folder appended with the subfolder.
 func ConfigFolder(subfolder string) string {
 	path, err := GetAppConfigDir()
 	if err != nil {

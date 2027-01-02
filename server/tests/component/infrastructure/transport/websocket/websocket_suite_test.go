@@ -14,7 +14,7 @@ import (
 
 var (
 	metrics *util_test.Metrics
-	// spans holds the spans that ended, reset it in the spec that looks at them
+	// spans holds the spans that ended, reset it in the spec that looks at them.
 	spans = tracetest.NewInMemoryExporter()
 )
 

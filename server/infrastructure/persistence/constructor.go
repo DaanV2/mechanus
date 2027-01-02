@@ -44,7 +44,7 @@ func (db *DB) WithContext(ctx context.Context) *gorm.DB {
 	return db.gormDB.WithContext(ctx)
 }
 
-// NewDB creates a new database connection with the given options
+// NewDB creates a new database connection with the given options.
 func NewDB(opts ...Option) (*DB, error) {
 	// Default configuration
 	config := &DatabaseConfig{

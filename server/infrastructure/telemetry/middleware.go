@@ -11,7 +11,7 @@ import (
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 )
 
-// TraceHttpMiddleware wraps an HTTP handler with OpenTelemetry instrumentation
+// TraceHttpMiddleware wraps an HTTP handler with OpenTelemetry instrumentation.
 func TraceHttpMiddleware(cfg *Config, next http.Handler) http.Handler {
 	if !cfg.Enabled {
 		// Return the handler as-is if telemetry is disabled
@@ -51,7 +51,7 @@ func isTraced(r *http.Request) bool {
 	}
 }
 
-// TraceGRPCMiddleware returns a Connect interceptor that adds OpenTelemetry telemetry to gRPC requests
+// TraceGRPCMiddleware returns a Connect interceptor that adds OpenTelemetry telemetry to gRPC requests.
 func TraceGRPCMiddleware(cfg *Config) connect.Interceptor {
 	if !cfg.Enabled {
 		return nil

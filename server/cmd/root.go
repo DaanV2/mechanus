@@ -15,7 +15,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// rootCmd represents the base command when called without any subcommands
+// rootCmd represents the base command when called without any subcommands.
 var rootCmd = &cobra.Command{
 	Use:                        "mechanus",
 	Short:                      "🤖",
@@ -44,7 +44,7 @@ func init() {
 	cmd_secrets.AddCommand(rootCmd)
 }
 
-// RootCommand returns the top level command of this package
+// RootCommand returns the top level command of this package.
 func RootCommand() *cobra.Command {
 	return rootCmd
 }
@@ -64,7 +64,7 @@ func Execute() {
 		fang.WithNotifySignal(syscall.SIGINT, syscall.SIGTERM, syscall.SIGKILL, syscall.SIGQUIT),
 	)
 	if err != nil {
-		// nolint:gocritic // exitAfterDefer fine in this case, we already report the error
+		//nolint:gocritic // exitAfterDefer fine in this case, we already report the error
 		log.Fatal("error during executing command", "error", err)
 		os.Exit(1)
 	} else {

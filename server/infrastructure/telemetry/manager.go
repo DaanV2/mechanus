@@ -21,7 +21,7 @@ var (
 	_ lifecycle.ShutdownCleanup = &Manager{}
 )
 
-// Manager handles the lifecycle of the OpenTelemetry providers
+// Manager handles the lifecycle of the OpenTelemetry providers.
 type Manager struct {
 	traceProvider *sdktrace.TracerProvider
 	traceExporter *otlptrace.Exporter
@@ -30,7 +30,7 @@ type Manager struct {
 	meterProvider *sdkmetric.MeterProvider
 }
 
-// NewManager creates a new telemetry manager
+// NewManager creates a new telemetry manager.
 func NewManager() *Manager {
 	return &Manager{
 		traceProvider: nil,
@@ -47,7 +47,7 @@ func (m *Manager) SetLogProvider(provider *sdklog.LoggerProvider)     { m.logPro
 func (m *Manager) SetLogExporter(exporter *otlploghttp.Exporter)      { m.logExporter = exporter }
 func (m *Manager) SetMeterProvider(provider *sdkmetric.MeterProvider) { m.meterProvider = provider }
 
-// AfterInitialize is called during the initialization phase
+// AfterInitialize is called during the initialization phase.
 func (m *Manager) AfterInitialize(ctx context.Context) error {
 	if m.traceProvider != nil {
 		logging.From(ctx).Debug("OpenTelemetry trace provider initialized")
@@ -68,12 +68,12 @@ func (m *Manager) AfterInitialize(ctx context.Context) error {
 	return nil
 }
 
-// BeforeShutdown is called before shutdown begins
+// BeforeShutdown is called before shutdown begins.
 func (m *Manager) BeforeShutdown(ctx context.Context) error {
 	return nil
 }
 
-// AfterShutDown is called after shutdown completes
+// AfterShutDown is called after shutdown completes.
 func (m *Manager) AfterShutDown(ctx context.Context) error {
 	var err error
 
@@ -112,7 +112,7 @@ func (m *Manager) AfterShutDown(ctx context.Context) error {
 	return err
 }
 
-// ShutdownCleanup performs final cleanup
+// ShutdownCleanup performs final cleanup.
 func (m *Manager) ShutdownCleanup(ctx context.Context) error {
 	return nil
 }

@@ -118,7 +118,7 @@ var _ = Describe("Scene instructions for a battle map", func() {
 				{ID: "spy", Kind: scenes.EntityEnemy, Name: "Spy", Hidden: true},
 			},
 			Instructions: scenes.Instructions{
-				Screens: map[string]scenes.ScreenInstruction{
+				Screens: map[string]*scenes.ScreenInstruction{
 					"table": {View: scenes.ViewBattleMap, Asset: "maps/cave.map.json"},
 					"wall":  {View: scenes.ViewScenery, Asset: "cave.webp"},
 				},
@@ -135,7 +135,7 @@ var _ = Describe("Scene instructions for a battle map", func() {
 
 		return ins
 	}
-	entityIDs := func(ins scenes.ScreenInstruction) []string {
+	entityIDs := func(ins *scenes.ScreenInstruction) []string {
 		ids := make([]string, 0, len(ins.Entities))
 		for _, e := range ins.Entities {
 			ids = append(ids, e.ID)

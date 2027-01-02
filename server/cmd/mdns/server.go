@@ -5,7 +5,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// mdns/serverCmd represents the mdns/server command
+// mdns/serverCmd represents the mdns/server command.
 var serverCmd = &cobra.Command{
 	Use:  "server",
 	RunE: serverCmdWorkload,

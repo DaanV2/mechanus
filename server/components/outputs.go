@@ -19,7 +19,7 @@ func createDispatcher(
 	rooms appscenes.RoomConfigStore,
 	screens *screen.Driver,
 	links *connections.Manager,
-) (*appscenes.Dispatcher, *appdevices.Monitor, error) {
+) (*appscenes.Dispatcher, *appdevices.Monitor) {
 	monitor := appdevices.NewMonitor(rooms, outputs.GetConfig().ApplyTimeout)
 	drivers := []appscenes.OutputDriver{monitor.Track(screens)}
 
@@ -36,5 +36,5 @@ func createDispatcher(
 	}
 
 	// Token and camera moves reach the screens without re-sending the whole battle map
-	return appscenes.NewDispatcher(rooms, []appscenes.BattleMapDriver{screens}, drivers...), monitor, nil
+	return appscenes.NewDispatcher(rooms, []appscenes.BattleMapDriver{screens}, drivers...), monitor
 }

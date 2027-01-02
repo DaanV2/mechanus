@@ -14,6 +14,8 @@ server/
 └── pkg/              Shared utilities (no domain knowledge)
 ```
 
+The linter checks these boundaries (`depguard` in `server/.golangci.yml`): `pkg` imports no other layer, `engine` no `infrastructure`, `application` or `proto`, and `infrastructure` no `application`. Adapters that still import `application` fail the linter until [`untangle-server-flow`](../openspec/changes/untangle-server-flow/) is done.
+
 ### engine — domain
 
 Pure domain logic. Zero imports from infrastructure. Current domains:

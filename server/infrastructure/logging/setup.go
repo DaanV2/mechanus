@@ -24,7 +24,7 @@ func validateLogger(c *config.Config) error {
 }
 
 var (
-	// console prints the lines of the default logger once a sink is set, see [SetSink]
+	// console prints the lines of the default logger once a sink is set, see [SetSink].
 	console    *log.Logger
 	consoleOut io.Writer = os.Stderr
 )

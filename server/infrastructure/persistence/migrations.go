@@ -8,7 +8,7 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/xgorm"
 )
 
-// ApplyMigrations applies database migrations
+// ApplyMigrations applies database migrations.
 func ApplyMigrations(ctx context.Context, db *DB, models ...any) error {
 	logging.From(ctx).Debug("Applying database migrations")
 

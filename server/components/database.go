@@ -9,7 +9,7 @@ import (
 )
 
 // GetDatabaseOptions builds a list of options from flags/envs variable via viper.
-// See [persistence.GetOptions] for available values
+// See [persistence.GetOptions] for available values.
 func GetDatabaseOptions() ([]persistence.Option, error) {
 	return persistence.GetOptions()
 }
@@ -22,7 +22,7 @@ func SetupTestDatabase(setupCtx context.Context, dbOptions ...persistence.Option
 }
 
 // SetupDatabase returns a new [persistence.DB] configured with the given options.
-// Use [GetDatabaseOptions] to get a set of base options
+// Use [GetDatabaseOptions] to get a set of base options.
 func SetupDatabase(setupCtx context.Context, dbOptions ...persistence.Option) (*persistence.DB, error) {
 	return setupDatabase(setupCtx, dbOptions...)
 }

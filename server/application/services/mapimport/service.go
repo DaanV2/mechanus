@@ -23,7 +23,7 @@ var tracer = otel.Tracer("github.com/DaanV2/mechanus/server/application/services
 const MapImportLogger logging.Prefixed = "map-import"
 
 const (
-	// The folders of a scene an imported map is written to, as in docs/configuration/battle-maps.md
+	// The folders of a scene an imported map is written to, as in docs/configuration/battle-maps.md.
 	importedMapsFolder   = "maps"
 	importedImagesFolder = "images"
 )

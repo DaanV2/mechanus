@@ -575,7 +575,7 @@ func authorizationFromContext() connect.ClientOption {
 	}))
 }
 
-// addressList is the addresses of a server, as [grpc.AddressProvider] gives them
+// addressList is the addresses of a server, as [grpc.AddressProvider] gives them.
 type addressList []string
 
 func (a addressList) Hosts() []string { return a }

@@ -10,7 +10,7 @@ import (
 	"github.com/spf13/viper"
 )
 
-// config/saveCmd represents the config/save command
+// config/saveCmd represents the config/save command.
 var saveCmd = &cobra.Command{
 	Use:   "save",
 	Short: "Saves the config, optionally to the specified path",

@@ -14,9 +14,9 @@ func ritual() *scenes.Config {
 	return &scenes.Config{
 		ID: "ritual",
 		Instructions: scenes.Instructions{
-			Lights: map[string]scenes.LightInstruction{"ambient": {On: true, Color: "#ffaa55", Brightness: 0.6, Effect: "candle"}},
-			Music:  map[string]scenes.MusicInstruction{"music": {Action: scenes.MusicPlay, Source: "playlist", Volume: 0.4, Loop: true}},
-			Custom: map[string]scenes.CustomInstruction{"fog": {Payload: json.RawMessage(`{"on":false}`)}},
+			Lights: map[string]*scenes.LightInstruction{"ambient": {On: true, Color: "#ffaa55", Brightness: 0.6, Effect: "candle"}},
+			Music:  map[string]*scenes.MusicInstruction{"music": {Action: scenes.MusicPlay, Source: "playlist", Volume: 0.4, Loop: true}},
+			Custom: map[string]*scenes.CustomInstruction{"fog": {Payload: json.RawMessage(`{"on":false}`)}},
 		},
 		Variants: []scenes.Variant{{ID: "night"}},
 		Presets: map[string][]scenes.Preset{"fog": {
@@ -123,7 +123,7 @@ var _ = Describe("adjustments", func() {
 
 	It("accepts presets of a target only a variant instructs", func() {
 		cfg := ritual()
-		cfg.Variants[0].Instructions.Custom = map[string]scenes.CustomInstruction{"smoke": {Payload: json.RawMessage(`1`)}}
+		cfg.Variants[0].Instructions.Custom = map[string]*scenes.CustomInstruction{"smoke": {Payload: json.RawMessage(`1`)}}
 		cfg.Presets["smoke"] = []scenes.Preset{{ID: "puff", Payload: json.RawMessage(`2`)}}
 
 		Expect(cfg.ValidatePresets()).To(Succeed())

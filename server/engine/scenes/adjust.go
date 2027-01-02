@@ -81,7 +81,7 @@ func (a LightAdjustment) overrides(_ *Scene, current Instructions) (Instructions
 		light.Color = *a.Color
 	}
 
-	return Instructions{Lights: map[string]LightInstruction{a.Target: light}}, nil
+	return Instructions{Lights: map[string]*LightInstruction{a.Target: light}}, nil
 }
 
 func (a MusicAdjustment) overrides(_ *Scene, current Instructions) (Instructions, error) {
@@ -105,14 +105,14 @@ func (a MusicAdjustment) overrides(_ *Scene, current Instructions) (Instructions
 		music.Volume = *a.Volume
 	}
 
-	return Instructions{Music: map[string]MusicInstruction{a.Target: music}}, nil
+	return Instructions{Music: map[string]*MusicInstruction{a.Target: music}}, nil
 }
 
 func (a PresetAdjustment) overrides(s *Scene, _ Instructions) (Instructions, error) {
 	for target, presets := range s.Config.Presets {
 		for _, p := range presets {
 			if p.ID == a.PresetID {
-				return Instructions{Custom: map[string]CustomInstruction{target: {Payload: p.Payload}}}, nil
+				return Instructions{Custom: map[string]*CustomInstruction{target: {Payload: p.Payload}}}, nil
 			}
 		}
 	}
@@ -165,14 +165,14 @@ func (s *Scene) ClearAdjustment(kind devices.Kind, target string) error {
 // LightTarget is a light target of a loaded scene with what it is instructed to do.
 type LightTarget struct {
 	Target      string
-	Instruction LightInstruction
+	Instruction *LightInstruction
 	Adjusted    bool // Changed live, see [Scene.ClearAdjustment]
 }
 
 // MusicTarget is a music target of a loaded scene with what it is instructed to do.
 type MusicTarget struct {
 	Target      string
-	Instruction MusicInstruction
+	Instruction *MusicInstruction
 	Adjusted    bool // Changed live, see [Scene.ClearAdjustment]
 }
 

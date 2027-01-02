@@ -15,14 +15,14 @@ func tavern() *scenes.Config {
 			{ID: "spy", Kind: scenes.EntityEnemy, Name: "Spy", Hidden: true},
 		},
 		Instructions: scenes.Instructions{
-			Screens: map[string]scenes.ScreenInstruction{
+			Screens: map[string]*scenes.ScreenInstruction{
 				"table": {View: scenes.ViewBattleMap, Asset: "tavern-map"},
 				"wall":  {View: scenes.ViewScenery, Asset: "tavern-day.png"},
 			},
-			Lights: map[string]scenes.LightInstruction{
+			Lights: map[string]*scenes.LightInstruction{
 				"ambient": {On: true, Color: "#ffcc88", Brightness: 0.8},
 			},
-			Music: map[string]scenes.MusicInstruction{
+			Music: map[string]*scenes.MusicInstruction{
 				"music": {Action: scenes.MusicPlay, Source: "spotify:playlist:tavern", Volume: 0.4},
 			},
 		},
@@ -31,10 +31,10 @@ func tavern() *scenes.Config {
 				ID:   "night",
 				Tags: map[string]string{"time_of_day": "night"},
 				Instructions: scenes.Instructions{
-					Screens: map[string]scenes.ScreenInstruction{
+					Screens: map[string]*scenes.ScreenInstruction{
 						"wall": {View: scenes.ViewScenery, Asset: "tavern-night.png"},
 					},
-					Lights: map[string]scenes.LightInstruction{
+					Lights: map[string]*scenes.LightInstruction{
 						"ambient": {On: true, Color: "#ff8800", Brightness: 0.3, Effect: "candle"},
 					},
 				},
@@ -42,7 +42,7 @@ func tavern() *scenes.Config {
 			{
 				ID: "combat",
 				Instructions: scenes.Instructions{
-					Screens: map[string]scenes.ScreenInstruction{
+					Screens: map[string]*scenes.ScreenInstruction{
 						"wall": {
 							View:  scenes.ViewScenery,
 							Asset: "tavern-day.png",

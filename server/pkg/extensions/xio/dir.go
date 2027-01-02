@@ -7,7 +7,7 @@ import (
 )
 
 // MakeDirAll creates the given folder, with all its parents.
-// Logs any potential error instead of return them
+// Logs any potential error instead of return them.
 func MakeDirAll(folder string) {
 	// Check if the folder exists
 	if !DirExists(folder) {

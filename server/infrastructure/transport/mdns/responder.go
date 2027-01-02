@@ -8,24 +8,24 @@ import (
 )
 
 const (
-	// unicastResponseBit is the top bit of the class of a question, asking for a unicast reply (RFC 6762 §5.4)
+	// unicastResponseBit is the top bit of the class of a question, asking for a unicast reply (RFC 6762 §5.4).
 	unicastResponseBit dnsmessage.Class = 1 << 15
-	// recordTTL is how long resolvers may remember a record, in seconds
+	// recordTTL is how long resolvers may remember a record, in seconds.
 	recordTTL = 120
-	// legacyTTL is the most a resolver that isn't an mDNS one gets (RFC 6762 §6.7)
+	// legacyTTL is the most a resolver that isn't an mDNS one gets (RFC 6762 §6.7).
 	legacyTTL = 10
 )
 
 var txtRecords = []string{"path=/", "version=1.0"}
 
-// response is a reply to a query and where it goes
+// response is a reply to a query and where it goes.
 type response struct {
 	msg       dnsmessage.Message
 	multicast bool
 }
 
 // buildResponse builds the reply to a query from source, nil when there is nothing to answer. ip is the address of this
-// machine as the source reaches it
+// machine as the source reaches it.
 func (s *service) buildResponse(query *dnsmessage.Message, source *net.UDPAddr, ip net.IP) *response {
 	var answers []dnsmessage.Resource
 
@@ -64,7 +64,7 @@ func (s *service) buildResponse(query *dnsmessage.Message, source *net.UDPAddr, 
 	return resp
 }
 
-// buildAnswer returns the records for one question, names are compared without case (RFC 6762 §16)
+// buildAnswer returns the records for one question, names are compared without case (RFC 6762 §16).
 func (s *service) buildAnswer(q *dnsmessage.Question, ip net.IP) []dnsmessage.Resource {
 	name := q.Name.String()
 	isTypeOrAll := func(t dnsmessage.Type) bool { return q.Type == t || q.Type == dnsmessage.TypeALL }

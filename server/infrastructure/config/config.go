@@ -120,7 +120,7 @@ func (c *Config) GetDuration(name string) time.Duration {
 }
 
 // WithValidate couples the given function as the function used to validate this config object.
-// If nill, no checks will be made
+// If nill, no checks will be made.
 func (c *Config) WithValidate(validatefn func(*Config) error) *Config {
 	c.validateFn = validatefn
 

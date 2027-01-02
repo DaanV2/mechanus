@@ -16,7 +16,7 @@ func Filter[S ~[]E, E any](items S, predicate func(E) bool) S {
 
 // FilterInPlace removes elements from a slice based on a predicate function.
 // It returns the given slice containing only the elements that do not satisfy the predicate.
-// It will rewrite the slice header, and items in the slice
+// It will rewrite the slice header, and items in the slice.
 func FilterInPlace[S ~[]E, E any](items S, predicate func(E) bool) S {
 	var writeIndex int
 	var readIndex int

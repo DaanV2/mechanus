@@ -25,7 +25,7 @@ func (i *initializer) AfterInitialize(ctx context.Context) error {
 	return i.err
 }
 
-// Set once for the suite: the tracer of the package keeps the first provider it is given
+// Set once for the suite: the tracer of the package keeps the first provider it is given.
 var exporter = tracetest.NewInMemoryExporter()
 
 var _ = BeforeSuite(func() {

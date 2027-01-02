@@ -47,7 +47,7 @@ func ExampleMustID() {
 	// Is hex string: true
 }
 
-// Helper function for examples
+// Helper function for examples.
 func isHexString(s string) bool {
 	for _, c := range s {
 		if (c < '0' || c > '9') && (c < 'a' || c > 'f') {
