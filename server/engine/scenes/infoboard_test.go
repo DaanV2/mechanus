@@ -15,7 +15,7 @@ var _ = Describe("Info board handout", func() {
 		GinkgoHelper()
 		scene, err := scenes.Load(&scenes.Config{
 			ID: "hall",
-			Instructions: scenes.Instructions{Screens: map[string]scenes.ScreenInstruction{
+			Instructions: scenes.Instructions{Screens: map[string]*scenes.ScreenInstruction{
 				"wall": {View: scenes.ViewInfoBoard, Handout: handout},
 			}},
 		}, nil)

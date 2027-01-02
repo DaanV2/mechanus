@@ -66,7 +66,7 @@ func (c *Config) Validate() error {
 }
 
 func (i Instructions) validate(where string, fail func(string, ...any)) {
-	eachTarget(i.Screens, func(target string, s ScreenInstruction) {
+	eachTarget(i.Screens, func(target string, s *ScreenInstruction) {
 		if strings.TrimSpace(target) == "" {
 			fail("%s: screen target without a name", where)
 		}
@@ -83,7 +83,7 @@ func (i Instructions) validate(where string, fail func(string, ...any)) {
 			}
 		}
 	})
-	eachTarget(i.Lights, func(target string, l LightInstruction) {
+	eachTarget(i.Lights, func(target string, l *LightInstruction) {
 		if strings.TrimSpace(target) == "" {
 			fail("%s: light target without a name", where)
 		}
@@ -97,7 +97,7 @@ func (i Instructions) validate(where string, fail func(string, ...any)) {
 			fail("%s: light %q: negative fade", where, target)
 		}
 	})
-	eachTarget(i.Music, func(target string, m MusicInstruction) {
+	eachTarget(i.Music, func(target string, m *MusicInstruction) {
 		if strings.TrimSpace(target) == "" {
 			fail("%s: music target without a name", where)
 		}
@@ -113,7 +113,7 @@ func (i Instructions) validate(where string, fail func(string, ...any)) {
 			fail("%s: music %q: negative cross fade", where, target)
 		}
 	})
-	eachTarget(i.Custom, func(target string, c CustomInstruction) {
+	eachTarget(i.Custom, func(target string, c *CustomInstruction) {
 		if strings.TrimSpace(target) == "" {
 			fail("%s: custom target without a name", where)
 		}

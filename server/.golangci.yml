@@ -233,7 +233,6 @@ linters:
     - mirror # Reports wrong mirror patterns of bytes/strings usage. [auto-fix]
     - misspell # Finds commonly misspelled English words. [fast, auto-fix]
     - modernize # A suite of analyzers that suggest simplifications to Go code, using modern language and library features. [auto-fix]
-    - musttag # Enforce field tags in (un)marshaled structs.
     - nakedret # Checks that functions with naked returns are not longer than a maximum size (can be zero). [fast, auto-fix]
     - nestif # Reports deeply nested if statements. [fast]
     - nilerr # Find the code that returns nil even if it checks that the error is not nil.

@@ -123,7 +123,7 @@ var _ = Describe("adjustments", func() {
 
 	It("accepts presets of a target only a variant instructs", func() {
 		cfg := ritual()
-		cfg.Variants[0].Instructions.Custom = map[string]scenes.CustomInstruction{"smoke": {Payload: json.RawMessage(`1`)}}
+		cfg.Variants[0].Instructions.Custom = map[string]*scenes.CustomInstruction{"smoke": {Payload: json.RawMessage(`1`)}}
 		cfg.Presets["smoke"] = []scenes.Preset{{ID: "puff", Payload: json.RawMessage(`2`)}}
 
 		Expect(cfg.ValidatePresets()).To(Succeed())
