@@ -119,7 +119,7 @@ npm run check       # svelte-check + tsc
 
 ## Key conventions
 
-- **Layer boundaries**: `engine` must not import `infrastructure`. `application` may import `engine`, and uses the repositories and models of `infrastructure/persistence` directly; for devices, files and other outside systems it defines ports (interfaces) that `infrastructure` implements. `components` is the only place that crosses all layers.
+- **Layer boundaries** (checked by `depguard` in `server/.golangci.yml`): `pkg` must not import any other layer, `engine` must not import `infrastructure`, `application` or `proto`, and `infrastructure` must not import `application` (the imports it still has are removed by `untangle-server-flow`). `application` may import `engine`, and uses the repositories and models of `infrastructure/persistence` directly; for devices, files and other outside systems it defines ports (interfaces) that `infrastructure` implements. `components` is the only place that crosses all layers.
 - **Between services** (how they fit together: `docs/architecture/server.md#how-services-work-together`):
   - **One owner per piece of data**: don't keep a copy of another service's data, read it when it is needed. If a copy can't be avoided, say in the change's `design.md` why, and what refreshes it.
   - **Dependencies go in the constructor**, no `SetX` afterwards. If that gives a cycle, the responsibilities are split wrong.
