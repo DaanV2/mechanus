@@ -113,7 +113,6 @@ func markdownStruct(builder *markdownBuilder, key, configKey string, value map[s
 }
 
 func createField(key, configKey string, value any) Field {
-
 	result := Field{
 		Name:        key,
 		Description: "",

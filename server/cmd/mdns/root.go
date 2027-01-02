@@ -13,5 +13,4 @@ var rootCmd = &cobra.Command{
 // AddCommand adds the mdns command to the parent command.
 func AddCommand(parent *cobra.Command) {
 	parent.AddCommand(rootCmd)
-
 }

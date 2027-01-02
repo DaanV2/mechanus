@@ -314,5 +314,4 @@ func (u *UserServiceHandler) getReducedInfo(ctx context.Context, id string) (*us
 		Id:   user.ID,
 		Name: user.Username,
 	}, nil
-
 }
