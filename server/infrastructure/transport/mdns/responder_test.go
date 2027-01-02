@@ -2,6 +2,7 @@ package mdns_test
 
 import (
 	"net"
+	"strings"
 
 	"github.com/DaanV2/mechanus/server/infrastructure/transport/mdns"
 	. "github.com/onsi/ginkgo/v2"
@@ -17,7 +18,15 @@ var _ = Describe("Responder", func() {
 		ip         = net.IPv4(192, 168, 1, 20)
 		mdnsSource = &net.UDPAddr{IP: net.IPv4(192, 168, 1, 30), Port: mdns.MDNS_PORT}
 		dnsSource  = &net.UDPAddr{IP: net.IPv4(192, 168, 1, 30), Port: 50000}
+
+		service *mdns.Service
 	)
+
+	BeforeEach(func() {
+		var err error
+		service, err = mdns.NewService(conf)
+		Expect(err).ToNot(HaveOccurred())
+	})
 
 	query := func(name string, t dnsmessage.Type, class dnsmessage.Class) *dnsmessage.Message {
 		return &dnsmessage.Message{
@@ -38,8 +47,7 @@ var _ = Describe("Responder", func() {
 
 	DescribeTable("answers the address of the host",
 		func(name string, t dnsmessage.Type) {
-			resp, _, err := mdns.Respond(conf, query(name, t, dnsmessage.ClassINET), mdnsSource, ip)
-			Expect(err).ToNot(HaveOccurred())
+			resp, _ := service.Respond(query(name, t, dnsmessage.ClassINET), mdnsSource, ip)
 			Expect(resp.Answers).To(HaveLen(1))
 			Expect(resp.Answers[0].Body).To(Equal(&dnsmessage.AResource{A: [4]byte{192, 168, 1, 20}}))
 		},
@@ -49,8 +57,7 @@ var _ = Describe("Responder", func() {
 	)
 
 	It("points the service at the .local host", func() {
-		resp, _, err := mdns.Respond(conf, query("mechanus._http._tcp.local.", dnsmessage.TypeSRV, dnsmessage.ClassINET), mdnsSource, ip)
-		Expect(err).ToNot(HaveOccurred())
+		resp, _ := service.Respond(query("mechanus._http._tcp.local.", dnsmessage.TypeSRV, dnsmessage.ClassINET), mdnsSource, ip)
 		Expect(resp.Answers).To(HaveLen(1))
 		srv, ok := resp.Answers[0].Body.(*dnsmessage.SRVResource)
 		Expect(ok).To(BeTrue())
@@ -60,8 +67,7 @@ var _ = Describe("Responder", func() {
 
 	DescribeTable("says nothing",
 		func(name string, address net.IP) {
-			resp, _, err := mdns.Respond(conf, query(name, dnsmessage.TypeA, dnsmessage.ClassINET), mdnsSource, address)
-			Expect(err).ToNot(HaveOccurred())
+			resp, _ := service.Respond(query(name, dnsmessage.TypeA, dnsmessage.ClassINET), mdnsSource, address)
 			Expect(resp).To(BeNil())
 		},
 		Entry("about another host", "printer.local.", ip),
@@ -69,31 +75,43 @@ var _ = Describe("Responder", func() {
 	)
 
 	It("replies to an mDNS query on the group", func() {
-		resp, multicast, err := mdns.Respond(conf, query("mechanus.local.", dnsmessage.TypeA, dnsmessage.ClassINET), mdnsSource, ip)
-		Expect(err).ToNot(HaveOccurred())
+		resp, multicast := service.Respond(query("mechanus.local.", dnsmessage.TypeA, dnsmessage.ClassINET), mdnsSource, ip)
 		Expect(multicast).To(BeTrue())
 		Expect(resp.ID).To(BeZero())
 		Expect(resp.Questions).To(BeEmpty())
 	})
 
 	It("replies to the sender when asked to", func() {
-		_, multicast, err := mdns.Respond(conf, query("mechanus.local.", dnsmessage.TypeA, dnsmessage.ClassINET|unicastBit), mdnsSource, ip)
-		Expect(err).ToNot(HaveOccurred())
+		_, multicast := service.Respond(query("mechanus.local.", dnsmessage.TypeA, dnsmessage.ClassINET|unicastBit), mdnsSource, ip)
 		Expect(multicast).To(BeFalse())
 	})
 
 	It("replies to a plain DNS resolver as a DNS server would", func() {
-		resp, multicast, err := mdns.Respond(conf, query("mechanus.local.", dnsmessage.TypeA, dnsmessage.ClassINET), dnsSource, ip)
-		Expect(err).ToNot(HaveOccurred())
+		resp, multicast := service.Respond(query("mechanus.local.", dnsmessage.TypeA, dnsmessage.ClassINET), dnsSource, ip)
 		Expect(multicast).To(BeFalse())
 		Expect(resp.ID).To(Equal(uint16(42)))
 		Expect(resp.Questions).To(HaveLen(1))
 		Expect(resp.Answers[0].Header.TTL).To(Equal(uint32(10)))
 	})
 
+	It("keeps the short time to live of a plain DNS reply out of later messages", func() {
+		ptr := query("_http._tcp.local.", dnsmessage.TypePTR, dnsmessage.ClassINET)
+
+		legacy, _ := service.Respond(ptr, dnsSource, ip)
+		Expect(legacy.Answers[0].Header.TTL).To(Equal(uint32(10)))
+
+		resp, _ := service.Respond(ptr, mdnsSource, ip)
+		Expect(resp.Answers[0].Header.TTL).To(Equal(uint32(120)))
+		Expect(service.Announcement(ip).Answers).To(HaveEach(HaveField("Header.TTL", uint32(120))))
+	})
+
+	It("refuses a host name that doesn't fit in DNS", func() {
+		_, err := mdns.NewService(mdns.ServerConfig{HostName: strings.Repeat("a", 300), ServiceType: "_http._tcp.local"})
+		Expect(err).To(HaveOccurred())
+	})
+
 	It("announces no address without a network", func() {
-		msg, err := mdns.Announcement(conf, nil)
-		Expect(err).ToNot(HaveOccurred())
+		msg := service.Announcement(nil)
 		Expect(msg.Answers).To(HaveLen(3))
 	})
 })

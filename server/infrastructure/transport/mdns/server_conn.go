@@ -23,31 +23,33 @@ var tracer = otel.Tracer("github.com/DaanV2/mechanus/server/infrastructure/trans
 const maxMessageSize = 9000
 
 type serverConn struct {
-	ctx    context.Context
-	conf   *ServerConfig
-	logger logging.Enriched
-	conn   *net.UDPConn
+	service *service
+	logger  logging.Enriched
+	conn    *net.UDPConn
 	// group is the multicast address this connection listens on
 	group *net.UDPAddr
 	// sending guards the outgoing multicast interface, which is a setting of the connection
 	sending sync.Mutex
+	// done is closed by Shutdown, which ends the announcements
+	done     chan struct{}
+	shutdown sync.Once
 }
 
-func newServerCon(ctx context.Context, conf *ServerConfig, logger logging.Enriched, conn *net.UDPConn, group *net.UDPAddr) *serverConn {
+func newServerCon(service *service, logger logging.Enriched, conn *net.UDPConn, group *net.UDPAddr) *serverConn {
 	return &serverConn{
-		ctx:    ctx,
-		conf:   conf,
-		logger: logger,
-		conn:   conn,
-		group:  group,
+		service: service,
+		logger:  logger,
+		conn:    conn,
+		group:   group,
+		done:    make(chan struct{}),
 	}
 }
 
 func (s *serverConn) Listen() {
-	s.logger.From(s.ctx).Debug("starting mdns server")
+	logger := s.logger.Default()
+	logger.Debug("starting mdns server")
 
 	buffer := make([]byte, maxMessageSize)
-	logger := s.logger.From(s.ctx)
 
 	// The addresses announced are IPv4 ones, so only that group is told
 	if s.group.IP.To4() != nil {
@@ -72,10 +74,12 @@ func (s *serverConn) Listen() {
 	}
 }
 
-func (s *serverConn) Shutdown(ctx context.Context, wg *sync.WaitGroup) {
-	defer wg.Done()
+// Shutdown stops the announcements and closes the connection, which ends Listen
+func (s *serverConn) Shutdown(ctx context.Context) {
 	logger := s.logger.From(ctx)
 	logger.Debug("shutting down mdns server...")
+
+	s.shutdown.Do(func() { close(s.done) })
 
 	err := s.conn.Close()
 	if err != nil {
@@ -88,7 +92,7 @@ func (s *serverConn) Shutdown(ctx context.Context, wg *sync.WaitGroup) {
 }
 
 func (s *serverConn) handlePacket(data []byte, src *net.UDPAddr) {
-	logger := s.logger.With("source", src).From(s.ctx)
+	logger := s.logger.With("source", src).Default()
 
 	var msg dnsmessage.Message
 	if err := msg.Unpack(data); err != nil {
@@ -110,18 +114,12 @@ func (s *serverConn) handlePacket(data []byte, src *net.UDPAddr) {
 		ip = LANAddress()
 	}
 
-	resp, err := respond(*s.conf, &msg, src, ip)
-	if err != nil {
-		logger.Error("couldn't make an answer", "error", err)
-
-		return
-	}
+	resp := s.service.respond(&msg, src, ip)
 	if resp == nil {
 		return // nothing to answer
 	}
 
-	// The context is the one of startup, without a new root every answer would join that trace
-	ctx, span := tracer.Start(s.ctx, "mdns.answer", trace.WithNewRoot(), trace.WithAttributes(
+	ctx, span := tracer.Start(context.Background(), "mdns.answer", trace.WithAttributes(
 		attribute.String("network.peer.address", src.IP.String()),
 		attribute.Bool("mdns.multicast", resp.multicast),
 	))
@@ -133,7 +131,7 @@ func (s *serverConn) handlePacket(data []byte, src *net.UDPAddr) {
 		receiver = &net.UDPAddr{IP: s.group.IP, Port: s.group.Port, Zone: src.Zone}
 	}
 
-	if err = s.sendMsg(ctx, receiver, &resp.msg, ip); err != nil {
+	if err := s.sendMsg(ctx, receiver, &resp.msg, ip); err != nil {
 		xtrace.Fail(span, err)
 		s.logger.With("source", src).From(ctx).Error("failed to send mDNS response", "error", err)
 	}
@@ -166,9 +164,9 @@ func (s *serverConn) sendMsg(ctx context.Context, receiver *net.UDPAddr, msg *dn
 	return nil
 }
 
-// announceLoop continulisious until the CTX is done
+// announceLoop announces the service every 30 seconds, until Shutdown
 func (s *serverConn) announceLoop() {
-	s.logger.From(s.ctx).Debug("starting mdns announcement loop")
+	s.logger.Default().Debug("starting mdns announcement loop")
 
 	// Announce every 30 seconds (or on startup/change)
 	for {
@@ -178,7 +176,7 @@ func (s *serverConn) announceLoop() {
 
 		select {
 		case <-time.After(30 * time.Second):
-		case <-s.ctx.Done():
+		case <-s.done:
 			return
 		}
 	}
@@ -186,15 +184,12 @@ func (s *serverConn) announceLoop() {
 
 // sendAnnouncement tells everyone on the LAN who wants to listen about this service
 func (s *serverConn) sendAnnouncement() error {
-	ctx, span := tracer.Start(s.ctx, "mdns.announce", trace.WithNewRoot())
+	ctx, span := tracer.Start(context.Background(), "mdns.announce")
 	defer span.End()
 
 	ip := LANAddress()
 
-	msg, err := announcement(*s.conf, ip)
-	if err == nil {
-		err = s.sendMsg(ctx, s.group, msg, ip)
-	}
+	err := s.sendMsg(ctx, s.group, s.service.announcement(ip), ip)
 	if err != nil && !errors.Is(err, net.ErrClosed) {
 		xtrace.Fail(span, err)
 		s.logger.From(ctx).Error("couldn't send mdns announcement", "error", err)

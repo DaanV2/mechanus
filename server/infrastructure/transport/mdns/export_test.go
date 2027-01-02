@@ -6,15 +6,34 @@ import (
 	"golang.org/x/net/dns/dnsmessage"
 )
 
+// Service exposes service
+type Service = service
+
+// NewService exposes newService
+var NewService = newService
+
 // Respond exposes respond, the reply is nil when there is nothing to answer
-func Respond(conf ServerConfig, query *dnsmessage.Message, source *net.UDPAddr, ip net.IP) (*dnsmessage.Message, bool, error) {
-	resp, err := respond(conf, query, source, ip)
+func (s *service) Respond(query *dnsmessage.Message, source *net.UDPAddr, ip net.IP) (*dnsmessage.Message, bool) {
+	resp := s.respond(query, source, ip)
 	if resp == nil {
-		return nil, false, err
+		return nil, false
 	}
 
-	return &resp.msg, resp.multicast, err
+	return &resp.msg, resp.multicast
 }
 
 // Announcement exposes announcement
-var Announcement = announcement
+func (s *service) Announcement(ip net.IP) *dnsmessage.Message {
+	return s.announcement(ip)
+}
+
+// ServerConn exposes serverConn
+type ServerConn = serverConn
+
+// NewServerConn exposes newServerCon
+var NewServerConn = newServerCon
+
+// AnnounceLoop exposes announceLoop
+func (s *serverConn) AnnounceLoop() {
+	s.announceLoop()
+}

@@ -26,7 +26,7 @@ func init() {
 
 func serverCmdWorkload(cmd *cobra.Command, args []string) error {
 	conf := mdns.GetServerConfig(8080)
-	serv, err := mdns.NewServer(cmd.Context(), conf)
+	serv, err := mdns.NewServer(conf)
 	if err != nil {
 		return err
 	}

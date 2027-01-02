@@ -1,7 +1,6 @@
 package components
 
 import (
-	"context"
 	gohttp "net/http"
 
 	"connectrpc.com/connect"
@@ -42,8 +41,8 @@ type ServerComponents struct {
 }
 
 // CreateMDNSServer creates a new mDNS server with the provided configuration.
-func CreateMDNSServer(ctx context.Context, conf mdns.ServerConfig) (*mdns.Server, error) {
-	return mdns.NewServer(ctx, conf)
+func CreateMDNSServer(conf mdns.ServerConfig) (*mdns.Server, error) {
+	return mdns.NewServer(conf)
 }
 
 // RouterSetup contains the setup dependencies for creating a router.

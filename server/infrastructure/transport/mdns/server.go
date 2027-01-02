@@ -17,20 +17,24 @@ const (
 
 // Server handles service discovery via mdns, it starts the
 type Server struct {
-	conf *ServerConfig
-	ctx  context.Context
+	conf    ServerConfig
+	service *service
 
 	conns map[string]*serverConn
 }
 
-func NewServer(ctx context.Context, conf ServerConfig) (*Server, error) {
+func NewServer(conf ServerConfig) (*Server, error) {
 	serv := &Server{
-		ctx:   ctx,
-		conf:  &conf,
+		conf:  conf,
 		conns: make(map[string]*serverConn),
 	}
 
-	err := serv.registerServer("udp4", MDNS_ADDRESS_IPV4, MDNS_PORT)
+	var err error
+	if serv.service, err = newService(conf); err != nil {
+		return serv, fmt.Errorf("preparing the mdns records: %w", err)
+	}
+
+	err = serv.registerServer("udp4", MDNS_ADDRESS_IPV4, MDNS_PORT)
 	if conf.IPV6 {
 		err = errors.Join(err, serv.registerServer("udp6", MDNS_ADDRESS_IPV6, MDNS_PORT))
 	}
@@ -53,7 +57,7 @@ func (s *Server) registerServer(network, ip string, port int) error {
 	if network == "udp4" {
 		s.joinAll(conn, addr, logger)
 	}
-	s.conns[ip] = newServerCon(s.ctx, s.conf, logger, conn, addr)
+	s.conns[ip] = newServerCon(s.service, logger, conn, addr)
 
 	return nil
 }
@@ -63,7 +67,7 @@ func (s *Server) registerServer(network, ip string, port int) error {
 func (s *Server) joinAll(conn *net.UDPConn, group *net.UDPAddr, logger logging.Enriched) {
 	ifaces, err := net.Interfaces()
 	if err != nil {
-		logger.From(s.ctx).Warn("couldn't list the network interfaces, only the default one is used", "error", err)
+		logger.Default().Warn("couldn't list the network interfaces, only the default one is used", "error", err)
 
 		return
 	}
@@ -71,7 +75,7 @@ func (s *Server) joinAll(conn *net.UDPConn, group *net.UDPAddr, logger logging.E
 	packets := ipv4.NewPacketConn(conn)
 	// Off by default, which on Windows hides the questions of the machine the server runs on
 	if err := packets.SetMulticastLoopback(true); err != nil {
-		logger.From(s.ctx).Debug("couldn't hear the multicast of this machine", "error", err)
+		logger.Default().Debug("couldn't hear the multicast of this machine", "error", err)
 	}
 	for i := range ifaces {
 		if ifaces[i].Flags&net.FlagUp == 0 || ifaces[i].Flags&net.FlagMulticast == 0 {
@@ -79,14 +83,14 @@ func (s *Server) joinAll(conn *net.UDPConn, group *net.UDPAddr, logger logging.E
 		}
 		// The default one is joined already, which is an error here
 		if err := packets.JoinGroup(&ifaces[i], group); err != nil {
-			logger.From(s.ctx).Debug("didn't join the multicast group", "interface", ifaces[i].Name, "error", err)
+			logger.Default().Debug("didn't join the multicast group", "interface", ifaces[i].Name, "error", err)
 		}
 	}
 }
 
 // Listen implements [servers.Server.Listen]
 func (s *Server) Listen() {
-	ServerLogger.From(s.ctx).Info("starting mdns server", "host", s.conf.Host(), "port", s.conf.Port)
+	ServerLogger.Default().Info("starting mdns server", "host", s.conf.Host(), "port", s.conf.Port)
 
 	for _, conn := range s.conns {
 		go conn.Listen()
@@ -98,9 +102,9 @@ func (s *Server) Shutdown(ctx context.Context) {
 	wg := &sync.WaitGroup{}
 
 	for _, conn := range s.conns {
-		wg.Add(1)
-
-		go conn.Shutdown(ctx, wg)
+		wg.Go(func() {
+			conn.Shutdown(ctx)
+		})
 	}
 
 	wg.Wait()

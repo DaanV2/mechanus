@@ -180,7 +180,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 
 	mdnsCfg := mdns.GetServerConfig(routerConfig.Server.Port)
 	// Without mDNS the server is still reachable by its address, so failing to listen only warns
-	mdnsServer, mdnsErr := CreateMDNSServer(setupCtx, mdnsCfg)
+	mdnsServer, mdnsErr := CreateMDNSServer(mdnsCfg)
 	if mdnsErr != nil {
 		mdns.ServerLogger.From(setupCtx).Warn("couldn't listen for mDNS, the server isn't announced on the LAN", "error", mdnsErr)
 	}

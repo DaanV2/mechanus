@@ -43,6 +43,6 @@ The port advertised is whatever port the HTTP server is listening on — it is p
 
 ## Implementation
 
-`infrastructure/transport/mdns.Server` holds one connection per address family. It is part of the lifecycle of the application: it starts listening after initialization and stops before shutdown. `respond` (`responder.go`) decides what to answer and where to, without touching the network.
+`infrastructure/transport/mdns.Server` holds one connection per address family. It is part of the lifecycle of the application: it starts listening after initialization and stops before shutdown. The names and the records that only depend on the configuration are prepared once, when the server is created (`service.go`); the A record is made per message, as the address depends on the network and can change. `respond` (`responder.go`) decides what to answer and where to, without touching the network.
 
 `mechanus mdns server` runs only the mDNS server, to test a network.
