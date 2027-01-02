@@ -24,15 +24,15 @@ type response struct {
 	multicast bool
 }
 
-// respond builds the reply to a query from source, nil when there is nothing to answer. ip is the address of this
+// buildResponse builds the reply to a query from source, nil when there is nothing to answer. ip is the address of this
 // machine as the source reaches it
-func (s *service) respond(query *dnsmessage.Message, source *net.UDPAddr, ip net.IP) *response {
+func (s *service) buildResponse(query *dnsmessage.Message, source *net.UDPAddr, ip net.IP) *response {
 	var answers []dnsmessage.Resource
 
 	unicast := true
 
 	for _, q := range query.Questions { //nolint:gocritic // mdns isn't performed that much
-		if ans := s.answer(&q, ip); len(ans) > 0 {
+		if ans := s.buildAnswer(&q, ip); len(ans) > 0 {
 			answers = append(answers, ans...)
 			unicast = unicast && q.Class&unicastResponseBit != 0
 		}
@@ -43,7 +43,10 @@ func (s *service) respond(query *dnsmessage.Message, source *net.UDPAddr, ip net
 	}
 
 	resp := &response{
-		msg:       dnsmessage.Message{Header: dnsmessage.Header{Response: true, Authoritative: true}, Answers: answers},
+		msg: dnsmessage.Message{
+			Header:  dnsmessage.Header{Response: true, Authoritative: true},
+			Answers: answers,
+		},
 		multicast: !unicast,
 	}
 
@@ -61,26 +64,29 @@ func (s *service) respond(query *dnsmessage.Message, source *net.UDPAddr, ip net
 	return resp
 }
 
-// answer returns the records for one question, names are compared without case (RFC 6762 §16)
-func (s *service) answer(q *dnsmessage.Question, ip net.IP) []dnsmessage.Resource {
+// buildAnswer returns the records for one question, names are compared without case (RFC 6762 §16)
+func (s *service) buildAnswer(q *dnsmessage.Question, ip net.IP) []dnsmessage.Resource {
 	name := q.Name.String()
-	asks := func(t dnsmessage.Type) bool { return q.Type == t || q.Type == dnsmessage.TypeALL }
+	isTypeOrAll := func(t dnsmessage.Type) bool { return q.Type == t || q.Type == dnsmessage.TypeALL }
 
 	var answers []dnsmessage.Resource
 
 	switch {
-	case strings.EqualFold(name, s.serviceType.String()) && asks(dnsmessage.TypePTR):
+	// Service Type
+	case strings.EqualFold(name, s.serviceType.String()) && isTypeOrAll(dnsmessage.TypePTR):
 		answers = append(answers, s.ptr)
 
+	// Instance Name
 	case strings.EqualFold(name, s.instanceName.String()):
-		if asks(dnsmessage.TypeSRV) {
+		if isTypeOrAll(dnsmessage.TypeSRV) {
 			answers = append(answers, s.srv)
 		}
-		if asks(dnsmessage.TypeTXT) {
+		if isTypeOrAll(dnsmessage.TypeTXT) {
 			answers = append(answers, s.txt)
 		}
 
-	case strings.EqualFold(name, s.hostname.String()) && asks(dnsmessage.TypeA) && ip.To4() != nil:
+	// Host name
+	case strings.EqualFold(name, s.hostname.String()) && isTypeOrAll(dnsmessage.TypeA) && ip.To4() != nil:
 		answers = append(answers, BuildARecord(s.hostname, [4]byte(ip.To4())))
 	}
 

@@ -69,8 +69,10 @@ func (s *serverConn) Listen() {
 
 			continue
 		}
+		// faking a request ctx for tracing
+		ctx := context.Background()
 
-		s.handlePacket(buffer[:n], src)
+		s.handlePacket(ctx, buffer[:n], src)
 	}
 }
 
@@ -91,8 +93,8 @@ func (s *serverConn) Shutdown(ctx context.Context) {
 	}
 }
 
-func (s *serverConn) handlePacket(data []byte, src *net.UDPAddr) {
-	logger := s.logger.With("source", src).Default()
+func (s *serverConn) handlePacket(ctx context.Context, data []byte, src *net.UDPAddr) {
+	logger := s.logger.With("source", src).From(ctx)
 
 	var msg dnsmessage.Message
 	if err := msg.Unpack(data); err != nil {
@@ -114,12 +116,14 @@ func (s *serverConn) handlePacket(data []byte, src *net.UDPAddr) {
 		ip = LANAddress()
 	}
 
-	resp := s.service.respond(&msg, src, ip)
+	// Build response
+	resp := s.service.buildResponse(&msg, src, ip)
 	if resp == nil {
 		return // nothing to answer
 	}
 
-	ctx, span := tracer.Start(context.Background(), "mdns.answer", trace.WithAttributes(
+	// Answer
+	ctx, span := tracer.Start(ctx, "mdns.answer", trace.WithAttributes(
 		attribute.String("network.peer.address", src.IP.String()),
 		attribute.Bool("mdns.multicast", resp.multicast),
 	))

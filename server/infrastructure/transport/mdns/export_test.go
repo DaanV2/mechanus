@@ -14,7 +14,7 @@ var NewService = newService
 
 // Respond exposes respond, the reply is nil when there is nothing to answer
 func (s *service) Respond(query *dnsmessage.Message, source *net.UDPAddr, ip net.IP) (*dnsmessage.Message, bool) {
-	resp := s.respond(query, source, ip)
+	resp := s.buildResponse(query, source, ip)
 	if resp == nil {
 		return nil, false
 	}
