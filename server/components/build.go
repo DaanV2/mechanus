@@ -210,7 +210,7 @@ func BuildServer(setupCtx context.Context) (*ServerComponents, error) {
 		Campaign:  campaignHandler,
 		Character: characterHandler,
 		Token:     grpc.NewTokenServiceHandler(tokens.NewService(sceneConfigs, assetStore)),
-		Journal:   grpc.NewJournalServiceHandler(journalService, campaignHandler, assetStore),
+		Journal:   grpc.NewJournalServiceHandler(journalService, journals.NewAccess(journalService, campaignService), campaignHandler, assetStore),
 		Login:     grpc.NewLoginServiceHandler(users.NewAuthenticator(userService), userService, jwtService, jtiService),
 		Scene:     grpc.NewSceneServiceHandler(sceneService, deviceMonitor, sceneConfigs, characterService, userService, campaignService),
 		Primitive: grpc.NewPrimitiveServiceHandler(primitives.NewService(sceneService, characterService, campaignService)),

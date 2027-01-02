@@ -151,7 +151,7 @@ var _ = Describe("While a device is slow", func() {
 
 		sceneHandler = grpc.NewSceneServiceHandler(sceneService, appdevices.NewMonitor(configStore, 0), configStore,
 			characters.NewService(repositories.NewCharacterRepository(db), &appevents.CharacterEvents{}, nil), users.NewService(userRepo, nil), camps)
-		journalHandler = grpc.NewJournalServiceHandler(journalService,
+		journalHandler = grpc.NewJournalServiceHandler(journalService, journals.NewAccess(journalService, camps),
 			grpc.NewCampaignServiceHandler(camps, users.NewService(userRepo, nil)), assetStore)
 
 		// The light doesn't answer from here on

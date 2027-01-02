@@ -16,6 +16,8 @@ import (
 var (
 	// ErrNotOwner is returned when someone else than its player or a GM changes a character.
 	ErrNotOwner = errors.New("only the player of the character, a GM or an admin can do this")
+	// ErrOwnerNotPlayer is returned when a character is made for someone who isn't in its campaign.
+	ErrOwnerNotPlayer = errors.New("player not found")
 	// ErrInvalidImageName is returned for the name of a character image that is a path or not an image.
 	ErrInvalidImageName = errors.New("give the name of an image file (avif, gif, jpg, png, svg, webp)")
 )
@@ -29,6 +31,27 @@ type Access struct {
 // NewAccess creates a new Access.
 func NewAccess(characterService *Service, campaignService *campaigns.Service) *Access {
 	return &Access{characters: characterService, campaigns: campaignService}
+}
+
+// NewCharacter returns a character to create in the campaign, for the owner or else for the caller. Only a GM makes one
+// for someone else, others get [ErrNotOwner]. An owner who isn't in the campaign returns [ErrOwnerNotPlayer].
+func (a *Access) NewCharacter(ctx context.Context, caller campaigns.Caller, campaignID, ownerID, name string) (*models.Character, error) {
+	campaign, err := a.campaigns.Visible(ctx, caller, campaignID)
+	if err != nil {
+		return nil, err
+	}
+	if ownerID == "" {
+		ownerID = caller.UserID
+	}
+	character := &models.Character{Name: name, CampaignID: campaign.ID, OwnerID: ownerID}
+	if !CanManage(caller, character) {
+		return nil, ErrNotOwner
+	}
+	if !campaigns.IsMember(campaign, ownerID) {
+		return nil, ErrOwnerNotPlayer
+	}
+
+	return character, nil
 }
 
 // Visible looks up a character the caller may see. A character of a campaign the caller can't see returns
@@ -77,7 +100,7 @@ func (a *Access) NewImagePath(ctx context.Context, caller campaigns.Caller, char
 	return a.ImagePath(character, name)
 }
 
-// CanManage tells whenever the caller may rename, delete and set the token of the character: its player, GMs and admins.
+// CanManage tells whenever the caller may create, rename, delete and set the token of the character: its player, GMs and admins.
 func CanManage(caller campaigns.Caller, character *models.Character) bool {
 	return caller.GM || character.OwnerID == caller.UserID
 }

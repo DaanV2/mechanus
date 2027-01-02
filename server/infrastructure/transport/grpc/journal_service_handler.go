@@ -30,8 +30,6 @@ const (
 var (
 	// ErrInvalidJournalImage is returned when the image of an entry is not a shared image asset.
 	ErrInvalidJournalImage = errors.New("the image has to be an existing shared image asset")
-	// ErrNotNoteAuthor is returned when someone else than its author changes a note.
-	ErrNotNoteAuthor = errors.New("only the author of the note can do this")
 )
 
 // AssetReferences turns an asset reference into where it can be loaded from.
@@ -39,18 +37,19 @@ type AssetReferences interface {
 	Resolve(sceneID, ref string) (*assets.Resolved, error)
 }
 
-// JournalServiceHandler implements the journal gRPC service. What a caller may see:
-// GMs everything, members of the campaign the entries that aren't hidden with the shared notes and their own.
+// JournalServiceHandler implements the journal gRPC service.
 type JournalServiceHandler struct {
 	journal *journals.Service
+	// access decides who can see and change what of a journal
+	access *journals.Access
 	// campaigns decides who can see a campaign
 	campaigns *CampaignServiceHandler
 	assets    AssetReferences
 }
 
 // NewJournalServiceHandler creates a new JournalServiceHandler.
-func NewJournalServiceHandler(journal *journals.Service, campaigns *CampaignServiceHandler, assetReferences AssetReferences) *JournalServiceHandler {
-	return &JournalServiceHandler{journal: journal, campaigns: campaigns, assets: assetReferences}
+func NewJournalServiceHandler(journal *journals.Service, access *journals.Access, campaigns *CampaignServiceHandler, assetReferences AssetReferences) *JournalServiceHandler {
+	return &JournalServiceHandler{journal: journal, access: access, campaigns: campaigns, assets: assetReferences}
 }
 
 // List implements campaignsv1connect.JournalServiceHandler.
@@ -59,26 +58,19 @@ func (h *JournalServiceHandler) List(ctx context.Context, req *connect.Request[c
 	if err != nil {
 		return nil, err
 	}
-	campaign, err := h.campaigns.visibleCampaign(ctx, jwt, req.Msg.GetCampaignId())
-	if err != nil {
-		return nil, err
-	}
 
-	return h.list(ctx, jwt, campaign.ID)
+	return h.list(ctx, jwt, req.Msg.GetCampaignId())
 }
 
-// list returns what the caller may see of the journal, the caller has done the campaign check.
+// list returns what the caller may see of the journal, see [journals.Access.Journal].
 func (h *JournalServiceHandler) list(ctx context.Context, jwt authentication.JWTContext, campaignID string) (*connect.Response[campaignsv1.ListJournalResponse], error) {
-	journal, err := h.journal.Get(ctx, campaignID)
+	journal, err := h.access.Journal(ctx, callerOf(jwt), campaignID)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("reading the journal of campaign %q: %w", campaignID, err))
+		return nil, accessError(err)
 	}
 
 	result := make([]*campaignsv1.JournalEntry, 0, len(journal.Entries))
 	for _, entry := range journal.Entries {
-		if entry.Hidden && !jwt.IsAuthenicatedWithRole(roles.GM) {
-			continue
-		}
 		result = append(result, h.toEntry(ctx, jwt, entry, journal.Notes[entry.ID], journal.Authors))
 	}
 
@@ -271,12 +263,9 @@ func (h *JournalServiceHandler) UpdateNote(ctx context.Context, req *connect.Req
 	if err != nil {
 		return nil, err
 	}
-	entry, note, err := h.visibleNote(ctx, jwt, req.Msg.GetId())
+	entry, note, err := h.access.EditableNote(ctx, callerOf(jwt), req.Msg.GetId())
 	if err != nil {
-		return nil, err
-	}
-	if !isAuthor(jwt, note) {
-		return nil, connect.NewError(connect.CodePermissionDenied, ErrNotNoteAuthor)
+		return nil, accessError(err)
 	}
 	note.Text, note.Shared = text, req.Msg.GetShared()
 
@@ -305,12 +294,9 @@ func (h *JournalServiceHandler) DeleteNote(ctx context.Context, req *connect.Req
 	if err != nil {
 		return nil, err
 	}
-	entry, note, err := h.visibleNote(ctx, jwt, req.Msg.GetId())
+	entry, note, err := h.access.DeletableNote(ctx, callerOf(jwt), req.Msg.GetId())
 	if err != nil {
-		return nil, err
-	}
-	if !canDeleteNote(jwt, note) {
-		return nil, connect.NewError(connect.CodePermissionDenied, ErrNotNoteAuthor)
+		return nil, accessError(err)
 	}
 
 	return h.deleteNote(ctx, jwt, entry, note)
@@ -327,43 +313,14 @@ func (h *JournalServiceHandler) deleteNote(ctx context.Context, jwt authenticati
 	return connect.NewResponse(&campaignsv1.DeleteJournalNoteResponse{}), nil
 }
 
-// visibleEntry looks up an entry the caller may see. Anything else answers not found, so ids can't be probed.
+// visibleEntry looks up an entry the caller may see, see [journals.Access.Entry].
 func (h *JournalServiceHandler) visibleEntry(ctx context.Context, jwt authentication.JWTContext, id string) (*models.JournalEntry, error) {
-	if id == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, xerrors.ErrNotExist)
-	}
-	entry, err := h.journal.Entry(ctx, id)
+	entry, err := h.access.Entry(ctx, callerOf(jwt), id)
 	if err != nil {
-		return nil, journalError("retrieving entry", id, err)
-	}
-	if _, err := h.campaigns.visibleCampaign(ctx, jwt, entry.CampaignID); err != nil {
-		return nil, err
-	}
-	if entry.Hidden && !jwt.IsAuthenicatedWithRole(roles.GM) {
-		return nil, connect.NewError(connect.CodeNotFound, xerrors.ErrNotExist)
+		return nil, accessError(err)
 	}
 
 	return entry, nil
-}
-
-// visibleNote looks up a note the caller may see, with its entry.
-func (h *JournalServiceHandler) visibleNote(ctx context.Context, jwt authentication.JWTContext, id string) (*models.JournalEntry, *models.JournalNote, error) {
-	if id == "" {
-		return nil, nil, connect.NewError(connect.CodeInvalidArgument, xerrors.ErrNotExist)
-	}
-	note, err := h.journal.Note(ctx, id)
-	if err != nil {
-		return nil, nil, journalError("retrieving note", id, err)
-	}
-	entry, err := h.visibleEntry(ctx, jwt, note.EntryID)
-	if err != nil {
-		return nil, nil, err
-	}
-	if !canSeeNote(jwt, note) {
-		return nil, nil, connect.NewError(connect.CodeNotFound, xerrors.ErrNotExist)
-	}
-
-	return entry, note, nil
 }
 
 // checkImage accepts no image, or an existing shared image. Other references would let an entry point anywhere.
@@ -428,10 +385,8 @@ func (h *JournalServiceHandler) toEntry(ctx context.Context, jwt authentication.
 			result.ImageUrl = resolved.URL
 		}
 	}
-	for _, note := range notes {
-		if canSeeNote(jwt, note) {
-			result.Notes = append(result.Notes, toNote(jwt, note, authors))
-		}
+	for _, note := range journals.VisibleNotes(callerOf(jwt), notes) {
+		result.Notes = append(result.Notes, toNote(jwt, note, authors))
 	}
 
 	return result
@@ -445,22 +400,10 @@ func toNote(jwt authentication.JWTContext, note *models.JournalNote, authors map
 		AuthorName: authors[note.AuthorID],
 		Text:       note.Text,
 		Shared:     note.Shared,
-		CanEdit:    isAuthor(jwt, note),
-		CanDelete:  canDeleteNote(jwt, note),
+		CanEdit:    journals.CanEditNote(callerOf(jwt), note),
+		CanDelete:  journals.CanDeleteNote(callerOf(jwt), note),
 		CreatedAt:  timestamppb.New(note.CreatedAt),
 	}
-}
-
-func isAuthor(jwt authentication.JWTContext, note *models.JournalNote) bool {
-	return note.AuthorID == jwt.Claims.User.ID
-}
-
-func canSeeNote(jwt authentication.JWTContext, note *models.JournalNote) bool {
-	return note.Shared || isAuthor(jwt, note) || jwt.IsAuthenicatedWithRole(roles.GM)
-}
-
-func canDeleteNote(jwt authentication.JWTContext, note *models.JournalNote) bool {
-	return isAuthor(jwt, note) || jwt.IsAuthenicatedWithRole(roles.GM)
 }
 
 // entryContent is [journals.EntryContent] with an error of the API.

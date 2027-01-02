@@ -130,6 +130,8 @@ Authentication comes first: check who is calling before looking at the message. 
 
 Code that has already done the checks calls the private variant. A handler that does nothing besides its checks and returning what they looked up (`CampaignService.Get`) needs none.
 
+What a caller may do with one campaign, character, journal entry or note is a rule of the application, not of the transport. The handler checks the role, makes a `campaigns.Caller` of the claims, and asks the service: `campaigns.Service.Visible` and `Manageable`, `characters.Access`, `journals.Access`. Those return errors of their own, which the handler turns into an answer of the API (`accessError`).
+
 Handlers check who is calling with:
 
 | Check                                    | Used by                                                  | A credential that isn't accepted |

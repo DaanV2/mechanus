@@ -30,6 +30,8 @@
 - [ ] 4.5 Give `KeyManager` its rotation in the constructor, instead of `WithRotation` after the `JWTService` exists
 - [x] 4.6 Move the campaign being played and the `SessionStore` out of `SceneService` to a `SessionHandler` it gets in its constructor, which tells the `SessionEvents` of an event bus, see "The session handler and the event bus" in design.md; verify with specs for a switch, a failed switch, the campaign already being played and a deleted campaign
 - [x] 4.7 Move the hooks of the campaign, journal, character and scene services to the event bus, with who listens in `components.ConnectEvents`; verify with a spec that a change in the services reaches a page over its WebSocket
+- [x] 4.8 Move who may see and change a campaign, character, journal entry or note from the gRPC handlers to `campaigns.Service`, `characters.Access` and `journals.Access`; verify the handler specs still pass
+- [ ] 4.9 Do the same for what is left in the handlers: which own characters are listed and which images a look may use (`characters` gets a GM flag for both), whose invites someone may list and revoke (`visibleInvites`), and who sees all information and the roles of a user. The last two depend on the admin role, which `campaigns.Caller` doesn't know; verify the handler specs still pass
 
 ## 5. Rules
 

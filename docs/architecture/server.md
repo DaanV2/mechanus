@@ -31,11 +31,11 @@ Orchestrates flows by combining engine rules with what `infrastructure` offers. 
 Every service has a package of its own in `application/services/`. Where the name of one collides with a package of `engine`, it is imported as `appscenes` or `appdevices`:
 
 - `services/users` — user CRUD, password handling
-- `services/campaigns` — campaign CRUD, who is in a campaign, its distance settings
-- `services/journals` — the journal of a campaign: entries and notes
+- `services/campaigns` — campaign CRUD, who is in a campaign and who may see and manage it, its distance settings
+- `services/journals` — the journal of a campaign: entries and notes, and who may see and change them (`Access`)
 - `services/scenes` — `SessionHandler`: keeps which campaign is being played. `SceneService`: switches campaign, loads / exits scenes (restoring and saving their state), switches variants, and dispatches instructions to `OutputDriver`s
 - `services/devices` — `Service`: pairing devices, and the room with the paired devices bound in it. `Monitor`: tracks the health / connection status of every device, limits how long an instruction can take
-- `services/characters` — characters and their tokens
+- `services/characters` — characters and their tokens, and who may see and change them (`Access`)
 - `services/invites` — single use invites to create an account
 - `services/authoring` — editing scene and room files
 - `services/mapimport`, `services/textureport` — importing maps and textures

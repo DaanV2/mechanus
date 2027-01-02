@@ -40,8 +40,10 @@ var _ = Describe("JournalServiceHandler", func() {
 			"shared/map.png":   {Data: []byte("image")},
 			"shared/video.mp4": {Data: []byte("video")},
 		}
+		journalService := journals.NewService(repositories.NewJournalRepository(db), repositories.NewUserRepository(db), &appevents.JournalEvents{})
 		handler = grpc.NewJournalServiceHandler(
-			journals.NewService(repositories.NewJournalRepository(db), repositories.NewUserRepository(db), &appevents.JournalEvents{}),
+			journalService,
+			journals.NewAccess(journalService, campaigns),
 			grpc.NewCampaignServiceHandler(campaigns, users.NewService(userRepo, nil)),
 			assets.NewStore(files),
 		)

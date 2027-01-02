@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"connectrpc.com/connect"
-	campaignservice "github.com/DaanV2/mechanus/server/application/services/campaigns"
 	"github.com/DaanV2/mechanus/server/application/services/characters"
 	"github.com/DaanV2/mechanus/server/engine/authentication/roles"
 	"github.com/DaanV2/mechanus/server/engine/scenes"
@@ -65,23 +64,12 @@ func (h *CharacterServiceHandler) Create(ctx context.Context, req *connect.Reque
 	if name == "" {
 		return nil, connect.NewError(connect.CodeInvalidArgument, ErrInvalidCharacterName)
 	}
-	campaign, err := h.campaigns.visibleCampaign(ctx, jwt, req.Msg.GetCampaignId())
+	character, err := h.access.NewCharacter(ctx, callerOf(jwt), req.Msg.GetCampaignId(), req.Msg.GetOwnerId(), name)
 	if err != nil {
-		return nil, err
+		return nil, accessError(err)
 	}
 
-	ownerID := req.Msg.GetOwnerId()
-	if ownerID == "" {
-		ownerID = jwt.Claims.User.ID
-	}
-	if ownerID != jwt.Claims.User.ID && !jwt.IsAuthenicatedWithRole(roles.GM) {
-		return nil, connect.NewError(connect.CodePermissionDenied, characters.ErrNotOwner)
-	}
-	if !campaignservice.IsMember(campaign, ownerID) {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, ErrPlayerNotFound)
-	}
-
-	return h.create(ctx, jwt, &models.Character{Name: name, CampaignID: campaign.ID, OwnerID: ownerID})
+	return h.create(ctx, jwt, character)
 }
 
 // create stores the character, the caller has done the checks.

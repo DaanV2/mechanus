@@ -81,7 +81,7 @@ func (s *Service) notesChanged(ctx context.Context, campaignID string, err error
 	return err
 }
 
-// Get returns the whole journal of a campaign, what of it a user may see is up to the caller.
+// Get returns the whole journal of a campaign, see [Access.Journal] for what of it a user may see.
 func (s *Service) Get(ctx context.Context, campaignID string) (*Journal, error) {
 	entries, err := s.repo.ListEntries(ctx, campaignID)
 	if err != nil {
