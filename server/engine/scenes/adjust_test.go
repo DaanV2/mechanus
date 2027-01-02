@@ -14,9 +14,9 @@ func ritual() *scenes.Config {
 	return &scenes.Config{
 		ID: "ritual",
 		Instructions: scenes.Instructions{
-			Lights: map[string]scenes.LightInstruction{"ambient": {On: true, Color: "#ffaa55", Brightness: 0.6, Effect: "candle"}},
-			Music:  map[string]scenes.MusicInstruction{"music": {Action: scenes.MusicPlay, Source: "playlist", Volume: 0.4, Loop: true}},
-			Custom: map[string]scenes.CustomInstruction{"fog": {Payload: json.RawMessage(`{"on":false}`)}},
+			Lights: map[string]*scenes.LightInstruction{"ambient": {On: true, Color: "#ffaa55", Brightness: 0.6, Effect: "candle"}},
+			Music:  map[string]*scenes.MusicInstruction{"music": {Action: scenes.MusicPlay, Source: "playlist", Volume: 0.4, Loop: true}},
+			Custom: map[string]*scenes.CustomInstruction{"fog": {Payload: json.RawMessage(`{"on":false}`)}},
 		},
 		Variants: []scenes.Variant{{ID: "night"}},
 		Presets: map[string][]scenes.Preset{"fog": {

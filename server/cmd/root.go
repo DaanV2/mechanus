@@ -64,7 +64,7 @@ func Execute() {
 		fang.WithNotifySignal(syscall.SIGINT, syscall.SIGTERM, syscall.SIGKILL, syscall.SIGQUIT),
 	)
 	if err != nil {
-		// nolint:gocritic // exitAfterDefer fine in this case, we already report the error
+		//nolint:gocritic // exitAfterDefer fine in this case, we already report the error
 		log.Fatal("error during executing command", "error", err)
 		os.Exit(1)
 	} else {

@@ -88,7 +88,7 @@ func (i *ScreenInstruction) ShowsEntities() bool {
 }
 
 // Kind implements [Instruction].
-func (ScreenInstruction) Kind() devices.Kind { return devices.KindScreen }
+func (*ScreenInstruction) Kind() devices.Kind { return devices.KindScreen }
 
 // LightInstruction tells a light (group) what to do.
 type LightInstruction struct {
@@ -136,10 +136,10 @@ func (CustomInstruction) Kind() devices.Kind { return devices.KindCustom }
 
 // Instructions holds what every output should do, keyed by target name per device kind.
 type Instructions struct {
-	Screens map[string]ScreenInstruction `json:"screens,omitempty"`
-	Lights  map[string]LightInstruction  `json:"lights,omitempty"`
-	Music   map[string]MusicInstruction  `json:"music,omitempty"`
-	Custom  map[string]CustomInstruction `json:"custom,omitempty"`
+	Screens map[string]*ScreenInstruction `json:"screens,omitempty"`
+	Lights  map[string]*LightInstruction  `json:"lights,omitempty"`
+	Music   map[string]*MusicInstruction  `json:"music,omitempty"`
+	Custom  map[string]*CustomInstruction `json:"custom,omitempty"`
 }
 
 // TargetRef identifies a target for a specific device kind.
