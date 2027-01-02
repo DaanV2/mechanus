@@ -105,8 +105,7 @@ func (h *AssetUploadHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	jwt := authentication.JWTContext{Valid: true, Claims: identity.Claims}
-	caller := campaigns.Caller{UserID: identity.Claims.User.ID, GM: jwt.IsAuthenicatedWithRole(roles.GM)}
+	caller := campaigns.NewCaller(identity.Claims.User.ID, identity.Claims)
 	p, err := h.characters.NewImagePath(r.Context(), caller, characterID, query.Get(AssetUploadPathQuery))
 	if err != nil {
 		h.refuseCharacter(w, r, identity, characterID, err)

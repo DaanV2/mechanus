@@ -3,7 +3,6 @@ package grpc
 import (
 	"context"
 	"errors"
-	"slices"
 	"strings"
 
 	"connectrpc.com/connect"
@@ -18,20 +17,11 @@ import (
 	campaignsv1 "github.com/DaanV2/mechanus/server/proto/campaigns/v1"
 )
 
-// Who may do what with a campaign:
-//   - GMs, admins and members can see a campaign and its players, everyone else gets "not found"
-//   - GMs, admins and the owner (the user who created it) can edit it, add / remove players and delete it
-//   - players can remove themselves (leave the campaign), except the owner, who can't be removed at all
+// Who may do what with a campaign is decided by [campaigns.Service.Visible] and the checks next to it.
 
 var (
-	// ErrNotCampaignOwner is returned when a member tries to manage a campaign they don't own.
-	ErrNotCampaignOwner = errors.New("only the owner of the campaign, a GM or an admin can do this")
-	// ErrNotCampaignDeleter is returned when someone who may not delete a campaign tries to.
-	ErrNotCampaignDeleter = errors.New("only the owner of the campaign, a GM or an admin can delete it")
 	// ErrInvalidPlayerUsername is returned when a player is added without a username.
 	ErrInvalidPlayerUsername = errors.New("username cannot be empty")
-	// ErrPlayerNotFound is returned when the user to add or remove doesn't exist or isn't a player.
-	ErrPlayerNotFound = errors.New("player not found")
 	// ErrAlreadyPlayer is returned when the user to add is already a player of the campaign.
 	ErrAlreadyPlayer = errors.New("user is already a player of the campaign")
 )
@@ -102,19 +92,16 @@ func (c *CampaignServiceHandler) Delete(ctx context.Context, req *connect.Reques
 		return nil, err
 	}
 
-	campaign, err := c.visibleCampaign(ctx, jwt, req.Msg.GetId())
+	campaign, err := c.campaigns.Deletable(ctx, callerOf(jwt), req.Msg.GetId())
 	if err != nil {
-		return nil, err
-	}
-	if !canDelete(jwt, campaign) {
-		return nil, connect.NewError(connect.CodePermissionDenied, ErrNotCampaignDeleter)
+		return nil, accessError(err)
 	}
 
-	return c.delete(ctx, jwt, campaign)
+	return c.delete(ctx, campaign)
 }
 
 // delete soft deletes the campaign, the caller has done the checks.
-func (c *CampaignServiceHandler) delete(ctx context.Context, jwt authentication.JWTContext, campaign *models.Campaign) (*connect.Response[campaignsv1.DeleteCampaignResponse], error) {
+func (c *CampaignServiceHandler) delete(ctx context.Context, campaign *models.Campaign) (*connect.Response[campaignsv1.DeleteCampaignResponse], error) {
 	logger := CampaignLogger.From(ctx, "campaignId", campaign.ID)
 
 	if err := c.campaigns.Delete(ctx, campaign.ID); err != nil {
@@ -166,7 +153,7 @@ func (c *CampaignServiceHandler) AddPlayer(ctx context.Context, req *connect.Req
 	user, err := c.users.FindByUsername(ctx, username)
 	if err != nil {
 		if persistence.IsNotExist(err) {
-			return nil, connect.NewError(connect.CodeNotFound, ErrPlayerNotFound)
+			return nil, connect.NewError(connect.CodeNotFound, campaigns.ErrPlayerNotFound)
 		}
 		CampaignLogger.From(ctx, "campaignId", campaign.ID).Error("error during retrieve of user", "error", err)
 
@@ -201,23 +188,12 @@ func (c *CampaignServiceHandler) RemovePlayer(ctx context.Context, req *connect.
 		return nil, err
 	}
 
-	campaign, err := c.visibleCampaign(ctx, jwt, req.Msg.GetCampaignId())
+	campaign, player, err := c.campaigns.RemovablePlayer(ctx, callerOf(jwt), req.Msg.GetCampaignId(), req.Msg.GetUserId())
 	if err != nil {
-		return nil, err
+		return nil, accessError(err)
 	}
 
-	playerId := req.Msg.GetUserId()
-	// Players may leave a campaign themselves, everyone else needs to be able to manage it
-	if playerId != jwt.Claims.User.ID && !canManage(jwt, campaign) {
-		return nil, connect.NewError(connect.CodePermissionDenied, ErrNotCampaignOwner)
-	}
-
-	idx := slices.IndexFunc(campaign.Users, func(u *models.User) bool { return u.ID == playerId })
-	if idx < 0 {
-		return nil, connect.NewError(connect.CodeNotFound, ErrPlayerNotFound)
-	}
-
-	return c.removePlayer(ctx, campaign, campaign.Users[idx])
+	return c.removePlayer(ctx, campaign, player)
 }
 
 // removePlayer unlinks the user from the campaign, the caller has done the checks.
@@ -255,29 +231,12 @@ func (c *CampaignServiceHandler) CheckVisible(ctx context.Context, jwt authentic
 	return err
 }
 
-// manageableCampaign is [CampaignServiceHandler.visibleCampaign], but also requires the caller to be able to manage the campaign.
+// manageableCampaign looks up a campaign the caller may manage, see [campaigns.Service.Manageable].
 func (c *CampaignServiceHandler) manageableCampaign(ctx context.Context, jwt authentication.JWTContext, id string) (*models.Campaign, error) {
-	campaign, err := c.visibleCampaign(ctx, jwt, id)
+	campaign, err := c.campaigns.Manageable(ctx, callerOf(jwt), id)
 	if err != nil {
-		return nil, err
-	}
-	if !canManage(jwt, campaign) {
-		return nil, connect.NewError(connect.CodePermissionDenied, ErrNotCampaignOwner)
+		return nil, accessError(err)
 	}
 
 	return campaign, nil
-}
-
-// canManage tells whenever the caller may edit the campaign and manage its players: GMs, admins and the owner.
-func canManage(jwt authentication.JWTContext, campaign *models.Campaign) bool {
-	return jwt.IsAuthenicatedWithRole(roles.GM) || isOwner(jwt, campaign)
-}
-
-// canDelete tells whenever the caller may delete the campaign: everyone who can manage it.
-func canDelete(jwt authentication.JWTContext, campaign *models.Campaign) bool {
-	return canManage(jwt, campaign)
-}
-
-func isOwner(jwt authentication.JWTContext, campaign *models.Campaign) bool {
-	return campaign.OwnerID != "" && campaign.OwnerID == jwt.Claims.User.ID
 }

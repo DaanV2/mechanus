@@ -111,15 +111,7 @@ func (c *CampaignServiceHandler) List(ctx context.Context, _ *connect.Request[ca
 
 // list returns the campaigns the caller can see, the caller has done the checks.
 func (c *CampaignServiceHandler) list(ctx context.Context, jwt authentication.JWTContext) (*connect.Response[campaignsv1.ListCampaignsResponse], error) {
-	var (
-		camps []*models.Campaign
-		err   error
-	)
-	if jwt.IsAuthenicatedWithRole(roles.GM) {
-		camps, err = c.campaigns.List(ctx)
-	} else {
-		camps, err = c.campaigns.ListForUser(ctx, jwt.Claims.User.ID)
-	}
+	camps, err := c.campaigns.ListVisible(ctx, callerOf(jwt))
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
@@ -149,6 +141,7 @@ func toMembers(list []*models.User) []*campaignsv1.CampaignMember {
 }
 
 func toCampaign(jwt authentication.JWTContext, campaign *models.Campaign) *campaignsv1.Campaign {
+	caller := callerOf(jwt)
 	ruler := scenes.NewRuler(scenes.DiagonalRule(campaign.DiagonalRule), campaign.FeetPerSquare)
 
 	return &campaignsv1.Campaign{
@@ -158,8 +151,8 @@ func toCampaign(jwt authentication.JWTContext, campaign *models.Campaign) *campa
 		Name:          campaign.Name,
 		Description:   campaign.Description,
 		OwnerId:       campaign.OwnerID,
-		CanManage:     canManage(jwt, campaign),
-		CanDelete:     canDelete(jwt, campaign),
+		CanManage:     campaigns.CanManage(caller, campaign),
+		CanDelete:     campaigns.CanDelete(caller, campaign),
 		CreatedAt:     timestamppb.New(campaign.CreatedAt),
 		Members:       toMembers(campaign.Users),
 	}
