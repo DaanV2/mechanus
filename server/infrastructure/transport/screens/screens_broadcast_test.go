@@ -38,8 +38,8 @@ var _ = Describe("ScreenHandler.SetState", func() {
 		}))
 		DeferCleanup(server.Close)
 
-		client, resp, err := websocket.Dial(ctx, server.URL, nil) //nolint:bodyclose // closed by xos.CloseOrReport
-		if resp != nil && resp.Body != nil {
+		client, resp, err := websocket.Dial(ctx, server.URL, nil)
+		if resp != nil {
 			defer xos.CloseOrReport(resp.Body, nil)
 		}
 		Expect(err).ToNot(HaveOccurred())

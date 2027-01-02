@@ -22,6 +22,17 @@ import (
 	"github.com/DaanV2/mechanus/server/infrastructure/persistence/repositories"
 )
 
+const (
+	defaultCodeLiftime   = 5 * time.Minute
+	defaultMaxWrongCodes = 5
+	defaultMaxSessions   = 64
+	defaultGuessWindow   = 1 * time.Minute
+
+	maxDeviceNameLength = 64
+
+	DeviceLogger logging.Prefixed = "devices"
+)
+
 var (
 	// ErrDeviceIDInvalid is returned when a device reports no usable device ID.
 	ErrDeviceIDInvalid = errors.New("device ID is missing or invalid")
@@ -41,15 +52,7 @@ var (
 	ErrPairingReplaced = errors.New("the device started pairing again")
 	// ErrPairingStopped is returned when the server is shutting down.
 	ErrPairingStopped = errors.New("the server is shutting down")
-)
 
-const (
-	DeviceLogger logging.Prefixed = "devices"
-)
-
-const maxDeviceNameLength = 64
-
-var (
 	_ lifecycle.AfterInitialize = &Service{}
 	_ lifecycle.BeforeShutdown  = &Service{}
 )
@@ -126,10 +129,10 @@ type (
 // DefaultPairingOptions returns the default limits on pairing codes.
 func DefaultPairingOptions() PairingOptions {
 	return PairingOptions{
-		CodeLifetime:  5 * time.Minute,
-		MaxWrongCodes: 5,
-		GuessWindow:   time.Minute,
-		MaxSessions:   64,
+		CodeLifetime:  defaultCodeLiftime,
+		MaxWrongCodes: defaultMaxWrongCodes,
+		GuessWindow:   defaultGuessWindow,
+		MaxSessions:   defaultMaxSessions,
 	}
 }
 

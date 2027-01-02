@@ -15,7 +15,7 @@ import (
 // createIntegrations sets up the service that connects Hue and MQTT, from the server configuration or from what is
 // saved in secret storage. A server configuration that cannot be used stops the server.
 func createIntegrations(db *persistence.DB, box *secrets.Box, links *connections.Manager) (*integrations.Service, error) {
-	server, err := integrationServerConfig(links)
+	server, err := integrationServerConfig()
 	if err != nil {
 		return nil, err
 	}
@@ -34,7 +34,7 @@ func createIntegrations(db *persistence.DB, box *secrets.Box, links *connections
 
 // integrationServerConfig reads what flags, environment variables and the config file set. An integration they say
 // anything about is theirs, so a saved secret is never combined with one of their addresses.
-func integrationServerConfig(links *connections.Manager) (integrations.ServerConfig, error) {
+func integrationServerConfig() (integrations.ServerConfig, error) {
 	result := integrations.ServerConfig{}
 
 	if cfg := hue.GetConfig(); cfg.Bridge != "" || cfg.AppKey != "" {
